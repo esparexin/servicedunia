@@ -11,8 +11,8 @@ export default function AdminIndexPage() {
     }, [router]);
 
     return (
-        <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center">
-            <div className="animate-pulse text-blue-900 font-bold">Redirecting to dashboard...</div>
+        <div className="min-h-screen bg-slate-100 flex items-center justify-center">
+            <div className="text-slate-700 font-semibold">Redirecting to dashboard...</div>
         </div>
     );
 }

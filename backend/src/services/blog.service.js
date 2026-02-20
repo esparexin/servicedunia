@@ -11,13 +11,27 @@ const getBySlug = async (slug) => {
 };
 
 const createBlog = async (data) => {
-    const slug = slugify(data.title, { lower: true, strict: true });
-    return await Blog.create({ ...data, slug });
+    const payload = { ...data };
+    const slug = slugify(payload.title, { lower: true, strict: true });
+    return await Blog.create({ ...payload, slug });
 };
 
 const updateBlog = async (id, data) => {
-    if (data.title) data.slug = slugify(data.title, { lower: true, strict: true });
-    return await Blog.findByIdAndUpdate(id, data, { new: true });
+    const blog = await Blog.findById(id);
+    if (!blog) throw Object.assign(new Error('Blog post not found'), { status: 404 });
+
+    const payload = { ...data };
+
+    if (payload.title) payload.slug = slugify(payload.title, { lower: true, strict: true });
+
+    if (payload.seo && typeof payload.seo === 'object') {
+        blog.seo = { ...(blog.seo?.toObject ? blog.seo.toObject() : blog.seo || {}), ...payload.seo };
+        delete payload.seo;
+    }
+
+    Object.assign(blog, payload);
+    await blog.save();
+    return blog;
 };
 
 const deleteBlog = async (id) => await Blog.findByIdAndDelete(id);

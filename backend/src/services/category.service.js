@@ -33,11 +33,22 @@ const create = async (data) => {
  * Update Category
  */
 const update = async (id, data) => {
-    if (data.name) {
-        data.slug = slugify(data.name, { lower: true, strict: true });
-    }
-    const category = await Category.findByIdAndUpdate(id, data, { new: true, runValidators: true });
+    const category = await Category.findById(id);
     if (!category) throw Object.assign(new Error('Category not found'), { status: 404 });
+
+    const payload = { ...data };
+
+    if (payload.name) {
+        payload.slug = slugify(payload.name, { lower: true, strict: true });
+    }
+
+    if (payload.seo && typeof payload.seo === 'object') {
+        category.seo = { ...(category.seo?.toObject ? category.seo.toObject() : category.seo || {}), ...payload.seo };
+        delete payload.seo;
+    }
+
+    Object.assign(category, payload);
+    await category.save();
     return category;
 };
 

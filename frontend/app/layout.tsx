@@ -1,11 +1,8 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
-import WhatsAppButton from '@/components/WhatsAppButton';
-import DiagnosisPopup from '@/components/DiagnosisPopup';
 import { getLogos } from '@/lib/api';
+import PublicShell from '@/components/layout/PublicShell';
 
 const inter = Inter({ subsets: ['latin'], display: 'swap' });
 
@@ -70,17 +67,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {settings.favicon && <link rel="icon" href={resolveUrl(settings.favicon)} />}
       </head>
       <body className={`${inter.className} bg-[var(--brand-bg)] text-[var(--brand-text)] antialiased`}>
-        <div className="flex flex-col min-h-screen">
-          <Header settings={settings} />
-          <main className="flex-1">{children}</main>
-          <Footer settings={settings} />
-        </div>
-        <WhatsAppButton />
-        <DiagnosisPopup />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <PublicShell settings={settings} jsonLd={JSON.stringify(jsonLd)}>
+          {children}
+        </PublicShell>
       </body>
     </html>
   );

@@ -39,11 +39,16 @@ const getById = async (id) => {
  * Create Service
  */
 const create = async (data, adminId) => {
-    const slug = slugify(data.title, { lower: true, strict: true });
+    const payload = { ...data };
+
+    if (payload.categoryId && !payload.category) payload.category = payload.categoryId;
+    delete payload.categoryId;
+
+    const slug = slugify(payload.title, { lower: true, strict: true });
     const existing = await Service.findOne({ slug });
     if (existing) throw Object.assign(new Error('Service with this title already exists'), { status: 400 });
 
-    return await Service.create({ ...data, slug, createdBy: adminId });
+    return await Service.create({ ...payload, slug, createdBy: adminId });
 };
 
 /**
@@ -53,17 +58,31 @@ const update = async (id, data) => {
     const service = await Service.findById(id);
     if (!service) throw Object.assign(new Error('Service not found'), { status: 404 });
 
-    if (data.title && data.title !== service.title) {
-        data.slug = slugify(data.title, { lower: true, strict: true });
-        const existing = await Service.findOne({ slug: data.slug, _id: { $ne: id } });
+    const payload = { ...data };
+
+    if (payload.categoryId && !payload.category) payload.category = payload.categoryId;
+    delete payload.categoryId;
+
+    if (payload.title && payload.title !== service.title) {
+        payload.slug = slugify(payload.title, { lower: true, strict: true });
+        const existing = await Service.findOne({ slug: payload.slug, _id: { $ne: id } });
         if (existing) throw Object.assign(new Error('Service with this title already exists'), { status: 400 });
     }
 
-    if (data.image && service.image && data.image.public_id !== service.image.public_id) {
+    if (payload.image && service.image && payload.image.public_id !== service.image.public_id) {
         await imageService.deleteImage(service.image.public_id);
     }
 
-    return await Service.findByIdAndUpdate(id, data, { new: true, runValidators: true });
+    if (payload.seo && typeof payload.seo === 'object') {
+        service.seo = { ...(service.seo?.toObject ? service.seo.toObject() : service.seo || {}), ...payload.seo };
+        delete payload.seo;
+    }
+
+    Object.assign(service, payload);
+
+    await service.save();
+    await service.populate('category', 'name slug icon');
+    return service;
 };
 
 /**
