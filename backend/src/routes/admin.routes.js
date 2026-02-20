@@ -1,0 +1,70 @@
+const express = require('express');
+const router = express.Router();
+
+const adminController = require('../controllers/admin.controller');
+const serviceController = require('../controllers/service.controller');
+const categoryController = require('../controllers/category.controller');
+const bookingController = require('../controllers/booking.controller');
+const dashboardController = require('../controllers/dashboard.controller');
+const blogController = require('../controllers/blog.controller');
+const aboutController = require('../controllers/about.controller');
+const settingController = require('../controllers/setting.controller');
+
+const { protect, authorize } = require('../middlewares/auth.middleware');
+const { ROLES } = require('../constants');
+const upload = require('../middlewares/upload.middleware');
+const validate = require('../middlewares/validate.middleware');
+const { loginSchema, createAdminSchema, updateAdminSchema } = require('../validations/admin.validation');
+const { createServiceSchema, updateServiceSchema } = require('../validations/service.validation');
+const { updateStatusSchema } = require('../validations/booking.validation');
+
+// Auth
+router.post('/login', validate(loginSchema), adminController.login);
+
+// Protected routes
+router.use(protect);
+
+router.get('/profile', adminController.getProfile);
+router.get('/dashboard/stats', dashboardController.getDashboard);
+
+// About Us
+router.get('/about', aboutController.getAbout);
+router.put('/about', aboutController.updateAbout);
+
+// Admins (Users) - SUPER_ADMIN ONLY
+router.get('/users', authorize(ROLES.SUPER_ADMIN), adminController.listAdmins);
+router.post('/users', authorize(ROLES.SUPER_ADMIN), validate(createAdminSchema), adminController.createAdmin);
+router.put('/users/:id', authorize(ROLES.SUPER_ADMIN), validate(updateAdminSchema), adminController.updateAdmin);
+router.delete('/users/:id', authorize(ROLES.SUPER_ADMIN), adminController.deleteAdmin);
+
+// Blogs
+router.get('/blog', blogController.getAdminBlogs);
+router.post('/blog', blogController.createBlog);
+router.put('/blog/:id', blogController.updateBlog);
+router.delete('/blog/:id', blogController.deleteBlog);
+router.post('/blog/upload', upload.single('image'), blogController.uploadImage);
+
+// Categories
+router.get('/categories', categoryController.getCategories);
+router.post('/categories', categoryController.createCategory);
+router.put('/categories/:id', categoryController.updateCategory);
+router.delete('/categories/:id', categoryController.deleteCategory);
+
+// Services
+router.get('/services', serviceController.getAdminServices);
+router.post('/services', validate(createServiceSchema), serviceController.createService);
+router.put('/services/:id', validate(updateServiceSchema), serviceController.updateService);
+router.patch('/services/:id/popular', serviceController.togglePopular);
+router.patch('/services/:id/active', serviceController.toggleActive);
+router.delete('/services/:id', serviceController.deleteService);
+
+// Bookings
+router.get('/bookings', bookingController.getBookings);
+router.get('/bookings/:id', bookingController.getBooking);
+router.patch('/bookings/:id/status', validate(updateStatusSchema), bookingController.updateStatus);
+router.delete('/bookings/:id', bookingController.deleteBooking);
+
+// Settings - SUPER_ADMIN ONLY
+router.post('/settings/upload/:type', authorize(ROLES.SUPER_ADMIN), upload.single('image'), settingController.uploadLogo);
+
+module.exports = router;

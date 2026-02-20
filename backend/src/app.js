@@ -1,0 +1,30 @@
+const express = require('express');
+const helmet = require('helmet');
+const cors = require('cors');
+const mongoSanitize = require('express-mongo-sanitize');
+const errorHandler = require('./middlewares/error.middleware');
+const publicRoutes = require('./routes/public.routes');
+const adminRoutes = require('./routes/admin.routes');
+const { sendError } = require('./utils/response');
+
+const app = express();
+
+// Security Middlewares
+app.use(helmet());
+app.use(cors());
+app.use(express.json({ limit: '10kb' }));
+app.use(mongoSanitize());
+
+// Routes
+app.use('/api/admin', adminRoutes);
+app.use('/api/public', publicRoutes);
+
+// 404 Handler
+app.use((req, res) => {
+    return sendError(res, 'Resource not found', 404, req.originalUrl);
+});
+
+// Centralized Error Handler
+app.use(errorHandler);
+
+module.exports = app;

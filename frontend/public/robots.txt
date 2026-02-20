@@ -1,0 +1,11 @@
+# *
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/admin
+
+# Host
+Host: https://servicedunia.com
+
+# Sitemaps
+Sitemap: https://servicedunia.com/sitemap.xml
