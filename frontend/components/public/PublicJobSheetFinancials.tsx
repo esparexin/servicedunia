@@ -17,7 +17,7 @@ export function PublicJobSheetFinancials({ jobSheet }: { jobSheet: PublicJobShee
         <SectionCard className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold text-blue-900">Customer Bill — {bill.billNumber}</h2>
+              <h2 className="text-base font-bold text-slate-900">Customer Bill — {bill.billNumber}</h2>
               <p className="text-xs text-slate-600">{bill.nonGstNotice}</p>
             </div>
             <div className="flex items-center gap-2">
@@ -43,19 +43,19 @@ export function PublicJobSheetFinancials({ jobSheet }: { jobSheet: PublicJobShee
 
           <div className="flex flex-wrap justify-between gap-2 text-sm border-t border-slate-100 pt-2">
             <span className="text-slate-600">Discount: ₹{bill.discountAmount.toFixed(2)}</span>
-            <strong className="text-lg font-black text-blue-900">Total: ₹{bill.totalAmount.toFixed(2)}</strong>
+            <strong className="text-lg font-extrabold text-slate-900">Total: ₹{bill.totalAmount.toFixed(2)}</strong>
           </div>
         </SectionCard>
       )}
 
       {paymentSummary && (paymentSummary.totalPaid > 0 || paymentSummary.balanceDue > 0 || paymentSummary.refundableCredit > 0) && (
         <SectionCard className="space-y-3">
-          <h2 className="text-base font-bold text-blue-900">Payment Summary &amp; Receipts</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs bg-slate-50 rounded-xl p-3 border border-slate-200">
+          <h2 className="text-base font-bold text-slate-900">Payment Summary &amp; Receipts</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs bg-slate-50 rounded-lg p-3 border border-slate-200">
             <div><span className="text-slate-500 block">Paid</span><strong>₹{paymentSummary.totalPaid.toFixed(2)}</strong></div>
-            <div><span className="text-slate-500 block">Balance Due</span><strong className="text-orange-700">₹{paymentSummary.balanceDue.toFixed(2)}</strong></div>
+            <div><span className="text-slate-500 block">Balance Due</span><strong className="text-amber-700">₹{paymentSummary.balanceDue.toFixed(2)}</strong></div>
             <div><span className="text-slate-500 block">Refunded</span><strong>₹{paymentSummary.totalRefunded.toFixed(2)}</strong></div>
-            <div><span className="text-slate-500 block">Customer Credit</span><strong className="text-blue-800">₹{paymentSummary.refundableCredit.toFixed(2)}</strong></div>
+            <div><span className="text-slate-500 block">Customer Credit</span><strong className="text-[var(--brand-primary)]">₹{paymentSummary.refundableCredit.toFixed(2)}</strong></div>
           </div>
           {payments && payments.length > 0 && (
             <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl text-xs">

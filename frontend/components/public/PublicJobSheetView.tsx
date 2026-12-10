@@ -70,11 +70,11 @@ export function PublicJobSheetView({
     return (
       <div className="max-w-2xl mx-auto px-4 py-12 space-y-4">
         <SectionCard className="text-center space-y-3">
-          <h1 className="text-2xl font-extrabold text-blue-900">{BUSINESS_SETTINGS.brandName} — Customer Job Sheet</h1>
+          <h1 className="text-2xl font-extrabold text-slate-900">{BUSINESS_SETTINGS.brandName} — Customer Job Sheet</h1>
           <StateBanner tone="error" message={error || 'This Job Sheet link is invalid, revoked, or expired.'} />
           <p className="text-sm text-slate-600">
             Need help accessing your repair status? Call us at{' '}
-            <a href={BUSINESS_SETTINGS.phoneHref} className="font-bold text-orange-700 underline">
+            <a href={BUSINESS_SETTINGS.phoneHref} className="font-semibold text-[var(--brand-primary)] underline">
               {BUSINESS_SETTINGS.phoneDisplay}
             </a>.
           </p>
@@ -90,11 +90,11 @@ export function PublicJobSheetView({
   return (
     <main id="main-content" className="min-h-screen bg-slate-50 py-6 sm:py-10 px-4">
       <div className="max-w-3xl mx-auto space-y-5">
-        <SectionCard className="border-t-4 border-t-blue-900">
+        <SectionCard className="border-t-4 border-t-[var(--brand-primary)]">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-orange-700">{BUSINESS_SETTINGS.brandName} Service Status</p>
-              <h1 className="text-2xl sm:text-3xl font-black text-blue-900 mt-1">{jobSheet.jobNumber}</h1>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--brand-green)]">{BUSINESS_SETTINGS.brandName} Service Status</p>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">{jobSheet.jobNumber}</h1>
               <p className="text-xs text-slate-600 mt-1">
                 Customer: <strong>{jobSheet.customerName}</strong> · Received {new Date(jobSheet.receivedAt).toLocaleDateString('en-IN')}
                 {jobSheet.parentJobNumber ? ` · Repeat linked to ${jobSheet.parentJobNumber}` : ''}
@@ -112,7 +112,7 @@ export function PublicJobSheetView({
         {confirmationNote && <StateBanner tone="success" message={confirmationNote} />}
 
         <SectionCard className="space-y-3 text-sm">
-          <h2 className="text-base font-bold text-blue-900">Device &amp; Reported Issue</h2>
+          <h2 className="text-base font-bold text-slate-900">Device &amp; Reported Issue</h2>
           <p><strong>Device:</strong> {jobSheet.device.brand} {jobSheet.device.model || ''} ({jobSheet.device.deviceType})</p>
           {jobSheet.device.serialOrImei && <p><strong>Serial / IMEI:</strong> {jobSheet.device.serialOrImei}</p>}
           <p><strong>Reported Problem:</strong> {jobSheet.reportedProblem}</p>
@@ -123,8 +123,8 @@ export function PublicJobSheetView({
         {estimate && (
           <SectionCard className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-blue-900">Diagnosis &amp; Estimate (v{estimate.version})</h2>
-              <span className="text-xl font-black text-blue-900">₹{estimate.totalEstimatedAmount.toFixed(2)}</span>
+              <h2 className="text-base font-bold text-slate-900">Diagnosis &amp; Estimate (v{estimate.version})</h2>
+              <span className="text-xl font-extrabold text-[var(--brand-primary)]">₹{estimate.totalEstimatedAmount.toFixed(2)}</span>
             </div>
             <p className="text-sm text-slate-700"><strong>Diagnosis:</strong> {estimate.diagnosis}</p>
             <p className="text-sm text-slate-700"><strong>Proposed Repair:</strong> {estimate.proposedRepair}</p>
@@ -154,7 +154,7 @@ export function PublicJobSheetView({
 
         <footer className="text-center text-xs text-slate-600 pt-2">
           Questions? Call {BUSINESS_SETTINGS.brandName} at{' '}
-          <a href={BUSINESS_SETTINGS.phoneHref} className="font-bold text-orange-700 hover:underline">
+          <a href={BUSINESS_SETTINGS.phoneHref} className="font-semibold text-[var(--brand-primary)] hover:underline">
             {BUSINESS_SETTINGS.phoneDisplay}
           </a>
         </footer>

@@ -100,7 +100,7 @@ export function ServiceFormPanel({
             <FormInput label="City" value={form.city} onChange={(e) => onChange((f) => ({ ...f, city: e.target.value }))} />
             <FormInput label="State" value={form.state} onChange={(e) => onChange((f) => ({ ...f, state: e.target.value }))} />
           </div>
-          <label className="flex items-center gap-3 bg-orange-50 p-3 rounded-xl border border-orange-100 cursor-pointer text-sm font-bold text-orange-900">
+          <label className="flex items-center gap-3 bg-[#F4FAEB] p-3 rounded-lg border border-[#D9EFC2] cursor-pointer text-sm font-semibold text-[#2E6F00]">
             <input type="checkbox" checked={form.isPopular} onChange={(e) => onChange((f) => ({ ...f, isPopular: e.target.checked }))} className="w-4 h-4 rounded border-slate-300" />
             <span>Mark as Popular Service</span>
           </label>
