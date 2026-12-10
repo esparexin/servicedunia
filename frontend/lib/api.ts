@@ -83,11 +83,21 @@ export const adminLogin = (email: string, password: string) =>
 export const adminGetDashboardStats = (token: string) =>
   apiFetch<ApiSuccess<DashboardStats>>(API_ENDPOINTS.ADMIN.DASHBOARD_STATS, { headers: adminHeaders(token) });
 
-export const adminGetRequests = (token: string, status?: string) =>
-  apiFetch<ApiSuccess<HistoricalBookingsListDto>>(
-    `${API_ENDPOINTS.ADMIN.BOOKINGS}${status ? `?status=${encodeURIComponent(status)}` : ''}`,
+export const adminGetRequests = (
+  token: string,
+  params?: string | { status?: string; page?: number; limit?: number },
+) => {
+  const opts = typeof params === 'string' ? { status: params } : params || {};
+  const qs = new URLSearchParams();
+  if (opts.status && opts.status !== 'all') qs.set('status', opts.status);
+  if (opts.page) qs.set('page', String(opts.page));
+  if (opts.limit) qs.set('limit', String(opts.limit));
+  const query = qs.toString();
+  return apiFetch<ApiSuccess<HistoricalBookingsListDto>>(
+    `${API_ENDPOINTS.ADMIN.BOOKINGS}${query ? `?${query}` : ''}`,
     { headers: adminHeaders(token) },
   );
+};
 
 export const adminUpdateRequestStatus = (token: string, id: string, status: string) =>
   apiFetch<ApiSuccess<ServiceRequest>>(API_ENDPOINTS.ADMIN.BOOKING_STATUS(id), {

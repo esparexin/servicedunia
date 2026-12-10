@@ -1,0 +1,89 @@
+'use client';
+
+import { Button } from '@/components/ui/Button';
+import { SectionCard } from '@/components/ui/Card';
+import { FormInput, FormTextarea } from '@/components/ui/FormField';
+import { ImageUploadField } from '@/components/ui/ImageUploadField';
+
+export interface BlogFormValues {
+  title: string;
+  content: string;
+  excerpt: string;
+  seoTitle: string;
+  seoDescription: string;
+  author: string;
+  image: string;
+  isPublished: boolean;
+}
+
+export const EMPTY_BLOG_FORM: BlogFormValues = {
+  title: '',
+  content: '',
+  excerpt: '',
+  seoTitle: '',
+  seoDescription: '',
+  author: 'ServiceDunia Team',
+  image: '',
+  isPublished: true,
+};
+
+export function BlogFormPanel({
+  token,
+  editId,
+  form,
+  onChange,
+  onSubmit,
+  onCancel,
+  saving,
+  onUploadError,
+}: {
+  token: string;
+  editId: string | null;
+  form: BlogFormValues;
+  onChange: (updater: (prev: BlogFormValues) => BlogFormValues) => void;
+  onSubmit: (event: React.FormEvent) => void;
+  onCancel: () => void;
+  saving: boolean;
+  onUploadError: (message: string) => void;
+}) {
+  return (
+    <SectionCard>
+      <form onSubmit={onSubmit} className="space-y-5">
+        <h2 className="text-lg font-bold text-blue-900 border-b border-slate-100 pb-2">
+          {editId ? 'Edit Post' : 'Create New Post'}
+        </h2>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-4">
+            <FormInput label="Post Title" required placeholder="Five warning signs your laptop needs repair" value={form.title} onChange={(e) => onChange((f) => ({ ...f, title: e.target.value }))} />
+            <FormTextarea label="Excerpt" rows={2} placeholder="Brief summary shown on cards..." value={form.excerpt} onChange={(e) => onChange((f) => ({ ...f, excerpt: e.target.value }))} />
+            <FormTextarea label="Full Content" required rows={10} placeholder="Write post content..." value={form.content} onChange={(e) => onChange((f) => ({ ...f, content: e.target.value }))} />
+          </div>
+
+          <div className="space-y-4">
+            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+              <p className="text-xs font-bold text-blue-900 uppercase tracking-wider">Publish Options</p>
+              <label className="flex items-center gap-2 cursor-pointer text-sm font-semibold text-slate-700">
+                <input type="checkbox" checked={form.isPublished} onChange={(e) => onChange((f) => ({ ...f, isPublished: e.target.checked }))} className="w-4 h-4 rounded border-slate-300" />
+                <span>Publish immediately</span>
+              </label>
+              <FormInput label="Author Name" required value={form.author} onChange={(e) => onChange((f) => ({ ...f, author: e.target.value }))} />
+            </div>
+
+            <ImageUploadField label="Feature Image" token={token} value={form.image} alt="Feature preview" onChange={(url) => onChange((f) => ({ ...f, image: url }))} onError={onUploadError} />
+
+            <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100 space-y-3">
+              <p className="text-xs font-bold text-blue-900 uppercase tracking-wider">SEO Configuration</p>
+              <FormInput label="SEO Title" maxLength={70} value={form.seoTitle} onChange={(e) => onChange((f) => ({ ...f, seoTitle: e.target.value }))} />
+              <FormTextarea label="SEO Description" rows={3} maxLength={160} value={form.seoDescription} onChange={(e) => onChange((f) => ({ ...f, seoDescription: e.target.value }))} />
+            </div>
+          </div>
+        </div>
+
+        <div className="flex gap-3 pt-4 border-t border-slate-100">
+          <Button type="submit" loading={saving}>{editId ? 'Update Post' : 'Publish Post'}</Button>
+          <Button variant="ghost" onClick={onCancel}>Cancel</Button>
+        </div>
+      </form>
+    </SectionCard>
+  );
+}
