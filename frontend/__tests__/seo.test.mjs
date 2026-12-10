@@ -57,6 +57,7 @@ test('centralized seo.ts provides LocalBusiness, Service, Article, BreadcrumbLis
 
   const categoryPageSrc = readFrontend('app/services/[category]/page.tsx');
   assert.ok(categoryPageSrc.includes('FaqSection'), 'CategoryPage must render visible FAQ content corresponding to FAQPage JSON-LD');
+  assert.ok(categoryPageSrc.includes('path: `/services/${category}`'), 'Category metadata canonical must ignore ?brand= filter params');
   assert.ok(seoSrc.includes('matchRelatedGuides'), 'Contextual repair guide matcher must exist in seo.ts');
   const detailViewSrc = readFrontend('components/public/ServiceDetailView.tsx');
   assert.ok(detailViewSrc.includes('relatedGuides'), 'ServiceDetailView must render contextual guides instead of generic /blog link');

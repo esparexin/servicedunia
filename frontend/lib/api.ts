@@ -10,6 +10,7 @@ import {
   type ContentType,
   type CreateAdminInput,
   type DashboardStatsDto,
+  type DeviceBrandDto,
   type HistoricalBookingDto,
   type HistoricalBookingsListDto,
   type Role,
@@ -31,6 +32,7 @@ export type Blog = BlogDto;
 export type AdminUser = AdminUserDto;
 export type SiteSettings = SiteSettingsDto;
 export type AboutData = AboutDto;
+export type Brand = DeviceBrandDto;
 export type DashboardStats = DashboardStatsDto;
 
 export function resolveAssetUrl(path: string): string {
@@ -68,6 +70,8 @@ const adminJson = <T>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', path:
 // Public API
 export const getCategories = () => apiFetch<ApiSuccess<Category[]>>(API_ENDPOINTS.PUBLIC.CATEGORIES);
 export const getCategoryBySlug = (slug: string) => apiFetch<ApiSuccess<Category>>(API_ENDPOINTS.PUBLIC.CATEGORY_BY_SLUG(slug));
+export const getPublicBrands = (deviceType?: string) =>
+  apiFetch<ApiSuccess<Brand[]>>(`${API_ENDPOINTS.PUBLIC.BRANDS}${deviceType ? `?deviceType=${encodeURIComponent(deviceType)}` : ''}`);
 export const getServices = (params?: string) => apiFetch<ApiSuccess<Service[]>>(`${API_ENDPOINTS.PUBLIC.SERVICES}${params ? `?${params}` : ''}`);
 export const getServiceBySlug = (slug: string) => apiFetch<ApiSuccess<Service>>(API_ENDPOINTS.PUBLIC.SERVICE_BY_SLUG(slug));
 export const getBlogs = (params?: string) => apiFetch<ApiSuccess<Blog[]>>(`${API_ENDPOINTS.PUBLIC.BLOGS}${params ? `?${params}` : ''}`);
