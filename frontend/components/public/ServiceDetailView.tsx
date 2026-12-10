@@ -59,7 +59,7 @@ export function ServiceDetailView({
               placement="service_detail_hero"
               targetType="phone"
               href={biz.phoneHref}
-              className="min-h-[44px] border border-[var(--brand-primary)] text-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)] px-5 py-2.5 rounded-lg font-semibold transition-colors text-sm sm:text-base inline-flex items-center justify-center"
+              className="min-h-[44px] border border-[var(--brand-primary)] text-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)] px-5 py-2.5 rounded-lg font-semibold text-sm sm:text-base inline-flex items-center justify-center"
             >
               Call {biz.phoneDisplay}
             </TrackedActionLink>

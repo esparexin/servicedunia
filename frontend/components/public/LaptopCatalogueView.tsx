@@ -7,6 +7,14 @@ import {
   getBrandLaptopFamilies,
 } from '@/lib/laptopCatalogue';
 
+const BRAND_TAB_BASE = 'min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-lg text-sm font-medium border transition-colors';
+const brandTabClass = (active: boolean) =>
+  `${BRAND_TAB_BASE} ${
+    active
+      ? 'border-[var(--brand-primary)] bg-[var(--brand-primary-light)] text-[var(--brand-primary)] font-semibold'
+      : 'border-[var(--brand-border)] bg-white text-[var(--brand-text)] hover:border-[var(--brand-primary)]'
+  }`;
+
 export function LaptopCatalogueView({
   services,
   brands,
@@ -43,24 +51,18 @@ export function LaptopCatalogueView({
             </p>
           </div>
           <nav aria-label="Laptop brand filter" className="flex flex-wrap gap-2">
-            <Link
-              href="/services/laptop-repair"
-              className={`min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-lg text-sm font-medium border transition-colors ${!selectedBrand ? 'border-[var(--brand-primary)] bg-[var(--brand-primary-light)] text-[var(--brand-primary)] font-semibold' : 'border-[var(--brand-border)] bg-white text-[var(--brand-text)] hover:border-[var(--brand-primary)]'}`}
-            >
+            <Link href="/services/laptop-repair" className={brandTabClass(!selectedBrand)}>
               All Brands
             </Link>
-            {brands.map((brand) => {
-              const active = selectedBrand?.slug === brand.slug;
-              return (
-                <Link
-                  key={brand._id}
-                  href={`/services/laptop-repair?brand=${brand.slug}`}
-                  className={`min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-lg text-sm font-medium border transition-colors ${active ? 'border-[var(--brand-primary)] bg-[var(--brand-primary-light)] text-[var(--brand-primary)] font-semibold' : 'border-[var(--brand-border)] bg-white text-[var(--brand-text)] hover:border-[var(--brand-primary)]'}`}
-                >
-                  {brand.name}
-                </Link>
-              );
-            })}
+            {brands.map((brand) => (
+              <Link
+                key={brand._id}
+                href={`/services/laptop-repair?brand=${brand.slug}`}
+                className={brandTabClass(selectedBrand?.slug === brand.slug)}
+              >
+                {brand.name}
+              </Link>
+            ))}
           </nav>
 
           {selectedBrand && (
@@ -77,7 +79,10 @@ export function LaptopCatalogueView({
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                   {brandServices.map((svc) => (
                     <li key={svc._id}>
-                      <Link href={`/services/laptop-repair/${svc.slug}`} className="min-h-[44px] flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-[var(--brand-border)] hover:border-[var(--brand-primary)] text-sm font-semibold text-[var(--brand-primary)]">
+                      <Link
+                        href={`/services/laptop-repair/${svc.slug}`}
+                        className="min-h-[44px] flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-[var(--brand-border)] hover:border-[var(--brand-primary)] text-sm font-semibold text-[var(--brand-primary)]"
+                      >
                         <span>{svc.title}</span>
                         <span aria-hidden="true">→</span>
                       </Link>
