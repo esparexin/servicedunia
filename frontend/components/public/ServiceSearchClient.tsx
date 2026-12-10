@@ -12,7 +12,7 @@ export function ServiceSearchClient() {
   const debounced = useDebouncedValue(query.trim(), 250);
 
   const { data: results, loading } = useAsyncResource(
-    () => getServices(`q=${encodeURIComponent(debounced)}&includeArchived=true`).then((res) => res.data),
+    () => getServices(`q=${encodeURIComponent(debounced)}`).then((res) => res.data),
     [] as Service[],
     [debounced],
     Boolean(debounced),

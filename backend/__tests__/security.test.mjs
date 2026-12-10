@@ -106,7 +106,7 @@ test('listPublic whitelists query filters and blocks injection of status/isDelet
       category: '507f1f77bcf86cd799439011',
     });
     assert.deepEqual(capturedFilter, {
-      status: { $in: ['PUBLISHED'] },
+      status: 'PUBLISHED',
       isDeleted: false,
       isPopular: true,
       category: '507f1f77bcf86cd799439011',

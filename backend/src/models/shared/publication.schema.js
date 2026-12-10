@@ -12,11 +12,11 @@ function attachStatusVirtuals(schema) {
   schema.set('toObject', { virtuals: true });
 
   schema.virtual('isActive').get(function () {
-    return this.status !== CONTENT_STATUS.DRAFT;
+    return this.status === CONTENT_STATUS.PUBLISHED;
   });
 
   schema.virtual('isPublished').get(function () {
-    return this.status !== CONTENT_STATUS.DRAFT;
+    return this.status === CONTENT_STATUS.PUBLISHED;
   });
 
   schema.virtual('isArchived').get(function () {

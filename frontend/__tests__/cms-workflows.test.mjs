@@ -40,9 +40,10 @@ test('public archive search components and draft noindex guard are present', () 
   assert.ok(archiveView.includes('knowledge_base'));
 
   const serviceSearch = readFrontend('components/public/ServiceSearchClient.tsx');
-  assert.ok(serviceSearch.includes('includeArchived=true'));
+  assert.ok(!serviceSearch.includes('includeArchived=true'), 'Public search must expose PUBLISHED content only');
 
   const blogDetail = readFrontend('app/blog/[slug]/page.tsx');
-  assert.ok(blogDetail.includes('noIndex: isDraft'));
+  assert.ok(blogDetail.includes('noIndex: isHidden'));
+  assert.ok(blogDetail.includes("blog.status === 'PUBLISHED'"));
   assert.ok(blogDetail.includes('notFound()'));
 });

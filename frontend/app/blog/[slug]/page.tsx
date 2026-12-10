@@ -12,14 +12,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   try {
     const blog = (await getBlogBySlug(slug)).data;
-    const isDraft = blog.isPublished === false || blog.status === 'DRAFT';
+    const isHidden = blog.status ? blog.status !== 'PUBLISHED' : blog.isPublished === false;
     return buildPageMetadata({
       title: blog.seoTitle || blog.seo?.metaTitle || blog.title,
       description: blog.seoDescription || blog.seo?.metaDescription || blog.excerpt || blog.title,
       path: `/blog/${slug}`,
       keywords: blog.tags?.length ? blog.tags : blog.seo?.keywords,
       ogImage: blog.image,
-      noIndex: isDraft,
+      noIndex: isHidden,
     });
   } catch {
     return buildPageMetadata({ title: 'Article Not Found', description: 'Article not found.', path: `/blog/${slug}`, noIndex: true });
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export async function generateStaticParams() {
   try {
-    return (await getBlogs('includeArchived=true')).data.map((b) => ({ slug: b.slug }));
+    return (await getBlogs()).data.map((b) => ({ slug: b.slug }));
   } catch {
     return [];
   }
@@ -39,7 +39,8 @@ export default async function BlogPostPage({ params }: Props) {
   const settings = await getPublicSettings();
   let blog: Awaited<ReturnType<typeof getBlogBySlug>>['data'] | null = null;
   try { blog = (await getBlogBySlug(slug)).data; } catch { notFound(); }
-  if (!blog || blog.isPublished === false || blog.status === 'DRAFT') notFound();
+  const isPublished = blog && (blog.status ? blog.status === 'PUBLISHED' : blog.isPublished !== false);
+  if (!blog || !isPublished) notFound();
 
   const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Knowledge Base & Blog', href: '/blog' }, { label: blog.title, href: `/blog/${slug}` }];
 

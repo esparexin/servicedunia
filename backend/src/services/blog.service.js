@@ -17,14 +17,9 @@ function escapeRegex(value) {
 const getAllBlogs = async (query = {}) => {
   const hasSearch = typeof query.q === 'string' && query.q.trim().length > 0;
   const hasTag = typeof query.tag === 'string' && query.tag.trim().length > 0;
-  const includeArchived =
-    query.includeArchived === 'true' || query.includeArchived === true || hasSearch || hasTag;
 
-  const filter = {
-    status: includeArchived
-      ? { $in: [CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED] }
-      : CONTENT_STATUS.PUBLISHED,
-  };
+  // Public Content Archive exposes strictly PUBLISHED articles; DRAFT and retired ARCHIVED stay excluded.
+  const filter = { status: CONTENT_STATUS.PUBLISHED };
 
   if (typeof query.contentType === 'string' && ALLOWED_TYPES.has(query.contentType)) {
     filter.contentType = query.contentType;
@@ -49,10 +44,7 @@ const getAdminById = async (id) => {
 };
 
 const getBySlug = async (slug) => {
-  const blog = await Blog.findOne({
-    slug,
-    status: { $in: [CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED] },
-  });
+  const blog = await Blog.findOne({ slug, status: CONTENT_STATUS.PUBLISHED });
   if (!blog) throw Object.assign(new Error('Blog post not found'), { status: 404 });
   return blog;
 };

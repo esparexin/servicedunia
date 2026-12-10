@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export async function generateStaticParams() {
   try {
-    return (await getServices('includeArchived=true')).data.map((s) => ({
+    return (await getServices()).data.map((s) => ({
       category: typeof s.category === 'object' ? s.category.slug : 'services',
       slug: s.slug,
     }));
@@ -39,7 +39,9 @@ export default async function ServiceDetailPage({ params }: Props) {
   let service: Awaited<ReturnType<typeof getServiceBySlug>>['data'] | null = null;
   try { service = (await getServiceBySlug(slug)).data; } catch { notFound(); }
   const cat = service && typeof service.category === 'object' ? service.category : null;
-  if (!service || service.status === 'DRAFT' || service.isActive === false || !cat || cat.status === 'DRAFT' || cat.slug !== category) {
+  const isSvcPublished = service && (service.status ? service.status === 'PUBLISHED' : (service.isActive === true && !service.isArchived));
+  const isCatPublished = cat && (cat.status ? cat.status === 'PUBLISHED' : true);
+  if (!service || !isSvcPublished || !cat || !isCatPublished || cat.slug !== category) {
     notFound();
   }
   const breadcrumbs = [

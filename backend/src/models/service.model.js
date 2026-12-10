@@ -80,8 +80,8 @@ serviceSchema.pre('validate', async function (next) {
     if (!this.location.city) this.location.city = 'Macherla';
     if (!this.location.state) this.location.state = 'Andhra Pradesh';
 
-    if (this.status !== CONTENT_STATUS.DRAFT && (!this.seo.metaTitle || !this.seo.metaDescription)) {
-      return next(new Error('Published or archived services must include metaTitle and metaDescription'));
+    if (this.status === CONTENT_STATUS.PUBLISHED && (!this.seo.metaTitle || !this.seo.metaDescription)) {
+      return next(new Error('Published services must include metaTitle and metaDescription'));
     }
 
     return next();

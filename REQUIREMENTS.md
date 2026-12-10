@@ -11,7 +11,7 @@
    - **Public Content Archive & Controlled Publishing:**
      - **Draft by default:** All newly created `Category`, `Service`, `Blog`, and `About` records default to `DRAFT` and remain excluded from public APIs, public slugs, and `sitemap.xml`.
      - **Super Admin-only publishing:** Only `SUPER_ADMIN` may publish, archive, unpublish, or modify already-published content. Regular `ADMIN` accounts may only create and edit `DRAFT` records.
-     - Published repair services, price guides, FAQs, technical articles, and blogs remain publicly accessible and indexable on Google through existing `/services`, `/blog`, and dynamic routes (`ARCHIVED` content stays searchable & directly accessible without cluttering navigation).
+     - **Public Content Archive vs. CMS `ARCHIVED` Status:** *Public Content Archive* refers to **PUBLISHED** repair services, price guides, FAQs, technical articles, and blogs searchable and indexable on Google through existing `/services`, `/blog`, and dynamic routes (with no `Archive` menu item). Retired CMS records (`status: ARCHIVED`) and `DRAFT` records remain strictly excluded from all public APIs, public URLs, and `sitemap.xml`.
 2. **Role & Workflow Boundaries:**
    - **NO customer login**, **NO customer dashboard**, and **NO public job-sheet creation**.
    - **Customer Job Sheets (`/jobsheet/[secure-token]`):** Created exclusively by staff (`ADMIN` / `SUPER_ADMIN`). Customers view status, diagnosis, estimate, billing/payment summary, warranty, and confirm approval/rejection via single-use email action links (`72h` validity, explicit `POST` confirmation, no Email OTP/SMS/DLT). Customer Job Sheet links remain active throughout repair and expire `90 days` after closure.

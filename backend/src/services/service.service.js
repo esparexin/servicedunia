@@ -14,16 +14,13 @@ const OBJECT_ID_RE = /^[0-9a-fA-F]{24}$/;
 
 const listPublic = async (query = {}) => {
   const hasSearch = typeof query.q === 'string' && query.q.trim().length > 0;
-  const includeArchived = query.includeArchived === 'true' || query.includeArchived === true || hasSearch;
-  const allowedStatuses = includeArchived
-    ? [CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED]
-    : [CONTENT_STATUS.PUBLISHED];
 
-  const eligibleCategories = await Category.find({ status: { $in: allowedStatuses } }).select('_id');
+  // Strictly PUBLISHED services belonging to a PUBLISHED parent category.
+  const eligibleCategories = await Category.find({ status: CONTENT_STATUS.PUBLISHED }).select('_id');
   const eligibleIds = eligibleCategories.map((c) => String(c._id));
   if (eligibleIds.length === 0) return [];
 
-  const filter = { status: { $in: allowedStatuses }, isDeleted: false };
+  const filter = { status: CONTENT_STATUS.PUBLISHED, isDeleted: false };
 
   if (typeof query.category === 'string' && OBJECT_ID_RE.test(query.category.trim())) {
     const requestedCatId = query.category.trim();
@@ -65,10 +62,10 @@ const listAdmin = async (query = {}) => {
 const getBySlug = async (slug) => {
   const service = await Service.findOne({
     slug,
-    status: { $in: [CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED] },
+    status: CONTENT_STATUS.PUBLISHED,
     isDeleted: false,
   }).populate('category', 'name slug icon status');
-  if (!service || !service.category || service.category.status === CONTENT_STATUS.DRAFT) {
+  if (!service || !service.category || service.category.status !== CONTENT_STATUS.PUBLISHED) {
     throw Object.assign(new Error('Service not found'), { status: 404 });
   }
   return service;

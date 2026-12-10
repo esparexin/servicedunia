@@ -107,8 +107,8 @@ export function ServiceFormPanel({
           {isSuperAdmin ? (
             <FormSelect label="Publication Status" value={form.status} onChange={(e) => onChange((f) => ({ ...f, status: e.target.value as ContentStatus }))}>
               <option value="DRAFT">DRAFT - Hidden from public</option>
-              <option value="PUBLISHED">PUBLISHED - Live &amp; Searchable</option>
-              <option value="ARCHIVED">ARCHIVED - Searchable Archive &amp; Direct URL</option>
+              <option value="PUBLISHED">PUBLISHED - Live &amp; Indexable</option>
+              <option value="ARCHIVED">ARCHIVED - Retired, Hidden from public</option>
             </FormSelect>
           ) : (
             <p className="text-xs font-semibold text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">

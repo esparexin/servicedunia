@@ -100,7 +100,6 @@ export function BlogArchiveView({ initialBlogs }: { initialBlogs: Blog[] }) {
               <div className="p-4 sm:p-5 flex flex-col gap-2 flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <StatusBadge tone="info">{(blog.contentType || 'blog').replace('_', ' ')}</StatusBadge>
-                  {blog.status === 'ARCHIVED' && <StatusBadge tone="warning">Archive</StatusBadge>}
                 </div>
                 <h2 className="text-base sm:text-lg font-bold text-blue-900 group-hover:text-orange-600 transition-colors leading-snug line-clamp-2">{blog.title}</h2>
                 <p className="text-slate-600 text-xs sm:text-sm leading-relaxed line-clamp-2">{blog.excerpt}</p>

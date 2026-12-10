@@ -86,8 +86,8 @@ export function BlogFormPanel({
                   onChange={(e) => onChange((f) => ({ ...f, status: e.target.value as ContentStatus }))}
                 >
                   <option value="DRAFT">DRAFT - Private, Not Indexable</option>
-                  <option value="PUBLISHED">PUBLISHED - Live &amp; Searchable</option>
-                  <option value="ARCHIVED">ARCHIVED - Direct URL &amp; Search Archive</option>
+                  <option value="PUBLISHED">PUBLISHED - Live &amp; Indexable</option>
+                  <option value="ARCHIVED">ARCHIVED - Retired, Hidden from public</option>
                 </FormSelect>
               ) : (
                 <p className="text-xs font-semibold text-slate-600">

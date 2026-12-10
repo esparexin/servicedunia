@@ -3,6 +3,11 @@ import { API_ENDPOINTS, BUSINESS_SETTINGS, CONTENT_STATUS } from '@servicedunia/
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
+function isPublishedItem(item: { status?: string; isActive?: boolean; isPublished?: boolean; isArchived?: boolean }) {
+  if (item.status) return item.status === CONTENT_STATUS.PUBLISHED;
+  return Boolean((item.isActive ?? item.isPublished) && !item.isArchived);
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = BUSINESS_SETTINGS.domain;
   const now = new Date();
@@ -18,12 +23,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const [catRes, svcRes, blogRes] = await Promise.all([
       fetch(`${API_BASE}${API_ENDPOINTS.PUBLIC.CATEGORIES}`, { next: { revalidate: 300 } }).then((r) => r.json()),
-      fetch(`${API_BASE}${API_ENDPOINTS.PUBLIC.SERVICES}?includeArchived=true`, { next: { revalidate: 300 } }).then((r) => r.json()),
-      fetch(`${API_BASE}${API_ENDPOINTS.PUBLIC.BLOGS}?includeArchived=true`, { next: { revalidate: 300 } }).then((r) => r.json()),
+      fetch(`${API_BASE}${API_ENDPOINTS.PUBLIC.SERVICES}`, { next: { revalidate: 300 } }).then((r) => r.json()),
+      fetch(`${API_BASE}${API_ENDPOINTS.PUBLIC.BLOGS}`, { next: { revalidate: 300 } }).then((r) => r.json()),
     ]);
 
     const categoryPages: MetadataRoute.Sitemap = (catRes.data || [])
-      .filter((c: { status?: string; isActive?: boolean }) => c.status !== CONTENT_STATUS.DRAFT && c.isActive !== false)
+      .filter((c: { status?: string; isActive?: boolean; isArchived?: boolean }) => isPublishedItem(c))
       .map((c: { slug: string }) => ({
         url: `${base}/services/${c.slug}`,
         lastModified: now,
@@ -33,8 +38,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const servicePages: MetadataRoute.Sitemap = (svcRes.data || [])
       .filter(
-        (s: { status?: string; isActive?: boolean; category?: { status?: string } }) =>
-          s.status !== CONTENT_STATUS.DRAFT && s.isActive !== false && s.category?.status !== CONTENT_STATUS.DRAFT,
+        (s: { status?: string; isActive?: boolean; isArchived?: boolean; category?: { status?: string; isActive?: boolean; isArchived?: boolean } }) =>
+          isPublishedItem(s) && s.category && isPublishedItem(s.category),
       )
       .map((s: { slug: string; updatedAt?: string; category?: { slug?: string } }) => ({
         url: `${base}/services/${s.category?.slug || 'services'}/${s.slug}`,
@@ -44,7 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }));
 
     const blogPages: MetadataRoute.Sitemap = (blogRes.data || [])
-      .filter((b: { isPublished?: boolean; status?: string }) => b.isPublished !== false && b.status !== CONTENT_STATUS.DRAFT)
+      .filter((b: { isPublished?: boolean; isArchived?: boolean; status?: string }) => isPublishedItem(b))
       .map((b: { slug: string; updatedAt?: string; createdAt?: string }) => ({
         url: `${base}/blog/${b.slug}`,
         lastModified: b.updatedAt ? new Date(b.updatedAt) : b.createdAt ? new Date(b.createdAt) : now,

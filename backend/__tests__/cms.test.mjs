@@ -12,7 +12,7 @@ const blogService = require('../src/services/blog.service.js');
 const categoryService = require('../src/services/category.service.js');
 const serviceService = require('../src/services/service.service.js');
 
-test('blogService.getAllBlogs excludes drafts and archived items by default, enables searchable archive on query', async () => {
+test('blogService.getAllBlogs exposes PUBLISHED content archive only and excludes DRAFT and ARCHIVED even with search/includeArchived', async () => {
   const originalFind = Blog.find;
   const filters = [];
 
@@ -23,10 +23,10 @@ test('blogService.getAllBlogs excludes drafts and archived items by default, ena
 
   try {
     await blogService.getAllBlogs({});
-    await blogService.getAllBlogs({ q: 'motherboard', contentType: 'troubleshooting', tag: 'ssd' });
+    await blogService.getAllBlogs({ q: 'motherboard', contentType: 'troubleshooting', tag: 'ssd', includeArchived: 'true' });
 
     assert.equal(filters[0].status, 'PUBLISHED');
-    assert.deepEqual(filters[1].status, { $in: ['PUBLISHED', 'ARCHIVED'] });
+    assert.equal(filters[1].status, 'PUBLISHED');
     assert.equal(filters[1].contentType, 'troubleshooting');
     assert.ok(filters[1].tags instanceof RegExp);
     assert.ok(Array.isArray(filters[1].$or));
@@ -35,23 +35,29 @@ test('blogService.getAllBlogs excludes drafts and archived items by default, ena
   }
 });
 
-test('blogService.getBySlug strictly blocks DRAFT content while permitting archived content', async () => {
+test('blogService.getBySlug and categoryService.get strictly allow PUBLISHED only (excluding DRAFT and ARCHIVED)', async () => {
   const originalFindOne = Blog.findOne;
-  let capturedQuery = null;
+  const origCatFindOne = Category.findOne;
+  let capturedBlogQuery = null;
+  let capturedCatQuery = null;
 
   Blog.findOne = async (query) => {
-    capturedQuery = query;
+    capturedBlogQuery = query;
+    return null;
+  };
+  Category.findOne = async (query) => {
+    capturedCatQuery = query;
     return null;
   };
 
   try {
-    await assert.rejects(() => blogService.getBySlug('draft-post'), { status: 404 });
-    assert.deepEqual(capturedQuery, {
-      slug: 'draft-post',
-      status: { $in: ['PUBLISHED', 'ARCHIVED'] },
-    });
+    await assert.rejects(() => blogService.getBySlug('draft-or-archived-post'), { status: 404 });
+    await assert.rejects(() => categoryService.get('archived-cat', false), { status: 404 });
+    assert.deepEqual(capturedBlogQuery, { slug: 'draft-or-archived-post', status: 'PUBLISHED' });
+    assert.deepEqual(capturedCatQuery, { slug: 'archived-cat', status: 'PUBLISHED' });
   } finally {
     Blog.findOne = originalFindOne;
+    Category.findOne = origCatFindOne;
   }
 });
 
@@ -73,10 +79,11 @@ test('categoryService.list and serviceService.listPublic enforce parent category
 
   try {
     await categoryService.list(false);
-    await serviceService.listPublic({});
+    await serviceService.listPublic({ includeArchived: 'true' });
     assert.deepEqual(catFilters[0], { status: 'PUBLISHED' });
+    assert.deepEqual(catFilters[1], { status: 'PUBLISHED' });
     assert.deepEqual(svcFilter, {
-      status: { $in: ['PUBLISHED'] },
+      status: 'PUBLISHED',
       isDeleted: false,
       category: { $in: ['507f1f77bcf86cd799439011'] },
     });
@@ -86,19 +93,33 @@ test('categoryService.list and serviceService.listPublic enforce parent category
   }
 });
 
-test('serviceService hides services whose parent category is DRAFT on direct slug and list lookups', async () => {
+test('serviceService hides services whose parent category is DRAFT or ARCHIVED and models preserve accurate legacy virtuals', async () => {
   const origCatFind = Category.find;
   const origSvcFindOne = Service.findOne;
 
   Category.find = () => ({ select: async () => [] });
   Service.findOne = () => ({
-    populate: async () => ({ _id: 'svc1', slug: 'dc-jack', status: 'PUBLISHED', category: { _id: 'cat1', slug: 'laptops', status: 'DRAFT' } }),
+    populate: async () => ({ _id: 'svc1', slug: 'dc-jack', status: 'PUBLISHED', category: { _id: 'cat1', slug: 'laptops', status: 'ARCHIVED' } }),
   });
 
   try {
     const emptyList = await serviceService.listPublic({});
     assert.deepEqual(emptyList, []);
     await assert.rejects(() => serviceService.get('dc-jack'), { status: 404 });
+
+    const draftBlog = new Blog({ title: 'T', content: 'C', status: 'DRAFT' });
+    const archivedBlog = new Blog({ title: 'T2', content: 'C2', status: 'ARCHIVED' });
+    const publishedBlog = new Blog({ title: 'T3', content: 'C3', status: 'PUBLISHED' });
+    assert.equal(draftBlog.isPublished, false);
+    assert.equal(archivedBlog.isPublished, false);
+    assert.equal(archivedBlog.isArchived, true);
+    assert.equal(publishedBlog.isPublished, true);
+
+    const archivedCat = new Category({ name: 'Old', status: 'ARCHIVED' });
+    const publishedCat = new Category({ name: 'Live', status: 'PUBLISHED' });
+    assert.equal(archivedCat.isActive, false);
+    assert.equal(archivedCat.isArchived, true);
+    assert.equal(publishedCat.isActive, true);
   } finally {
     Category.find = origCatFind;
     Service.findOne = origSvcFindOne;

@@ -27,9 +27,9 @@ test('canonical sitemap.ts and robots.ts use public endpoints, include /about, a
   assert.ok(sitemapSrc.includes('API_ENDPOINTS.PUBLIC.SERVICES'));
   assert.ok(sitemapSrc.includes('API_ENDPOINTS.PUBLIC.BLOGS'));
   assert.ok(sitemapSrc.includes('/about'));
-  assert.ok(sitemapSrc.includes('includeArchived=true'));
-  assert.ok(sitemapSrc.includes('CONTENT_STATUS.DRAFT'));
-  assert.ok(sitemapSrc.includes('s.category?.status !== CONTENT_STATUS.DRAFT'));
+  assert.ok(!sitemapSrc.includes('includeArchived=true'), 'Sitemap must include PUBLISHED content only');
+  assert.ok(sitemapSrc.includes('CONTENT_STATUS.PUBLISHED'));
+  assert.ok(sitemapSrc.includes('isPublishedItem(s.category)'));
 
   const robotsSrc = readFrontend('app/robots.ts');
   assert.ok(robotsSrc.includes("disallow: ['/admin/', '/api/', '/jobsheet/']"));

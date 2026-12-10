@@ -52,7 +52,7 @@ blogSchema.pre('validate', function (next) {
     syncLegacy: true,
   });
 
-  if (this.status !== CONTENT_STATUS.DRAFT && (!this.seo.metaTitle || !this.seo.metaDescription)) {
+  if (this.status === CONTENT_STATUS.PUBLISHED && (!this.seo.metaTitle || !this.seo.metaDescription)) {
     return next(new Error('Published content must include metaTitle and metaDescription'));
   }
 

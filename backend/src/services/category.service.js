@@ -14,9 +14,7 @@ const list = async (isAdmin = false) => {
 };
 
 const get = async (slug, isAdmin = false) => {
-  const filter = isAdmin
-    ? { slug }
-    : { slug, status: { $in: [CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED] } };
+  const filter = isAdmin ? { slug } : { slug, status: CONTENT_STATUS.PUBLISHED };
   const category = await Category.findOne(filter);
   if (!category) throw Object.assign(new Error('Category not found'), { status: 404 });
   return category;

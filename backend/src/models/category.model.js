@@ -34,8 +34,8 @@ categorySchema.pre('validate', function (next) {
     canonicalPath: this.slug ? `/services/${this.slug}` : '',
   });
 
-  if (this.status !== CONTENT_STATUS.DRAFT && (!this.seo.metaTitle || !this.seo.metaDescription)) {
-    return next(new Error('Published or archived categories must include metaTitle and metaDescription'));
+  if (this.status === CONTENT_STATUS.PUBLISHED && (!this.seo.metaTitle || !this.seo.metaDescription)) {
+    return next(new Error('Published categories must include metaTitle and metaDescription'));
   }
 
   return next();
