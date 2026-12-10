@@ -56,5 +56,6 @@ test('Public pages use centralized CSS design tokens and omit redundant StatusBa
 
   assert.ok(hero.includes('var(--brand-primary)'));
   assert.ok(why.includes('var(--brand-border)'));
+  assert.ok(why.includes('grid-cols-2'), 'WhyChooseUs must use a 2-column grid on mobile');
   assert.ok(!archive.includes('StatusBadge'), 'Public blog archive should use clean plain text instead of pill badges');
 });

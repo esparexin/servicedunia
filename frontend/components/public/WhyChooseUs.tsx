@@ -21,11 +21,11 @@ export function WhyChooseUs({ settings }: { settings?: SiteSettings }) {
             Trusted technical support across {biz.address.district} district
           </p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-5 sm:gap-x-8 sm:gap-y-6">
           {highlights.map((item) => (
-            <div key={item.title} className="border-t border-[var(--brand-border)] pt-4">
-              <h3 className="text-base font-bold text-[var(--brand-text)] mb-1">{item.title}</h3>
-              <p className="text-[var(--brand-muted)] text-sm leading-relaxed">{item.desc}</p>
+            <div key={item.title} className="min-w-0 border-t border-[var(--brand-border)] pt-3 sm:pt-4">
+              <h3 className="text-sm sm:text-base font-bold text-[var(--brand-text)] mb-1">{item.title}</h3>
+              <p className="text-[var(--brand-muted)] text-xs sm:text-sm leading-relaxed">{item.desc}</p>
             </div>
           ))}
         </div>
