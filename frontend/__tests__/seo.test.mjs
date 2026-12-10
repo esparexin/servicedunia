@@ -60,4 +60,9 @@ test('centralized seo.ts provides LocalBusiness, Service, Article, BreadcrumbLis
   assert.ok(seoSrc.includes('matchRelatedGuides'), 'Contextual repair guide matcher must exist in seo.ts');
   const detailViewSrc = readFrontend('components/public/ServiceDetailView.tsx');
   assert.ok(detailViewSrc.includes('relatedGuides'), 'ServiceDetailView must render contextual guides instead of generic /blog link');
+
+  for (const rel of ['app/layout.tsx', 'app/page.tsx', 'app/about/page.tsx', 'app/services/page.tsx']) {
+    const src = readFrontend(rel);
+    assert.ok(!/chip[- ]level|\bBGA\b/i.test(src), `${rel} must not contain unverified chip-level/BGA claims`);
+  }
 });
