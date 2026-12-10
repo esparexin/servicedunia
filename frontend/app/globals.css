@@ -76,12 +76,12 @@ body {
   outline-offset: 2px;
 }
 
-:where(button, select, textarea, input:not([type="checkbox"], [type="radio"]), [role="button"], nav a, label:has(input[type="checkbox"], input[type="radio"])) {
+:where(button, select, textarea, input:not([type="checkbox"], [type="radio"]), [role="button"], nav:not([aria-label="Breadcrumb"]) a, label:has(input[type="checkbox"], input[type="radio"])) {
   min-block-size: var(--target-size);
   min-inline-size: var(--target-size);
 }
 
-:where(nav, nav ul, .sd-toolbar) {
+:where(nav, nav ul, nav ol, .sd-toolbar) {
   flex-wrap: wrap;
 }
 
