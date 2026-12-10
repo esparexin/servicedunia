@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { adminGetUsers, adminCreateUser, adminUpdateUser, adminDeleteUser } from '@/lib/api';
+import { adminGetUsers, adminCreateUser, adminUpdateUser, adminDeleteUser, type Role } from '@/lib/api';
 
 export default function AdminUsersPage() {
     const [users, setUsers] = useState<any[]>([]);
-    const [form, setForm] = useState({ email: '', password: '', role: 'ADMIN' });
+    const [form, setForm] = useState<{ email: string; password: string; role: Role }>({ email: '', password: '', role: 'ADMIN' });
     const [editId, setEditId] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
     const [showForm, setShowForm] = useState(false);
@@ -95,7 +95,7 @@ export default function AdminUsersPage() {
                     </div>
                     <div className="col-span-1">
                         <label className="block text-xs font-bold text-gray-700 mb-1">Role</label>
-                        <select value={form.role} onChange={e => setForm(f => ({ ...f, role: e.target.value }))}
+                        <select value={form.role} onChange={e => setForm(f => ({ ...f, role: e.target.value as Role }))}
                             className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-gray-900 text-sm focus:outline-none focus:border-blue-500">
                             <option value="ADMIN">Admin</option>
                             <option value="SUPER_ADMIN">Super Admin</option>

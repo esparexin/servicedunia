@@ -1,9 +1,9 @@
 ﻿'use client';
 import { useEffect, useState, useRef } from 'react';
-import { adminGetAbout, adminUpdateAbout, adminUploadFile } from '@/lib/api';
+import { adminGetAbout, adminUpdateAbout, adminUploadFile, type AboutStatus } from '@/lib/api';
 
 export default function AdminAboutPage() {
-    const [form, setForm] = useState({ description: '', mission: '', vision: '', serviceArea: '', image: '', status: 'DRAFT' });
+    const [form, setForm] = useState<{ description: string; mission: string; vision: string; serviceArea: string; image: string; status: AboutStatus }>({ description: '', mission: '', vision: '', serviceArea: '', image: '', status: 'DRAFT' });
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [uploading, setUploading] = useState(false);
@@ -127,7 +127,7 @@ export default function AdminAboutPage() {
                     <div className="space-y-6">
                         <div className="bg-gray-50 p-5 rounded-2xl border border-gray-200">
                             <h3 className="text-sm font-bold text-blue-900 mb-4">Publish Status</h3>
-                            <select value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value }))}
+                            <select value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value as AboutStatus }))}
                                 className="w-full bg-white border border-gray-300 rounded-xl px-4 py-2.5 text-gray-900 font-bold focus:outline-none focus:border-blue-500">
                                 <option value="DRAFT">DRAFT - Hidden from public</option>
                                 <option value="PUBLISHED">PUBLISHED - Visible to public</option>

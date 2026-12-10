@@ -92,7 +92,7 @@ for entry in sorted(os.listdir(root)):
             lines = sum(1 for _ in fp)
         seen_files[entry] = ("other_source", TIERS["other_source"], lines)
 
-for top_dir in ("frontend", "backend", "scripts"):
+for top_dir in ("frontend", "backend", "packages", "scripts"):
     s_dir = os.path.join(root, top_dir)
     if not os.path.exists(s_dir):
         continue

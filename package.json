@@ -2,15 +2,21 @@
   "name": "servicedunia",
   "version": "1.0.0",
   "private": true,
-  "description": "ServiceDunia Platform — Root Governance & Quality Gates",
+  "description": "ServiceDunia Platform — Workspace Governance & Quality Gates",
+  "workspaces": [
+    "packages/*",
+    "backend",
+    "frontend"
+  ],
   "scripts": {
+    "build:contracts": "npm --workspace=@servicedunia/contracts run build",
     "line-budget": "bash scripts/check-line-budget.sh",
     "hygiene": "bash scripts/hygiene-audit.sh",
     "secrets": "node scripts/scan-secrets.mjs",
     "lint": "node scripts/check-frontend-lint.mjs && npm --prefix backend run lint",
-    "type-check": "npm --prefix frontend run type-check && npm --prefix backend run type-check",
-    "test": "node --test \"scripts/__tests__/*.test.mjs\" && npm --prefix backend run test && npm --prefix frontend run test",
-    "build": "npm --prefix frontend run build",
+    "type-check": "npm run build:contracts && npm --workspace=@servicedunia/contracts run type-check && npm --prefix frontend run type-check && npm --prefix backend run type-check",
+    "test": "npm run build:contracts && node --test \"scripts/__tests__/*.test.mjs\" && npm --workspace=@servicedunia/contracts run test && npm --prefix backend run test && npm --prefix frontend run test",
+    "build": "npm run build:contracts && npm --prefix frontend run build",
     "gate:all": "npm run line-budget && npm run hygiene && npm run lint && npm run type-check && npm run test && npm run build"
   },
   "devDependencies": {

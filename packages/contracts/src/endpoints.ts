@@ -1,0 +1,41 @@
+export const HTTP_METHODS = {
+  GET: 'GET',
+  POST: 'POST',
+  PUT: 'PUT',
+  PATCH: 'PATCH',
+  DELETE: 'DELETE',
+} as const;
+
+export const API_ENDPOINTS = {
+  PUBLIC: {
+    HEALTH: '/public/health',
+    CATEGORIES: '/public/categories',
+    CATEGORY_BY_SLUG: (slug: string) => `/public/categories/${slug}`,
+    SERVICES: '/public/services',
+    SERVICE_BY_SLUG: (slug: string) => `/public/services/${slug}`,
+    BLOGS: '/public/blog',
+    BLOG_BY_SLUG: (slug: string) => `/public/blog/${slug}`,
+    SETTINGS_LOGO: '/public/settings/logo',
+  },
+  ADMIN: {
+    LOGIN: '/admin/login',
+    PROFILE: '/admin/profile',
+    DASHBOARD_STATS: '/admin/dashboard/stats',
+    ABOUT: '/admin/about',
+    USERS: '/admin/users',
+    USER_BY_ID: (id: string) => `/admin/users/${id}`,
+    BLOGS: '/admin/blog',
+    BLOG_BY_ID: (id: string) => `/admin/blog/${id}`,
+    BLOG_UPLOAD: '/admin/blog/upload',
+    CATEGORIES: '/admin/categories',
+    CATEGORY_BY_ID: (id: string) => `/admin/categories/${id}`,
+    SERVICES: '/admin/services',
+    SERVICE_BY_ID: (id: string) => `/admin/services/${id}`,
+    SERVICE_TOGGLE_POPULAR: (id: string) => `/admin/services/${id}/popular`,
+    SERVICE_TOGGLE_ACTIVE: (id: string) => `/admin/services/${id}/active`,
+    BOOKINGS: '/admin/bookings',
+    BOOKING_BY_ID: (id: string) => `/admin/bookings/${id}`,
+    BOOKING_STATUS: (id: string) => `/admin/bookings/${id}/status`,
+    SETTINGS_UPLOAD: (type: string) => `/admin/settings/upload/${type}`,
+  },
+} as const;

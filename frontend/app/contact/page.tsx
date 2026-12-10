@@ -1,12 +1,13 @@
+import { BUSINESS_SETTINGS, buildWhatsAppUrl } from '@servicedunia/contracts';
+
 export default function ContactPage() {
-    const whatsappDiagnosisUrl =
-        'https://wa.me/919876543210?text=Hi%20ServiceDunia%2C%20I%20would%20like%20a%20free%20device%20diagnosis.';
+    const whatsappDiagnosisUrl = buildWhatsAppUrl();
 
     const contactItems = [
-        { icon: '📍', title: 'Location', lines: ['Macherla, Palnadu District', 'Andhra Pradesh - 522426'] },
-        { icon: '📞', title: 'Phone / WhatsApp', lines: ['+91 98765 43210'], link: 'tel:+919876543210' },
-        { icon: '✉️', title: 'Email', lines: ['support@servicedunia.com'], link: 'mailto:support@servicedunia.com' },
-        { icon: '🕐', title: 'Working Hours', lines: ['Mon - Sat: 9 AM - 7 PM', 'Sunday: Closed'] },
+        { icon: '📍', title: 'Location', lines: [`${BUSINESS_SETTINGS.address.city}, ${BUSINESS_SETTINGS.address.district} District`, `${BUSINESS_SETTINGS.address.state} - ${BUSINESS_SETTINGS.address.postalCode}`] },
+        { icon: '📞', title: 'Phone / WhatsApp', lines: [BUSINESS_SETTINGS.phoneDisplay], link: BUSINESS_SETTINGS.phoneHref },
+        { icon: '✉️', title: 'Email', lines: [BUSINESS_SETTINGS.email], link: `mailto:${BUSINESS_SETTINGS.email}` },
+        { icon: '🕐', title: 'Working Hours', lines: [BUSINESS_SETTINGS.openingHours.label, 'Sunday: Closed'] },
     ];
 
     return (
@@ -16,7 +17,7 @@ export default function ContactPage() {
                     Contact <span className="text-gradient">Us</span>
                 </h1>
                 <p className="text-gray-600 text-base lg:text-lg font-medium">
-                    Message us on WhatsApp for a free diagnosis or call our Macherla support desk.
+                    Message us on WhatsApp for a free diagnosis or call our {BUSINESS_SETTINGS.address.city} support desk.
                 </p>
             </div>
 
@@ -30,7 +31,7 @@ export default function ContactPage() {
                     WhatsApp Free Diagnosis
                 </a>
                 <a
-                    href="tel:+919876543210"
+                    href={BUSINESS_SETTINGS.phoneHref}
                     className="flex-1 gradient-accent text-white py-3.5 rounded-xl font-bold text-center hover:shadow-md transition-all text-base"
                 >
                     Call Now

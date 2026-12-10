@@ -1,0 +1,91 @@
+import { z } from 'zod';
+import { SEO_LIMITS } from '../enums.js';
+import {
+  faqItemSchema,
+  locationSchema,
+  objectIdSchema,
+  reviewSummarySchema,
+  seoSchema,
+  type FaqItemDto,
+  type LocationDto,
+  type ReviewSummaryDto,
+  type SeoDto,
+} from './common.js';
+
+export const createCategorySchema = z.object({
+  name: z.string().trim().min(1, 'Category name is required').max(100),
+  description: z.string().trim().max(500).optional(),
+  icon: z.string().trim().max(30).optional(),
+  seo: seoSchema.optional(),
+  isActive: z.boolean().optional(),
+});
+
+export const updateCategorySchema = createCategorySchema.partial();
+
+export type CreateCategoryInput = z.infer<typeof createCategorySchema>;
+export type UpdateCategoryInput = z.infer<typeof updateCategorySchema>;
+
+export interface CategoryDto {
+  _id: string;
+  name: string;
+  slug: string;
+  description: string;
+  icon: string;
+  isActive: boolean;
+  seo?: SeoDto;
+  faqItems?: FaqItemDto[];
+  reviewSummary?: ReviewSummaryDto;
+}
+
+const servicePayloadSchema = z.object({
+  title: z.string().min(1, 'Title is required'),
+  category: objectIdSchema.optional(),
+  categoryId: objectIdSchema.optional(),
+  shortDescription: z.string().optional(),
+  description: z.string().optional(),
+  seoTitle: z.string().trim().max(SEO_LIMITS.TITLE_MAX, `seoTitle must be ${SEO_LIMITS.TITLE_MAX} characters or fewer`).optional(),
+  seoDescription: z.string().trim().max(SEO_LIMITS.DESCRIPTION_MAX, `seoDescription must be ${SEO_LIMITS.DESCRIPTION_MAX} characters or fewer`).optional(),
+  seo: seoSchema.optional(),
+  location: locationSchema,
+  faqItems: z.array(faqItemSchema).optional(),
+  reviewSummary: reviewSummarySchema,
+  price: z.string().optional(),
+  image: z
+    .object({
+      public_id: z.string().min(1, 'Image public_id is required'),
+      secure_url: z.string().url('Invalid image URL'),
+    })
+    .optional(),
+  isActive: z.boolean().optional(),
+  isPopular: z.boolean().optional(),
+});
+
+export const createServiceSchema = servicePayloadSchema.refine(
+  (data) => !!(data.category || data.categoryId),
+  { message: 'Either category or categoryId is required', path: ['category'] },
+);
+
+export const updateServiceSchema = servicePayloadSchema.partial();
+
+export type CreateServiceInput = z.infer<typeof createServiceSchema>;
+export type UpdateServiceInput = z.infer<typeof updateServiceSchema>;
+
+export interface ServiceDto {
+  _id: string;
+  title: string;
+  slug: string;
+  category: Pick<CategoryDto, '_id' | 'name' | 'slug'> & { icon?: string } | string;
+  shortDescription: string;
+  description: string;
+  image: { public_id: string; secure_url: string };
+  price: string;
+  isPopular: boolean;
+  isActive: boolean;
+  seoTitle: string;
+  seoDescription: string;
+  seo?: SeoDto;
+  location?: LocationDto;
+  faqItems?: FaqItemDto[];
+  reviewSummary?: ReviewSummaryDto;
+  createdAt: string;
+}

@@ -44,16 +44,12 @@ jobs:
         with:
           node-version: 22
           cache: 'npm'
-          cache-dependency-path: |
-            package-lock.json
-            backend/package-lock.json
-            frontend/package-lock.json
+          cache-dependency-path: package-lock.json
 
-      - name: Install dependencies
+      - name: Install workspace dependencies & build shared contracts
         run: |
           npm ci --ignore-scripts
-          npm --prefix backend ci --ignore-scripts
-          npm --prefix frontend ci --ignore-scripts
+          npm run build:contracts
 
       - name: Gate 3 - Backend Lint, Type-Check & Tests
         run: |
@@ -61,8 +57,10 @@ jobs:
           npm --prefix backend run type-check
           npm --prefix backend run test
 
-      - name: Gate 4 - Frontend Lint Ratchet, Type-Check & Tests
+      - name: Gate 4 - Contracts & Frontend Lint Ratchet, Type-Check & Tests
         run: |
+          npm --workspace=@servicedunia/contracts run type-check
+          npm --workspace=@servicedunia/contracts run test
           node scripts/check-frontend-lint.mjs
           npm --prefix frontend run type-check
           npm --prefix frontend run test

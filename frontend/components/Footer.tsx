@@ -1,9 +1,10 @@
 import Link from 'next/link';
+import { BUSINESS_SETTINGS, buildWhatsAppUrl } from '@servicedunia/contracts';
+import { resolveAssetUrl, type SiteSettings } from '@/lib/api';
 
-export default function Footer({ settings }: { settings?: any }) {
+export default function Footer({ settings }: { settings?: SiteSettings }) {
     const year = new Date().getFullYear();
-    const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'http://localhost:5000';
-    const logoUrl = settings?.footerLogo ? (settings.footerLogo.startsWith('http') ? settings.footerLogo : `${API_BASE_URL}${settings.footerLogo}`) : null;
+    const logoUrl = settings?.footerLogo ? resolveAssetUrl(settings.footerLogo) : null;
 
     return (
         <footer className="bg-white border-t border-gray-200 mt-8">
@@ -20,8 +21,8 @@ export default function Footer({ settings }: { settings?: any }) {
                             Expert laptop, desktop & CCTV repair in Macherla, Palnadu. Free diagnosis. No hidden charges.
                         </p>
                         <div className="flex gap-2">
-                            <a href="https://wa.me/919876543210" target="_blank" rel="noopener" aria-label="WhatsApp" className="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center hover:bg-green-500 transition-colors text-sm">💬</a>
-                            <a href="tel:+919876543210" aria-label="Call" className="w-8 h-8 rounded-full bg-orange-600 flex items-center justify-center hover:bg-orange-500 transition-colors text-sm">📞</a>
+                            <a href={buildWhatsAppUrl()} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center hover:bg-green-500 transition-colors text-sm">💬</a>
+                            <a href={BUSINESS_SETTINGS.phoneHref} aria-label="Call" className="w-8 h-8 rounded-full bg-orange-600 flex items-center justify-center hover:bg-orange-500 transition-colors text-sm">📞</a>
                         </div>
                     </div>
 
@@ -60,10 +61,10 @@ export default function Footer({ settings }: { settings?: any }) {
                     <div>
                         <h3 className="font-semibold text-gray-900 mb-2 text-sm">Contact</h3>
                         <ul className="space-y-1.5 text-xs text-gray-600">
-                            <li className="flex gap-1.5"><span>📍</span><span>Macherla, Palnadu, AP</span></li>
-                            <li className="flex gap-1.5"><span>📞</span><a href="tel:+919876543210" className="hover:text-orange-500">+91 98765 43210</a></li>
-                            <li className="flex gap-1.5"><span>✉️</span><a href="mailto:support@servicedunia.com" className="hover:text-orange-500 break-all">support@servicedunia.com</a></li>
-                            <li className="flex gap-1.5"><span>🕐</span>Mon–Sat: 9 AM – 7 PM</li>
+                            <li className="flex gap-1.5"><span>📍</span><span>{BUSINESS_SETTINGS.address.city}, {BUSINESS_SETTINGS.address.district}, {BUSINESS_SETTINGS.address.stateCode}</span></li>
+                            <li className="flex gap-1.5"><span>📞</span><a href={BUSINESS_SETTINGS.phoneHref} className="hover:text-orange-500">{BUSINESS_SETTINGS.phoneDisplay}</a></li>
+                            <li className="flex gap-1.5"><span>✉️</span><a href={`mailto:${BUSINESS_SETTINGS.email}`} className="hover:text-orange-500 break-all">{BUSINESS_SETTINGS.email}</a></li>
+                            <li className="flex gap-1.5"><span>🕐</span>{BUSINESS_SETTINGS.openingHours.label}</li>
                         </ul>
                     </div>
                 </div>

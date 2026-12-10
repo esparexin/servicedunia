@@ -115,7 +115,7 @@ test('negative: rejects governance deletion, baseline growth, lockfile drift, an
   });
   assert.ok(res.failures.some((f) => f.includes('Unauthorized deletion of protected governance file')));
   assert.ok(res.failures.some((f) => f.includes('line-budget-baseline.json')));
-  assert.ok(res.failures.some((f) => f.includes('frontend/package-lock.json')));
+  assert.ok(res.failures.some((f) => f.includes('package-lock.json')));
   assert.ok(res.failures.some((f) => f.includes('without corresponding test coverage')));
 });
 
