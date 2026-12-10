@@ -17,6 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: blog.seoTitle || blog.seo?.metaTitle || blog.title,
       description: blog.seoDescription || blog.seo?.metaDescription || blog.excerpt || blog.title,
       path: `/blog/${slug}`,
+      keywords: blog.tags?.length ? blog.tags : blog.seo?.keywords,
       ogImage: blog.image,
       noIndex: isDraft,
     });
@@ -54,6 +55,15 @@ export default async function BlogPostPage({ params }: Props) {
             {` · By ${blog.author}`}
           </p>
           <h1 className="font-extrabold leading-tight text-blue-900">{blog.title}</h1>
+          {blog.tags && blog.tags.length > 0 && (
+            <ul aria-label="Article tags" className="flex flex-wrap gap-2">
+              {blog.tags.map((tag) => (
+                <li key={tag} className="text-xs font-semibold text-blue-800 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
+                  #{tag}
+                </li>
+              ))}
+            </ul>
+          )}
           {blog.image && <img src={resolveAssetUrl(blog.image)} alt={blog.title} className="w-full max-h-96 object-cover rounded-2xl border border-slate-200" />}
           {blog.excerpt && <p className="text-slate-700 text-base sm:text-lg border-l-4 border-orange-500 pl-4 italic font-medium">{blog.excerpt}</p>}
         </header>

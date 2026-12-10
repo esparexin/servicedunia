@@ -19,6 +19,7 @@ export interface BlogFormValues {
   contentType: ContentType;
   status: ContentStatus;
   isPublished: boolean;
+  tagsText: string;
   faqItems: FaqItemDto[];
 }
 
@@ -33,6 +34,7 @@ export const EMPTY_BLOG_FORM: BlogFormValues = {
   contentType: 'blog',
   status: 'PUBLISHED',
   isPublished: true,
+  tagsText: '',
   faqItems: [],
 };
 
@@ -90,6 +92,7 @@ export function BlogFormPanel({
                 <option value="ARCHIVED">ARCHIVED - Direct URL &amp; Search Archive</option>
               </FormSelect>
               <FormInput label="Author Name" required value={form.author} onChange={(e) => onChange((f) => ({ ...f, author: e.target.value }))} />
+              <FormInput label="SEO Tags (comma-separated)" placeholder="laptop repair, ssd, macbook" value={form.tagsText} onChange={(e) => onChange((f) => ({ ...f, tagsText: e.target.value }))} />
             </div>
 
             <ImageUploadField label="Feature Image" token={token} value={form.image} alt="Feature preview" onChange={(url) => onChange((f) => ({ ...f, image: url }))} onError={onUploadError} />

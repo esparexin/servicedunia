@@ -23,6 +23,7 @@ const blogSchema = new mongoose.Schema(
     seoTitle: { type: String, trim: true, maxlength: SEO_TITLE_MAX },
     seoDescription: { type: String, trim: true, maxlength: SEO_DESCRIPTION_MAX },
     faqItems: [faqItemSchema],
+    tags: { type: [String], default: [] },
     reviewSummary: reviewSummarySchema,
     author: { type: String, default: 'ServiceDunia Team', trim: true },
   },
@@ -42,6 +43,10 @@ blogSchema.pre('validate', function (next) {
 
   const title = (this.title || '').trim();
   const excerpt = (this.excerpt || this.content || title || '').trim();
+  this.tags = Array.from(new Set((this.tags || []).map((t) => String(t).trim()).filter(Boolean))).slice(0, 15);
+  if (this.tags.length > 0 && (!this.seo?.keywords || this.seo.keywords.length === 0)) {
+    this.seo = { ...(this.seo?.toObject ? this.seo.toObject() : this.seo || {}), keywords: this.tags };
+  }
 
   normalizeSeoFields(this, {
     titleFallback: title,
@@ -60,6 +65,7 @@ blogSchema.pre('validate', function (next) {
 
 blogSchema.index({ slug: 1, isPublished: 1, status: 1 });
 blogSchema.index({ isPublished: 1, status: 1, contentType: 1, createdAt: -1 });
+blogSchema.index({ tags: 1 });
 blogSchema.index({ title: 'text', excerpt: 'text', content: 'text' });
 
 module.exports = mongoose.model('Blog', blogSchema);

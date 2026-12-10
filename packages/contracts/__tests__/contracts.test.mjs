@@ -43,6 +43,7 @@ test('shared Zod schemas validate valid payloads and reject invalid inputs', () 
     content: 'Upgrade to SSD for better speed.',
     contentType: 'knowledge_base',
     status: 'ARCHIVED',
+    tags: ['SSD', 'Laptop Upgrade'],
   });
   assert.equal(validBlog.success, true);
 

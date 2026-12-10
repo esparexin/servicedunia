@@ -10,7 +10,9 @@ function escapeRegex(value) {
 
 const getAllBlogs = async (query = {}) => {
   const hasSearch = typeof query.q === 'string' && query.q.trim().length > 0;
-  const includeArchived = query.includeArchived === 'true' || query.includeArchived === true || hasSearch;
+  const hasTag = typeof query.tag === 'string' && query.tag.trim().length > 0;
+  const includeArchived =
+    query.includeArchived === 'true' || query.includeArchived === true || hasSearch || hasTag;
 
   const filter = {
     isPublished: true,
@@ -21,9 +23,13 @@ const getAllBlogs = async (query = {}) => {
     filter.contentType = query.contentType;
   }
 
+  if (hasTag) {
+    filter.tags = new RegExp(`^${escapeRegex(query.tag.trim())}$`, 'i');
+  }
+
   if (hasSearch) {
     const pattern = new RegExp(escapeRegex(query.q.trim()), 'i');
-    filter.$or = [{ title: pattern }, { excerpt: pattern }, { content: pattern }];
+    filter.$or = [{ title: pattern }, { excerpt: pattern }, { content: pattern }, { tags: pattern }];
   }
 
   return await Blog.find(filter).sort({ createdAt: -1 });
