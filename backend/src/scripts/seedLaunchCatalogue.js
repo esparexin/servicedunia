@@ -3,9 +3,11 @@ const { connectDB, disconnectDB } = require('../config/db');
 const { CONTENT_STATUS } = require('../constants');
 const Category = require('../models/category.model');
 const Service = require('../models/service.model');
+const Blog = require('../models/blog.model');
 const { SERVICEDUNIA_CATEGORIES } = require('./data/serviceduniaCategoriesData');
 const { REPAIR_SERVICES_SEED } = require('./data/serviceduniaRepairServicesData');
 const { SUPPORT_SERVICES_SEED } = require('./data/serviceduniaSupportServicesData');
+const { SERVICEDUNIA_ARCHIVE_SEED } = require('./data/serviceduniaArchiveData');
 
 function buildLaunchCatalogPayload() {
   return {
@@ -17,22 +19,35 @@ function buildLaunchCatalogPayload() {
       ...item,
       status: CONTENT_STATUS.DRAFT,
     })),
+    blogs: SERVICEDUNIA_ARCHIVE_SEED.map((item) => ({
+      ...item,
+      status: CONTENT_STATUS.DRAFT,
+    })),
   };
 }
 
 /**
- * Idempotent Draft-only catalogue seed script.
- * Inserts missing categories/services as DRAFT and never alters existing PUBLISHED or ARCHIVED records.
+ * Idempotent Draft-only catalogue & archive seed script.
+ * Inserts missing categories/services/blogs as DRAFT and never alters existing PUBLISHED or ARCHIVED records.
  */
 async function seedLaunchCatalogue({ dryRun = false } = {}) {
-  const { categories, services } = buildLaunchCatalogPayload();
-  const summary = { categoriesCreated: 0, categoriesSkipped: 0, servicesCreated: 0, servicesSkipped: 0, dryRun };
+  const { categories, services, blogs } = buildLaunchCatalogPayload();
+  const summary = {
+    categoriesCreated: 0,
+    categoriesSkipped: 0,
+    servicesCreated: 0,
+    servicesSkipped: 0,
+    blogsCreated: 0,
+    blogsSkipped: 0,
+    dryRun,
+  };
 
   if (dryRun) {
     return {
       ...summary,
       categoriesPrepared: categories.length,
       servicesPrepared: services.length,
+      blogsPrepared: blogs.length,
     };
   }
 
@@ -66,6 +81,16 @@ async function seedLaunchCatalogue({ dryRun = false } = {}) {
       delete payload.categorySlug;
       await Service.create(payload);
       summary.servicesCreated += 1;
+    }
+
+    for (const blogData of blogs) {
+      const existing = await Blog.findOne({ slug: blogData.slug }).select('_id slug status');
+      if (existing) {
+        summary.blogsSkipped += 1;
+        continue;
+      }
+      await Blog.create({ ...blogData, status: CONTENT_STATUS.DRAFT });
+      summary.blogsCreated += 1;
     }
 
     return summary;
