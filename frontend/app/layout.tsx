@@ -25,16 +25,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(BUSINESS_SETTINGS.domain),
     title: {
-      default: `${BUSINESS_SETTINGS.brandName} | Laptop, Desktop & Chip-Level Repair in ${BUSINESS_SETTINGS.address.city}`,
+      default: `${BUSINESS_SETTINGS.brandName} | Laptop, MacBook & Desktop Repair in ${BUSINESS_SETTINGS.address.city}`,
       template: `%s | ${BUSINESS_SETTINGS.brandName}`,
     },
     description:
-      'ServiceDunia offers expert laptop repair, desktop service, chip-level diagnostics, data recovery and IT support in Macherla, Palnadu. Free diagnosis on WhatsApp.',
+      'ServiceDunia offers trusted laptop repair, MacBook repair, desktop service, and data recovery in Macherla, Palnadu. Free diagnosis on WhatsApp.',
     keywords: [
       'laptop repair Macherla',
       'MacBook repair Palnadu',
-      'desktop and printer repair Macherla',
-      'CCTV and IT support Palnadu',
+      'desktop repair Macherla',
       'data recovery Macherla',
     ],
     verification: Object.keys(verification).length > 0 ? verification : undefined,

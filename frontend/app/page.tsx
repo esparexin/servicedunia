@@ -9,9 +9,9 @@ import { WhyChooseUs } from '@/components/public/WhyChooseUs';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'ServiceDunia | Laptop, Desktop & Chip-Level Repair in Macherla, Palnadu',
+  title: 'ServiceDunia | Laptop, MacBook & Desktop Repair in Macherla, Palnadu',
   description:
-    'Trusted laptop repair, desktop service, chip-level diagnostics, data recovery & IT support in Macherla, Palnadu. Free diagnosis on WhatsApp.',
+    'Trusted laptop repair, MacBook repair, desktop service & data recovery in Macherla, Palnadu. Free diagnosis on WhatsApp.',
   path: '/',
 });
 
@@ -38,7 +38,7 @@ export default async function HomePage() {
           <div className="text-center section-heading">
             <h2 className="font-extrabold mb-2 text-slate-900">Our Services in {biz.address.city}</h2>
             <p className="text-slate-600 max-w-xl mx-auto text-sm sm:text-base">
-              Laptop repair, desktop repair, chip-level service, data recovery, and IT support across {biz.address.district}.
+              Laptop repair, MacBook repair, desktop servicing, and data recovery across {biz.address.district}.
             </p>
           </div>
 

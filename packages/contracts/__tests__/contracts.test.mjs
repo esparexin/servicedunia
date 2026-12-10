@@ -95,6 +95,10 @@ test('shared Zod schemas validate valid payloads and reject invalid inputs', () 
     ],
   });
   assert.deepEqual(resolvedLocation.serviceAreas, ['Macherla', 'Palnadu']);
+  assert.equal(esmContracts.seoSchema.safeParse({ canonicalUrl: '/services/laptop-repair' }).success, true);
+  assert.equal(esmContracts.seoSchema.safeParse({ canonicalUrl: 'https://servicedunia.com/services/laptop-repair' }).success, true);
+  assert.equal(esmContracts.seoSchema.safeParse({ canonicalUrl: 'https://evil.example.com/phish' }).success, false);
+  assert.equal(esmContracts.seoSchema.safeParse({ canonicalUrl: '/admin/dashboard' }).success, false);
 
   const unconfirmedCust = esmContracts.createCustomerSchema.safeParse({
     name: 'Ramesh',

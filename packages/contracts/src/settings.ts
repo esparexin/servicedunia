@@ -134,6 +134,22 @@ export function resolveBusinessSettings(siteSettings?: SiteSettingsDto | null) {
   };
 }
 
+export function isPermittedCanonicalUrl(value?: string | null): boolean {
+  if (!value) return true;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.startsWith('//')) return false;
+  const domain = BUSINESS_SETTINGS.domain;
+  let pathOnly = '';
+  if (trimmed.startsWith('/')) {
+    pathOnly = trimmed;
+  } else if (trimmed.startsWith(`${domain}/`) || trimmed === domain) {
+    pathOnly = trimmed.slice(domain.length) || '/';
+  } else {
+    return false;
+  }
+  return !/^\/(admin|desk|jobsheet|api)(\/|$)/i.test(pathOnly);
+}
+
 const GTM_ID_RE = /^GTM-[A-Z0-9]{4,16}$/;
 const GA4_ID_RE = /^G-[A-Z0-9]{4,16}$/;
 

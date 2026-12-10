@@ -3,6 +3,7 @@ import type { ServiceDto, SiteSettingsDto } from '@servicedunia/contracts';
 import { buildWhatsAppUrl, resolveBusinessSettings } from '@servicedunia/contracts';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
+import { FaqSection } from '@/components/public/FaqSection';
 import { resolveAssetUrl } from '@/lib/api';
 
 const STEPS = ['Diagnosis', 'Quote & Approval', 'Repair', 'Testing', 'Delivery'];
@@ -73,19 +74,7 @@ export function ServiceDetailView({
         </ol>
       </section>
 
-      {service.faqItems && service.faqItems.length > 0 && (
-        <section className="border-t border-[var(--brand-border)] pt-6 max-w-3xl">
-          <h2 className="text-lg font-bold text-[var(--brand-text)] mb-3">Frequently Asked Questions</h2>
-          <div className="divide-y divide-[var(--brand-border)] border-y border-[var(--brand-border)]">
-            {service.faqItems.map((faq) => (
-              <details key={faq.question} className="py-3.5">
-                <summary className="font-semibold text-[var(--brand-text)] cursor-pointer text-sm sm:text-base">{faq.question}</summary>
-                <p className="text-[var(--brand-muted)] text-sm mt-2">{faq.answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-      )}
+      <FaqSection items={service.faqItems} />
 
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm border-t border-[var(--brand-border)] pt-4">
         <Link href="/services" className="font-semibold text-[var(--brand-primary)] hover:underline">
