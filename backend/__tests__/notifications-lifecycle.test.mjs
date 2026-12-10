@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const JobSheet = require('../src/models/jobSheet.model.js');
+const PaymentTransaction = require('../src/models/paymentTransaction.model.js');
 const NotificationLog = require('../src/models/notificationLog.model.js');
 const msg91Provider = require('../src/providers/msg91.provider.js');
 const notificationService = require('../src/services/notification.service.js');
@@ -121,5 +122,50 @@ test('lifecycleService blocks starting IN_REPAIR without APPROVED status and set
     assert.ok(doc.access.expiresAt.getTime() > doc.closedAt.getTime());
   } finally {
     JobSheet.findById = origFindById;
+  }
+});
+
+test('lifecycleService blocks delivery when balanceDue > 0 and starts 90d expiry when settled', async () => {
+  const origFindById = JobSheet.findById;
+  const origTxFind = PaymentTransaction.find;
+  const origLogCreate = NotificationLog.create;
+
+  const doc = {
+    _id: 'js1',
+    jobNumber: 'JS-0009',
+    customer: { _id: 'c1', name: 'Meera', email: 'meera@example.com' },
+    device: { deviceType: 'LAPTOP', brand: 'HP', model: 'Pavilion' },
+    lifecycleStatus: 'READY_FOR_DELIVERY',
+    latestApproval: { status: 'APPROVED', estimateVersion: 1 },
+    bill: { billNumber: 'BILL-0009', totalAmount: 1500, status: 'FINALIZED' },
+    warranty: { applicable: true, durationDays: 90, startsAt: null, expiresAt: null },
+    access: { tokenHash: 'h', expiresAt: null },
+    save: async () => doc,
+  };
+  doc.populate = () => doc;
+  doc.select = () => ({ populate: () => ({ populate: async () => doc }) });
+  JobSheet.findById = () => doc;
+  NotificationLog.create = async (p) => ({ _id: 'n1', ...p });
+
+  let settled = false;
+  PaymentTransaction.find = async () =>
+    settled
+      ? [{ kind: 'FULL', method: 'UPI', amount: 1500, signedAmount: 1500, status: 'RECORDED' }]
+      : [{ kind: 'ADVANCE', method: 'CASH', amount: 500, signedAmount: 500, status: 'RECORDED' }];
+
+  try {
+    await assert.rejects(() => lifecycleService.deliverAndCloseJobSheet('js1', { receivedByName: 'Meera' }), { status: 409 });
+
+    settled = true;
+    await lifecycleService.deliverAndCloseJobSheet('js1', { receivedByName: 'Meera' });
+    assert.equal(doc.lifecycleStatus, 'CLOSED');
+    assert.ok(doc.deliveredAt instanceof Date);
+    assert.ok(doc.closedAt instanceof Date);
+    assert.ok(doc.access.expiresAt instanceof Date);
+    assert.ok(doc.warranty.expiresAt instanceof Date);
+  } finally {
+    JobSheet.findById = origFindById;
+    PaymentTransaction.find = origTxFind;
+    NotificationLog.create = origLogCreate;
   }
 });

@@ -6,6 +6,7 @@ const RepairApprovalRequest = require('../models/repairApprovalRequest.model');
 const { getOperationsConfig } = require('../config/operations');
 const { JOB_SHEET_STATUS, APPROVAL_STATUS } = require('../constants');
 const { nextDocumentNumber } = require('./sequence.service');
+const { toPublicJobSheetDto } = require('./jobSheetDto');
 const { generateSecureToken, hashToken } = require('../utils/tokens');
 
 function buildCustomerAccessUrl(rawToken) {
@@ -16,76 +17,6 @@ function buildCustomerAccessUrl(rawToken) {
 async function generateUniqueJobNumber() {
   const { jobSheetPrefix } = getOperationsConfig();
   return await nextDocumentNumber('JOB_SHEET', jobSheetPrefix);
-}
-
-function toPublicPaymentDto(tx) {
-  const obj = typeof tx.toObject === 'function' ? tx.toObject() : tx;
-  return {
-    _id: String(obj._id),
-    receiptNumber: obj.receiptNumber,
-    kind: obj.kind,
-    method: obj.method,
-    amount: obj.amount,
-    signedAmount: obj.signedAmount,
-    status: obj.status,
-    referenceNumber: obj.referenceNumber || '',
-    notes: obj.notes || '',
-    recordedAt: obj.recordedAt,
-  };
-}
-
-function toPublicJobSheetDto(doc, payments = []) {
-  const obj = typeof doc.toObject === 'function' ? doc.toObject() : doc;
-  const currentEstimate =
-    Array.isArray(obj.estimates) && obj.currentEstimateVersion > 0
-      ? obj.estimates.find((e) => e.version === obj.currentEstimateVersion) || null
-      : null;
-
-  return {
-    jobNumber: obj.jobNumber,
-    parentJobNumber: obj.parentJobSheet?.jobNumber || undefined,
-    customerName: obj.customer?.name || 'Valued Customer',
-    device: {
-      deviceType: obj.device?.deviceType || 'OTHER',
-      brand: obj.device?.brand || '',
-      model: obj.device?.model || '',
-      serialOrImei: obj.device?.serialOrImei || '',
-    },
-    reportedProblem: obj.reportedProblem,
-    physicalCondition: obj.physicalCondition || '',
-    receivedAccessories: obj.receivedAccessories || '',
-    receivedAt: obj.receivedAt,
-    lifecycleStatus: obj.lifecycleStatus,
-    currentEstimate,
-    latestApproval: obj.latestApproval || { status: APPROVAL_STATUS.NOT_REQUESTED },
-    testingSummary: obj.testingSummary || '',
-    deliveredAt: obj.deliveredAt || undefined,
-    returnedWithoutRepairAt: obj.returnedWithoutRepairAt || undefined,
-    closedAt: obj.closedAt || undefined,
-    bill: obj.bill
-      ? {
-          billNumber: obj.bill.billNumber,
-          nonGstNotice: obj.bill.nonGstNotice,
-          status: obj.bill.status,
-          estimateVersion: obj.bill.estimateVersion,
-          lineItems: obj.bill.lineItems || [],
-          subtotal: obj.bill.subtotal,
-          discountAmount: obj.bill.discountAmount || 0,
-          totalAmount: obj.bill.totalAmount,
-          notes: obj.bill.notes || '',
-          finalizedAt: obj.bill.finalizedAt,
-        }
-      : null,
-    paymentSummary: obj.paymentSummary || {
-      totalPaid: 0,
-      totalAdvance: 0,
-      totalRefunded: 0,
-      balanceDue: 0,
-      refundableCredit: 0,
-    },
-    payments: Array.isArray(payments) ? payments.map(toPublicPaymentDto) : [],
-    warranty: obj.warranty?.applicable ? obj.warranty : null,
-  };
 }
 
 async function listJobSheets(query = {}) {
@@ -137,6 +68,7 @@ async function createJobSheet(data, adminId) {
 
   const created = await JobSheet.create({
     jobNumber,
+    parentJobSheet: data.parentJobSheetId || null,
     customer: customer._id,
     device: device._id,
     reportedProblem: data.reportedProblem,

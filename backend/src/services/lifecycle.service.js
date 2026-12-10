@@ -1,7 +1,9 @@
 const JobSheet = require('../models/jobSheet.model');
+const PaymentTransaction = require('../models/paymentTransaction.model');
 const { getOperationsConfig } = require('../config/operations');
 const { APPROVAL_STATUS, JOB_SHEET_STATUS, NOTIFICATION_TEMPLATES } = require('../constants');
-const { getAdminJobSheetById } = require('./jobSheet.service');
+const { createJobSheet, getAdminJobSheetById } = require('./jobSheet.service');
+const { computePaymentSummary } = require('./ledger.service');
 const notificationService = require('./notification.service');
 
 const PAID_REPAIR_STATES = new Set([
@@ -72,7 +74,135 @@ async function returnDeviceWithoutRepair(jobSheetId, { reason, closeImmediately 
   return await getAdminJobSheetById(jobSheet._id);
 }
 
+async function saveWarranty(jobSheetId, input) {
+  const jobSheet = await JobSheet.findById(jobSheetId);
+  if (!jobSheet) throw Object.assign(new Error('Job Sheet not found'), { status: 404 });
+  if (jobSheet.closedAt || jobSheet.lifecycleStatus === JOB_SHEET_STATUS.CLOSED) {
+    throw Object.assign(new Error('Closed Job Sheet warranty cannot be modified'), { status: 409 });
+  }
+
+  if (!input.applicable) {
+    jobSheet.warranty = {
+      applicable: false,
+      durationDays: 0,
+      startsAt: null,
+      expiresAt: null,
+      coveredScope: '',
+      terms: '',
+      exclusions: '',
+    };
+  } else {
+    const durationDays = Number(input.durationDays) || 0;
+    if (durationDays <= 0) {
+      throw Object.assign(new Error('Warranty durationDays must be greater than 0 when warranty is applicable'), { status: 400 });
+    }
+    const startsAt = input.startsAt ? new Date(input.startsAt) : (jobSheet.deliveredAt || new Date());
+    const expiresAt = new Date(startsAt.getTime() + durationDays * 24 * 60 * 60 * 1000);
+    jobSheet.warranty = {
+      applicable: true,
+      durationDays,
+      startsAt,
+      expiresAt,
+      coveredScope: input.coveredScope || '',
+      terms: input.terms || '',
+      exclusions: input.exclusions || '',
+    };
+  }
+
+  await jobSheet.save();
+  return await getAdminJobSheetById(jobSheet._id);
+}
+
+async function deliverAndCloseJobSheet(jobSheetId, input = {}) {
+  const jobSheet = await JobSheet.findById(jobSheetId)
+    .populate('customer', 'name email phone')
+    .populate('device', 'deviceType brand model serialOrImei');
+  if (!jobSheet) throw Object.assign(new Error('Job Sheet not found'), { status: 404 });
+  if (jobSheet.closedAt || jobSheet.lifecycleStatus === JOB_SHEET_STATUS.CLOSED) {
+    throw Object.assign(new Error('Job Sheet is already closed'), { status: 409 });
+  }
+
+  if (jobSheet.latestApproval?.status === APPROVAL_STATUS.APPROVED && !jobSheet.bill) {
+    throw Object.assign(new Error('Finalize the Non-GST customer bill before device delivery'), { status: 409 });
+  }
+  if (
+    jobSheet.latestApproval?.status === APPROVAL_STATUS.APPROVED &&
+    ![JOB_SHEET_STATUS.COMPLETED, JOB_SHEET_STATUS.READY_FOR_DELIVERY, JOB_SHEET_STATUS.DELIVERED].includes(
+      jobSheet.lifecycleStatus,
+    )
+  ) {
+    throw Object.assign(
+      new Error('Complete or mark the repaired device Ready for Delivery before customer delivery'),
+      { status: 409 },
+    );
+  }
+
+  const payments = await PaymentTransaction.find({ jobSheet: jobSheet._id });
+  const summary = computePaymentSummary(jobSheet.bill, payments);
+  jobSheet.paymentSummary = summary;
+  if (summary.balanceDue > 0) {
+    throw Object.assign(
+      new Error(`Device delivery blocked: outstanding balance of ₹${summary.balanceDue.toFixed(2)} must be settled first`),
+      { status: 409 },
+    );
+  }
+
+  const now = new Date();
+  jobSheet.deliveredAt = jobSheet.deliveredAt || now;
+  if (input.receivedByName) jobSheet.deliveredToName = input.receivedByName;
+  if (input.deliveryNotes) jobSheet.deliveryNotes = input.deliveryNotes;
+
+  if (jobSheet.warranty?.applicable && jobSheet.warranty.durationDays > 0 && !jobSheet.warranty.startsAt) {
+    jobSheet.warranty.startsAt = jobSheet.deliveredAt;
+    jobSheet.warranty.expiresAt = new Date(
+      jobSheet.deliveredAt.getTime() + jobSheet.warranty.durationDays * 24 * 60 * 60 * 1000,
+    );
+  }
+
+  const shouldClose = input.closeJobSheet !== false;
+  if (shouldClose) {
+    const { postClosureAccessDays } = getOperationsConfig();
+    jobSheet.lifecycleStatus = JOB_SHEET_STATUS.CLOSED;
+    jobSheet.closedAt = now;
+    jobSheet.access.expiresAt = new Date(now.getTime() + postClosureAccessDays * 24 * 60 * 60 * 1000);
+  } else {
+    jobSheet.lifecycleStatus = JOB_SHEET_STATUS.DELIVERED;
+  }
+
+  await jobSheet.save();
+  if (jobSheet.customer) {
+    await notificationService.dispatchNotification({
+      jobSheet,
+      customer: jobSheet.customer,
+      templateKey: NOTIFICATION_TEMPLATES.DEVICE_DELIVERED,
+    });
+  }
+
+  return await getAdminJobSheetById(jobSheet._id);
+}
+
+async function createRepeatJobSheet(parentJobSheetId, input, adminId) {
+  const parent = await JobSheet.findById(parentJobSheetId);
+  if (!parent) throw Object.assign(new Error('Original Job Sheet not found'), { status: 404 });
+
+  return await createJobSheet(
+    {
+      customerId: String(parent.customer),
+      deviceId: String(parent.device),
+      parentJobSheetId: parent._id,
+      reportedProblem: input.reportedProblem,
+      physicalCondition: input.physicalCondition || '',
+      receivedAccessories: input.receivedAccessories || '',
+      staffNotes: input.staffNotes || `Warranty / repeat repair linked to ${parent.jobNumber}`,
+    },
+    adminId,
+  );
+}
+
 module.exports = {
   updateLifecycleStatus,
   returnDeviceWithoutRepair,
+  saveWarranty,
+  deliverAndCloseJobSheet,
+  createRepeatJobSheet,
 };

@@ -97,6 +97,7 @@ export function PublicJobSheetView({
               <h1 className="text-2xl sm:text-3xl font-black text-blue-900 mt-1">{jobSheet.jobNumber}</h1>
               <p className="text-xs text-slate-600 mt-1">
                 Customer: <strong>{jobSheet.customerName}</strong> · Received {new Date(jobSheet.receivedAt).toLocaleDateString('en-IN')}
+                {jobSheet.parentJobNumber ? ` · Repeat linked to ${jobSheet.parentJobNumber}` : ''}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

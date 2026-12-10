@@ -17,6 +17,7 @@ import { EstimateEditorPanel } from '@/components/admin/EstimateEditorPanel';
 import { LifecycleHistoryPanel } from '@/components/admin/LifecycleHistoryPanel';
 import { JobExpensesPanel } from '@/components/admin/JobExpensesPanel';
 import { BillingPaymentsPanel } from '@/components/admin/BillingPaymentsPanel';
+import { WarrantyDeliveryPanel } from '@/components/admin/WarrantyDeliveryPanel';
 
 export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
   const { token, admin } = useAdminAuth();
@@ -50,6 +51,11 @@ export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
         <div>
           <Link href="/admin/job-sheets" className="text-xs font-bold text-blue-700 hover:underline">← Back to Job Sheets</Link>
           <h1 className="text-2xl font-extrabold text-blue-900 mt-1">{jobSheet.jobNumber}</h1>
+          {typeof jobSheet.parentJobSheet === 'object' && jobSheet.parentJobSheet?.jobNumber && (
+            <Link href={`/admin/job-sheets/${jobSheet.parentJobSheet._id}`} className="text-xs font-semibold text-orange-700 hover:underline">
+              Repeat / Warranty link to {jobSheet.parentJobSheet.jobNumber}
+            </Link>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
           <StatusBadge tone="info">{jobSheet.lifecycleStatus.replace(/_/g, ' ')}</StatusBadge>
@@ -67,6 +73,7 @@ export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
       {token && <EstimateEditorPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
       {token && <JobExpensesPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
       {token && <BillingPaymentsPanel token={token} adminRole={admin?.role} jobSheet={jobSheet} onUpdated={reload} />}
+      {token && <WarrantyDeliveryPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
       {token && <LifecycleHistoryPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
 
       {(jobSheet.staffNotes || jobSheet.internalNotes) && (

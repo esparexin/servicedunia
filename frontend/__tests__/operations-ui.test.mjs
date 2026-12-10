@@ -51,6 +51,7 @@ test('/jobsheet/[token] is isolated from analytics, indexing, caching, and navig
   assert.ok(detail.includes('LifecycleHistoryPanel'));
   assert.ok(detail.includes('JobExpensesPanel'));
   assert.ok(detail.includes('BillingPaymentsPanel'));
+  assert.ok(detail.includes('WarrantyDeliveryPanel'));
   assert.ok(detail.includes('BillReceiptPrintView'));
 });
 
