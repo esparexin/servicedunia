@@ -9,9 +9,9 @@
     "lint": "eslint .",
     "type-check": "tsc --noEmit",
     "test": "node --test \"__tests__/**/*.test.mjs\"",
-    "seed": "node src/seed.js",
+    "seed": "node src/scripts/seedLaunchCatalogue.js",
+    "seed:dry-run": "node src/scripts/seedLaunchCatalogue.js --dry-run",
     "migrate:seo": "node src/scripts/migrateSeoFields.js",
-    "seed:macherla": "node src/scripts/seedMacherlaSeoContent.js",
     "enhance:services": "node src/scripts/enhanceServicesSeoImages.js"
   },
   "dependencies": {

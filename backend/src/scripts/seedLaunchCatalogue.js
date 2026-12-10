@@ -1,6 +1,7 @@
 require('dotenv').config();
 const { connectDB, disconnectDB } = require('../config/db');
-const { CONTENT_STATUS } = require('../constants');
+const { CONTENT_STATUS, ROLES } = require('../constants');
+const Admin = require('../models/admin.model');
 const Category = require('../models/category.model');
 const Service = require('../models/service.model');
 const Blog = require('../models/blog.model');
@@ -26,13 +27,32 @@ function buildLaunchCatalogPayload() {
   };
 }
 
+async function ensureInitialSuperAdmin({ adminModel = Admin, env = process.env } = {}) {
+  const email = (env.ADMIN_EMAIL || '').trim().toLowerCase();
+  const password = env.ADMIN_PASSWORD || '';
+  if (!email || !password) return false;
+
+  const existing = await adminModel.findOne({ email }).select('_id');
+  if (existing) return false;
+
+  await adminModel.create({ email, password, role: ROLES.SUPER_ADMIN });
+  return true;
+}
+
 /**
  * Idempotent Draft-only catalogue & archive seed script.
- * Inserts missing categories/services/blogs as DRAFT and never alters existing PUBLISHED or ARCHIVED records.
+ * Inserts missing categories/services/blogs as DRAFT and never deletes or alters existing records.
  */
-async function seedLaunchCatalogue({ dryRun = false } = {}) {
+async function seedLaunchCatalogue({
+  dryRun = false,
+  env = process.env,
+  models = { Admin, Category, Service, Blog },
+  connect = connectDB,
+  disconnect = disconnectDB,
+} = {}) {
   const { categories, services, blogs } = buildLaunchCatalogPayload();
   const summary = {
+    adminBootstrapped: false,
     categoriesCreated: 0,
     categoriesSkipped: 0,
     servicesCreated: 0,
@@ -51,24 +71,28 @@ async function seedLaunchCatalogue({ dryRun = false } = {}) {
     };
   }
 
-  await connectDB();
+  await connect();
   try {
+    summary.adminBootstrapped = await ensureInitialSuperAdmin({
+      adminModel: models.Admin,
+      env,
+    });
     const categoryIdBySlug = new Map();
 
     for (const catData of categories) {
-      const existing = await Category.findOne({ slug: catData.slug }).select('_id slug status');
+      const existing = await models.Category.findOne({ slug: catData.slug }).select('_id slug status');
       if (existing) {
         categoryIdBySlug.set(catData.slug, existing._id);
         summary.categoriesSkipped += 1;
         continue;
       }
-      const created = await Category.create({ ...catData, status: CONTENT_STATUS.DRAFT });
+      const created = await models.Category.create({ ...catData, status: CONTENT_STATUS.DRAFT });
       categoryIdBySlug.set(catData.slug, created._id);
       summary.categoriesCreated += 1;
     }
 
     for (const svcData of services) {
-      const existing = await Service.findOne({ slug: svcData.slug }).select('_id slug status');
+      const existing = await models.Service.findOne({ slug: svcData.slug }).select('_id slug status');
       if (existing) {
         summary.servicesSkipped += 1;
         continue;
@@ -79,23 +103,23 @@ async function seedLaunchCatalogue({ dryRun = false } = {}) {
       }
       const payload = { ...svcData, category: categoryId, status: CONTENT_STATUS.DRAFT };
       delete payload.categorySlug;
-      await Service.create(payload);
+      await models.Service.create(payload);
       summary.servicesCreated += 1;
     }
 
     for (const blogData of blogs) {
-      const existing = await Blog.findOne({ slug: blogData.slug }).select('_id slug status');
+      const existing = await models.Blog.findOne({ slug: blogData.slug }).select('_id slug status');
       if (existing) {
         summary.blogsSkipped += 1;
         continue;
       }
-      await Blog.create({ ...blogData, status: CONTENT_STATUS.DRAFT });
+      await models.Blog.create({ ...blogData, status: CONTENT_STATUS.DRAFT });
       summary.blogsCreated += 1;
     }
 
     return summary;
   } finally {
-    await disconnectDB();
+    await disconnect();
   }
 }
 
@@ -112,4 +136,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { buildLaunchCatalogPayload, seedLaunchCatalogue };
+module.exports = { buildLaunchCatalogPayload, ensureInitialSuperAdmin, seedLaunchCatalogue };
