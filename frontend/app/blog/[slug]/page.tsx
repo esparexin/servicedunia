@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getBlogBySlug, getBlogs, getPublicSettings, resolveAssetUrl } from '@/lib/api';
+import { buildArticleJsonLd, buildBreadcrumbJsonLd, buildFaqJsonLd, buildPageMetadata } from '@/lib/seo';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
+import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -10,20 +12,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   try {
     const blog = (await getBlogBySlug(slug)).data;
-    return {
-      title: blog.seoTitle || blog.title,
-      description: blog.seoDescription || blog.excerpt,
-      robots: blog.isPublished === false || blog.status === 'DRAFT' ? { index: false, follow: false } : undefined,
-    };
+    const isDraft = blog.isPublished === false || blog.status === 'DRAFT';
+    return buildPageMetadata({
+      title: blog.seoTitle || blog.seo?.metaTitle || blog.title,
+      description: blog.seoDescription || blog.seo?.metaDescription || blog.excerpt || blog.title,
+      path: `/blog/${slug}`,
+      ogImage: blog.image,
+      noIndex: isDraft,
+    });
   } catch {
-    return { title: 'Article Not Found', robots: { index: false, follow: false } };
+    return buildPageMetadata({ title: 'Article Not Found', description: 'Article not found.', path: `/blog/${slug}`, noIndex: true });
   }
 }
 
 export async function generateStaticParams() {
   try {
-    const res = await getBlogs('includeArchived=true');
-    return res.data.map((b) => ({ slug: b.slug }));
+    return (await getBlogs('includeArchived=true')).data.map((b) => ({ slug: b.slug }));
   } catch {
     return [];
   }
@@ -33,19 +37,15 @@ export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
   const settings = await getPublicSettings();
   let blog: Awaited<ReturnType<typeof getBlogBySlug>>['data'] | null = null;
-  try {
-    blog = (await getBlogBySlug(slug)).data;
-  } catch {
-    notFound();
-  }
+  try { blog = (await getBlogBySlug(slug)).data; } catch { notFound(); }
+  if (!blog || blog.isPublished === false || blog.status === 'DRAFT') notFound();
 
-  if (!blog || blog.isPublished === false || blog.status === 'DRAFT') {
-    notFound();
-  }
+  const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Knowledge Base & Blog', href: '/blog' }, { label: blog.title, href: `/blog/${slug}` }];
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 section-pad space-y-8">
-      <BreadcrumbNav items={[{ label: 'Home', href: '/' }, { label: 'Knowledge Base & Blog', href: '/blog' }, { label: blog.title }]} />
+      <JsonLdScript data={[buildArticleJsonLd(blog, settings), buildBreadcrumbJsonLd(breadcrumbs), buildFaqJsonLd(blog.faqItems)]} />
+      <BreadcrumbNav items={breadcrumbs} />
       <article className="space-y-6">
         <header className="space-y-3">
           <p className="text-sm text-slate-500 font-medium">
@@ -54,16 +54,10 @@ export default async function BlogPostPage({ params }: Props) {
             {` · By ${blog.author}`}
           </p>
           <h1 className="font-extrabold leading-tight text-blue-900">{blog.title}</h1>
-          {blog.image && (
-            <img src={resolveAssetUrl(blog.image)} alt={blog.title} className="w-full max-h-96 object-cover rounded-2xl border border-slate-200" />
-          )}
-          {blog.excerpt && (
-            <p className="text-slate-700 text-base sm:text-lg border-l-4 border-orange-500 pl-4 italic font-medium">{blog.excerpt}</p>
-          )}
+          {blog.image && <img src={resolveAssetUrl(blog.image)} alt={blog.title} className="w-full max-h-96 object-cover rounded-2xl border border-slate-200" />}
+          {blog.excerpt && <p className="text-slate-700 text-base sm:text-lg border-l-4 border-orange-500 pl-4 italic font-medium">{blog.excerpt}</p>}
         </header>
-        <div className="prose prose-slate max-w-none text-slate-800 leading-relaxed whitespace-pre-wrap text-base">
-          {blog.content}
-        </div>
+        <div className="prose prose-slate max-w-none text-slate-800 leading-relaxed whitespace-pre-wrap text-base">{blog.content}</div>
         {blog.faqItems && blog.faqItems.length > 0 && (
           <section className="bg-white border border-blue-100 rounded-2xl p-5 space-y-3">
             <h2 className="text-lg font-bold text-blue-900">Frequently Asked Questions</h2>

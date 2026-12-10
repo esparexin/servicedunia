@@ -1,17 +1,20 @@
 import type { Metadata } from 'next';
 import { resolveBusinessSettings } from '@servicedunia/contracts';
 import { getPublicSettings } from '@/lib/api';
+import { buildBreadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
 import { BreadcrumbNav, SectionCard } from '@/components/ui/Card';
+import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
-export const metadata: Metadata = {
-  title: 'Contact Us',
-  description: 'Contact ServiceDunia in Macherla, Palnadu on WhatsApp or phone for free device diagnosis and directions.',
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Contact Us — ServiceDunia Macherla, Palnadu',
+  description: 'Contact ServiceDunia in Macherla, Palnadu on WhatsApp or phone for free device diagnosis and local directions.',
+  path: '/contact',
+});
 
 export default async function ContactPage() {
   const settings = await getPublicSettings();
   const biz = resolveBusinessSettings(settings);
-
+  const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Contact Us', href: '/contact' }];
   const contactItems = [
     { icon: '📍', title: 'Address', lines: [`${biz.address.street}, ${biz.address.city}`, `${biz.address.district}, ${biz.address.state} - ${biz.address.postalCode}`] },
     { icon: '📞', title: 'Phone / WhatsApp', lines: [biz.phoneDisplay], link: biz.phoneHref },
@@ -21,8 +24,8 @@ export default async function ContactPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 section-pad space-y-6">
-      <BreadcrumbNav items={[{ label: 'Home', href: '/' }, { label: 'Contact Us' }]} />
-
+      <JsonLdScript data={buildBreadcrumbJsonLd(breadcrumbs)} />
+      <BreadcrumbNav items={breadcrumbs} />
       <div className="text-center space-y-2">
         <h1 className="font-extrabold text-blue-900">Contact <span className="text-gradient">Us</span></h1>
         <p className="text-slate-600 text-base font-medium">
@@ -46,11 +49,7 @@ export default async function ContactPage() {
             <div>
               <h2 className="font-bold text-blue-900 text-base mb-1">{item.title}</h2>
               {item.lines.map((line) =>
-                item.link ? (
-                  <a key={line} href={item.link} className="block text-orange-700 hover:text-orange-800 font-semibold text-base">{line}</a>
-                ) : (
-                  <p key={line} className="text-slate-600 text-sm font-medium">{line}</p>
-                ),
+                item.link ? <a key={line} href={item.link} className="block text-orange-700 hover:text-orange-800 font-semibold text-base">{line}</a> : <p key={line} className="text-slate-600 text-sm font-medium">{line}</p>,
               )}
             </div>
           </SectionCard>

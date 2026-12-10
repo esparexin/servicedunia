@@ -33,6 +33,6 @@ test('public archive search components and draft noindex guard are present', () 
   assert.ok(serviceSearch.includes('includeArchived=true'));
 
   const blogDetail = readFrontend('app/blog/[slug]/page.tsx');
-  assert.ok(blogDetail.includes('index: false'));
+  assert.ok(blogDetail.includes('noIndex: isDraft'));
   assert.ok(blogDetail.includes('notFound()'));
 });

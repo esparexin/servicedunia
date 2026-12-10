@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const FRONTEND_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+
+function readFrontend(relPath) {
+  return fs.readFileSync(path.join(FRONTEND_ROOT, relPath), 'utf-8');
+}
+
+test('duplicate static sitemap/robots files and next-sitemap config are removed', () => {
+  const removed = [
+    'next-sitemap.config.js',
+    'public/robots.txt',
+    'public/sitemap.xml',
+    'public/sitemap-0.xml',
+  ];
+  for (const rel of removed) {
+    assert.ok(!fs.existsSync(path.join(FRONTEND_ROOT, rel)), `Stale duplicate SEO artifact still present: ${rel}`);
+  }
+});
+
+test('canonical sitemap.ts and robots.ts use public endpoints, include /about, and disallow /admin', () => {
+  const sitemapSrc = readFrontend('app/sitemap.ts');
+  assert.ok(sitemapSrc.includes('API_ENDPOINTS.PUBLIC.CATEGORIES'));
+  assert.ok(sitemapSrc.includes('API_ENDPOINTS.PUBLIC.SERVICES'));
+  assert.ok(sitemapSrc.includes('API_ENDPOINTS.PUBLIC.BLOGS'));
+  assert.ok(sitemapSrc.includes('/about'));
+  assert.ok(sitemapSrc.includes('includeArchived=true'));
+
+  const robotsSrc = readFrontend('app/robots.ts');
+  assert.ok(robotsSrc.includes("disallow: ['/admin/', '/api/']"));
+  assert.ok(robotsSrc.includes('sitemap.xml'));
+
+  const nextConfig = readFrontend('next.config.ts');
+  assert.ok(nextConfig.includes('X-Robots-Tag'));
+  assert.ok(nextConfig.includes('/admin/:path*'));
+});
+
+test('centralized seo.ts provides LocalBusiness, Service, Article, BreadcrumbList, and accurate FAQPage builders', () => {
+  const seoSrc = readFrontend('lib/seo.ts');
+  assert.ok(seoSrc.includes('buildPageMetadata'));
+  assert.ok(seoSrc.includes('buildLocalBusinessJsonLd'));
+  assert.ok(seoSrc.includes('buildServiceJsonLd'));
+  assert.ok(seoSrc.includes('buildArticleJsonLd'));
+  assert.ok(seoSrc.includes('buildBreadcrumbJsonLd'));
+  assert.ok(seoSrc.includes('buildFaqJsonLd'));
+  assert.ok(!seoSrc.includes('AggregateRating'), 'Do not inject synthetic review/rating structured data');
+});
