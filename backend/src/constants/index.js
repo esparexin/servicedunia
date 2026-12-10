@@ -21,6 +21,7 @@ const {
   PAYMENT_TYPES,
   PAYMENT_RECORD_STATUS,
   BILL_STATUS,
+  NON_GST_NOTICE,
 } = require('@servicedunia/contracts');
 
 module.exports = {
@@ -46,4 +47,5 @@ module.exports = {
   PAYMENT_TYPES,
   PAYMENT_RECORD_STATUS,
   BILL_STATUS,
+  NON_GST_NOTICE,
 };

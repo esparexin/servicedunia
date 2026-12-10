@@ -134,4 +134,22 @@ test('shared Zod schemas validate valid payloads and reject invalid inputs', () 
     esmContracts.reversePaymentSchema.safeParse({ reason: 'ok' }).success,
     false,
   );
+  assert.equal(esmContracts.API_ENDPOINTS.ADMIN.DESK_CONFIG, '/admin/desk/config');
+  assert.equal(esmContracts.API_ENDPOINTS.PUBLIC.BRANDS, '/public/brands');
+  assert.equal(
+    esmContracts.createDeviceBrandSchema.safeParse({ name: 'Framework', deviceTypes: ['LAPTOP'] }).success,
+    true,
+  );
+  assert.equal(
+    esmContracts.createDeviceBrandSchema.safeParse({ name: 'Empty', deviceTypes: [] }).success,
+    false,
+  );
+  assert.equal(
+    esmContracts.updateBrandPublicStatusSchema.safeParse({ publicStatus: 'PUBLISHED' }).success,
+    true,
+  );
+  assert.equal(
+    esmContracts.updateDeskConfigSchema.safeParse({ defaultWarrantyDays: 90, warrantyDurationPresets: [30, 90] }).success,
+    true,
+  );
 });

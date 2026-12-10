@@ -8,6 +8,7 @@ const categoryController = require('../controllers/category.controller');
 const blogController = require('../controllers/blog.controller');
 const settingController = require('../controllers/setting.controller');
 const approvalController = require('../controllers/approval.controller');
+const deskConfigController = require('../controllers/deskConfig.controller');
 const { approvalLimiter } = require('../config/security');
 const validate = require('../middlewares/validate.middleware');
 const { confirmApprovalDecisionSchema } = require('../validations/operations.validation');
@@ -30,8 +31,9 @@ router.get('/services/:slug', publicController.getServiceBySlug);
 router.get('/blog', blogController.getPublicBlogs);
 router.get('/blog/:slug', blogController.getBlogBySlug);
 
-// Settings
+// Settings & Published Brands
 router.get('/settings/logo', settingController.getSettings);
+router.get('/brands', deskConfigController.listPublicBrands);
 
 // Secure Customer Job Sheet & Option A Email Link Confirmation
 router.get('/jobsheets/:token', approvalLimiter, approvalController.getPublicJobSheet);

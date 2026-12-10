@@ -1,0 +1,161 @@
+const { resolveBusinessSettings } = require('@servicedunia/contracts');
+const DeviceBrand = require('../models/deviceBrand.model');
+const DeskConfig = require('../models/deskConfig.model');
+const { getOperationsConfig } = require('../config/operations');
+const { CONTENT_STATUS, DEVICE_TYPES } = require('../constants');
+const settingService = require('./setting.service');
+const { assertCanTransitionStatus, resolveCreateStatus } = require('./publication.guard');
+const { buildBrandSlug, buildDefaultDeskConfig, mapSeedBrandsForInsert } = require('./deskConfigDefaults');
+
+async function ensureDeskDefaults() {
+  let config = await DeskConfig.findOne({ key: 'default' });
+  if (!config) {
+    config = await DeskConfig.create(buildDefaultDeskConfig());
+  }
+
+  const brandCount = await DeviceBrand.countDocuments();
+  if (brandCount === 0) {
+    await DeviceBrand.insertMany(mapSeedBrandsForInsert(), { ordered: false });
+  }
+  return config;
+}
+
+async function listBrands({ scope = 'desk', deviceType } = {}) {
+  await ensureDeskDefaults();
+  const filter = {};
+  if (scope === 'public') {
+    filter.publicStatus = CONTENT_STATUS.PUBLISHED;
+  } else if (scope === 'desk') {
+    filter.deskEnabled = true;
+  }
+
+  if (typeof deviceType === 'string' && Object.values(DEVICE_TYPES).includes(deviceType)) {
+    filter.deviceTypes = deviceType;
+  }
+
+  return await DeviceBrand.find(filter).sort({ sortOrder: 1, name: 1 });
+}
+
+async function getDeskBootstrap() {
+  const [configDoc, brands, settings] = await Promise.all([
+    ensureDeskDefaults(),
+    listBrands({ scope: 'desk' }),
+    settingService.getSettings(),
+  ]);
+  const ops = getOperationsConfig();
+  const biz = resolveBusinessSettings(settings);
+
+  return {
+    config: {
+      enabledDeviceTypes: configDoc.enabledDeviceTypes,
+      enabledFulfillmentModes: configDoc.enabledFulfillmentModes,
+      enabledPaymentMethods: configDoc.enabledPaymentMethods,
+      physicalConditionPresets: configDoc.physicalConditionPresets,
+      receivedAccessoriesPresets: configDoc.receivedAccessoriesPresets,
+      warrantyDurationPresets: configDoc.warrantyDurationPresets,
+      defaultWarrantyDays: configDoc.defaultWarrantyDays,
+      nonGstNotice: configDoc.nonGstNotice,
+      updatedAt: configDoc.updatedAt,
+    },
+    brands,
+    prefixes: {
+      jobSheet: ops.jobSheetPrefix,
+      bill: ops.billPrefix,
+      receipt: ops.receiptPrefix,
+    },
+    approvalRequestTtlHours: ops.approvalRequestTtlHours,
+    postClosureAccessDays: ops.postClosureAccessDays,
+    business: {
+      brandName: biz.brandName,
+      phoneDisplay: biz.phoneDisplay,
+      email: biz.email,
+      city: biz.address.city,
+      district: biz.address.district,
+    },
+  };
+}
+
+async function updateDeskConfig(payload = {}, adminId) {
+  const config = await ensureDeskDefaults();
+  const fields = [
+    'enabledDeviceTypes',
+    'enabledFulfillmentModes',
+    'enabledPaymentMethods',
+    'physicalConditionPresets',
+    'receivedAccessoriesPresets',
+    'warrantyDurationPresets',
+    'defaultWarrantyDays',
+    'nonGstNotice',
+  ];
+  for (const field of fields) {
+    if (payload[field] !== undefined) {
+      config[field] = payload[field];
+    }
+  }
+  config.updatedBy = adminId || null;
+  await config.save();
+  return await getDeskBootstrap();
+}
+
+async function createBrand(payload, actor) {
+  const slug = buildBrandSlug(payload.name);
+  if (!slug) throw Object.assign(new Error('Valid brand name is required'), { status: 400 });
+
+  const existing = await DeviceBrand.findOne({ slug });
+  if (existing) {
+    throw Object.assign(new Error('A brand with this name already exists'), { status: 409 });
+  }
+
+  const publicStatus = resolveCreateStatus({ status: payload.publicStatus }, actor);
+  return await DeviceBrand.create({
+    name: payload.name.trim(),
+    slug,
+    deviceTypes: payload.deviceTypes,
+    deskEnabled: payload.deskEnabled !== false,
+    publicStatus,
+    sortOrder: Number.isFinite(payload.sortOrder) ? payload.sortOrder : 0,
+  });
+}
+
+async function updateBrand(id, payload, actor) {
+  const brand = await DeviceBrand.findById(id);
+  if (!brand) throw Object.assign(new Error('Brand not found'), { status: 404 });
+
+  if (payload.name !== undefined) {
+    const nextSlug = buildBrandSlug(payload.name);
+    if (!nextSlug) throw Object.assign(new Error('Valid brand name is required'), { status: 400 });
+    if (nextSlug !== brand.slug) {
+      const conflict = await DeviceBrand.findOne({ slug: nextSlug, _id: { $ne: brand._id } });
+      if (conflict) throw Object.assign(new Error('Another brand with this name already exists'), { status: 409 });
+      brand.slug = nextSlug;
+    }
+    brand.name = payload.name.trim();
+  }
+  if (payload.deviceTypes !== undefined) brand.deviceTypes = payload.deviceTypes;
+  if (payload.deskEnabled !== undefined) brand.deskEnabled = Boolean(payload.deskEnabled);
+  if (payload.sortOrder !== undefined) brand.sortOrder = payload.sortOrder;
+  if (payload.publicStatus !== undefined && payload.publicStatus !== brand.publicStatus) {
+    brand.publicStatus = assertCanTransitionStatus(payload.publicStatus, actor);
+  }
+
+  await brand.save();
+  return brand;
+}
+
+async function updateBrandPublicStatus(id, publicStatus, actor) {
+  const brand = await DeviceBrand.findById(id);
+  if (!brand) throw Object.assign(new Error('Brand not found'), { status: 404 });
+  brand.publicStatus = assertCanTransitionStatus(publicStatus, actor);
+  await brand.save();
+  return brand;
+}
+
+module.exports = {
+  ensureDeskDefaults,
+  listBrands,
+  getDeskBootstrap,
+  updateDeskConfig,
+  createBrand,
+  updateBrand,
+  updateBrandPublicStatus,
+};

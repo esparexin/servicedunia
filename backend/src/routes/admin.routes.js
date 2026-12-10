@@ -15,6 +15,7 @@ const jobSheetController = require('../controllers/jobSheet.controller');
 const approvalController = require('../controllers/approval.controller');
 const lifecycleController = require('../controllers/lifecycle.controller');
 const billingController = require('../controllers/billing.controller');
+const deskConfigController = require('../controllers/deskConfig.controller');
 
 const { protect, authorize } = require('../middlewares/auth.middleware');
 const { ROLES } = require('../constants');
@@ -54,6 +55,12 @@ const {
   deliverJobSheetSchema,
   createRepeatJobSheetSchema,
 } = require('../validations/billing.validation');
+const {
+  createDeviceBrandSchema,
+  updateDeviceBrandSchema,
+  updateBrandPublicStatusSchema,
+  updateDeskConfigSchema,
+} = require('../validations/deskConfig.validation');
 
 // Auth
 router.post('/login', loginLimiter, validate(loginSchema), adminController.login);
@@ -113,6 +120,19 @@ router.put('/customers/:id', validate(updateCustomerSchema), customerController.
 
 router.get('/devices', deviceController.listDevices);
 router.post('/devices', validate(createDeviceSchema), deviceController.createDevice);
+
+// Service Desk Configuration & Centralized Brand Registry
+router.get('/desk/config', deskConfigController.getDeskBootstrap);
+router.put('/desk/config', authorize(ROLES.SUPER_ADMIN), validate(updateDeskConfigSchema), deskConfigController.updateDeskConfig);
+router.get('/brands', deskConfigController.listAdminBrands);
+router.post('/brands', authorize(ROLES.SUPER_ADMIN), validate(createDeviceBrandSchema), deskConfigController.createBrand);
+router.put('/brands/:id', authorize(ROLES.SUPER_ADMIN), validate(updateDeviceBrandSchema), deskConfigController.updateBrand);
+router.patch(
+  '/brands/:id/public-status',
+  authorize(ROLES.SUPER_ADMIN),
+  validate(updateBrandPublicStatusSchema),
+  deskConfigController.updateBrandPublicStatus,
+);
 
 router.get('/job-sheets', jobSheetController.listJobSheets);
 router.get('/job-sheets/:id', jobSheetController.getJobSheet);
