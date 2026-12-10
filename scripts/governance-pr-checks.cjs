@@ -148,12 +148,14 @@ function evaluateReviews({
   return { validApprovals, staleApprovals };
 }
 
-function checkLockfileSync(modifiedFiles, createdFiles, failures) {
+function checkLockfileSync(modifiedFiles, createdFiles, failures, lockfileRelevantPackageChange) {
   const all = new Set([...modifiedFiles, ...createdFiles]);
   const touchedPkg = ['package.json', 'frontend/package.json', 'backend/package.json', 'packages/contracts/package.json'].some((p) =>
     all.has(p),
   );
-  if (touchedPkg && !all.has('package-lock.json')) {
+  const requiresLockSync =
+    lockfileRelevantPackageChange !== undefined ? Boolean(lockfileRelevantPackageChange) : touchedPkg;
+  if (touchedPkg && requiresLockSync && !all.has('package-lock.json')) {
     failures.push('Workspace `package.json` changed without updating root `package-lock.json`.');
   }
 }
@@ -177,7 +179,7 @@ function evaluatePrGovernance(ctx) {
     warnings.push(`PR size warning: ${Number(pr.additions || 0) + Number(pr.deletions || 0)} lines changed (prefer small single-category PRs).`);
   }
 
-  checkLockfileSync(modifiedFiles, createdFiles, failures);
+  checkLockfileSync(modifiedFiles, createdFiles, failures, git.lockfileRelevantPackageChange);
 
   if (allChangedFiles.includes('scripts/line-budget-baseline.json')) {
     if (git.baselineIncreased) {

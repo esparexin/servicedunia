@@ -1,6 +1,14 @@
 import { danger, warn, fail, message } from 'danger';
 import { evaluatePrGovernance } from './scripts/governance-pr-checks.cjs';
 
+const PACKAGE_JSON_FILES = [
+  'package.json',
+  'frontend/package.json',
+  'backend/package.json',
+  'packages/contracts/package.json',
+];
+const NON_LOCKFILE_PACKAGE_KEYS = new Set(['scripts']);
+
 async function detectBaselineIncrease(modifiedFiles: string[]): Promise<boolean> {
   if (!modifiedFiles.includes('scripts/line-budget-baseline.json')) {
     return false;
@@ -30,11 +38,34 @@ async function detectBaselineIncrease(modifiedFiles: string[]): Promise<boolean>
   return false;
 }
 
+async function detectLockfileRelevantPackageChange(
+  modifiedFiles: string[],
+  createdFiles: string[],
+): Promise<boolean> {
+  const changedPkgs = PACKAGE_JSON_FILES.filter(
+    (file) => modifiedFiles.includes(file) || createdFiles.includes(file),
+  );
+  if (changedPkgs.length === 0) return false;
+  for (const pkgPath of changedPkgs) {
+    if (createdFiles.includes(pkgPath)) return true;
+    const diff = await danger.git.JSONDiffForFile(pkgPath);
+    if (!diff || typeof diff !== 'object') return true;
+    const changedKeys = Object.keys(diff);
+    if (changedKeys.length === 0 || changedKeys.some((key) => !NON_LOCKFILE_PACKAGE_KEYS.has(key))) {
+      return true;
+    }
+  }
+  return false;
+}
+
 async function run(): Promise<void> {
   const modifiedFiles = danger.git.modified_files;
   const createdFiles = danger.git.created_files;
   const deletedFiles = danger.git.deleted_files ?? [];
-  const baselineIncreased = await detectBaselineIncrease(modifiedFiles);
+  const [baselineIncreased, lockfileRelevantPackageChange] = await Promise.all([
+    detectBaselineIncrease(modifiedFiles),
+    detectLockfileRelevantPackageChange(modifiedFiles, createdFiles),
+  ]);
 
   const pr = danger.github?.pr;
   const reviewMetadataAvailable = Boolean(danger.github && Array.isArray(danger.github.reviews));
@@ -58,6 +89,7 @@ async function run(): Promise<void> {
       createdFiles,
       deletedFiles,
       baselineIncreased,
+      lockfileRelevantPackageChange,
     },
     reviewMetadataAvailable,
     reviews,
