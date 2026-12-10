@@ -7,7 +7,6 @@ import { usePathname } from 'next/navigation';
 const navLinks = [
     { label: 'Home', href: '/' },
     { label: 'Services', href: '/services' },
-    { label: 'Book Service', href: '/book' },
     { label: 'Blog', href: '/blog' },
     { label: 'Contact', href: '/contact' },
 ];
@@ -64,9 +63,14 @@ export default function Header({ settings }: { settings?: any }) {
                         </svg>
                         +91 98765 43210
                     </a>
-                    <Link href="/book" className="gradient-brand px-5 py-2.5 rounded-lg text-[15px] font-bold hover:opacity-90 transition-opacity">
-                        Book Now
-                    </Link>
+                    <a
+                        href="https://wa.me/919876543210?text=Hi%20ServiceDunia%2C%20I%20would%20like%20a%20free%20diagnosis"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="gradient-brand px-5 py-2.5 rounded-lg text-[15px] font-bold hover:opacity-90 transition-opacity"
+                    >
+                        Free Diagnosis
+                    </a>
                 </div>
 
                 {/* Mobile: Call + Hamburger */}
@@ -118,13 +122,15 @@ export default function Header({ settings }: { settings?: any }) {
                             </Link>
                         ))}
                     </div>
-                    <Link
-                        href="/book"
+                    <a
+                        href="https://wa.me/919876543210?text=Hi%20ServiceDunia%2C%20I%20would%20like%20a%20free%20diagnosis"
+                        target="_blank"
+                        rel="noopener noreferrer"
                         onClick={() => setIsOpen(false)}
                         className="block gradient-accent text-white text-center py-3.5 rounded-xl font-bold text-base"
                     >
-                        🚀 Book Service Now
-                    </Link>
+                        WhatsApp Free Diagnosis
+                    </a>
                 </div>
             )}
         </header>

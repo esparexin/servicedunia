@@ -11,7 +11,6 @@ test('frontend core route shells and API client exist', () => {
     'app/page.tsx',
     'app/services/page.tsx',
     'app/contact/page.tsx',
-    'app/book/page.tsx',
     'app/blog/page.tsx',
     'app/admin/layout.tsx',
     'components/WhatsAppButton.tsx',

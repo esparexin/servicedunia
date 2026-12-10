@@ -81,15 +81,6 @@ export const getCategories = () => apiFetch<{ success: boolean; data: Category[]
 export const getCategoryBySlug = (slug: string) => apiFetch<{ success: boolean; data: Category }>(`/public/categories/${slug}`);
 export const getServices = (params?: string) => apiFetch<{ success: boolean; data: Service[] }>(`/public/services${params ? '?' + params : ''}`);
 export const getServiceBySlug = (slug: string) => apiFetch<{ success: boolean; data: Service }>(`/public/services/${slug}`);
-export const submitRequest = (data: { customerName: string; phone: string; serviceId?: string; message: string }) =>
-    apiFetch<{ success: boolean; message: string }>('/public/bookings', {
-        method: 'POST', body: JSON.stringify({
-            customerName: data.customerName,
-            phone: data.phone,
-            service: data.serviceId,
-            message: data.message
-        })
-    });
 export const getBlogs = () => apiFetch<{ success: boolean; data: Blog[] }>('/public/blog');
 export const getBlogBySlug = (slug: string) => apiFetch<{ success: boolean; data: Blog }>(`/public/blog/${slug}`);
 export const getLogos = () => apiFetch<{ success: boolean; data: any }>('/public/settings/logo');

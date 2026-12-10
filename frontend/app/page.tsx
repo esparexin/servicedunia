@@ -64,9 +64,9 @@ export default async function HomePage() {
             Free Diagnosis · No Hidden Charges · Same-Day Service · 30-Day Warranty
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center mb-5">
-            <Link href="/book" className="gradient-accent px-8 py-3.5 rounded-xl font-bold text-base hover:shadow-lg hover:opacity-90 transition-all text-white">
-              Book Service Now
-            </Link>
+            <a href="https://wa.me/919876543210?text=Hi%20ServiceDunia%2C%20I%20would%20like%20a%20free%20diagnosis" target="_blank" rel="noopener noreferrer" className="gradient-accent px-8 py-3.5 rounded-xl font-bold text-base hover:shadow-lg hover:opacity-90 transition-all text-white">
+              WhatsApp Free Diagnosis
+            </a>
             <a href="tel:+919876543210" className="flex items-center justify-center gap-2 border-2 border-orange-500 text-orange-600 bg-white px-8 py-3.5 rounded-xl font-bold text-base hover:bg-orange-50 transition-colors">
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
@@ -175,9 +175,9 @@ export default async function HomePage() {
           <h2 className="font-extrabold text-white mb-2">Ready to Fix Your Device?</h2>
           <p className="text-white/90 text-sm sm:text-base mb-5 font-medium">Book a service in 60 seconds. Free diagnosis guaranteed.</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link href="/book" className="bg-white text-orange-600 px-7 py-3.5 rounded-xl font-bold text-base hover:shadow-lg transition-all">
-              Book Service Now
-            </Link>
+            <a href="https://wa.me/919876543210?text=Hi%20ServiceDunia%2C%20I%20would%20like%20a%20free%20diagnosis" target="_blank" rel="noopener noreferrer" className="bg-white text-orange-600 px-7 py-3.5 rounded-xl font-bold text-base hover:shadow-lg transition-all">
+              WhatsApp Free Diagnosis
+            </a>
             <a href="tel:+919876543210" className="border-2 border-white text-white px-7 py-3.5 rounded-xl font-bold text-base hover:bg-white/10 transition-colors flex items-center justify-center gap-2">
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>

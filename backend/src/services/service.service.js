@@ -2,22 +2,39 @@ const Service = require('../models/service.model');
 const slugify = require('slugify');
 const imageService = require('./image.service');
 
+const OBJECT_ID_RE = /^[0-9a-fA-F]{24}$/;
+
 /**
- * List Public Services
+ * List Public Services (strict query-filter whitelist to prevent NoSQL operator/flag injection)
  */
 const listPublic = async (query = {}) => {
-    const filter = { isActive: true, isDeleted: false, ...query };
-    if (filter.isPopular === 'true') filter.isPopular = true;
-    if (filter.isPopular === 'false') filter.isPopular = false;
+  const filter = { isActive: true, isDeleted: false };
+  if (typeof query.category === 'string' && OBJECT_ID_RE.test(query.category.trim())) {
+    filter.category = query.category.trim();
+  }
+  if (query.isPopular === 'true' || query.isPopular === true) {
+    filter.isPopular = true;
+  } else if (query.isPopular === 'false' || query.isPopular === false) {
+    filter.isPopular = false;
+  }
 
-    return await Service.find(filter).populate('category', 'name slug icon').select('-__v');
+  return await Service.find(filter).populate('category', 'name slug icon').select('-__v');
 };
 
 /**
- * List Admin Services
+ * List Admin Services (strict query-filter whitelist)
  */
 const listAdmin = async (query = {}) => {
-    return await Service.find({ isDeleted: false, ...query }).populate('category', 'name slug').sort({ createdAt: -1 });
+  const filter = { isDeleted: false };
+  if (typeof query.category === 'string' && OBJECT_ID_RE.test(query.category.trim())) {
+    filter.category = query.category.trim();
+  }
+  if (query.isPopular === 'true' || query.isPopular === true) filter.isPopular = true;
+  if (query.isPopular === 'false' || query.isPopular === false) filter.isPopular = false;
+  if (query.isActive === 'true' || query.isActive === true) filter.isActive = true;
+  if (query.isActive === 'false' || query.isActive === false) filter.isActive = false;
+
+  return await Service.find(filter).populate('category', 'name slug').sort({ createdAt: -1 });
 };
 
 /**

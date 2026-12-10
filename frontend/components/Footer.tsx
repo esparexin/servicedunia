@@ -46,7 +46,7 @@ export default function Footer({ settings }: { settings?: any }) {
                         <h3 className="font-semibold text-gray-900 mb-2 text-sm">Quick Links</h3>
                         <ul className="space-y-1.5 text-xs text-gray-600">
                             {[
-                                { label: 'Book Service', href: '/book' },
+                                { label: 'Services', href: '/services' },
                                 { label: 'Blog', href: '/blog' },
                                 { label: 'Contact Us', href: '/contact' },
                                 { label: 'Admin Login', href: '/admin/login' },

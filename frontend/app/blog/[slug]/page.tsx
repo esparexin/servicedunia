@@ -61,7 +61,7 @@ export default async function BlogPostPage({ params }: Props) {
             <div className="mt-12 p-8 gradient-accent rounded-2xl text-center shadow-md">
                 <h2 className="text-2xl font-bold mb-2 text-white">Need Tech Help?</h2>
                 <p className="text-white/90 mb-6 text-[16px] font-medium">Book a service at ServiceDunia – Free Diagnosis Guaranteed.</p>
-                <Link href="/book" className="bg-white text-orange-600 px-6 py-3 rounded-xl font-bold hover:shadow-lg transition-all inline-block">Book Now</Link>
+                <Link href="/contact" className="bg-white text-orange-600 px-6 py-3 rounded-xl font-bold hover:shadow-lg transition-all inline-block">Contact Us</Link>
             </div>
         </div>
     );

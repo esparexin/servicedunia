@@ -8,7 +8,6 @@
   "frontend/app/admin/services/page.tsx": 1,
   "frontend/app/admin/settings/page.tsx": 2,
   "frontend/app/admin/users/page.tsx": 4,
-  "frontend/app/book/page.tsx": 1,
   "frontend/app/global-error.tsx": 1,
   "frontend/app/layout.tsx": 1,
   "frontend/app/not-found.tsx": 2,

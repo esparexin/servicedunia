@@ -1,27 +1,7 @@
 const Booking = require('../models/booking.model');
 
 /**
- * Create Booking (with 15-min throttle)
- */
-const create = async (data) => {
-    // 15-minute duplicate check (Per phone + service)
-    const fifteenMinutesAgo = new Date(Date.now() - 15 * 60 * 1000);
-
-    const existing = await Booking.findOne({
-        phone: data.phone,
-        service: data.service,
-        createdAt: { $gte: fifteenMinutesAgo }
-    });
-
-    if (existing) {
-        throw Object.assign(new Error('A booking for this service was already made recently. Please wait 15 minutes before trying again.'), { status: 400 });
-    }
-
-    return await Booking.create(data);
-};
-
-/**
- * Get All Bookings (Admin)
+ * Get All Historical Bookings (Admin)
  */
 const list = async (query = {}) => {
     const { page = 1, limit = 10, status, search } = query;
@@ -88,9 +68,8 @@ const deleteBooking = async (id) => {
 };
 
 module.exports = {
-    create,
-    list,
-    get,
-    updateStatus,
-    delete: deleteBooking
+  list,
+  get,
+  updateStatus,
+  delete: deleteBooking,
 };

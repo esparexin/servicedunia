@@ -12,14 +12,23 @@ const settingController = require('../controllers/setting.controller');
 
 const { protect, authorize } = require('../middlewares/auth.middleware');
 const { ROLES } = require('../constants');
+const { loginLimiter } = require('../config/security');
 const upload = require('../middlewares/upload.middleware');
+const { verifyImageUpload } = require('../middlewares/upload.middleware');
 const validate = require('../middlewares/validate.middleware');
 const { loginSchema, createAdminSchema, updateAdminSchema } = require('../validations/admin.validation');
 const { createServiceSchema, updateServiceSchema } = require('../validations/service.validation');
 const { updateStatusSchema } = require('../validations/booking.validation');
+const {
+  createCategorySchema,
+  updateCategorySchema,
+  createBlogSchema,
+  updateBlogSchema,
+  updateAboutSchema,
+} = require('../validations/content.validation');
 
 // Auth
-router.post('/login', validate(loginSchema), adminController.login);
+router.post('/login', loginLimiter, validate(loginSchema), adminController.login);
 
 // Protected routes
 router.use(protect);
@@ -29,7 +38,7 @@ router.get('/dashboard/stats', dashboardController.getDashboard);
 
 // About Us
 router.get('/about', aboutController.getAbout);
-router.put('/about', aboutController.updateAbout);
+router.put('/about', validate(updateAboutSchema), aboutController.updateAbout);
 
 // Admins (Users) - SUPER_ADMIN ONLY
 router.get('/users', authorize(ROLES.SUPER_ADMIN), adminController.listAdmins);
@@ -39,15 +48,15 @@ router.delete('/users/:id', authorize(ROLES.SUPER_ADMIN), adminController.delete
 
 // Blogs
 router.get('/blog', blogController.getAdminBlogs);
-router.post('/blog', blogController.createBlog);
-router.put('/blog/:id', blogController.updateBlog);
+router.post('/blog', validate(createBlogSchema), blogController.createBlog);
+router.put('/blog/:id', validate(updateBlogSchema), blogController.updateBlog);
 router.delete('/blog/:id', blogController.deleteBlog);
-router.post('/blog/upload', upload.single('image'), blogController.uploadImage);
+router.post('/blog/upload', upload.single('image'), verifyImageUpload, blogController.uploadImage);
 
 // Categories
 router.get('/categories', categoryController.getCategories);
-router.post('/categories', categoryController.createCategory);
-router.put('/categories/:id', categoryController.updateCategory);
+router.post('/categories', validate(createCategorySchema), categoryController.createCategory);
+router.put('/categories/:id', validate(updateCategorySchema), categoryController.updateCategory);
 router.delete('/categories/:id', categoryController.deleteCategory);
 
 // Services
@@ -58,13 +67,19 @@ router.patch('/services/:id/popular', serviceController.togglePopular);
 router.patch('/services/:id/active', serviceController.toggleActive);
 router.delete('/services/:id', serviceController.deleteService);
 
-// Bookings
+// Historical Bookings (Read/Status/Delete preserved for historical records)
 router.get('/bookings', bookingController.getBookings);
 router.get('/bookings/:id', bookingController.getBooking);
 router.patch('/bookings/:id/status', validate(updateStatusSchema), bookingController.updateStatus);
 router.delete('/bookings/:id', bookingController.deleteBooking);
 
 // Settings - SUPER_ADMIN ONLY
-router.post('/settings/upload/:type', authorize(ROLES.SUPER_ADMIN), upload.single('image'), settingController.uploadLogo);
+router.post(
+  '/settings/upload/:type',
+  authorize(ROLES.SUPER_ADMIN),
+  upload.single('image'),
+  verifyImageUpload,
+  settingController.uploadLogo,
+);
 
 module.exports = router;
