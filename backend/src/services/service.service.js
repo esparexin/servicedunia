@@ -8,7 +8,13 @@ const OBJECT_ID_RE = /^[0-9a-fA-F]{24}$/;
  * List Public Services (strict query-filter whitelist to prevent NoSQL operator/flag injection)
  */
 const listPublic = async (query = {}) => {
+  const hasSearch = typeof query.q === 'string' && query.q.trim().length > 0;
+  const includeArchived = query.includeArchived === 'true' || query.includeArchived === true || hasSearch;
   const filter = { isActive: true, isDeleted: false };
+
+  if (!includeArchived) {
+    filter.isArchived = { $ne: true };
+  }
   if (typeof query.category === 'string' && OBJECT_ID_RE.test(query.category.trim())) {
     filter.category = query.category.trim();
   }
@@ -16,6 +22,11 @@ const listPublic = async (query = {}) => {
     filter.isPopular = true;
   } else if (query.isPopular === 'false' || query.isPopular === false) {
     filter.isPopular = false;
+  }
+  if (hasSearch) {
+    const escaped = query.q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const pattern = new RegExp(escaped, 'i');
+    filter.$or = [{ title: pattern }, { shortDescription: pattern }];
   }
 
   return await Service.find(filter).populate('category', 'name slug icon').select('-__v');

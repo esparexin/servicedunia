@@ -1,0 +1,145 @@
+'use client';
+
+import { useEffect, useId, useState, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
+import Link from 'next/link';
+import type { AdminSessionUser } from '@/hooks/useAdminAuth';
+import { Button } from '@/components/ui/Button';
+
+const NAV_ITEMS = [
+  { href: '/admin/dashboard', label: 'Dashboard' },
+  { href: '/admin/inquiries', label: 'Inquiries' },
+  { href: '/admin/services', label: 'Services' },
+  { href: '/admin/categories', label: 'Categories' },
+  { href: '/admin/blogs', label: 'Blogs' },
+  { href: '/admin/about', label: 'About Us' },
+  { href: '/admin/settings', label: 'Settings' },
+  { href: '/admin/users', label: 'Users' },
+];
+
+export function AdminShell({
+  admin,
+  onLogout,
+  children,
+}: {
+  admin: AdminSessionUser | null;
+  onLogout: () => void;
+  children: ReactNode;
+}) {
+  const pathname = usePathname() || '/admin/dashboard';
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const sidebarId = useId();
+
+  const currentSection = NAV_ITEMS.find((item) => pathname.startsWith(item.href))?.label || 'Admin Dashboard';
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSidebarOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [sidebarOpen]);
+
+  return (
+    <div className="min-h-screen bg-slate-100 text-slate-900">
+      <a href="#admin-main" className="skip-link">
+        Skip to admin workspace
+      </a>
+      <div className="flex min-h-screen">
+        <aside
+          id={sidebarId}
+          aria-label="Admin sidebar"
+          className={`fixed inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-100 transform transition-transform duration-300 ease-in-out ${
+            sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          } lg:translate-x-0 lg:static lg:z-auto flex flex-col`}
+        >
+          <div className="px-6 py-5 border-b border-slate-700 flex items-center justify-between">
+            <div>
+              <p className="text-xs uppercase tracking-wide text-slate-400">ServiceDunia</p>
+              <h2 className="mt-0.5 text-lg font-bold text-white">Admin Panel</h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(false)}
+              aria-label="Close sidebar"
+              className="lg:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-slate-300 hover:bg-slate-800"
+            >
+              ✕
+            </button>
+          </div>
+
+          <nav aria-label="Admin sections" className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5">
+            {NAV_ITEMS.map((item) => {
+              const active = pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => setSidebarOpen(false)}
+                  className={`block rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                    active ? 'bg-slate-700 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="border-t border-slate-700 px-6 py-4 text-xs text-slate-400">
+            Role: <span className="text-slate-100 font-semibold">{admin?.role || 'ADMIN'}</span>
+          </div>
+        </aside>
+
+        {sidebarOpen && (
+          <button
+            type="button"
+            aria-label="Close sidebar overlay"
+            className="fixed inset-0 z-30 bg-black/40 lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="sticky top-0 z-20 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  aria-label="Toggle admin menu"
+                  aria-expanded={sidebarOpen}
+                  aria-controls={sidebarId}
+                  onClick={() => setSidebarOpen((value) => !value)}
+                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 lg:hidden"
+                >
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                  </svg>
+                </button>
+                <span className="text-base sm:text-lg font-semibold text-slate-900">{currentSection}</span>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="hidden sm:block text-right">
+                  <p className="text-sm font-medium text-slate-900">{admin?.name || 'Administrator'}</p>
+                  <p className="text-xs text-slate-500">{admin?.email}</p>
+                </div>
+                <Button variant="ghost" size="sm" onClick={onLogout}>
+                  Logout
+                </Button>
+              </div>
+            </div>
+          </header>
+
+          <main id="admin-main" tabIndex={-1} className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 focus:outline-none">
+            <div className="mx-auto max-w-7xl">{children}</div>
+          </main>
+        </div>
+      </div>
+    </div>
+  );
+}

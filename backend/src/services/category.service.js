@@ -5,7 +5,7 @@ const slugify = require('slugify');
  * List Categories
  */
 const list = async (isAdmin = false) => {
-    const filter = isAdmin ? {} : { isActive: true };
+    const filter = isAdmin ? {} : { isActive: true, isArchived: { $ne: true } };
     return await Category.find(filter).sort({ name: 1 });
 };
 

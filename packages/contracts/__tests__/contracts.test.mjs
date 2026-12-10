@@ -17,6 +17,15 @@ test('WhatsApp builder and business settings return canonical values', () => {
   const url = esmContracts.buildWhatsAppUrl('Free diagnosis please');
   assert.match(url, /^https:\/\/wa\.me\/919876543210\?text=Free%20diagnosis%20please$/);
   assert.equal(esmContracts.BUSINESS_SETTINGS.domain, 'https://servicedunia.com');
+  assert.equal(esmContracts.API_ENDPOINTS.PUBLIC.ABOUT, '/public/about');
+
+  const resolved = esmContracts.resolveBusinessSettings({
+    phoneDisplay: '+91 90000 11111',
+    whatsappNumber: '919000011111',
+    city: 'Macherla',
+  });
+  assert.equal(resolved.phoneHref, 'tel:+919000011111');
+  assert.match(resolved.whatsappUrl, /^https:\/\/wa\.me\/919000011111\?/);
 });
 
 test('shared Zod schemas validate valid payloads and reject invalid inputs', () => {
@@ -32,6 +41,29 @@ test('shared Zod schemas validate valid payloads and reject invalid inputs', () 
   const validBlog = esmContracts.createBlogSchema.safeParse({
     title: 'SSD Guide',
     content: 'Upgrade to SSD for better speed.',
+    contentType: 'knowledge_base',
+    status: 'ARCHIVED',
   });
   assert.equal(validBlog.success, true);
+
+  const validSettings = esmContracts.updateSiteSettingsSchema.safeParse({
+    brandName: 'ServiceDunia',
+    city: 'Macherla',
+    gtmId: 'GTM-TEST123',
+  });
+  assert.equal(validSettings.success, true);
+
+  const emptyAnalytics = esmContracts.resolveAnalyticsConfig({});
+  assert.deepEqual(emptyAnalytics, { gtmId: '', ga4MeasurementId: '', gscVerification: '', bingVerification: '' });
+
+  const validatedAnalytics = esmContracts.resolveAnalyticsConfig({
+    gtmId: 'invalid-script-tag',
+    ga4MeasurementId: 'G-VALID1234',
+    gscVerification: 'gsc-token',
+    bingVerification: 'bing-token',
+  });
+  assert.equal(validatedAnalytics.gtmId, '');
+  assert.equal(validatedAnalytics.ga4MeasurementId, 'G-VALID1234');
+  assert.equal(validatedAnalytics.gscVerification, 'gsc-token');
+  assert.equal(validatedAnalytics.bingVerification, 'bing-token');
 });

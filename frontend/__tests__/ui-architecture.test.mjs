@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const FRONTEND_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+
+function readFrontend(relPath) {
+  return fs.readFileSync(path.join(FRONTEND_ROOT, relPath), 'utf-8');
+}
+
+function listTsxFiles(dirRel) {
+  const root = path.join(FRONTEND_ROOT, dirRel);
+  const results = [];
+  for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+    const full = path.join(root, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...listTsxFiles(path.join(dirRel, entry.name)));
+    } else if (entry.name.endsWith('.tsx') || entry.name.endsWith('.ts')) {
+      results.push(path.relative(FRONTEND_ROOT, full));
+    }
+  }
+  return results;
+}
+
+test('centralized UI primitives and hooks exist', () => {
+  const required = [
+    'components/ui/Button.tsx',
+    'components/ui/Card.tsx',
+    'components/ui/DataTable.tsx',
+    'components/ui/FormField.tsx',
+    'components/ui/ImageUploadField.tsx',
+    'components/ui/ModalDialog.tsx',
+    'components/ui/SearchFilterBar.tsx',
+    'components/ui/StateBanner.tsx',
+    'components/ui/StatusBadge.tsx',
+    'hooks/useAdminAuth.ts',
+    'hooks/useAsyncResource.ts',
+    'hooks/useDebouncedValue.ts',
+    'hooks/useModalDialog.ts',
+    'hooks/useMutationFeedback.ts',
+  ];
+
+  for (const rel of required) {
+    assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, rel)), `Missing shared module: ${rel}`);
+  }
+});
+
+test('admin workspace avoids alert/confirm dialogs and raw localStorage token reads', () => {
+  const adminFiles = [...listTsxFiles('app/admin'), ...listTsxFiles('components/admin')];
+  for (const rel of adminFiles) {
+    if (rel === 'app/admin/login/page.tsx') continue;
+    const src = readFrontend(rel);
+    assert.ok(!/\b(?:alert|confirm)\s*\(/.test(src), `Avoid blocking native alert/confirm in ${rel}`);
+    assert.ok(!src.includes("localStorage.getItem('adminToken')"), `Use useAdminAuth() instead of raw token read in ${rel}`);
+  }
+});
+
+test('DiagnosisPopup uses native ModalDialog and Header provides skip-link & ARIA attributes', () => {
+  const popup = readFrontend('components/DiagnosisPopup.tsx');
+  assert.ok(popup.includes('ModalDialog'), 'DiagnosisPopup must use native ModalDialog');
+
+  const header = readFrontend('components/Header.tsx');
+  assert.ok(header.includes('skip-link'), 'Header must provide a keyboard skip link');
+  assert.ok(header.includes('aria-expanded'), 'Header mobile button must declare aria-expanded');
+  assert.ok(header.includes('aria-controls'), 'Header mobile button must declare aria-controls');
+  assert.ok(header.includes('aria-current'), 'Header links must mark current page with aria-current');
+
+  const shell = readFrontend('components/layout/PublicShell.tsx');
+  assert.ok(shell.includes('id="main-content"'), 'PublicShell main landmark must expose #main-content target');
+});
+
+test('globals.css enforces accessible touch targets, modal overscroll containment, and responsive table rules', () => {
+  const css = readFrontend('app/globals.css');
+  assert.ok(css.includes('--target-size: 44px'), 'Coarse pointer touch target minimum missing');
+  assert.ok(css.includes('overscroll-behavior: contain'), 'Modal overscroll containment missing');
+  assert.ok(css.includes('@container sd-table'), 'Container-query responsive table rules missing');
+});

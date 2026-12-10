@@ -8,13 +8,11 @@
     "start": "next start",
     "lint": "eslint .",
     "type-check": "tsc --noEmit",
-    "test": "node --test \"__tests__/**/*.test.mjs\"",
-    "postbuild": "next-sitemap"
+    "test": "node --test \"__tests__/**/*.test.mjs\""
   },
   "dependencies": {
     "@servicedunia/contracts": "*",
     "next": "16.1.6",
-    "next-sitemap": "^4.2.3",
     "react": "19.2.3",
     "react-dom": "19.2.3"
   },

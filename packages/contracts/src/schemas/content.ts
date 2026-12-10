@@ -1,6 +1,16 @@
 import { z } from 'zod';
-import { ABOUT_STATUS, BOOKING_STATUS, SEO_LIMITS, type AboutStatus, type BookingStatus } from '../enums.js';
-import { seoSchema, type FaqItemDto, type ReviewSummaryDto, type SeoDto } from './common.js';
+import {
+  ABOUT_STATUS,
+  BOOKING_STATUS,
+  CONTENT_STATUS,
+  CONTENT_TYPES,
+  SEO_LIMITS,
+  type AboutStatus,
+  type BookingStatus,
+  type ContentStatus,
+  type ContentType,
+} from '../enums.js';
+import { faqItemSchema, seoSchema, type FaqItemDto, type ReviewSummaryDto, type SeoDto } from './common.js';
 import type { PaginationMeta } from '../responses.js';
 
 export const createBlogSchema = z.object({
@@ -8,10 +18,13 @@ export const createBlogSchema = z.object({
   content: z.string().trim().min(1, 'Blog content is required'),
   excerpt: z.string().trim().max(500).optional(),
   image: z.string().trim().max(500).optional(),
+  contentType: z.enum([CONTENT_TYPES.BLOG, CONTENT_TYPES.KNOWLEDGE_BASE, CONTENT_TYPES.TROUBLESHOOTING]).optional(),
+  status: z.enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED]).optional(),
   isPublished: z.boolean().optional(),
   seoTitle: z.string().trim().max(SEO_LIMITS.TITLE_MAX).optional(),
   seoDescription: z.string().trim().max(SEO_LIMITS.DESCRIPTION_MAX).optional(),
   seo: seoSchema.optional(),
+  faqItems: z.array(faqItemSchema).optional(),
   author: z.string().trim().max(100).optional(),
 });
 
@@ -27,6 +40,8 @@ export interface BlogDto {
   excerpt: string;
   content: string;
   image: string;
+  contentType?: ContentType;
+  status?: ContentStatus;
   isPublished: boolean;
   seoTitle: string;
   seoDescription: string;
@@ -35,6 +50,7 @@ export interface BlogDto {
   reviewSummary?: ReviewSummaryDto;
   author: string;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export const updateAboutSchema = z.object({
@@ -89,8 +105,51 @@ export interface SiteSettingsDto {
   headerLogo?: string;
   footerLogo?: string;
   favicon?: string;
+  brandName?: string;
+  phoneDisplay?: string;
+  whatsappNumber?: string;
+  whatsappDiagnosisMessage?: string;
+  email?: string;
+  streetAddress?: string;
+  city?: string;
+  district?: string;
+  state?: string;
+  stateCode?: string;
+  postalCode?: string;
+  openingHoursLabel?: string;
+  googleMapsUrl?: string;
+  googleMapsEmbedUrl?: string;
+  googleBusinessProfileUrl?: string;
+  gtmId?: string;
+  ga4MeasurementId?: string;
+  gscVerification?: string;
+  bingVerification?: string;
   updatedAt?: string;
 }
+
+export const updateSiteSettingsSchema = z.object({
+  brandName: z.string().trim().max(120).optional(),
+  phoneDisplay: z.string().trim().max(40).optional(),
+  whatsappNumber: z.string().trim().max(25).optional(),
+  whatsappDiagnosisMessage: z.string().trim().max(300).optional(),
+  email: z.string().trim().max(120).optional(),
+  streetAddress: z.string().trim().max(200).optional(),
+  city: z.string().trim().max(80).optional(),
+  district: z.string().trim().max(80).optional(),
+  state: z.string().trim().max(80).optional(),
+  stateCode: z.string().trim().max(10).optional(),
+  postalCode: z.string().trim().max(20).optional(),
+  openingHoursLabel: z.string().trim().max(120).optional(),
+  googleMapsUrl: z.string().trim().max(500).optional(),
+  googleMapsEmbedUrl: z.string().trim().max(500).optional(),
+  googleBusinessProfileUrl: z.string().trim().max(500).optional(),
+  gtmId: z.string().trim().max(40).optional(),
+  ga4MeasurementId: z.string().trim().max(40).optional(),
+  gscVerification: z.string().trim().max(120).optional(),
+  bingVerification: z.string().trim().max(120).optional(),
+});
+
+export type UpdateSiteSettingsInput = z.infer<typeof updateSiteSettingsSchema>;
 
 export interface DashboardStatsDto {
   totalServices: number;

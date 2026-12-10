@@ -1,0 +1,174 @@
+import type { Metadata } from 'next';
+import {
+  BUSINESS_SETTINGS,
+  SEO_LIMITS,
+  resolveBusinessSettings,
+  type BlogDto,
+  type FaqItemDto,
+  type ServiceDto,
+  type SiteSettingsDto,
+} from '@servicedunia/contracts';
+import { resolveAssetUrl } from './api';
+
+function clampText(value: string, maxLength: number): string {
+  const clean = value.trim().replace(/\s+/g, ' ');
+  return clean.length > maxLength ? `${clean.slice(0, maxLength - 1).trimEnd()}…` : clean;
+}
+
+export interface PageSeoInput {
+  title: string;
+  description: string;
+  path: string;
+  keywords?: string[];
+  ogImage?: string;
+  noIndex?: boolean;
+}
+
+export function buildPageMetadata(input: PageSeoInput): Metadata {
+  const title = clampText(input.title, SEO_LIMITS.TITLE_MAX);
+  const description = clampText(input.description, SEO_LIMITS.DESCRIPTION_MAX);
+  const normalizedPath = input.path === '/' ? '/' : `/${input.path.replace(/^\/+/, '')}`;
+  const canonicalUrl = `${BUSINESS_SETTINGS.domain}${normalizedPath}`;
+  const imageUrl = input.ogImage ? resolveAssetUrl(input.ogImage) : `${BUSINESS_SETTINGS.domain}/logo.png`;
+
+  return {
+    title,
+    description,
+    keywords: input.keywords,
+    alternates: { canonical: canonicalUrl },
+    robots: input.noIndex ? { index: false, follow: false } : { index: true, follow: true },
+    openGraph: {
+      title,
+      description,
+      url: canonicalUrl,
+      siteName: BUSINESS_SETTINGS.brandName,
+      locale: 'en_IN',
+      type: 'website',
+      images: [{ url: imageUrl }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [imageUrl],
+    },
+  };
+}
+
+export function buildLocalBusinessJsonLd(settings?: SiteSettingsDto | null) {
+  const biz = resolveBusinessSettings(settings);
+  const logo = settings?.headerLogo ? resolveAssetUrl(settings.headerLogo) : `${biz.domain}/logo.png`;
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    '@id': biz.domain,
+    name: biz.brandName,
+    url: biz.domain,
+    image: logo,
+    telephone: biz.phoneDisplay,
+    email: biz.email,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: biz.address.street,
+      addressLocality: biz.address.city,
+      addressRegion: biz.address.stateCode,
+      postalCode: biz.address.postalCode,
+      addressCountry: biz.address.country,
+    },
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: biz.geo.latitude,
+      longitude: biz.geo.longitude,
+    },
+    openingHoursSpecification: [
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: biz.openingHours.days,
+        opens: biz.openingHours.opens,
+        closes: biz.openingHours.closes,
+      },
+    ],
+    areaServed: biz.serviceAreas,
+    ...(biz.googleBusinessProfileUrl ? { sameAs: [biz.googleBusinessProfileUrl] } : {}),
+  };
+}
+
+export function buildBreadcrumbJsonLd(items: Array<{ label: string; href?: string }>) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.label,
+      ...(item.href ? { item: `${BUSINESS_SETTINGS.domain}${item.href}` } : {}),
+    })),
+  };
+}
+
+export function buildFaqJsonLd(faqItems?: FaqItemDto[] | null) {
+  const valid = (faqItems || []).filter((item) => item.question?.trim() && item.answer?.trim());
+  if (valid.length === 0) return null;
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: valid.map((item) => ({
+      '@type': 'Question',
+      name: item.question.trim(),
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer.trim(),
+      },
+    })),
+  };
+}
+
+export function buildServiceJsonLd(service: ServiceDto, categorySlug: string, settings?: SiteSettingsDto | null) {
+  const biz = resolveBusinessSettings(settings);
+  const url = `${biz.domain}/services/${categorySlug}/${service.slug}`;
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: service.title,
+    description: service.seoDescription || service.shortDescription,
+    url,
+    provider: {
+      '@type': 'LocalBusiness',
+      name: biz.brandName,
+      telephone: biz.phoneDisplay,
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: service.location?.city || biz.address.city,
+        addressRegion: service.location?.state || biz.address.state,
+        addressCountry: biz.address.country,
+      },
+    },
+    areaServed: `${service.location?.city || biz.address.city}, ${biz.address.district}`,
+    ...(service.price ? { offers: { '@type': 'Offer', price: service.price, priceCurrency: 'INR' } } : {}),
+  };
+}
+
+export function buildArticleJsonLd(blog: BlogDto, settings?: SiteSettingsDto | null) {
+  const biz = resolveBusinessSettings(settings);
+  const url = `${biz.domain}/blog/${blog.slug}`;
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: blog.title,
+    description: blog.seoDescription || blog.excerpt || blog.title,
+    url,
+    datePublished: blog.createdAt,
+    dateModified: blog.updatedAt || blog.createdAt,
+    author: { '@type': 'Person', name: blog.author || `${biz.brandName} Team` },
+    publisher: {
+      '@type': 'Organization',
+      name: biz.brandName,
+      url: biz.domain,
+    },
+    ...(blog.image ? { image: [resolveAssetUrl(blog.image)] } : {}),
+  };
+}

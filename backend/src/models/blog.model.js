@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { CONTENT_STATUS, CONTENT_TYPES } = require('../constants');
 const {
   SEO_TITLE_MAX,
   SEO_DESCRIPTION_MAX,
@@ -15,11 +16,10 @@ const blogSchema = new mongoose.Schema(
     content: { type: String, required: true, trim: true },
     excerpt: { type: String, trim: true },
     image: { type: String, trim: true },
+    contentType: { type: String, enum: Object.values(CONTENT_TYPES), default: CONTENT_TYPES.BLOG },
+    status: { type: String, enum: Object.values(CONTENT_STATUS), default: CONTENT_STATUS.PUBLISHED },
     isPublished: { type: Boolean, default: true },
-    seo: {
-      type: seoSchema,
-      default: () => ({}),
-    },
+    seo: { type: seoSchema, default: () => ({}) },
     seoTitle: { type: String, trim: true, maxlength: SEO_TITLE_MAX },
     seoDescription: { type: String, trim: true, maxlength: SEO_DESCRIPTION_MAX },
     faqItems: [faqItemSchema],
@@ -30,6 +30,16 @@ const blogSchema = new mongoose.Schema(
 );
 
 blogSchema.pre('validate', function (next) {
+  if (this.status === CONTENT_STATUS.DRAFT || this.isPublished === false) {
+    this.isPublished = false;
+    this.status = CONTENT_STATUS.DRAFT;
+  } else if (this.status === CONTENT_STATUS.ARCHIVED) {
+    this.isPublished = true;
+  } else {
+    this.status = CONTENT_STATUS.PUBLISHED;
+    this.isPublished = true;
+  }
+
   const title = (this.title || '').trim();
   const excerpt = (this.excerpt || this.content || title || '').trim();
 
@@ -42,13 +52,14 @@ blogSchema.pre('validate', function (next) {
   });
 
   if (this.isPublished && (!this.seo.metaTitle || !this.seo.metaDescription)) {
-    return next(new Error('Published blogs must include metaTitle and metaDescription'));
+    return next(new Error('Published content must include metaTitle and metaDescription'));
   }
 
   return next();
 });
 
-blogSchema.index({ slug: 1, isPublished: 1 });
-blogSchema.index({ isPublished: 1, createdAt: -1 });
+blogSchema.index({ slug: 1, isPublished: 1, status: 1 });
+blogSchema.index({ isPublished: 1, status: 1, contentType: 1, createdAt: -1 });
+blogSchema.index({ title: 'text', excerpt: 'text', content: 'text' });
 
 module.exports = mongoose.model('Blog', blogSchema);
