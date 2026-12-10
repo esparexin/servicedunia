@@ -82,4 +82,8 @@ test('globals.css enforces keyboard-only skip-link, touch targets, modal overscr
 
   const cardSrc = readFrontend('components/ui/Card.tsx');
   assert.ok(cardSrc.includes('<ol'), 'BreadcrumbNav must use semantic ordered list markup');
+
+  const layoutSrc = readFrontend('app/layout.tsx');
+  assert.ok(layoutSrc.includes('Plus_Jakarta_Sans'), 'RootLayout must load Plus Jakarta Sans display font');
+  assert.ok(css.includes('--font-display'), 'globals.css must wire --font-display heading font');
 });

@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { BUSINESS_SETTINGS, resolveAnalyticsConfig, resolveBrandAssets } from '@servicedunia/contracts';
 import { getPublicSettings, resolveAssetUrl } from '@/lib/api';
 import { buildLocalBusinessJsonLd } from '@/lib/seo';
 import PublicShell from '@/components/layout/PublicShell';
 
-const inter = Inter({ subsets: ['latin'], display: 'swap' });
+const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-sans' });
+const plusJakarta = Plus_Jakarta_Sans({ subsets: ['latin'], display: 'swap', variable: '--font-display' });
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPublicSettings();
@@ -53,11 +54,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const jsonLd = buildLocalBusinessJsonLd(settings);
 
   return (
-    <html lang="en">
+    <html lang="en" className={`${inter.variable} ${plusJakarta.variable}`}>
       <head>
         <link rel="icon" href={settings.favicon ? resolveAssetUrl(settings.favicon) : brand.favicon} />
       </head>
-      <body className={`${inter.className} bg-[var(--brand-bg)] text-[var(--brand-text)] antialiased`}>
+      <body className="bg-[var(--brand-bg)] text-[var(--brand-text)] antialiased">
         <PublicShell settings={settings} jsonLd={JSON.stringify(jsonLd)}>
           {children}
         </PublicShell>
