@@ -48,3 +48,13 @@ test('Footer renders a clean three-column link layout in mobile view', () => {
   assert.ok(footer.includes('NAVIGATION_CONFIG.footerServices'));
   assert.ok(footer.includes('NAVIGATION_CONFIG.footerCompany'));
 });
+
+test('Public pages use centralized CSS design tokens and omit redundant StatusBadge pills', () => {
+  const hero = readFrontend('components/public/HeroBanner.tsx');
+  const why = readFrontend('components/public/WhyChooseUs.tsx');
+  const archive = readFrontend('components/public/BlogArchiveView.tsx');
+
+  assert.ok(hero.includes('var(--brand-primary)'));
+  assert.ok(why.includes('var(--brand-border)'));
+  assert.ok(!archive.includes('StatusBadge'), 'Public blog archive should use clean plain text instead of pill badges');
+});

@@ -4,33 +4,28 @@ import type { SiteSettings } from '@/lib/api';
 export function WhyChooseUs({ settings }: { settings?: SiteSettings }) {
   const biz = resolveBusinessSettings(settings);
   const highlights = [
-    { title: 'Free Diagnosis', desc: 'Device inspection before any repair approval.' },
-    { title: 'Transparent Quotes', desc: 'Clear upfront communication with no hidden fees.' },
+    { title: 'Free Diagnosis', desc: 'Complete device inspection before any repair approval.' },
+    { title: 'Transparent Quotes', desc: 'Clear upfront pricing with zero hidden charges.' },
     { title: 'Chip-Level Expertise', desc: 'Laptop, desktop motherboard, data recovery & IT support.' },
-    { title: 'Quality-Tested Parts', desc: 'Reliable components and thorough post-repair checks.' },
-    { title: 'Data Privacy', desc: 'Your files and personal data remain strictly respected.' },
+    { title: 'Quality-Tested Parts', desc: 'Reliable components with thorough post-repair checks.' },
+    { title: 'Data Privacy', desc: 'Your files and personal data stay strictly private.' },
     { title: `Local in ${biz.address.city}`, desc: `Serving ${biz.address.city} and ${biz.address.district} district.` },
   ];
 
   return (
-    <section className="section-pad bg-slate-50 border-t border-slate-200">
+    <section className="section-pad bg-[var(--brand-bg)] border-t border-[var(--brand-border)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="text-center section-heading">
-          <h2 className="font-extrabold mb-2 text-slate-900">Why Choose {biz.brandName}?</h2>
-          <p className="text-slate-600 text-sm sm:text-base">
+          <h2 className="font-extrabold mb-2 text-[var(--brand-text)]">Why Choose {biz.brandName}?</h2>
+          <p className="text-[var(--brand-muted)] text-sm sm:text-base">
             Trusted technical support across {biz.address.district} district
           </p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {highlights.map((item, idx) => (
-            <div key={item.title} className="bg-white border border-slate-200 rounded-xl p-5 flex gap-3.5 items-start">
-              <span aria-hidden="true" className="text-xs font-bold text-[var(--brand-primary)] bg-[#EFF6FF] rounded-md px-2 py-1 mt-0.5">
-                0{idx + 1}
-              </span>
-              <div>
-                <h3 className="text-sm sm:text-base font-bold text-slate-900 mb-1">{item.title}</h3>
-                <p className="text-slate-600 text-xs sm:text-sm leading-snug">{item.desc}</p>
-              </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
+          {highlights.map((item) => (
+            <div key={item.title} className="border-t border-[var(--brand-border)] pt-4">
+              <h3 className="text-base font-bold text-[var(--brand-text)] mb-1">{item.title}</h3>
+              <p className="text-[var(--brand-muted)] text-sm leading-relaxed">{item.desc}</p>
             </div>
           ))}
         </div>
