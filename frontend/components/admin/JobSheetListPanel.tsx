@@ -12,6 +12,7 @@ import { DataTable, type TableColumn } from '@/components/ui/DataTable';
 import { SearchFilterBar, type FilterOption } from '@/components/ui/SearchFilterBar';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { StickyActionBar } from '@/components/desk/StickyActionBar';
 import { JobSheetIntakePanel } from './JobSheetIntakePanel';
 
 const STATUS_FILTERS: FilterOption[] = [
@@ -76,7 +77,7 @@ export function JobSheetListPanel() {
       header: 'Manage',
       align: 'right',
       render: (j) => (
-        <Link href={`/admin/job-sheets/${j._id}`} className="inline-flex items-center px-3 py-1.5 rounded-lg bg-blue-50 text-blue-900 hover:bg-blue-100 font-bold text-xs">
+        <Link href={`/desk/job-sheets/${j._id}`} className="inline-flex items-center px-3 py-1.5 rounded-lg bg-blue-50 text-blue-900 hover:bg-blue-100 font-bold text-xs">
           Open →
         </Link>
       ),
@@ -84,15 +85,10 @@ export function JobSheetListPanel() {
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-blue-900">Job Sheets</h1>
-          <p className="text-slate-600 text-sm">Intake devices, manage diagnosis/estimates, track customer approval &amp; repair progress.</p>
-        </div>
-        <Button variant={showIntake ? 'ghost' : 'accent'} onClick={() => setShowIntake((v) => !v)}>
-          {showIntake ? 'Close Intake' : '+ New Job Sheet'}
-        </Button>
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-2xl font-extrabold text-blue-900">Job Sheets</h1>
+        <p className="text-slate-600 text-sm">Intake devices, manage diagnosis/estimates, track customer approval &amp; repair progress.</p>
       </div>
 
       {createdInfo && (
@@ -100,7 +96,7 @@ export function JobSheetListPanel() {
           tone="success"
           message={`Created ${createdInfo.jobNumber}. Secure Customer Link: ${createdInfo.customerAccessUrl || ''}`}
           action={
-            <Link href={`/admin/job-sheets/${createdInfo._id}`} className="underline font-bold text-xs">
+            <Link href={`/desk/job-sheets/${createdInfo._id}`} className="underline font-bold text-xs">
               Open Job Sheet
             </Link>
           }
@@ -123,6 +119,12 @@ export function JobSheetListPanel() {
       {loading ? <StateBanner tone="loading" message="Loading Job Sheets..." /> : (
         <DataTable caption="Job Sheets list" columns={columns} rows={rows} rowKey={(j) => j._id} emptyMessage="No Job Sheets match your filters." />
       )}
+
+      <StickyActionBar>
+        <Button variant={showIntake ? 'ghost' : 'accent'} onClick={() => setShowIntake((v) => !v)}>
+          {showIntake ? 'Close Intake' : '+ New Job Sheet'}
+        </Button>
+      </StickyActionBar>
     </div>
   );
 }

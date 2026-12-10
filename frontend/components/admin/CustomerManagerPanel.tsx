@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import type { CustomerDto } from '@servicedunia/contracts';
 import { adminCreateCustomer, adminSearchCustomers, adminUpdateCustomer } from '@/lib/operations-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
@@ -14,6 +14,7 @@ import { FormInput } from '@/components/ui/FormField';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { StickyActionBar } from '@/components/desk/StickyActionBar';
 
 const EMPTY_FORM = { name: '', phone: '', email: '', emailConfirmedWithCustomer: false, reason: '' };
 
@@ -39,7 +40,7 @@ export function CustomerManagerPanel() {
     setShowForm(false);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!token) return;
     const saved = await runMutation(
@@ -88,15 +89,10 @@ export function CustomerManagerPanel() {
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-blue-900">Customers</h1>
-          <p className="text-slate-600 text-sm">Search existing customers before registering a new record.</p>
-        </div>
-        <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? resetForm() : setShowForm(true))}>
-          {showForm ? 'Cancel' : '+ New Customer'}
-        </Button>
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-2xl font-extrabold text-blue-900">Customers</h1>
+        <p className="text-slate-600 text-sm">Search existing customers before registering a new record.</p>
       </div>
 
       {error && <StateBanner tone="error" message={error} />}
@@ -104,7 +100,7 @@ export function CustomerManagerPanel() {
 
       {showForm && (
         <SectionCard>
-          <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <form id="desk-customer-form" onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <h2 className="col-span-full text-lg font-bold text-blue-900">
               {editId ? 'Update Customer Contact' : 'Register Customer'}
             </h2>
@@ -121,10 +117,6 @@ export function CustomerManagerPanel() {
               <input type="checkbox" required checked={form.emailConfirmedWithCustomer} onChange={(e) => setForm((f) => ({ ...f, emailConfirmedWithCustomer: e.target.checked }))} className="w-4 h-4 rounded" />
               <span>Confirmed email address directly with the customer</span>
             </label>
-            <div className="col-span-full flex gap-3">
-              <Button type="submit" loading={busy}>{editId ? 'Save Changes' : 'Create Customer'}</Button>
-              <Button variant="ghost" onClick={resetForm}>Cancel</Button>
-            </div>
           </form>
         </SectionCard>
       )}
@@ -133,6 +125,17 @@ export function CustomerManagerPanel() {
       {loading ? <StateBanner tone="loading" message="Searching customers..." /> : (
         <DataTable caption="Customer directory" columns={columns} rows={customers} rowKey={(c) => c._id} emptyMessage="No matching customers found." />
       )}
+
+      <StickyActionBar>
+        {showForm ? (
+          <>
+            <Button variant="ghost" size="sm" onClick={resetForm}>Cancel</Button>
+            <Button type="submit" form="desk-customer-form" size="sm" loading={busy}>{editId ? 'Save Changes' : 'Create Customer'}</Button>
+          </>
+        ) : (
+          <Button variant="accent" onClick={() => setShowForm(true)}>+ New Customer</Button>
+        )}
+      </StickyActionBar>
     </div>
   );
 }

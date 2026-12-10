@@ -10,6 +10,7 @@ import {
   type PaymentType,
 } from '@servicedunia/contracts';
 import { adminFinalizeBill, adminRecordPayment } from '@/lib/billing-api';
+import { useDeskConfig } from '@/hooks/useDeskConfig';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
@@ -29,7 +30,9 @@ export function BillingPaymentsPanel({
   jobSheet: AdminJobSheetDto;
   onUpdated: () => void;
 }) {
+  const { bootstrap } = useDeskConfig();
   const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
+  const enabledMethods = bootstrap?.config.enabledPaymentMethods || [PAYMENT_METHODS.CASH, PAYMENT_METHODS.UPI];
   const [discountAmount, setDiscountAmount] = useState(String(jobSheet.bill?.discountAmount || 0));
   const [billNotes, setBillNotes] = useState(jobSheet.bill?.notes || '');
   const [method, setMethod] = useState<PaymentMethod>(PAYMENT_METHODS.CASH);
@@ -104,8 +107,9 @@ export function BillingPaymentsPanel({
       {!isClosed && (
         <form onSubmit={handlePay} className="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end border-t border-slate-100 pt-3">
           <FormSelect id="payMethod" label="Method" required value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)}>
-            <option value={PAYMENT_METHODS.CASH}>Cash</option>
-            <option value={PAYMENT_METHODS.UPI}>UPI</option>
+            {enabledMethods.map((m) => (
+              <option key={m} value={m}>{m === PAYMENT_METHODS.UPI ? 'UPI' : 'Cash'}</option>
+            ))}
           </FormSelect>
           <FormSelect id="payType" label="Type" required value={paymentType} onChange={(e) => setPaymentType(e.target.value as PaymentType)}>
             <option value={PAYMENT_TYPES.ADVANCE}>Advance</option>

@@ -1,0 +1,84 @@
+'use client';
+
+import { useState, type FormEvent } from 'react';
+import { ROLES, type DeskBootstrapDto } from '@servicedunia/contracts';
+import { adminUpdateDeskConfig } from '@/lib/operations-api';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
+import { useDeskConfig } from '@/hooks/useDeskConfig';
+import { useMutationFeedback } from '@/hooks/useMutationFeedback';
+import { Button } from '@/components/ui/Button';
+import { FormInput, FormTextarea } from '@/components/ui/FormField';
+import { StateBanner } from '@/components/ui/StateBanner';
+import { BrandManagerSection } from './BrandManagerSection';
+
+function ConfigFormInner({
+  token,
+  isSuperAdmin,
+  bootstrap,
+  onSaved,
+}: {
+  token: string;
+  isSuperAdmin: boolean;
+  bootstrap: DeskBootstrapDto;
+  onSaved: () => void;
+}) {
+  const [defaultWarrantyDays, setDefaultWarrantyDays] = useState(String(bootstrap.config.defaultWarrantyDays));
+  const [nonGstNotice, setNonGstNotice] = useState(bootstrap.config.nonGstNotice);
+  const [conditionPresets, setConditionPresets] = useState(bootstrap.config.physicalConditionPresets.join('\n'));
+  const [accessoryPresets, setAccessoryPresets] = useState(bootstrap.config.receivedAccessoriesPresets.join('\n'));
+  const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
+
+  const handleSave = async (e: FormEvent) => {
+    e.preventDefault();
+    const res = await runMutation(
+      () =>
+        adminUpdateDeskConfig(token, {
+          defaultWarrantyDays: Number(defaultWarrantyDays) || 0,
+          nonGstNotice,
+          physicalConditionPresets: conditionPresets.split('\n').map((s) => s.trim()).filter(Boolean),
+          receivedAccessoriesPresets: accessoryPresets.split('\n').map((s) => s.trim()).filter(Boolean),
+        }),
+      'Service Desk configuration updated.',
+    );
+    if (res) onSaved();
+  };
+
+  return (
+    <form onSubmit={handleSave} className="bg-white border border-[var(--brand-border)] rounded-xl p-5 space-y-4">
+      {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-[var(--brand-muted)] bg-slate-50 p-3 rounded-lg">
+        <span>Prefixes: <strong>{bootstrap.prefixes.jobSheet}</strong> / <strong>{bootstrap.prefixes.bill}</strong> / <strong>{bootstrap.prefixes.receipt}</strong></span>
+        <span>Approval TTL: <strong>{bootstrap.approvalRequestTtlHours}h</strong></span>
+        <span>Post-close Expiry: <strong>{bootstrap.postClosureAccessDays} days</strong></span>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <FormInput label="Default Warranty (Days)" type="number" min={0} max={3650} disabled={!isSuperAdmin} value={defaultWarrantyDays} onChange={(e) => setDefaultWarrantyDays(e.target.value)} />
+        <FormInput label="Non-GST Notice" disabled={!isSuperAdmin} value={nonGstNotice} onChange={(e) => setNonGstNotice(e.target.value)} />
+        <FormTextarea label="Physical Condition Presets (1 per line)" rows={4} disabled={!isSuperAdmin} value={conditionPresets} onChange={(e) => setConditionPresets(e.target.value)} />
+        <FormTextarea label="Received Accessories Presets (1 per line)" rows={4} disabled={!isSuperAdmin} value={accessoryPresets} onChange={(e) => setAccessoryPresets(e.target.value)} />
+      </div>
+      {isSuperAdmin && <Button type="submit" size="sm" loading={busy}>Save Configuration</Button>}
+    </form>
+  );
+}
+
+export function DeskConfigPanel() {
+  const { token, admin } = useAdminAuth();
+  const { bootstrap, loading, error, reload } = useDeskConfig();
+  const isSuperAdmin = admin?.role === ROLES.SUPER_ADMIN;
+
+  if (loading) return <StateBanner tone="loading" message="Loading Service Desk configuration..." />;
+  if (error || !bootstrap) return <StateBanner tone="error" message={error || 'Unable to load configuration.'} />;
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--brand-text)]">Job Sheet Configuration &amp; Brands</h1>
+        <p className="text-sm text-[var(--brand-muted)]">Backend-controlled defaults, intake presets, and device brand registry.</p>
+      </div>
+      {!isSuperAdmin && <StateBanner tone="info" message="View only: only Super Admin can modify Desk configuration or publish brands." />}
+      <ConfigFormInner key={bootstrap.config.updatedAt || 'init'} token={token || ''} isSuperAdmin={isSuperAdmin} bootstrap={bootstrap} onSaved={reload} />
+      <BrandManagerSection token={token || ''} isSuperAdmin={isSuperAdmin} onChanged={reload} />
+    </div>
+  );
+}

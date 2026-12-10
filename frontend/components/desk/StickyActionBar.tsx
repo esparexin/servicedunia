@@ -1,0 +1,19 @@
+'use client';
+
+import type { ReactNode } from 'react';
+
+/**
+ * Contextual sticky bottom CTA bar for mobile-first Service Desk workflows.
+ * Renders only applicable actions without duplicating inline page buttons.
+ */
+export function StickyActionBar({ children }: { children: ReactNode }) {
+  if (!children) return null;
+
+  return (
+    <div className="fixed bottom-0 inset-x-0 z-30 border-t border-[var(--brand-border)] bg-white/95 backdrop-blur px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] no-print">
+      <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-end gap-2.5">
+        {children}
+      </div>
+    </div>
+  );
+}

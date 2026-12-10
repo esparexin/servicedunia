@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import type { AdminJobSheetDto } from '@servicedunia/contracts';
 import { adminCreateRepeatJobSheet, adminDeliverJobSheet, adminSaveWarranty } from '@/lib/billing-api';
+import { useDeskConfig } from '@/hooks/useDeskConfig';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
@@ -19,9 +20,10 @@ export function WarrantyDeliveryPanel({
   jobSheet: AdminJobSheetDto;
   onUpdated: () => void;
 }) {
+  const { bootstrap } = useDeskConfig();
   const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
   const [applicable, setApplicable] = useState(Boolean(jobSheet.warranty?.applicable));
-  const [durationDays, setDurationDays] = useState(String(jobSheet.warranty?.durationDays || 30));
+  const [durationDays, setDurationDays] = useState(String(jobSheet.warranty?.durationDays ?? bootstrap?.config.defaultWarrantyDays ?? 30));
   const [coveredScope, setCoveredScope] = useState(jobSheet.warranty?.coveredScope || '');
   const [exclusions, setExclusions] = useState(jobSheet.warranty?.exclusions || '');
   const [receivedByName, setReceivedByName] = useState(jobSheet.customer?.name || '');
@@ -119,7 +121,7 @@ export function WarrantyDeliveryPanel({
         <h3 className="text-base font-bold text-blue-900">Warranty Repeat Repair (Linked Job Sheet)</h3>
         {createdRepeat && (
           <p className="text-xs font-semibold text-emerald-700">
-            Created <Link href={`/admin/job-sheets/${createdRepeat.id}`} className="underline font-bold">{createdRepeat.jobNumber}</Link> linked to {jobSheet.jobNumber}.
+            Created <Link href={`/desk/job-sheets/${createdRepeat.id}`} className="underline font-bold">{createdRepeat.jobNumber}</Link> linked to {jobSheet.jobNumber}.
           </p>
         )}
         <form onSubmit={handleRepeat} className="flex flex-wrap gap-3 items-end">

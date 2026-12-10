@@ -11,6 +11,7 @@ import { SectionCard } from '@/components/ui/Card';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { StickyActionBar } from '@/components/desk/StickyActionBar';
 import { JobSheetPrintView } from '@/components/documents/JobSheetPrintView';
 import { BillReceiptPrintView } from '@/components/documents/BillReceiptPrintView';
 import { EstimateEditorPanel } from '@/components/admin/EstimateEditorPanel';
@@ -46,23 +47,30 @@ export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
   if (loading) return <StateBanner tone="loading" message="Loading Job Sheet..." />;
   if (error || !jobSheet) return <StateBanner tone="error" message={error || 'Job Sheet not found.'} />;
 
+  const balanceDue = jobSheet.paymentSummary?.balanceDue ?? 0;
+  const isClosed = Boolean(jobSheet.closedAt || jobSheet.lifecycleStatus === 'CLOSED');
+  const nextStep =
+    (jobSheet.lifecycleStatus === 'RECEIVED' || jobSheet.lifecycleStatus === 'DIAGNOSIS') && activeTab !== 'estimate'
+      ? { label: 'Diagnosis & Estimate', tab: 'estimate' as const }
+      : balanceDue > 0 && activeTab !== 'billing'
+        ? { label: 'Record Payment', tab: 'billing' as const }
+        : !isClosed && activeTab !== 'delivery'
+          ? { label: 'Warranty & Deliver', tab: 'delivery' as const }
+          : null;
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 no-print">
         <div>
-          <Link href="/admin/job-sheets" className="text-xs font-semibold text-[var(--brand-primary)] hover:underline">Back to Job Sheets</Link>
+          <Link href="/desk/job-sheets" className="text-xs font-semibold text-[var(--brand-primary)] hover:underline">← Back to Job Sheets</Link>
           <h1 className="text-2xl font-extrabold text-slate-900 mt-1">{jobSheet.jobNumber}</h1>
           {typeof jobSheet.parentJobSheet === 'object' && jobSheet.parentJobSheet?.jobNumber && (
-            <Link href={`/admin/job-sheets/${jobSheet.parentJobSheet._id}`} className="text-xs font-semibold text-[var(--brand-green)] hover:underline">
+            <Link href={`/desk/job-sheets/${jobSheet.parentJobSheet._id}`} className="text-xs font-semibold text-[var(--brand-green)] hover:underline">
               Repeat / Warranty link to {jobSheet.parentJobSheet.jobNumber}
             </Link>
           )}
         </div>
-        <div className="flex flex-wrap gap-2">
-          <StatusBadge tone="info">{jobSheet.lifecycleStatus.replace(/_/g, ' ')}</StatusBadge>
-          <Button variant="secondary" size="sm" onClick={() => setConfirmReissue(true)}>Reissue Customer Link</Button>
-          <Button variant="primary" size="sm" onClick={() => window.print()}>Print Job Sheet</Button>
-        </div>
+        <StatusBadge tone="info">{jobSheet.lifecycleStatus.replace(/_/g, ' ')}</StatusBadge>
       </div>
 
       <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3 no-print" role="tablist" aria-label="Job sheet workspace sections">
@@ -109,6 +117,12 @@ export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
           {jobSheet.internalNotes && <p className="text-sm text-slate-800"><strong>Technician Note:</strong> {jobSheet.internalNotes}</p>}
         </SectionCard>
       )}
+
+      <StickyActionBar>
+        {!isClosed && <Button variant="ghost" size="sm" onClick={() => setConfirmReissue(true)}>Reissue Link</Button>}
+        <Button variant="secondary" size="sm" onClick={() => window.print()}>Print</Button>
+        {nextStep && <Button variant="primary" size="sm" onClick={() => setActiveTab(nextStep.tab)}>{nextStep.label}</Button>}
+      </StickyActionBar>
 
       <ConfirmDialog
         open={confirmReissue}

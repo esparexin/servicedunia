@@ -1,0 +1,126 @@
+'use client';
+
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { ROLES } from '@servicedunia/contracts';
+import type { AdminSessionUser } from '@/hooks/useAdminAuth';
+import { Button } from '@/components/ui/Button';
+
+export function DeskShell({
+  admin,
+  onLogout,
+  children,
+}: {
+  admin: AdminSessionUser | null;
+  onLogout: () => void;
+  children: ReactNode;
+}) {
+  const pathname = usePathname() || '/desk/job-sheets';
+  const [menuOpenPath, setMenuOpenPath] = useState<string | null>(null);
+  const menuId = useId();
+  const barRef = useRef<HTMLDivElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
+  const isOpen = menuOpenPath === pathname;
+
+  const navItems = [
+    { href: '/desk/job-sheets', label: 'Job Sheets' },
+    { href: '/desk/customers', label: 'Customers' },
+    ...(admin?.role === ROLES.SUPER_ADMIN ? [{ href: '/desk/config', label: 'Brands & Config' }] : []),
+  ];
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpenPath(null);
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (!barRef.current?.contains(target) && !drawerRef.current?.contains(target)) {
+        setMenuOpenPath(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [isOpen]);
+
+  return (
+    <div className="min-h-screen bg-[var(--brand-bg)] text-[var(--brand-text)] flex flex-col">
+      <a href="#desk-main" className="skip-link">Skip to Service Desk workspace</a>
+
+      <header className="sticky top-0 z-40 bg-white border-b border-[var(--brand-border)] no-print">
+        <div ref={barRef} className="relative z-40 bg-white max-w-5xl mx-auto px-4 sm:px-6 flex items-center justify-between min-h-14 gap-3">
+          <div className="flex items-center gap-4 min-w-0">
+            <Link href="/desk/job-sheets" onClick={() => setMenuOpenPath(null)} className="font-extrabold text-base text-[var(--brand-primary)] whitespace-nowrap">
+              ServiceDunia Desk
+            </Link>
+            <nav aria-label="Service Desk sections" className="hidden md:flex items-center gap-1">
+              {navItems.map((item) => {
+                const active = pathname.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${
+                      active ? 'text-[var(--brand-primary)] font-semibold bg-[var(--brand-primary-light)]' : 'text-slate-700 hover:bg-slate-100 font-medium'
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="hidden sm:inline text-xs text-[var(--brand-muted)]">{admin?.email}</span>
+            <Button variant="ghost" size="sm" onClick={onLogout}>Logout</Button>
+            <button
+              type="button"
+              onClick={() => setMenuOpenPath(isOpen ? null : pathname)}
+              aria-label={isOpen ? 'Close desk menu' : 'Open desk menu'}
+              aria-expanded={isOpen}
+              aria-controls={menuId}
+              className="md:hidden min-w-[44px] min-h-[44px] p-2 inline-flex items-center justify-center text-slate-800 rounded-lg"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.25} d={isOpen ? 'M6 18L18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'} />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {isOpen && (
+          <>
+            <div aria-hidden="true" onClick={() => setMenuOpenPath(null)} className="fixed inset-0 top-14 z-30 bg-slate-900/25 md:hidden" />
+            <nav ref={drawerRef} id={menuId} aria-label="Mobile desk navigation" className="relative z-40 md:hidden bg-white border-t border-[var(--brand-border)] px-4 py-2 space-y-1">
+              {navItems.map((item) => {
+                const active = pathname.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => setMenuOpenPath(null)}
+                    className={`block py-2.5 px-2 text-sm border-b border-slate-100 ${
+                      active ? 'text-[var(--brand-primary)] font-semibold' : 'text-slate-800 font-medium'
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          </>
+        )}
+      </header>
+
+      <main id="desk-main" tabIndex={-1} className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-24 focus:outline-none">
+        {children}
+      </main>
+    </div>
+  );
+}
