@@ -3,7 +3,15 @@ const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
 
 /**
- * Get Settings (Public)
+ * Get Public Settings (Published locations only)
+ */
+const getPublicSettings = asyncHandler(async (_req, res) => {
+  const settings = await settingService.getPublicSettings();
+  return sendSuccess(res, settings);
+});
+
+/**
+ * Get Full Settings (Admin)
  */
 const getSettings = asyncHandler(async (_req, res) => {
   const settings = await settingService.getSettings();
@@ -27,6 +35,7 @@ const uploadLogo = asyncHandler(async (req, res) => {
 });
 
 module.exports = {
+  getPublicSettings,
   getSettings,
   updateSettings,
   uploadLogo,

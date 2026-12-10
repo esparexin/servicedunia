@@ -69,7 +69,7 @@ test('categoryService.list and serviceService.listPublic enforce parent category
 
   Category.find = (f) => {
     catFilters.push(f);
-    if (catFilters.length === 1) return { sort: async () => [] };
+    if (catFilters.length <= 2) return { sort: async () => [] };
     return { select: async () => [{ _id: '507f1f77bcf86cd799439011' }] };
   };
   Service.find = (f) => {
@@ -79,9 +79,11 @@ test('categoryService.list and serviceService.listPublic enforce parent category
 
   try {
     await categoryService.list(false);
+    await categoryService.list(false, { navOnly: true });
     await serviceService.listPublic({ includeArchived: 'true' });
     assert.deepEqual(catFilters[0], { status: 'PUBLISHED' });
-    assert.deepEqual(catFilters[1], { status: 'PUBLISHED' });
+    assert.deepEqual(catFilters[1], { status: 'PUBLISHED', navVisible: { $ne: false } });
+    assert.deepEqual(catFilters[2], { status: 'PUBLISHED' });
     assert.deepEqual(svcFilter, {
       status: 'PUBLISHED',
       isDeleted: false,
@@ -168,6 +170,7 @@ test('CMS defaults to DRAFT, blocks ADMIN publication/live-edit escalation with 
 
     // Reject ADMIN publish via create payload (new or legacy booleans)
     await assert.rejects(() => categoryService.create({ name: 'Sneaky', status: 'PUBLISHED' }, regularAdmin), { status: 403 });
+    await assert.rejects(() => categoryService.create({ name: 'Hidden', navVisible: false }, regularAdmin), { status: 403 });
     await assert.rejects(() => serviceService.create({ title: 'Sneaky', categoryId: 'c1', isActive: true }, 'adm1', regularAdmin), { status: 403 });
     await assert.rejects(() => blogService.createBlog({ title: 'Sneaky', content: 'x', isPublished: true }, regularAdmin), { status: 403 });
 

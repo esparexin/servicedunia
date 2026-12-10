@@ -7,9 +7,9 @@ const SERVICEDUNIA_ARCHIVE_SEED = [
     contentType: CONTENT_TYPES.TROUBLESHOOTING,
     status: CONTENT_STATUS.DRAFT,
     tags: ['laptop-repair', 'troubleshooting', 'motherboard', 'macherla'],
-    excerpt: 'Simple safe checks for adapter LEDs, battery reset, and external monitor display before chip-level motherboard inspection.',
+    excerpt: 'Simple safe checks for adapter LEDs, battery reset, and external monitor display before bench motherboard inspection.',
     content:
-      'When a laptop fans spin without display or refuses to turn on, avoid repeatedly plugging in different unverified chargers. First check the adapter tip for loose fit and verify the DC charging LED. If safe on removable-battery models, hold the power button for 15 seconds with power disconnected to drain static charge. Connect an external monitor if available to check whether the LCD panel or backlight failed while the motherboard is booting. If power flickers off immediately or you notice a burnt smell or liquid spill, stop powering the laptop and request a free diagnosis on WhatsApp or visit ServiceDunia in Macherla so chip-level testing can protect internal components.',
+      'When a laptop fans spin without display or refuses to turn on, avoid repeatedly plugging in different unverified chargers. First check the adapter tip for loose fit and verify the DC charging LED. If safe on removable-battery models, hold the power button for 15 seconds with power disconnected to drain static charge. Connect an external monitor if available to check whether the LCD panel or backlight failed while the motherboard is booting. If power flickers off immediately or you notice a burnt smell or liquid spill, stop powering the laptop and request a free diagnosis on WhatsApp or visit ServiceDunia in Macherla so diagnostic testing can protect internal components.',
     seoTitle: 'Laptop Not Powering On or No Display Guide | ServiceDunia',
     seoDescription: 'Step-by-step safe checks for no-power or no-display laptops before bench motherboard diagnosis in Macherla, Palnadu.',
     faqItems: [
@@ -78,7 +78,7 @@ const SERVICEDUNIA_ARCHIVE_SEED = [
     slug: 'macbook-charging-battery-care-guide',
     contentType: CONTENT_TYPES.KNOWLEDGE_BASE,
     status: CONTENT_STATUS.DRAFT,
-    tags: ['macbook', 'battery', 'troubleshooting', 'macherla'],
+    tags: ['macbook-repair', 'macbook', 'battery', 'troubleshooting', 'macherla'],
     excerpt: 'Safe USB-C charging habits, recognizing battery swelling early, and protecting Apple logic boards.',
     content:
       'Trackpad stiffness or uneven bottom lid pressure on a MacBook Air or Pro is often an early physical sign of battery cell swelling. Unplug suspect cables, avoid pressing the lid closed forcefully, and request prompt inspection. Always use properly regulated USB-C PD chargers matching your MacBook wattage rating to protect delicate CD3215/CD3217 Type-C controller chips on the logic board.',
@@ -90,10 +90,10 @@ const SERVICEDUNIA_ARCHIVE_SEED = [
     slug: 'data-recovery-safety-checklist-hdd-ssd',
     contentType: CONTENT_TYPES.TROUBLESHOOTING,
     status: CONTENT_STATUS.DRAFT,
-    tags: ['data-recovery', 'troubleshooting', 'hard-drive', 'privacy'],
-    excerpt: 'What to stop doing immediately when an external drive or laptop storage becomes unreadable.',
+    tags: ['data-recovery', 'troubleshooting', 'hard-drive', 'ssd'],
+    excerpt: 'Why to stop writing to affected HDDs or SSDs immediately and how SSD TRIM affects deletion recovery.',
     content:
-      'When Windows asks to format an external drive or accidental deletion happens, every new download or chkdsk repair attempt risks overwriting original file sectors. Stop installing recovery utilities onto the same affected drive and disconnect clicking mechanical drives immediately. ServiceDunia evaluates drive SMART health and performs read-only sector imaging before extracting your confidential folders.',
+      'When Windows asks to format an external drive or accidental deletion happens, every new download or chkdsk repair attempt risks overwriting original file sectors. If a mechanical hard drive clicks or hums abnormally, disconnect power immediately instead of running repeated scans. On modern NVMe or SATA SSDs, once the operating system TRIM command clears deleted blocks, deleted files often cannot be restored by any software utility. No recovery can be guaranteed without inspection; ServiceDunia checks readable sector health first and advises honestly on logical recovery feasibility while keeping customer folders strictly private.',
     seoTitle: 'HDD & SSD Data Recovery Safety Steps | ServiceDunia',
     seoDescription: 'Avoid overwriting lost files — follow these immediate safety steps before data recovery in Macherla, Palnadu.',
   },
@@ -132,6 +132,18 @@ const SERVICEDUNIA_ARCHIVE_SEED = [
       'Whether you choose walk-in service, local doorstep visit, or workshop pickup & delivery in Macherla, ServiceDunia creates a tracked Job Sheet upon receipt. After diagnosis, we email your clear itemized repair estimate before starting work. If repair is not performed or you decline an estimate, no repair fee applies under our free diagnosis policy. Local clinics, schools, and shops can also inquire about preventive Annual Maintenance Contracts (AMC).',
     seoTitle: 'Free Diagnosis, Repair Approval & AMC Guide | ServiceDunia',
     seoDescription: 'Understand how ServiceDunia Job Sheets, free diagnosis, transparent estimates, and local AMC plans work in Macherla.',
+  },
+  {
+    title: 'Windows Boot Errors & Frequent Restart Troubleshooting Guide',
+    slug: 'windows-boot-restart-troubleshooting-guide-macherla',
+    contentType: CONTENT_TYPES.TROUBLESHOOTING,
+    status: CONTENT_STATUS.DRAFT,
+    tags: ['laptop-repair', 'desktop-repair', 'boot-failure', 'troubleshooting'],
+    excerpt: 'Safe checks for Automatic Repair loops, sudden restarts, and storage health warnings before reinstalling Windows.',
+    content:
+      'A Windows Blue Screen, Automatic Repair loop, or sudden restart can stem from failing SSD/HDD sectors, loose RAM modules, overheating, or corrupted boot records. Before running a clean OS reset that may erase desktop or Documents folders, unplug external USB drives, check whether critical files are backed up first, and note any stop code shown on screen. At ServiceDunia Macherla, technicians check drive health and memory stability before recommending OS recovery or component replacement.',
+    seoTitle: 'Windows Boot Loop & Restart Troubleshooting | ServiceDunia',
+    seoDescription: 'Safe troubleshooting checks before resetting a laptop or desktop stuck in Windows boot loops or restarts.',
   },
 ];
 

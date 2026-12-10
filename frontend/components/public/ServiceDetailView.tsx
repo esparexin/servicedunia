@@ -1,8 +1,9 @@
 import Link from 'next/link';
-import type { ServiceDto, SiteSettingsDto } from '@servicedunia/contracts';
+import type { BlogDto, ServiceDto, SiteSettingsDto } from '@servicedunia/contracts';
 import { buildWhatsAppUrl, resolveBusinessSettings } from '@servicedunia/contracts';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
+import { FaqSection } from '@/components/public/FaqSection';
 import { resolveAssetUrl } from '@/lib/api';
 
 const STEPS = ['Diagnosis', 'Quote & Approval', 'Repair', 'Testing', 'Delivery'];
@@ -11,10 +12,12 @@ export function ServiceDetailView({
   service,
   categorySlug,
   settings,
+  relatedGuides = [],
 }: {
   service: ServiceDto;
   categorySlug: string;
   settings?: SiteSettingsDto;
+  relatedGuides?: BlogDto[];
 }) {
   const biz = resolveBusinessSettings(settings);
   const cat = typeof service.category === 'object' ? service.category : null;
@@ -73,17 +76,20 @@ export function ServiceDetailView({
         </ol>
       </section>
 
-      {service.faqItems && service.faqItems.length > 0 && (
-        <section className="border-t border-[var(--brand-border)] pt-6 max-w-3xl">
-          <h2 className="text-lg font-bold text-[var(--brand-text)] mb-3">Frequently Asked Questions</h2>
-          <div className="divide-y divide-[var(--brand-border)] border-y border-[var(--brand-border)]">
-            {service.faqItems.map((faq) => (
-              <details key={faq.question} className="py-3.5">
-                <summary className="font-semibold text-[var(--brand-text)] cursor-pointer text-sm sm:text-base">{faq.question}</summary>
-                <p className="text-[var(--brand-muted)] text-sm mt-2">{faq.answer}</p>
-              </details>
+      <FaqSection items={service.faqItems} />
+
+      {relatedGuides.length > 0 && (
+        <section className="border-t border-[var(--brand-border)] pt-6 max-w-3xl space-y-2.5">
+          <h2 className="text-lg font-bold text-[var(--brand-text)]">Related Repair &amp; Troubleshooting Guides</h2>
+          <ul className="space-y-2 text-sm">
+            {relatedGuides.map((guide) => (
+              <li key={guide._id}>
+                <Link href={`/blog/${guide.slug}`} className="font-semibold text-[var(--brand-primary)] hover:underline">
+                  {guide.title} →
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       )}
 
@@ -91,8 +97,8 @@ export function ServiceDetailView({
         <Link href="/services" className="font-semibold text-[var(--brand-primary)] hover:underline">
           ← All Service Categories
         </Link>
-        <Link href="/blog" className="text-[var(--brand-muted)] hover:text-[var(--brand-primary)] hover:underline">
-          Troubleshooting &amp; Maintenance Guides →
+        <Link href={`/services/${categorySlug}`} className="text-[var(--brand-muted)] hover:text-[var(--brand-primary)] hover:underline">
+          More {cat?.name || 'Category'} Services →
         </Link>
       </div>
 

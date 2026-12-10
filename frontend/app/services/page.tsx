@@ -8,8 +8,8 @@ import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'All Repair & IT Services — Macherla, Palnadu',
-  description: 'Browse laptop repair, desktop repair, chip-level repair, data recovery, and IT services in Macherla, Palnadu.',
+  title: 'All Repair Services — Macherla, Palnadu',
+  description: 'Browse laptop repair, desktop repair, MacBook repair, and data recovery services in Macherla, Palnadu.',
   path: '/services',
 });
 
@@ -18,7 +18,9 @@ export default async function ServicesPage() {
   const biz = resolveBusinessSettings(settings);
   const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }];
   let categories: Awaited<ReturnType<typeof getCategories>>['data'] = [];
-  try { categories = (await getCategories()).data; } catch { /* empty fallback */ }
+  try {
+    categories = (await getCategories()).data.filter((cat) => cat.navVisible !== false);
+  } catch { /* empty fallback */ }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 section-pad space-y-6">
@@ -27,7 +29,7 @@ export default async function ServicesPage() {
       <div className="section-heading max-w-2xl">
         <h1 className="font-extrabold mb-2 text-[var(--brand-text)]">Our <span className="text-gradient">Services</span></h1>
         <p className="text-[var(--brand-muted)] text-sm sm:text-base">
-          Laptop repair, desktop services, chip-level diagnostics, data recovery, and IT solutions in {biz.address.city}, {biz.address.district}.
+          Laptop repair, MacBook repair, desktop servicing, and data recovery in {biz.address.city}, {biz.address.district}.
         </p>
       </div>
       {categories.length === 0 ? (

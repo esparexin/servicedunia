@@ -7,17 +7,17 @@ import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'About ServiceDunia — Laptop & IT Repair Experts in Macherla',
-  description: 'Learn about ServiceDunia in Macherla, Palnadu — laptop repair, desktop service, chip-level repair, data recovery, and IT support.',
+  title: 'About ServiceDunia — Laptop & Computer Repair in Macherla',
+  description: 'Learn about ServiceDunia in Macherla, Palnadu — laptop repair, desktop service, MacBook repair, and data recovery.',
   path: '/about',
 });
 
 const CAPABILITIES = [
   'Laptop Hardware & Screen Repair',
-  'Desktop Assembly, Upgrades & Service',
-  'Chip-Level Motherboard Diagnostics',
+  'Desktop Troubleshooting, Upgrades & Service',
+  'MacBook Diagnostics & Parts Support',
   'Data Recovery & Storage Solutions',
-  'OS, Drivers & Business IT Support',
+  'OS, Drivers & Performance Optimization',
   'WhatsApp-First Free Device Diagnosis',
 ];
 

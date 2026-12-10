@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { isPermittedCanonicalUrl } = require('@servicedunia/contracts');
 const { SEO_LIMITS } = require('../../constants');
 
 const SEO_TITLE_MAX = SEO_LIMITS.TITLE_MAX;
@@ -23,8 +24,8 @@ const seoSchema = new mongoose.Schema(
       type: String,
       trim: true,
       validate: {
-        validator: (value) => !value || value.startsWith('/') || /^https?:\/\//i.test(value),
-        message: 'Canonical URL must be a relative path or absolute URL',
+        validator: (value) => isPermittedCanonicalUrl(value),
+        message: 'Canonical URL must reference a valid public servicedunia.com path',
       },
     },
     ogTitle: { type: String, trim: true, maxlength: SEO_TITLE_MAX },

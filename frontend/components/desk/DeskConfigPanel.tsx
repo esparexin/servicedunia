@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { ROLES, type DeskBootstrapDto } from '@servicedunia/contracts';
+import { DEVICE_TYPES, ROLES, type DeskBootstrapDto, type DeviceType } from '@servicedunia/contracts';
 import { adminUpdateDeskConfig } from '@/lib/operations-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useDeskConfig } from '@/hooks/useDeskConfig';
@@ -26,7 +26,19 @@ function ConfigFormInner({
   const [nonGstNotice, setNonGstNotice] = useState(bootstrap.config.nonGstNotice);
   const [conditionPresets, setConditionPresets] = useState(bootstrap.config.physicalConditionPresets.join('\n'));
   const [accessoryPresets, setAccessoryPresets] = useState(bootstrap.config.receivedAccessoriesPresets.join('\n'));
+  const [symptomText, setSymptomText] = useState(
+    (bootstrap.config.commonProblemPresets || []).map((p) => `${p.key} | ${p.label} | ${p.deviceTypes.join(',')}`).join('\n'),
+  );
   const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
+
+  const parseSymptomPresets = () => {
+    const valid = new Set(Object.values(DEVICE_TYPES));
+    return symptomText.split('\n').map((line) => {
+      const [key, label, types] = line.split('|').map((s) => s.trim());
+      const deviceTypes = (types || '').split(',').map((t) => t.trim() as DeviceType).filter((t) => valid.has(t));
+      return key && label ? { key, label, deviceTypes: deviceTypes.length ? deviceTypes : [DEVICE_TYPES.LAPTOP] } : null;
+    }).filter((x): x is NonNullable<typeof x> => Boolean(x));
+  };
 
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
@@ -37,6 +49,7 @@ function ConfigFormInner({
           nonGstNotice,
           physicalConditionPresets: conditionPresets.split('\n').map((s) => s.trim()).filter(Boolean),
           receivedAccessoriesPresets: accessoryPresets.split('\n').map((s) => s.trim()).filter(Boolean),
+          commonProblemPresets: parseSymptomPresets(),
         }),
       'Service Desk configuration updated.',
     );
@@ -56,6 +69,9 @@ function ConfigFormInner({
         <FormInput label="Non-GST Notice" disabled={!isSuperAdmin} value={nonGstNotice} onChange={(e) => setNonGstNotice(e.target.value)} />
         <FormTextarea label="Physical Condition Presets (1 per line)" rows={4} disabled={!isSuperAdmin} value={conditionPresets} onChange={(e) => setConditionPresets(e.target.value)} />
         <FormTextarea label="Received Accessories Presets (1 per line)" rows={4} disabled={!isSuperAdmin} value={accessoryPresets} onChange={(e) => setAccessoryPresets(e.target.value)} />
+        <div className="sm:col-span-2">
+          <FormTextarea label="Common Problem Presets (key | label | DEVICE_TYPE,...)" rows={4} disabled={!isSuperAdmin} value={symptomText} onChange={(e) => setSymptomText(e.target.value)} />
+        </div>
       </div>
       {isSuperAdmin && <Button type="submit" size="sm" loading={busy}>Save Configuration</Button>}
     </form>

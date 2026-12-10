@@ -70,6 +70,23 @@ test('deskConfigService enforces SUPER_ADMIN for public brand publication while 
     const updated = await deskConfigService.updateBrandPublicStatus('b1', 'PUBLISHED', superAdmin);
     assert.equal(updated.publicStatus, 'PUBLISHED');
     assert.equal(updated.deskEnabled, true);
+
+    const createdBrand = await deskConfigService.createBrand(
+      {
+        name: 'Dell',
+        deviceTypes: ['LAPTOP'],
+        modelFamilies: [
+          { name: 'Latitude', deviceType: 'LAPTOP' },
+          { name: 'latitude', deviceType: 'LAPTOP' },
+          { name: 'XPS', deviceType: 'LAPTOP' },
+        ],
+      },
+      regularAdmin,
+    );
+    assert.deepEqual(createdBrand.modelFamilies, [
+      { name: 'Latitude', deviceType: 'LAPTOP' },
+      { name: 'XPS', deviceType: 'LAPTOP' },
+    ]);
   } finally {
     DeviceBrand.findOne = origFindOne;
     DeviceBrand.create = origCreate;
@@ -107,6 +124,7 @@ test('deskConfigService.getDeskBootstrap aggregates backend config, prefixes, an
     assert.equal(bootstrap.postClosureAccessDays, 90);
     assert.equal(bootstrap.business.brandName, 'ServiceDunia');
     assert.equal(bootstrap.brands[0].name, 'Dell');
+    assert.ok(Array.isArray(bootstrap.config.commonProblemPresets) && bootstrap.config.commonProblemPresets.length >= 15);
   } finally {
     DeskConfig.findOne = origConfigFindOne;
     DeviceBrand.countDocuments = origCount;

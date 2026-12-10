@@ -1,7 +1,12 @@
 'use client';
 
 import { useMemo } from 'react';
-import type { DeskBootstrapDto, DeviceBrandDto, DeviceType } from '@servicedunia/contracts';
+import type {
+  CommonProblemPresetDto,
+  DeskBootstrapDto,
+  DeviceBrandDto,
+  DeviceType,
+} from '@servicedunia/contracts';
 import { adminGetDeskBootstrap } from '@/lib/operations-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
@@ -39,5 +44,9 @@ export function useDeskConfig() {
     reload,
     getBrandsForDeviceType: (deviceType: DeviceType): DeviceBrandDto[] =>
       brandsByType.get(deviceType) || data?.brands || [],
+    getSymptomsForDeviceType: (deviceType?: DeviceType): CommonProblemPresetDto[] => {
+      const presets = data?.config.commonProblemPresets || [];
+      return deviceType ? presets.filter((p) => p.deviceTypes.includes(deviceType)) : presets;
+    },
   };
 }

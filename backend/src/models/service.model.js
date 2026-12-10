@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const Category = require('./category.model');
-const { CONTENT_STATUS } = require('../constants');
-const { STATUS_FIELD, attachStatusVirtuals } = require('./shared/publication.schema');
+const { CONTENT_STATUS, DEVICE_TYPES } = require('../constants');
+const { NAV_VISIBLE_FIELD, STATUS_FIELD, attachStatusVirtuals } = require('./shared/publication.schema');
 const {
   SEO_TITLE_MAX,
   SEO_DESCRIPTION_MAX,
@@ -13,8 +13,8 @@ const {
 
 const locationSchema = new mongoose.Schema(
   {
-    city: { type: String, trim: true, default: 'Macherla' },
-    state: { type: String, trim: true, default: 'Andhra Pradesh' },
+    city: { type: String, trim: true },
+    state: { type: String, trim: true },
     pincode: { type: String, trim: true },
     geo: {
       lat: { type: Number },
@@ -46,7 +46,13 @@ const serviceSchema = new mongoose.Schema(
       public_id: { type: String },
       secure_url: { type: String },
     },
+    deviceTypes: { type: [{ type: String, enum: Object.values(DEVICE_TYPES) }], default: [] },
+    supportedBrands: [{ type: mongoose.Schema.Types.ObjectId, ref: 'DeviceBrand' }],
+    supportedModelFamilies: { type: [String], default: [] },
+    symptomKeys: { type: [String], default: [] },
+    isSpecialist: { type: Boolean, default: false },
     isPopular: { type: Boolean, default: false },
+    navVisible: { ...NAV_VISIBLE_FIELD },
     status: { ...STATUS_FIELD },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'Admin' },
     isDeleted: { type: Boolean, default: false, select: false },
@@ -77,8 +83,6 @@ serviceSchema.pre('validate', async function (next) {
     });
 
     if (!this.location) this.location = {};
-    if (!this.location.city) this.location.city = 'Macherla';
-    if (!this.location.state) this.location.state = 'Andhra Pradesh';
 
     if (this.status === CONTENT_STATUS.PUBLISHED && (!this.seo.metaTitle || !this.seo.metaDescription)) {
       return next(new Error('Published services must include metaTitle and metaDescription'));

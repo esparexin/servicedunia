@@ -24,6 +24,10 @@ test('Header and footer navigation hide Blog menu while preserving /blog routes 
     ],
   );
   assert.ok(!NAVIGATION_CONFIG.footerCompany.some((item) => item.href === '/blog'), 'Footer company menu must hide /blog');
+  assert.ok(
+    !NAVIGATION_CONFIG.footerServices.some((item) => item.href.includes('printer') || item.href.includes('annual-maintenance')),
+    'Footer service links must not expose unapproved categories or broken slugs',
+  );
   assert.ok(!header.includes('/book'), 'Header must not expose retired booking link');
   assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/blog/page.tsx')), 'Direct /blog route must remain preserved');
   assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/blog/[slug]/page.tsx')), 'Direct /blog/[slug] route must remain preserved');

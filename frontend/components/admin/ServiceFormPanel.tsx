@@ -1,69 +1,22 @@
 'use client';
 
-import type { FaqItemDto } from '@servicedunia/contracts';
+import type { CommonProblemPresetDto, DeviceBrandDto } from '@servicedunia/contracts';
 import type { Category, ContentStatus } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
 import { FaqItemsEditor } from '@/components/ui/FaqItemsEditor';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
 import { ImageUploadField } from '@/components/ui/ImageUploadField';
-
-export interface ServiceFormValues {
-  title: string;
-  categoryId: string;
-  shortDescription: string;
-  description: string;
-  price: string;
-  seoTitle: string;
-  seoDescription: string;
-  city: string;
-  state: string;
-  isPopular: boolean;
-  status: ContentStatus;
-  imageUrl: string;
-  imagePublicId: string;
-  faqItems: FaqItemDto[];
-}
-
-export const EMPTY_SERVICE_FORM: ServiceFormValues = {
-  title: '',
-  categoryId: '',
-  shortDescription: '',
-  description: '',
-  price: '',
-  seoTitle: '',
-  seoDescription: '',
-  city: 'Macherla',
-  state: 'Andhra Pradesh',
-  isPopular: false,
-  status: 'DRAFT',
-  imageUrl: '',
-  imagePublicId: '',
-  faqItems: [],
-};
-
-export function buildServicePayload(form: ServiceFormValues, isSuperAdmin: boolean) {
-  return {
-    title: form.title,
-    categoryId: form.categoryId,
-    shortDescription: form.shortDescription,
-    description: form.description,
-    price: form.price,
-    seoTitle: form.seoTitle,
-    seoDescription: form.seoDescription,
-    isPopular: form.isPopular,
-    ...(isSuperAdmin ? { status: form.status } : {}),
-    location: { city: form.city, state: form.state },
-    faqItems: form.faqItems,
-    ...(form.imageUrl && form.imagePublicId ? { image: { public_id: form.imagePublicId, secure_url: form.imageUrl } } : {}),
-  };
-}
+import { ServiceCompatibilityFields } from './ServiceCompatibilityFields';
+import type { ServiceFormValues } from './serviceFormHelpers';
 
 export function ServiceFormPanel({
   token,
   isSuperAdmin = false,
   editId,
   categories,
+  brands = [],
+  symptomPresets = [],
   form,
   onChange,
   onSubmit,
@@ -75,6 +28,8 @@ export function ServiceFormPanel({
   isSuperAdmin?: boolean;
   editId: string | null;
   categories: Category[];
+  brands?: DeviceBrandDto[];
+  symptomPresets?: CommonProblemPresetDto[];
   form: ServiceFormValues;
   onChange: (updater: (prev: ServiceFormValues) => ServiceFormValues) => void;
   onSubmit: (event: React.FormEvent) => void;
@@ -97,19 +52,25 @@ export function ServiceFormPanel({
           </FormSelect>
           <FormInput label="Price (Optional)" placeholder="e.g. ₹500 – ₹2,000" value={form.price} onChange={(e) => onChange((f) => ({ ...f, price: e.target.value }))} />
           <div className="grid grid-cols-2 gap-3">
-            <FormInput label="City" value={form.city} onChange={(e) => onChange((f) => ({ ...f, city: e.target.value }))} />
-            <FormInput label="State" value={form.state} onChange={(e) => onChange((f) => ({ ...f, state: e.target.value }))} />
+            <FormInput label="City Override (optional)" placeholder="Business Settings default" value={form.city} onChange={(e) => onChange((f) => ({ ...f, city: e.target.value }))} />
+            <FormInput label="State Override (optional)" placeholder="Business Settings default" value={form.state} onChange={(e) => onChange((f) => ({ ...f, state: e.target.value }))} />
           </div>
           <label className="flex items-center gap-3 bg-[#F4FAEB] p-3 rounded-lg border border-[#D9EFC2] cursor-pointer text-sm font-semibold text-[#2E6F00]">
             <input type="checkbox" checked={form.isPopular} onChange={(e) => onChange((f) => ({ ...f, isPopular: e.target.checked }))} className="w-4 h-4 rounded border-slate-300" />
             <span>Mark as Popular Service</span>
           </label>
           {isSuperAdmin ? (
-            <FormSelect label="Publication Status" value={form.status} onChange={(e) => onChange((f) => ({ ...f, status: e.target.value as ContentStatus }))}>
-              <option value="DRAFT">DRAFT - Hidden from public</option>
-              <option value="PUBLISHED">PUBLISHED - Live &amp; Indexable</option>
-              <option value="ARCHIVED">ARCHIVED - Retired, Hidden from public</option>
-            </FormSelect>
+            <div className="space-y-2">
+              <FormSelect label="Publication Status" value={form.status} onChange={(e) => onChange((f) => ({ ...f, status: e.target.value as ContentStatus }))}>
+                <option value="DRAFT">DRAFT - Hidden from public</option>
+                <option value="PUBLISHED">PUBLISHED - Live &amp; Indexable</option>
+                <option value="ARCHIVED">ARCHIVED - Retired, Hidden from public</option>
+              </FormSelect>
+              <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                <input type="checkbox" checked={form.navVisible} onChange={(e) => onChange((f) => ({ ...f, navVisible: e.target.checked }))} />
+                <span>Show in navigation &amp; featured listings</span>
+              </label>
+            </div>
           ) : (
             <p className="text-xs font-semibold text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">
               Status: <strong>{form.status}</strong> — Only Super Admin may publish or archive services.
@@ -136,6 +97,20 @@ export function ServiceFormPanel({
         <div className="col-span-full space-y-4">
           <FormTextarea label="Short Description" rows={2} placeholder="Brief snippet shown on cards..." value={form.shortDescription} onChange={(e) => onChange((f) => ({ ...f, shortDescription: e.target.value }))} />
           <FormTextarea label="Detailed Description" rows={4} placeholder="Detailed repair workflow and included checks..." value={form.description} onChange={(e) => onChange((f) => ({ ...f, description: e.target.value }))} />
+          <ServiceCompatibilityFields
+            brands={brands}
+            symptomPresets={symptomPresets}
+            deviceTypes={form.deviceTypes}
+            supportedBrands={form.supportedBrands}
+            supportedModelFamilies={form.supportedModelFamilies}
+            symptomKeys={form.symptomKeys}
+            isSpecialist={form.isSpecialist}
+            onChangeDeviceTypes={(deviceTypes) => onChange((f) => ({ ...f, deviceTypes }))}
+            onChangeSupportedBrands={(supportedBrands) => onChange((f) => ({ ...f, supportedBrands }))}
+            onChangeModelFamilies={(supportedModelFamilies) => onChange((f) => ({ ...f, supportedModelFamilies }))}
+            onChangeSymptomKeys={(symptomKeys) => onChange((f) => ({ ...f, symptomKeys }))}
+            onChangeSpecialist={(isSpecialist) => onChange((f) => ({ ...f, isSpecialist }))}
+          />
           <FaqItemsEditor items={form.faqItems} onChange={(faqItems) => onChange((f) => ({ ...f, faqItems }))} />
         </div>
 

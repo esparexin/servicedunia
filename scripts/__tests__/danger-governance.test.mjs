@@ -117,6 +117,13 @@ test('negative: rejects governance deletion, baseline growth, lockfile drift, an
   assert.ok(res.failures.some((f) => f.includes('line-budget-baseline.json')));
   assert.ok(res.failures.some((f) => f.includes('package-lock.json')));
   assert.ok(res.failures.some((f) => f.includes('without corresponding test coverage')));
+
+  const scriptsOnly = evaluatePrGovernance({
+    pr: basePr({ userLogin: 'esparexin' }),
+    git: baseGit({ modifiedFiles: ['backend/package.json', 'backend/__tests__/launchCatalogue.test.mjs'], lockfileRelevantPackageChange: false }),
+    reviews: [],
+  });
+  assert.deepEqual(scriptsOnly.failures, []);
 });
 
 test('Dangerfile TypeScript entrypoint compiles and emits blocking fail() violations', async (t) => {
@@ -158,4 +165,49 @@ test('Dangerfile TypeScript entrypoint compiles and emits blocking fail() violat
   );
   await new Promise((r) => setTimeout(r, 25));
   assert.ok(emitted.fail.length > 0);
+});
+
+test('Dangerfile allows scripts-only package.json change and rejects dependency change without package-lock.json', async (t) => {
+  let ts;
+  try {
+    ts = require('typescript');
+  } catch {
+    t.skip('typescript package not installed');
+    return;
+  }
+  const src = fs.readFileSync(path.join(REPO_ROOT, 'dangerfile.ts'), 'utf8');
+  const js = ts.transpileModule(src, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
+  }).outputText;
+
+  const runWithPkgDiff = async (pkgDiff) => {
+    const fails = [];
+    const mockDanger = {
+      danger: {
+        git: {
+          modified_files: ['backend/package.json', 'backend/__tests__/launchCatalogue.test.mjs'],
+          created_files: [],
+          deleted_files: [],
+          head: 'abc1234',
+          JSONDiffForFile: async () => pkgDiff,
+        },
+        github: { pr: { body: body(), additions: 10, deletions: 2, user: { login: 'esparexin' }, head: { sha: 'abc1234' } }, reviews: [] },
+      },
+      fail: (txt) => fails.push(txt),
+      warn: () => {},
+      message: () => {},
+    };
+    const mod = { exports: {} };
+    vm.runInThisContext(`(function(exports, require, module) {\n${js}\n})`, { filename: 'dangerfile.lock.ts' })(
+      mod.exports,
+      (id) => (id === 'danger' ? mockDanger : id.startsWith('.') ? require(path.resolve(REPO_ROOT, id)) : require(id)),
+      mod,
+    );
+    await new Promise((r) => setTimeout(r, 25));
+    return fails;
+  };
+
+  assert.deepEqual(await runWithPkgDiff({ scripts: { before: {}, after: {} } }), []);
+  const depFails = await runWithPkgDiff({ dependencies: { before: {}, after: {} } });
+  assert.ok(depFails.some((f) => f.includes('package-lock.json')));
 });

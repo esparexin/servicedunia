@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { CONTENT_STATUS, CONTENT_TYPES, SEO_LIMITS } = require('../src/constants');
-const { buildLaunchCatalogPayload } = require('../src/scripts/seedLaunchCatalogue');
+const { CONTENT_STATUS, CONTENT_TYPES, ROLES, SEO_LIMITS } = require('../src/constants');
+const { buildLaunchCatalogPayload, seedLaunchCatalogue } = require('../src/scripts/seedLaunchCatalogue');
 
 test('launch catalogue strictly defaults every category and service to DRAFT without competitor leaks', () => {
   const { categories, services, blogs } = buildLaunchCatalogPayload();
@@ -57,4 +57,84 @@ test('launch catalogue strictly defaults every category and service to DRAFT wit
     assert.ok(post.seoDescription.length <= SEO_LIMITS.DESCRIPTION_MAX, `Blog ${post.slug} seoDescription exceeds ${SEO_LIMITS.DESCRIPTION_MAX}`);
     assert.ok(!/laptoprepairworld/i.test(JSON.stringify(post)), `Competitor reference leaked in blog ${post.slug}`);
   }
+});
+
+test('seedLaunchCatalogue executes idempotently without deletes or overwriting existing owner-edited records', async () => {
+  const makeStore = (keyField) => {
+    const rows = [];
+    let counter = 0;
+    return {
+      rows,
+      findOne: (query) => ({
+        select: async () => rows.find((item) => item[keyField] === query[keyField]) || null,
+      }),
+      create: async (doc) => {
+        const saved = { _id: `${keyField}-${++counter}`, ...doc };
+        rows.push(saved);
+        return saved;
+      },
+      deleteMany: async () => {
+        throw new Error('deleteMany must never be called during catalogue seeding');
+      },
+    };
+  };
+
+  const models = {
+    Admin: makeStore('email'),
+    Setting: {
+      rows: [],
+      findOne: async function () {
+        return this.rows[0] || null;
+      },
+      create: async function (doc) {
+        this.rows.push(doc);
+        return doc;
+      },
+    },
+    DeviceBrand: makeStore('slug'),
+    Category: makeStore('slug'),
+    Service: makeStore('slug'),
+    Blog: makeStore('slug'),
+  };
+  const env = { ADMIN_EMAIL: 'owner@servicedunia.com', ADMIN_PASSWORD: 'StrongTestPassword1!' };
+
+  const firstRun = await seedLaunchCatalogue({
+    dryRun: false,
+    env,
+    models,
+    connect: async () => {},
+    disconnect: async () => {},
+  });
+
+  assert.equal(firstRun.adminBootstrapped, true);
+  assert.equal(firstRun.settingsInitialized, true);
+  assert.equal(models.Admin.rows[0].role, ROLES.SUPER_ADMIN);
+  assert.ok(firstRun.categoriesCreated >= 12);
+  assert.equal(firstRun.categoriesSkipped, 0);
+
+  models.Category.rows[0].status = CONTENT_STATUS.PUBLISHED;
+  models.Category.rows[0].name = 'Owner Edited Category Title';
+  models.Service.rows[0].status = CONTENT_STATUS.PUBLISHED;
+  models.Blog.rows[0].status = CONTENT_STATUS.ARCHIVED;
+
+  const secondRun = await seedLaunchCatalogue({
+    dryRun: false,
+    env,
+    models,
+    connect: async () => {},
+    disconnect: async () => {},
+  });
+
+  assert.equal(secondRun.adminBootstrapped, false);
+  assert.equal(secondRun.settingsInitialized, false);
+  assert.equal(secondRun.categoriesCreated, 0);
+  assert.equal(secondRun.servicesCreated, 0);
+  assert.equal(secondRun.blogsCreated, 0);
+  assert.equal(secondRun.categoriesSkipped, models.Category.rows.length);
+  assert.equal(secondRun.servicesSkipped, models.Service.rows.length);
+  assert.equal(secondRun.blogsSkipped, models.Blog.rows.length);
+  assert.equal(models.Category.rows[0].status, CONTENT_STATUS.PUBLISHED);
+  assert.equal(models.Category.rows[0].name, 'Owner Edited Category Title');
+  assert.equal(models.Service.rows[0].status, CONTENT_STATUS.PUBLISHED);
+  assert.equal(models.Blog.rows[0].status, CONTENT_STATUS.ARCHIVED);
 });

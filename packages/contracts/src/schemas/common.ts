@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { SEO_LIMITS } from '../enums.js';
+import { isPermittedCanonicalUrl } from '../settings.js';
 
 export const objectIdSchema = z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid ID');
 
@@ -19,7 +20,13 @@ export const seoSchema = z
         `metaDescription must be ${SEO_LIMITS.DESCRIPTION_MAX} characters or fewer`,
       ),
     keywords: z.array(z.string().trim().min(1)).optional(),
-    canonicalUrl: z.string().trim().optional(),
+    canonicalUrl: z
+      .string()
+      .trim()
+      .refine((v) => isPermittedCanonicalUrl(v), {
+        message: 'Canonical URL must reference a valid public servicedunia.com path',
+      })
+      .optional(),
     ogTitle: z.string().trim().max(SEO_LIMITS.TITLE_MAX).optional(),
     ogDescription: z.string().trim().max(SEO_LIMITS.DESCRIPTION_MAX).optional(),
     ogImage: z.string().trim().optional(),

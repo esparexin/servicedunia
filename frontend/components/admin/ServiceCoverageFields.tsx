@@ -1,0 +1,95 @@
+'use client';
+
+import { useState } from 'react';
+import {
+  BUSINESS_SETTINGS,
+  CONTENT_STATUS,
+  type ContentStatus,
+  type ServiceAreaDto,
+  type SiteSettingsDto,
+  type UpdateSiteSettingsInput,
+} from '@servicedunia/contracts';
+import { Button } from '@/components/ui/Button';
+import { FormInput } from '@/components/ui/FormField';
+
+export function buildSettingsFormState(initial: SiteSettingsDto): UpdateSiteSettingsInput {
+  return {
+    brandName: initial.brandName || BUSINESS_SETTINGS.brandName,
+    phoneDisplay: initial.phoneDisplay || BUSINESS_SETTINGS.phoneDisplay,
+    whatsappNumber: initial.whatsappNumber || BUSINESS_SETTINGS.whatsappNumber,
+    whatsappDiagnosisMessage: initial.whatsappDiagnosisMessage || BUSINESS_SETTINGS.whatsappDiagnosisMessage,
+    email: initial.email || BUSINESS_SETTINGS.email,
+    streetAddress: initial.streetAddress || BUSINESS_SETTINGS.address.street,
+    city: initial.city || BUSINESS_SETTINGS.address.city,
+    district: initial.district || BUSINESS_SETTINGS.address.district,
+    state: initial.state || BUSINESS_SETTINGS.address.state,
+    stateCode: initial.stateCode || BUSINESS_SETTINGS.address.stateCode,
+    postalCode: initial.postalCode || BUSINESS_SETTINGS.address.postalCode,
+    openingHoursLabel: initial.openingHoursLabel || BUSINESS_SETTINGS.openingHours.label,
+    googleMapsUrl: initial.googleMapsUrl || BUSINESS_SETTINGS.googleMapsUrl,
+    googleMapsEmbedUrl: initial.googleMapsEmbedUrl || '',
+    googleBusinessProfileUrl: initial.googleBusinessProfileUrl || '',
+    serviceAreas: initial.serviceAreas || [],
+    gtmId: initial.gtmId || '',
+    ga4MeasurementId: initial.ga4MeasurementId || '',
+    gscVerification: initial.gscVerification || '',
+    bingVerification: initial.bingVerification || '',
+  };
+}
+
+export function ServiceCoverageFields({
+  areas,
+  onChange,
+}: {
+  areas: ServiceAreaDto[];
+  onChange: (next: ServiceAreaDto[]) => void;
+}) {
+  const [name, setName] = useState('');
+  const [district, setDistrict] = useState('');
+  const [state, setState] = useState('');
+
+  const addArea = () => {
+    const clean = name.trim();
+    if (!clean || areas.some((a) => a.name.toLowerCase() === clean.toLowerCase())) return;
+    onChange([...areas, { name: clean, district: district.trim(), state: state.trim(), status: CONTENT_STATUS.DRAFT, isPrimary: false }]);
+    setName('');
+    setDistrict('');
+    setState('');
+  };
+
+  const setStatus = (idx: number, status: ContentStatus) =>
+    onChange(areas.map((a, i) => (i === idx ? { ...a, status } : a)));
+
+  return (
+    <div className="col-span-full border-t border-slate-200 pt-4 space-y-3">
+      <div>
+        <h3 className="text-sm font-bold text-slate-900">Service Coverage Areas (SSOT)</h3>
+        <p className="text-xs text-slate-600">Only PUBLISHED areas appear in public navigation, hero summary, and LocalBusiness schema.</p>
+      </div>
+      <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl bg-slate-50/50">
+        {areas.map((area, idx) => (
+          <div key={area.name} className="p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <span className="font-semibold text-slate-900">{area.name}</span>
+              {(area.district || area.state) && (
+                <span className="text-slate-600 ml-1.5">({[area.district, area.state].filter(Boolean).join(', ')})</span>
+              )}
+              {area.isPrimary && <span className="ml-2 font-semibold text-blue-800">Primary Hub</span>}
+            </div>
+            <select aria-label={`Status for ${area.name}`} value={area.status} onChange={(e) => setStatus(idx, e.target.value as ContentStatus)} className="bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-semibold">
+              <option value={CONTENT_STATUS.DRAFT}>DRAFT</option>
+              <option value={CONTENT_STATUS.PUBLISHED}>PUBLISHED</option>
+              <option value={CONTENT_STATUS.ARCHIVED}>ARCHIVED</option>
+            </select>
+          </div>
+        ))}
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
+        <FormInput label="Add Candidate Town" placeholder="e.g. Gurazala" value={name} onChange={(e) => setName(e.target.value)} />
+        <FormInput label="District" placeholder="e.g. Palnadu" value={district} onChange={(e) => setDistrict(e.target.value)} />
+        <FormInput label="State" placeholder="e.g. Andhra Pradesh" value={state} onChange={(e) => setState(e.target.value)} />
+        <Button type="button" size="sm" variant="secondary" onClick={addArea}>+ Add Area (Draft)</Button>
+      </div>
+    </div>
+  );
+}

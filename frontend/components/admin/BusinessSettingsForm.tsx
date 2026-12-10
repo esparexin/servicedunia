@@ -1,13 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { BUSINESS_SETTINGS, type UpdateSiteSettingsInput } from '@servicedunia/contracts';
+import type { UpdateSiteSettingsInput } from '@servicedunia/contracts';
 import { adminUpdateSettings, type SiteSettings } from '@/lib/api';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
 import { FormInput } from '@/components/ui/FormField';
 import { StateBanner } from '@/components/ui/StateBanner';
+import { buildSettingsFormState, ServiceCoverageFields } from './ServiceCoverageFields';
 
 export function BusinessSettingsForm({
   token,
@@ -19,51 +20,11 @@ export function BusinessSettingsForm({
   onSaved: () => void;
 }) {
   const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
-  const [form, setForm] = useState<UpdateSiteSettingsInput>({
-    brandName: initial.brandName || BUSINESS_SETTINGS.brandName,
-    phoneDisplay: initial.phoneDisplay || BUSINESS_SETTINGS.phoneDisplay,
-    whatsappNumber: initial.whatsappNumber || BUSINESS_SETTINGS.whatsappNumber,
-    whatsappDiagnosisMessage: initial.whatsappDiagnosisMessage || BUSINESS_SETTINGS.whatsappDiagnosisMessage,
-    email: initial.email || BUSINESS_SETTINGS.email,
-    streetAddress: initial.streetAddress || BUSINESS_SETTINGS.address.street,
-    city: initial.city || BUSINESS_SETTINGS.address.city,
-    district: initial.district || BUSINESS_SETTINGS.address.district,
-    state: initial.state || BUSINESS_SETTINGS.address.state,
-    stateCode: initial.stateCode || BUSINESS_SETTINGS.address.stateCode,
-    postalCode: initial.postalCode || BUSINESS_SETTINGS.address.postalCode,
-    openingHoursLabel: initial.openingHoursLabel || BUSINESS_SETTINGS.openingHours.label,
-    googleMapsUrl: initial.googleMapsUrl || BUSINESS_SETTINGS.googleMapsUrl,
-    googleMapsEmbedUrl: initial.googleMapsEmbedUrl || '',
-    googleBusinessProfileUrl: initial.googleBusinessProfileUrl || '',
-    gtmId: initial.gtmId || '',
-    ga4MeasurementId: initial.ga4MeasurementId || '',
-    gscVerification: initial.gscVerification || '',
-    bingVerification: initial.bingVerification || '',
-  });
+  const [form, setForm] = useState<UpdateSiteSettingsInput>(() => buildSettingsFormState(initial));
 
   useEffect(() => {
     Promise.resolve().then(() => {
-      setForm({
-        brandName: initial.brandName || BUSINESS_SETTINGS.brandName,
-        phoneDisplay: initial.phoneDisplay || BUSINESS_SETTINGS.phoneDisplay,
-        whatsappNumber: initial.whatsappNumber || BUSINESS_SETTINGS.whatsappNumber,
-        whatsappDiagnosisMessage: initial.whatsappDiagnosisMessage || BUSINESS_SETTINGS.whatsappDiagnosisMessage,
-        email: initial.email || BUSINESS_SETTINGS.email,
-        streetAddress: initial.streetAddress || BUSINESS_SETTINGS.address.street,
-        city: initial.city || BUSINESS_SETTINGS.address.city,
-        district: initial.district || BUSINESS_SETTINGS.address.district,
-        state: initial.state || BUSINESS_SETTINGS.address.state,
-        stateCode: initial.stateCode || BUSINESS_SETTINGS.address.stateCode,
-        postalCode: initial.postalCode || BUSINESS_SETTINGS.address.postalCode,
-        openingHoursLabel: initial.openingHoursLabel || BUSINESS_SETTINGS.openingHours.label,
-        googleMapsUrl: initial.googleMapsUrl || BUSINESS_SETTINGS.googleMapsUrl,
-        googleMapsEmbedUrl: initial.googleMapsEmbedUrl || '',
-        googleBusinessProfileUrl: initial.googleBusinessProfileUrl || '',
-        gtmId: initial.gtmId || '',
-        ga4MeasurementId: initial.ga4MeasurementId || '',
-        gscVerification: initial.gscVerification || '',
-        bingVerification: initial.bingVerification || '',
-      });
+      setForm(buildSettingsFormState(initial));
     });
   }, [initial]);
 
@@ -109,6 +70,10 @@ export function BusinessSettingsForm({
         <FormInput label="GA4 Measurement ID (G-XXXX)" value={form.ga4MeasurementId || ''} onChange={(e) => setField('ga4MeasurementId', e.target.value)} />
         <FormInput label="Google Search Console Token" value={form.gscVerification || ''} onChange={(e) => setField('gscVerification', e.target.value)} />
         <FormInput label="Bing Webmaster Token" value={form.bingVerification || ''} onChange={(e) => setField('bingVerification', e.target.value)} />
+        <ServiceCoverageFields
+          areas={form.serviceAreas || []}
+          onChange={(serviceAreas) => setForm((prev) => ({ ...prev, serviceAreas }))}
+        />
         <div className="col-span-full pt-2">
           <Button type="submit" variant="accent" loading={busy}>Save Business Settings</Button>
         </div>

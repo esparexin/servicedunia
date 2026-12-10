@@ -23,8 +23,8 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 export function CategoryManagerPanel() {
   const { token, admin } = useAdminAuth();
   const isSuperAdmin = admin?.role === 'SUPER_ADMIN';
-  const [form, setForm] = useState<{ name: string; description: string; icon: string; status: ContentStatus }>({
-    name: '', description: '', icon: '', status: 'DRAFT',
+  const [form, setForm] = useState<{ name: string; description: string; icon: string; status: ContentStatus; navVisible: boolean }>({
+    name: '', description: '', icon: '', status: 'DRAFT', navVisible: true,
   });
   const [editId, setEditId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -39,7 +39,7 @@ export function CategoryManagerPanel() {
   );
 
   const resetForm = () => {
-    setForm({ name: '', description: '', icon: '', status: 'DRAFT' });
+    setForm({ name: '', description: '', icon: '', status: 'DRAFT', navVisible: true });
     setEditId(null);
     setShowForm(false);
   };
@@ -86,12 +86,16 @@ export function CategoryManagerPanel() {
               <FormInput label="Description" placeholder="Brief description of this category" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
             </div>
             {isSuperAdmin && (
-              <div className="col-span-full">
+              <div className="col-span-full grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                 <FormSelect label="Publication Status" value={form.status} onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as ContentStatus }))}>
                   <option value="DRAFT">DRAFT - Hidden from public</option>
                   <option value="PUBLISHED">PUBLISHED - Live in listings &amp; sitemap</option>
-                  <option value="ARCHIVED">ARCHIVED - Direct URL only</option>
+                  <option value="ARCHIVED">ARCHIVED - Retired, Hidden from public</option>
                 </FormSelect>
+                <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 pb-2.5 cursor-pointer">
+                  <input type="checkbox" checked={form.navVisible} onChange={(e) => setForm((f) => ({ ...f, navVisible: e.target.checked }))} />
+                  <span>Show in public navigation menus</span>
+                </label>
               </div>
             )}
             <div className="col-span-full flex gap-3">
@@ -124,7 +128,7 @@ export function CategoryManagerPanel() {
                 </div>
                 <p className="text-slate-600 text-sm line-clamp-2 min-h-[40px]">{cat.description || 'No description provided.'}</p>
                 <div className="flex gap-2 pt-3 border-t border-slate-100 mt-auto">
-                  <Button variant="secondary" size="sm" className="flex-1" disabled={!canEdit} onClick={() => { setEditId(cat._id); setForm({ name: cat.name, description: cat.description, icon: cat.icon || '', status }); setShowForm(true); }}>Edit</Button>
+                  <Button variant="secondary" size="sm" className="flex-1" disabled={!canEdit} onClick={() => { setEditId(cat._id); setForm({ name: cat.name, description: cat.description, icon: cat.icon || '', status, navVisible: cat.navVisible !== false }); setShowForm(true); }}>Edit</Button>
                   <Button variant="danger" size="sm" className="flex-1" disabled={!canEdit} onClick={() => setPendingDelete(cat)}>Delete</Button>
                 </div>
               </SectionCard>

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import {
   BUSINESS_SETTINGS,
   SEO_LIMITS,
+  isPermittedCanonicalUrl,
   resolveBrandAssets,
   resolveBusinessSettings,
   type BlogDto,
@@ -26,6 +27,7 @@ export interface PageSeoInput {
   title: string;
   description: string;
   path: string;
+  canonicalUrl?: string;
   keywords?: string[];
   ogImage?: string;
   noIndex?: boolean;
@@ -35,7 +37,13 @@ export function buildPageMetadata(input: PageSeoInput): Metadata {
   const title = clampText(input.title, SEO_LIMITS.TITLE_MAX);
   const description = clampText(input.description, SEO_LIMITS.DESCRIPTION_MAX);
   const normalizedPath = input.path === '/' ? '/' : `/${input.path.replace(/^\/+/, '')}`;
-  const canonicalUrl = `${BUSINESS_SETTINGS.domain}${normalizedPath}`;
+  const fallbackCanonical = `${BUSINESS_SETTINGS.domain}${normalizedPath}`;
+  const rawCanonical = input.canonicalUrl && isPermittedCanonicalUrl(input.canonicalUrl) ? input.canonicalUrl.trim() : '';
+  const canonicalUrl = rawCanonical
+    ? rawCanonical.startsWith('/')
+      ? `${BUSINESS_SETTINGS.domain}${rawCanonical}`
+      : rawCanonical
+    : fallbackCanonical;
   const brand = resolveBrandAssets();
   const imageUrl = resolveAbsoluteUrl(input.ogImage, brand.headerLogo, BUSINESS_SETTINGS.domain);
 
@@ -137,6 +145,12 @@ export function buildFaqJsonLd(faqItems?: FaqItemDto[] | null) {
 export function buildServiceJsonLd(service: ServiceDto, categorySlug: string, settings?: SiteSettingsDto | null) {
   const biz = resolveBusinessSettings(settings);
   const url = `${biz.domain}/services/${categorySlug}/${service.slug}`;
+  const publishedBrands = (service.supportedBrands || [])
+    .filter((b): b is Exclude<typeof b, string> => typeof b === 'object' && (!b.publicStatus || b.publicStatus === 'PUBLISHED'))
+    .map((b) => ({ '@type': 'Brand', name: b.name }));
+  const areaServed = Array.from(
+    new Set([...(service.location?.city ? [service.location.city] : []), ...biz.serviceAreas]),
+  );
 
   return {
     '@context': 'https://schema.org',
@@ -155,7 +169,8 @@ export function buildServiceJsonLd(service: ServiceDto, categorySlug: string, se
         addressCountry: biz.address.country,
       },
     },
-    areaServed: `${service.location?.city || biz.address.city}, ${biz.address.district}`,
+    ...(publishedBrands.length > 0 ? { brand: publishedBrands } : {}),
+    areaServed,
     ...(service.price
       ? /^\d+(?:\.\d+)?$/.test(service.price.trim())
         ? { offers: { '@type': 'Offer', price: service.price.trim(), priceCurrency: 'INR' } }
@@ -188,4 +203,37 @@ export function buildArticleJsonLd(blog: BlogDto, settings?: SiteSettingsDto | n
     ...(blog.tags && blog.tags.length > 0 ? { keywords: blog.tags.join(', ') } : {}),
     image: [articleImage],
   };
+}
+
+export function matchRelatedGuides(
+  blogs: BlogDto[],
+  service: ServiceDto,
+  categorySlug: string,
+  limit = 3,
+): BlogDto[] {
+  const tokens = new Set<string>();
+  const addToken = (val?: string) => {
+    const clean = (val || '').trim().toLowerCase().replace(/[_\s]+/g, '-');
+    if (clean) tokens.add(clean);
+  };
+  addToken(categorySlug);
+  for (const dt of service.deviceTypes || []) addToken(`${dt.toLowerCase()}-repair`), addToken(dt);
+  for (const sym of service.symptomKeys || []) addToken(sym);
+  for (const b of service.supportedBrands || []) {
+    if (typeof b === 'object') addToken(b.slug || b.name);
+  }
+
+  return blogs
+    .filter((b) => !b.status || b.status === 'PUBLISHED')
+    .map((blog) => {
+      const score = (blog.tags || []).reduce((acc, tag) => {
+        const norm = tag.trim().toLowerCase().replace(/[_\s]+/g, '-');
+        return acc + (tokens.has(norm) ? 1 : 0);
+      }, 0);
+      return { blog, score };
+    })
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((entry) => entry.blog);
 }

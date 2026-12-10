@@ -19,6 +19,7 @@ export const createBlogSchema = z.object({
   excerpt: z.string().trim().max(500).optional(),
   image: z.string().trim().max(500).optional(),
   contentType: z.enum([CONTENT_TYPES.BLOG, CONTENT_TYPES.KNOWLEDGE_BASE, CONTENT_TYPES.TROUBLESHOOTING]).optional(),
+  navVisible: z.boolean().optional(),
   status: z.enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED]).optional(),
   seoTitle: z.string().trim().max(SEO_LIMITS.TITLE_MAX).optional(),
   seoDescription: z.string().trim().max(SEO_LIMITS.DESCRIPTION_MAX).optional(),
@@ -41,6 +42,7 @@ export interface BlogDto {
   content: string;
   image: string;
   contentType?: ContentType;
+  navVisible?: boolean;
   status: ContentStatus;
   isPublished?: boolean;
   seoTitle: string;
@@ -113,6 +115,19 @@ export interface HistoricalBookingsListDto {
   pagination: PaginationMeta;
 }
 
+export const serviceAreaSchema = z.object({
+  name: z.string().trim().min(1, 'Area name is required').max(80),
+  slug: z.string().trim().max(90).optional(),
+  district: z.string().trim().max(80).default(''),
+  state: z.string().trim().max(80).default(''),
+  status: z
+    .enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED])
+    .default(CONTENT_STATUS.DRAFT),
+  isPrimary: z.boolean().default(false),
+});
+
+export type ServiceAreaDto = z.infer<typeof serviceAreaSchema>;
+
 export interface SiteSettingsDto {
   headerLogo?: string;
   footerLogo?: string;
@@ -132,6 +147,7 @@ export interface SiteSettingsDto {
   googleMapsUrl?: string;
   googleMapsEmbedUrl?: string;
   googleBusinessProfileUrl?: string;
+  serviceAreas?: ServiceAreaDto[];
   gtmId?: string;
   ga4MeasurementId?: string;
   gscVerification?: string;
@@ -155,6 +171,7 @@ export const updateSiteSettingsSchema = z.object({
   googleMapsUrl: z.string().trim().max(500).optional(),
   googleMapsEmbedUrl: z.string().trim().max(500).optional(),
   googleBusinessProfileUrl: z.string().trim().max(500).optional(),
+  serviceAreas: z.array(serviceAreaSchema).max(50).optional(),
   gtmId: z.string().trim().max(40).optional(),
   ga4MeasurementId: z.string().trim().max(40).optional(),
   gscVerification: z.string().trim().max(120).optional(),

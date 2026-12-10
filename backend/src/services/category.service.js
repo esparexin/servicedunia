@@ -8,8 +8,11 @@ const {
   stripLegacyFlags,
 } = require('./publication.guard');
 
-const list = async (isAdmin = false) => {
+const list = async (isAdmin = false, { navOnly = false } = {}) => {
   const filter = isAdmin ? {} : { status: CONTENT_STATUS.PUBLISHED };
+  if (!isAdmin && navOnly) {
+    filter.navVisible = { $ne: false };
+  }
   return await Category.find(filter).sort({ name: 1 });
 };
 

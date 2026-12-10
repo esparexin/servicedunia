@@ -1,9 +1,14 @@
 require('dotenv').config();
 const { connectDB, disconnectDB } = require('../config/db');
-const { CONTENT_STATUS } = require('../constants');
+const { CONTENT_STATUS, ROLES } = require('../constants');
+const Admin = require('../models/admin.model');
 const Category = require('../models/category.model');
 const Service = require('../models/service.model');
 const Blog = require('../models/blog.model');
+const DeviceBrand = require('../models/deviceBrand.model');
+const Setting = require('../models/setting.model');
+const { DEFAULT_SERVICE_AREAS } = require('../services/setting.service');
+const { mapSeedBrandsForInsert } = require('../services/deskConfigDefaults');
 const { SERVICEDUNIA_CATEGORIES } = require('./data/serviceduniaCategoriesData');
 const { REPAIR_SERVICES_SEED } = require('./data/serviceduniaRepairServicesData');
 const { SUPPORT_SERVICES_SEED } = require('./data/serviceduniaSupportServicesData');
@@ -26,13 +31,36 @@ function buildLaunchCatalogPayload() {
   };
 }
 
+async function ensureInitialSuperAdmin({ adminModel = Admin, env = process.env } = {}) {
+  const email = (env.ADMIN_EMAIL || '').trim().toLowerCase();
+  const password = env.ADMIN_PASSWORD || '';
+  if (!email || !password) return false;
+
+  const existing = await adminModel.findOne({ email }).select('_id');
+  if (existing) return false;
+
+  await adminModel.create({ email, password, role: ROLES.SUPER_ADMIN });
+  return true;
+}
+
 /**
  * Idempotent Draft-only catalogue & archive seed script.
- * Inserts missing categories/services/blogs as DRAFT and never alters existing PUBLISHED or ARCHIVED records.
+ * Inserts missing categories/services/blogs as DRAFT and never deletes or alters existing records.
  */
-async function seedLaunchCatalogue({ dryRun = false } = {}) {
+async function seedLaunchCatalogue({
+  dryRun = false,
+  env = process.env,
+  models = { Admin, Category, Service, Blog, DeviceBrand, Setting },
+  connect = connectDB,
+  disconnect = disconnectDB,
+} = {}) {
   const { categories, services, blogs } = buildLaunchCatalogPayload();
+  const defaultBrands = mapSeedBrandsForInsert();
   const summary = {
+    adminBootstrapped: false,
+    settingsInitialized: false,
+    brandsCreated: 0,
+    brandsSkipped: 0,
     categoriesCreated: 0,
     categoriesSkipped: 0,
     servicesCreated: 0,
@@ -45,30 +73,57 @@ async function seedLaunchCatalogue({ dryRun = false } = {}) {
   if (dryRun) {
     return {
       ...summary,
+      brandsPrepared: defaultBrands.length,
+      serviceAreasPrepared: DEFAULT_SERVICE_AREAS.length,
       categoriesPrepared: categories.length,
       servicesPrepared: services.length,
       blogsPrepared: blogs.length,
     };
   }
 
-  await connectDB();
+  await connect();
   try {
+    summary.adminBootstrapped = await ensureInitialSuperAdmin({
+      adminModel: models.Admin,
+      env,
+    });
+    if (models.Setting) {
+      const existingSetting = await models.Setting.findOne();
+      if (!existingSetting) {
+        await models.Setting.create({ serviceAreas: DEFAULT_SERVICE_AREAS });
+        summary.settingsInitialized = true;
+      }
+    }
+    const brandIdBySlug = new Map();
+    if (models.DeviceBrand) {
+      for (const brandData of defaultBrands) {
+        const existingBrand = await models.DeviceBrand.findOne({ slug: brandData.slug }).select('_id');
+        if (existingBrand) {
+          brandIdBySlug.set(brandData.slug, existingBrand._id);
+          summary.brandsSkipped += 1;
+          continue;
+        }
+        const createdBrand = await models.DeviceBrand.create({ ...brandData, publicStatus: CONTENT_STATUS.DRAFT });
+        brandIdBySlug.set(brandData.slug, createdBrand._id);
+        summary.brandsCreated += 1;
+      }
+    }
     const categoryIdBySlug = new Map();
 
     for (const catData of categories) {
-      const existing = await Category.findOne({ slug: catData.slug }).select('_id slug status');
+      const existing = await models.Category.findOne({ slug: catData.slug }).select('_id slug status');
       if (existing) {
         categoryIdBySlug.set(catData.slug, existing._id);
         summary.categoriesSkipped += 1;
         continue;
       }
-      const created = await Category.create({ ...catData, status: CONTENT_STATUS.DRAFT });
+      const created = await models.Category.create({ ...catData, status: CONTENT_STATUS.DRAFT });
       categoryIdBySlug.set(catData.slug, created._id);
       summary.categoriesCreated += 1;
     }
 
     for (const svcData of services) {
-      const existing = await Service.findOne({ slug: svcData.slug }).select('_id slug status');
+      const existing = await models.Service.findOne({ slug: svcData.slug }).select('_id slug status');
       if (existing) {
         summary.servicesSkipped += 1;
         continue;
@@ -77,25 +132,29 @@ async function seedLaunchCatalogue({ dryRun = false } = {}) {
       if (!categoryId) {
         throw new Error(`Missing category id for slug "${svcData.categorySlug}"`);
       }
-      const payload = { ...svcData, category: categoryId, status: CONTENT_STATUS.DRAFT };
+      const supportedBrands = Array.isArray(svcData.brandSlugs)
+        ? svcData.brandSlugs.map((slug) => brandIdBySlug.get(slug)).filter(Boolean)
+        : [];
+      const payload = { ...svcData, category: categoryId, supportedBrands, status: CONTENT_STATUS.DRAFT };
       delete payload.categorySlug;
-      await Service.create(payload);
+      delete payload.brandSlugs;
+      await models.Service.create(payload);
       summary.servicesCreated += 1;
     }
 
     for (const blogData of blogs) {
-      const existing = await Blog.findOne({ slug: blogData.slug }).select('_id slug status');
+      const existing = await models.Blog.findOne({ slug: blogData.slug }).select('_id slug status');
       if (existing) {
         summary.blogsSkipped += 1;
         continue;
       }
-      await Blog.create({ ...blogData, status: CONTENT_STATUS.DRAFT });
+      await models.Blog.create({ ...blogData, status: CONTENT_STATUS.DRAFT });
       summary.blogsCreated += 1;
     }
 
     return summary;
   } finally {
-    await disconnectDB();
+    await disconnect();
   }
 }
 
@@ -112,4 +171,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { buildLaunchCatalogPayload, seedLaunchCatalogue };
+module.exports = { buildLaunchCatalogPayload, ensureInitialSuperAdmin, seedLaunchCatalogue };

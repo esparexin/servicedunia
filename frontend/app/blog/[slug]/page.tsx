@@ -5,6 +5,7 @@ import { getBlogBySlug, getBlogs, getPublicSettings, resolveAssetUrl } from '@/l
 import { buildArticleJsonLd, buildBreadcrumbJsonLd, buildFaqJsonLd, buildPageMetadata } from '@/lib/seo';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
+import { FaqSection } from '@/components/public/FaqSection';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -18,6 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: blog.seoTitle || blog.seo?.metaTitle || blog.title,
       description: blog.seoDescription || blog.seo?.metaDescription || blog.excerpt || blog.title,
       path: `/blog/${slug}`,
+      canonicalUrl: blog.seo?.canonicalUrl,
       keywords: blog.tags?.length ? blog.tags : blog.seo?.keywords,
       ogImage: blog.image,
       noIndex: isHidden,
@@ -66,19 +68,7 @@ export default async function BlogPostPage({ params }: Props) {
           {blog.excerpt && <p className="text-slate-700 text-base sm:text-lg border-l-4 border-[var(--brand-green)] pl-4 font-medium">{blog.excerpt}</p>}
         </header>
         <div className="prose prose-slate max-w-none text-slate-800 leading-relaxed whitespace-pre-wrap text-base">{blog.content}</div>
-        {blog.faqItems && blog.faqItems.length > 0 && (
-          <section className="border-t border-[var(--brand-border)] pt-6">
-            <h2 className="text-lg font-bold text-[var(--brand-text)] mb-3">Frequently Asked Questions</h2>
-            <div className="divide-y divide-[var(--brand-border)] border-y border-[var(--brand-border)]">
-              {blog.faqItems.map((faq) => (
-                <details key={faq.question} className="py-3.5">
-                  <summary className="font-semibold text-[var(--brand-text)] cursor-pointer text-sm sm:text-base">{faq.question}</summary>
-                  <p className="text-[var(--brand-muted)] text-sm mt-2">{faq.answer}</p>
-                </details>
-              ))}
-            </div>
-          </section>
-        )}
+        <FaqSection items={blog.faqItems} />
       </article>
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm border-t border-[var(--brand-border)] pt-4 max-w-3xl">
         <Link href="/services" className="font-semibold text-[var(--brand-primary)] hover:underline">

@@ -86,6 +86,20 @@ test('shared Zod schemas validate valid payloads and reject invalid inputs', () 
   assert.equal(validatedAnalytics.gscVerification, 'gsc-token');
   assert.equal(validatedAnalytics.bingVerification, 'bing-token');
 
+  const resolvedLocation = esmContracts.resolveBusinessSettings({
+    city: 'Macherla',
+    district: 'Palnadu',
+    serviceAreas: [
+      { name: 'Macherla', district: 'Palnadu', state: 'Andhra Pradesh', status: 'PUBLISHED', isPrimary: true },
+      { name: 'Nagarjuna Sagar', district: 'Palnadu / Nalgonda', state: '', status: 'DRAFT', isPrimary: false },
+    ],
+  });
+  assert.deepEqual(resolvedLocation.serviceAreas, ['Macherla', 'Palnadu']);
+  assert.equal(esmContracts.seoSchema.safeParse({ canonicalUrl: '/services/laptop-repair' }).success, true);
+  assert.equal(esmContracts.seoSchema.safeParse({ canonicalUrl: 'https://servicedunia.com/services/laptop-repair' }).success, true);
+  assert.equal(esmContracts.seoSchema.safeParse({ canonicalUrl: 'https://evil.example.com/phish' }).success, false);
+  assert.equal(esmContracts.seoSchema.safeParse({ canonicalUrl: '/admin/dashboard' }).success, false);
+
   const unconfirmedCust = esmContracts.createCustomerSchema.safeParse({
     name: 'Ramesh',
     phone: '9876543210',
@@ -137,8 +151,20 @@ test('shared Zod schemas validate valid payloads and reject invalid inputs', () 
   assert.equal(esmContracts.API_ENDPOINTS.ADMIN.DESK_CONFIG, '/admin/desk/config');
   assert.equal(esmContracts.API_ENDPOINTS.PUBLIC.BRANDS, '/public/brands');
   assert.equal(
-    esmContracts.createDeviceBrandSchema.safeParse({ name: 'Framework', deviceTypes: ['LAPTOP'] }).success,
+    esmContracts.createDeviceBrandSchema.safeParse({
+      name: 'Framework',
+      deviceTypes: ['LAPTOP'],
+      modelFamilies: [{ name: 'Framework 13', deviceType: 'LAPTOP' }],
+    }).success,
     true,
+  );
+  assert.equal(
+    esmContracts.createDeviceBrandSchema.safeParse({
+      name: 'Framework',
+      deviceTypes: ['LAPTOP'],
+      modelFamilies: [{ name: 'Bad', deviceType: 'INVALID_TYPE' }],
+    }).success,
+    false,
   );
   assert.equal(
     esmContracts.createDeviceBrandSchema.safeParse({ name: 'Empty', deviceTypes: [] }).success,
@@ -149,7 +175,29 @@ test('shared Zod schemas validate valid payloads and reject invalid inputs', () 
     true,
   );
   assert.equal(
-    esmContracts.updateDeskConfigSchema.safeParse({ defaultWarrantyDays: 90, warrantyDurationPresets: [30, 90] }).success,
+    esmContracts.updateDeskConfigSchema.safeParse({
+      defaultWarrantyDays: 90,
+      warrantyDurationPresets: [30, 90],
+      commonProblemPresets: [{ key: 'no_power', label: 'Device not turning on', deviceTypes: ['LAPTOP', 'DESKTOP'] }],
+    }).success,
+    true,
+  );
+  assert.equal(
+    esmContracts.updateDeskConfigSchema.safeParse({
+      commonProblemPresets: [{ key: 'no_power', label: 'Device not turning on', deviceTypes: [] }],
+    }).success,
+    false,
+  );
+  assert.equal(
+    esmContracts.createServiceSchema.safeParse({
+      title: 'Screen Replacement',
+      categoryId: '507f1f77bcf86cd799439011',
+      deviceTypes: ['LAPTOP'],
+      supportedBrands: ['507f1f77bcf86cd799439012'],
+      supportedModelFamilies: ['Latitude', 'ThinkPad'],
+      symptomKeys: ['display_damage'],
+      isSpecialist: false,
+    }).success,
     true,
   );
 });

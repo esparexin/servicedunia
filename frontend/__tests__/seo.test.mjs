@@ -53,4 +53,16 @@ test('centralized seo.ts provides LocalBusiness, Service, Article, BreadcrumbLis
   assert.ok(seoSrc.includes('resolveBrandAssets'), 'SEO builders should consume centralized BRAND_ASSETS');
   assert.ok(seoSrc.includes('blog.tags'), 'Article JSON-LD should include centralized blog tags as keywords');
   assert.ok(!seoSrc.includes('AggregateRating'), 'Do not inject synthetic review/rating structured data');
+  assert.ok(seoSrc.includes('isPermittedCanonicalUrl'), 'Metadata canonical override must enforce domain safety');
+
+  const categoryPageSrc = readFrontend('app/services/[category]/page.tsx');
+  assert.ok(categoryPageSrc.includes('FaqSection'), 'CategoryPage must render visible FAQ content corresponding to FAQPage JSON-LD');
+  assert.ok(seoSrc.includes('matchRelatedGuides'), 'Contextual repair guide matcher must exist in seo.ts');
+  const detailViewSrc = readFrontend('components/public/ServiceDetailView.tsx');
+  assert.ok(detailViewSrc.includes('relatedGuides'), 'ServiceDetailView must render contextual guides instead of generic /blog link');
+
+  for (const rel of ['app/layout.tsx', 'app/page.tsx', 'app/about/page.tsx', 'app/services/page.tsx']) {
+    const src = readFrontend(rel);
+    assert.ok(!/chip[- ]level|\bBGA\b/i.test(src), `${rel} must not contain unverified chip-level/BGA claims`);
+  }
 });

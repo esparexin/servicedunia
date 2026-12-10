@@ -5,6 +5,7 @@ import { getCategories, getCategoryBySlug, getPublicSettings, getServices } from
 import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildPageMetadata } from '@/lib/seo';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { ServiceCardGrid } from '@/components/public/ServiceCardGrid';
+import { FaqSection } from '@/components/public/FaqSection';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
@@ -19,6 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: cat.seo?.metaTitle || `${cat.name} in ${BUSINESS_SETTINGS.address.city}`,
       description: cat.seo?.metaDescription || `${cat.description} Free diagnosis at ${BUSINESS_SETTINGS.brandName}.`,
       path: `/services/${category}`,
+      canonicalUrl: cat.seo?.canonicalUrl,
       noIndex: isHidden,
     });
   } catch {
@@ -60,6 +62,7 @@ export default async function CategoryPage({ params }: Props) {
         <p className="text-[var(--brand-muted)] text-sm sm:text-base">{cat.description}</p>
       </div>
       <ServiceCardGrid services={services} fallbackCategorySlug={category} />
+      <FaqSection items={cat.faqItems} />
       <DiagnosisCtaBanner settings={settings} contained />
     </div>
   );

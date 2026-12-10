@@ -46,9 +46,9 @@ export function BlogManagerPanel() {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!token) return;
-    const { tagsText, status, ...rest } = form;
+    const { tagsText, status, navVisible, ...rest } = form;
     const tags = Array.from(new Set(tagsText.split(',').map((t) => t.trim()).filter(Boolean))).slice(0, 15);
-    const payload = { ...rest, tags, ...(isSuperAdmin ? { status } : {}) };
+    const payload = { ...rest, tags, ...(isSuperAdmin ? { status, navVisible } : {}) };
     const saved = await runMutation(() => (editId ? adminUpdateBlog(token, editId, payload) : adminCreateBlog(token, payload)), `Content ${editId ? 'updated' : 'saved as Draft'}.`);
     if (saved) { resetForm(); reload(); }
   };
@@ -97,7 +97,7 @@ export function BlogManagerPanel() {
                   <p className="text-slate-600 text-sm line-clamp-2 mb-3">{b.excerpt || b.content.replace(/<[^>]+>/g, '').slice(0, 100)}</p>
                   <div className="flex flex-wrap gap-2 mt-auto">
                     <Button variant="ghost" size="sm" onClick={() => openPreview(b._id)}>Preview</Button>
-                    <Button variant="secondary" size="sm" disabled={!canEdit} onClick={() => { setEditId(b._id); setForm({ title: b.title, content: b.content, excerpt: b.excerpt || '', seoTitle: b.seoTitle || '', seoDescription: b.seoDescription || '', author: b.author || 'ServiceDunia Team', image: b.image || '', contentType: b.contentType || 'blog', status: effectiveStatus, tagsText: (b.tags || []).join(', '), faqItems: b.faqItems || [] }); setShowForm(true); }}>Edit</Button>
+                    <Button variant="secondary" size="sm" disabled={!canEdit} onClick={() => { setEditId(b._id); setForm({ title: b.title, content: b.content, excerpt: b.excerpt || '', seoTitle: b.seoTitle || '', seoDescription: b.seoDescription || '', author: b.author || 'ServiceDunia Team', image: b.image || '', contentType: b.contentType || 'blog', navVisible: b.navVisible !== false, status: effectiveStatus, tagsText: (b.tags || []).join(', '), faqItems: b.faqItems || [] }); setShowForm(true); }}>Edit</Button>
                     {isSuperAdmin && (
                       <Button variant="ghost" size="sm" onClick={() => runMutation(() => adminUpdateBlogStatus(token || '', b._id, effectiveStatus === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED'), 'Status updated.').then((ok) => ok && reload())}>
                         {effectiveStatus === 'PUBLISHED' ? 'Unpublish' : 'Publish'}
