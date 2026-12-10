@@ -10,6 +10,7 @@ const jwt = require('jsonwebtoken');
 const validate = require('../src/middlewares/validate.middleware.js');
 const { getAllowedOrigins, buildCorsOptions, getJwtConfig } = require('../src/config/security.js');
 const { validateUploadedImageBuffer, MAX_FILE_SIZE_BYTES } = require('../src/middlewares/upload.middleware.js');
+const Category = require('../src/models/category.model.js');
 const Service = require('../src/models/service.model.js');
 const Admin = require('../src/models/admin.model.js');
 const serviceService = require('../src/services/service.service.js');
@@ -86,15 +87,18 @@ test('upload validation accepts genuine PNG magic bytes and rejects spoofed/over
   );
 });
 
-test('listPublic whitelists query filters and blocks injection of isActive/isDeleted', async () => {
+test('listPublic whitelists query filters and blocks injection of status/isDeleted', async () => {
   let capturedFilter = null;
+  const origCatFind = Category.find;
   const origFind = Service.find;
+  Category.find = () => ({ select: async () => [{ _id: '507f1f77bcf86cd799439011' }] });
   Service.find = (filter) => {
     capturedFilter = filter;
     return { populate: () => ({ select: async () => [] }) };
   };
   try {
     await serviceService.listPublic({
+      status: 'DRAFT',
       isActive: 'false',
       isDeleted: 'true',
       $where: '1==1',
@@ -102,13 +106,13 @@ test('listPublic whitelists query filters and blocks injection of isActive/isDel
       category: '507f1f77bcf86cd799439011',
     });
     assert.deepEqual(capturedFilter, {
-      isActive: true,
+      status: 'PUBLISHED',
       isDeleted: false,
-      isArchived: { $ne: true },
       isPopular: true,
       category: '507f1f77bcf86cd799439011',
     });
   } finally {
+    Category.find = origCatFind;
     Service.find = origFind;
   }
 });

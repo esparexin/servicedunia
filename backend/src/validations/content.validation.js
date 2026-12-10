@@ -4,6 +4,8 @@ const {
   createBlogSchema,
   updateBlogSchema,
   updateAboutSchema,
+  updateAboutStatusSchema,
+  updatePublicationStatusSchema,
   updateSiteSettingsSchema,
 } = require('@servicedunia/contracts');
 
@@ -13,5 +15,7 @@ module.exports = {
   createBlogSchema,
   updateBlogSchema,
   updateAboutSchema,
+  updateAboutStatusSchema,
+  updatePublicationStatusSchema,
   updateSiteSettingsSchema,
 };

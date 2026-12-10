@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const { CONTENT_STATUS, CONTENT_TYPES } = require('../constants');
+const { STATUS_FIELD, attachStatusVirtuals } = require('./shared/publication.schema');
 const {
   SEO_TITLE_MAX,
   SEO_DESCRIPTION_MAX,
@@ -17,8 +18,7 @@ const blogSchema = new mongoose.Schema(
     excerpt: { type: String, trim: true },
     image: { type: String, trim: true },
     contentType: { type: String, enum: Object.values(CONTENT_TYPES), default: CONTENT_TYPES.BLOG },
-    status: { type: String, enum: Object.values(CONTENT_STATUS), default: CONTENT_STATUS.PUBLISHED },
-    isPublished: { type: Boolean, default: true },
+    status: { ...STATUS_FIELD },
     seo: { type: seoSchema, default: () => ({}) },
     seoTitle: { type: String, trim: true, maxlength: SEO_TITLE_MAX },
     seoDescription: { type: String, trim: true, maxlength: SEO_DESCRIPTION_MAX },
@@ -30,15 +30,11 @@ const blogSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+attachStatusVirtuals(blogSchema);
+
 blogSchema.pre('validate', function (next) {
-  if (this.status === CONTENT_STATUS.DRAFT || this.isPublished === false) {
-    this.isPublished = false;
+  if (!Object.values(CONTENT_STATUS).includes(this.status)) {
     this.status = CONTENT_STATUS.DRAFT;
-  } else if (this.status === CONTENT_STATUS.ARCHIVED) {
-    this.isPublished = true;
-  } else {
-    this.status = CONTENT_STATUS.PUBLISHED;
-    this.isPublished = true;
   }
 
   const title = (this.title || '').trim();
@@ -56,15 +52,15 @@ blogSchema.pre('validate', function (next) {
     syncLegacy: true,
   });
 
-  if (this.isPublished && (!this.seo.metaTitle || !this.seo.metaDescription)) {
+  if (this.status === CONTENT_STATUS.PUBLISHED && (!this.seo.metaTitle || !this.seo.metaDescription)) {
     return next(new Error('Published content must include metaTitle and metaDescription'));
   }
 
   return next();
 });
 
-blogSchema.index({ slug: 1, isPublished: 1, status: 1 });
-blogSchema.index({ isPublished: 1, status: 1, contentType: 1, createdAt: -1 });
+blogSchema.index({ slug: 1, status: 1 });
+blogSchema.index({ status: 1, contentType: 1, createdAt: -1 });
 blogSchema.index({ tags: 1 });
 blogSchema.index({ title: 'text', excerpt: 'text', content: 'text' });
 

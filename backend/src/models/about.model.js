@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { ABOUT_STATUS } = require('../constants');
 
 const aboutSchema = new mongoose.Schema(
     {
@@ -7,7 +8,7 @@ const aboutSchema = new mongoose.Schema(
         vision: { type: String },
         serviceArea: { type: String },
         image: { type: String },
-        status: { type: String, enum: ['DRAFT', 'PUBLISHED'], default: 'PUBLISHED' }
+        status: { type: String, enum: Object.values(ABOUT_STATUS), default: ABOUT_STATUS.DRAFT }
     },
     {
         timestamps: true

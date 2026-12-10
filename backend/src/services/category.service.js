@@ -1,70 +1,74 @@
 const Category = require('../models/category.model');
 const slugify = require('slugify');
+const { CONTENT_STATUS } = require('../constants');
+const {
+  assertCanTransitionStatus,
+  assertCanUpdateContent,
+  resolveCreateStatus,
+  stripLegacyFlags,
+} = require('./publication.guard');
 
-/**
- * List Categories
- */
 const list = async (isAdmin = false) => {
-    const filter = isAdmin ? {} : { isActive: true, isArchived: { $ne: true } };
-    return await Category.find(filter).sort({ name: 1 });
+  const filter = isAdmin ? {} : { status: CONTENT_STATUS.PUBLISHED };
+  return await Category.find(filter).sort({ name: 1 });
 };
 
-/**
- * Get Category
- */
 const get = async (slug, isAdmin = false) => {
-    const filter = isAdmin ? { slug } : { slug, isActive: true };
-    const category = await Category.findOne(filter);
-    if (!category) throw Object.assign(new Error('Category not found'), { status: 404 });
-    return category;
+  const filter = isAdmin ? { slug } : { slug, status: CONTENT_STATUS.PUBLISHED };
+  const category = await Category.findOne(filter);
+  if (!category) throw Object.assign(new Error('Category not found'), { status: 404 });
+  return category;
 };
 
-/**
- * Create Category
- */
-const create = async (data) => {
-    const slug = slugify(data.name, { lower: true, strict: true });
-    const existing = await Category.findOne({ slug });
-    if (existing) throw Object.assign(new Error('Category already exists'), { status: 400 });
-    return await Category.create({ ...data, slug });
+const create = async (data, actor) => {
+  const status = resolveCreateStatus(data, actor);
+  const payload = stripLegacyFlags(data);
+  const slug = slugify(payload.name, { lower: true, strict: true });
+  const existing = await Category.findOne({ slug });
+  if (existing) throw Object.assign(new Error('Category already exists'), { status: 400 });
+  return await Category.create({ ...payload, slug, status });
 };
 
-/**
- * Update Category
- */
-const update = async (id, data) => {
-    const category = await Category.findById(id);
-    if (!category) throw Object.assign(new Error('Category not found'), { status: 404 });
+const update = async (id, data, actor) => {
+  const category = await Category.findById(id);
+  if (!category) throw Object.assign(new Error('Category not found'), { status: 404 });
+  assertCanUpdateContent(category, data, actor);
 
-    const payload = { ...data };
+  const payload = stripLegacyFlags(data);
+  if (payload.name) {
+    payload.slug = slugify(payload.name, { lower: true, strict: true });
+  }
+  if (payload.seo && typeof payload.seo === 'object') {
+    category.seo = { ...(category.seo?.toObject ? category.seo.toObject() : category.seo || {}), ...payload.seo };
+    delete payload.seo;
+  }
 
-    if (payload.name) {
-        payload.slug = slugify(payload.name, { lower: true, strict: true });
-    }
-
-    if (payload.seo && typeof payload.seo === 'object') {
-        category.seo = { ...(category.seo?.toObject ? category.seo.toObject() : category.seo || {}), ...payload.seo };
-        delete payload.seo;
-    }
-
-    Object.assign(category, payload);
-    await category.save();
-    return category;
+  Object.assign(category, payload);
+  await category.save();
+  return category;
 };
 
-/**
- * Delete Category
- */
-const deleteCategory = async (id) => {
-    const category = await Category.findByIdAndDelete(id);
-    if (!category) throw Object.assign(new Error('Category not found'), { status: 404 });
-    return category;
+const updateStatus = async (id, status, actor) => {
+  const nextStatus = assertCanTransitionStatus(status, actor);
+  const category = await Category.findById(id);
+  if (!category) throw Object.assign(new Error('Category not found'), { status: 404 });
+  category.status = nextStatus;
+  await category.save();
+  return category;
+};
+
+const deleteCategory = async (id, actor) => {
+  const category = await Category.findById(id);
+  if (!category) throw Object.assign(new Error('Category not found'), { status: 404 });
+  assertCanUpdateContent(category, {}, actor);
+  return await Category.findByIdAndDelete(id);
 };
 
 module.exports = {
-    list,
-    get,
-    create,
-    update,
-    delete: deleteCategory
+  list,
+  get,
+  create,
+  update,
+  updateStatus,
+  delete: deleteCategory,
 };

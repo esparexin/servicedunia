@@ -6,10 +6,11 @@ import {
   adminDeleteService,
   adminGetCategories,
   adminGetServices,
-  adminToggleServiceActive,
   adminToggleServicePopular,
   adminUpdateService,
+  adminUpdateServiceStatus,
   type Category,
+  type ContentStatus,
   type Service,
 } from '@/lib/api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
@@ -21,27 +22,11 @@ import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { EMPTY_SERVICE_FORM, ServiceFormPanel, type ServiceFormValues } from './ServiceFormPanel';
-
-function buildServicePayload(form: ServiceFormValues) {
-  return {
-    title: form.title,
-    categoryId: form.categoryId,
-    shortDescription: form.shortDescription,
-    description: form.description,
-    price: form.price,
-    seoTitle: form.seoTitle,
-    seoDescription: form.seoDescription,
-    isPopular: form.isPopular,
-    isArchived: form.isArchived,
-    location: { city: form.city, state: form.state },
-    faqItems: form.faqItems,
-    ...(form.imageUrl && form.imagePublicId ? { image: { public_id: form.imagePublicId, secure_url: form.imageUrl } } : {}),
-  };
-}
+import { buildServicePayload, EMPTY_SERVICE_FORM, ServiceFormPanel, type ServiceFormValues } from './ServiceFormPanel';
 
 export function ServiceManagerPanel() {
-  const { token } = useAdminAuth();
+  const { token, admin } = useAdminAuth();
+  const isSuperAdmin = admin?.role === 'SUPER_ADMIN';
   const [form, setForm] = useState<ServiceFormValues>(EMPTY_SERVICE_FORM);
   const [editId, setEditId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -64,8 +49,8 @@ export function ServiceManagerPanel() {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!token) return;
-    const payload = buildServicePayload(form);
-    const saved = await runMutation(() => (editId ? adminUpdateService(token, editId, payload) : adminCreateService(token, payload)), `Service ${editId ? 'updated' : 'created'} successfully.`);
+    const payload = buildServicePayload(form, isSuperAdmin);
+    const saved = await runMutation(() => (editId ? adminUpdateService(token, editId, payload) : adminCreateService(token, payload)), `Service ${editId ? 'updated' : 'saved as Draft'}.`);
     if (saved) { resetForm(); reload(); }
   };
 
@@ -82,35 +67,46 @@ export function ServiceManagerPanel() {
     },
     {
       key: 'flags',
-      header: 'Status & Archive',
-      render: (s) => (
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => runMutation(() => adminToggleServiceActive(token || '', s._id), 'Visibility updated.').then((ok) => ok && reload())} className="cursor-pointer">
-            <StatusBadge tone={s.isActive ? 'success' : 'neutral'}>{s.isActive ? 'Active' : 'Hidden'}</StatusBadge>
-          </button>
-          <button type="button" onClick={() => runMutation(() => adminToggleServicePopular(token || '', s._id), 'Popularity updated.').then((ok) => ok && reload())} className="cursor-pointer">
-            <StatusBadge tone={s.isPopular ? 'accent' : 'neutral'}>{s.isPopular ? 'Popular' : 'Regular'}</StatusBadge>
-          </button>
-          {s.isArchived && <StatusBadge tone="warning">Archived</StatusBadge>}
-        </div>
-      ),
+      header: 'Status & Visibility',
+      render: (s) => {
+        const status: ContentStatus = s.status || (s.isArchived ? 'ARCHIVED' : s.isActive === false ? 'DRAFT' : 'PUBLISHED');
+        return (
+          <div className="flex flex-wrap gap-2">
+            <StatusBadge tone={status === 'PUBLISHED' ? 'success' : status === 'ARCHIVED' ? 'warning' : 'neutral'}>{status}</StatusBadge>
+            {isSuperAdmin && (
+              <>
+                <Button size="sm" variant="ghost" onClick={() => runMutation(() => adminUpdateServiceStatus(token || '', s._id, status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED'), 'Publication status updated.').then((ok) => ok && reload())}>
+                  {status === 'PUBLISHED' ? 'Unpublish' : 'Publish'}
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => runMutation(() => adminToggleServicePopular(token || '', s._id), 'Popularity updated.').then((ok) => ok && reload())}>
+                  {s.isPopular ? 'Popular' : 'Set Popular'}
+                </Button>
+              </>
+            )}
+          </div>
+        );
+      },
     },
     { key: 'price', header: 'Price', render: (s) => <span className="text-slate-700 font-medium">{s.price || 'Not set'}</span> },
     {
       key: 'actions',
       header: 'Actions',
       align: 'right',
-      render: (s) => (
-        <div className="flex justify-end gap-2">
-          <Button variant="secondary" size="sm" onClick={() => {
-            const catId = typeof s.category === 'object' ? s.category._id : s.category;
-            setForm({ title: s.title, categoryId: catId, shortDescription: s.shortDescription || '', description: s.description || '', price: s.price || '', seoTitle: s.seoTitle || '', seoDescription: s.seoDescription || '', city: s.location?.city || 'Macherla', state: s.location?.state || 'Andhra Pradesh', isPopular: s.isPopular, isArchived: Boolean(s.isArchived), imageUrl: s.image?.secure_url || '', imagePublicId: s.image?.public_id || '', faqItems: s.faqItems || [] });
-            setEditId(s._id);
-            setShowForm(true);
-          }}>Edit</Button>
-          <Button variant="danger" size="sm" onClick={() => setPendingDelete(s)}>Delete</Button>
-        </div>
-      ),
+      render: (s) => {
+        const status: ContentStatus = s.status || (s.isArchived ? 'ARCHIVED' : s.isActive === false ? 'DRAFT' : 'PUBLISHED');
+        const canEdit = isSuperAdmin || status === 'DRAFT';
+        return (
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" size="sm" disabled={!canEdit} onClick={() => {
+              const catId = typeof s.category === 'object' ? s.category._id : s.category;
+              setForm({ title: s.title, categoryId: catId, shortDescription: s.shortDescription || '', description: s.description || '', price: s.price || '', seoTitle: s.seoTitle || '', seoDescription: s.seoDescription || '', city: s.location?.city || 'Macherla', state: s.location?.state || 'Andhra Pradesh', isPopular: s.isPopular, status, imageUrl: s.image?.secure_url || '', imagePublicId: s.image?.public_id || '', faqItems: s.faqItems || [] });
+              setEditId(s._id);
+              setShowForm(true);
+            }}>Edit</Button>
+            <Button variant="danger" size="sm" disabled={!canEdit} onClick={() => setPendingDelete(s)}>Delete</Button>
+          </div>
+        );
+      },
     },
   ];
 
@@ -119,7 +115,7 @@ export function ServiceManagerPanel() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-blue-900">Manage Services</h1>
-          <p className="text-slate-600 text-sm">Manage service offerings, FAQs, images, SEO, and archived items.</p>
+          <p className="text-slate-600 text-sm">New services save as Draft by default. Only Super Admin may publish, archive, or edit live services.</p>
         </div>
         <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? resetForm() : setShowForm(true))}>{showForm ? 'Cancel' : '+ Add Service'}</Button>
       </div>
@@ -128,7 +124,7 @@ export function ServiceManagerPanel() {
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
       {!showForm && <SearchFilterBar query={searchTerm} onQueryChange={setSearchTerm} placeholder="Search services..." searchLabel="Search services" />}
       {showForm && token && (
-        <ServiceFormPanel token={token} editId={editId} categories={data.categories} form={form} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm} saving={busy} onUploadError={(msg) => setNotice({ tone: 'error', message: msg })} />
+        <ServiceFormPanel token={token} isSuperAdmin={isSuperAdmin} editId={editId} categories={data.categories} form={form} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm} saving={busy} onUploadError={(msg) => setNotice({ tone: 'error', message: msg })} />
       )}
       {loading ? <StateBanner tone="loading" message="Loading services..." /> : <DataTable caption="Services catalog" columns={columns} rows={filtered} rowKey={(s) => s._id} emptyMessage="No services found." />}
 

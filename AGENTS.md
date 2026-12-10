@@ -30,6 +30,8 @@ If existing architecture cannot support a requirement, stop, document the limita
 - **Strictly Prohibited:** Hardcoded business values, dummy/placeholder production code, alien code, zombie/dead/unreachable code, superseded legacy backups, orphaned unmounted modules, culprit/defective code, duplicate logic/contracts/validations/API methods/DB connections, unused npm dependencies, and unnecessary abstractions.
 - **Consumer Verification:** Before removing any existing code, verify its consumers, dependencies, runtime behavior, and business purpose.
 - **No Unapproved Scope:** Never modify business logic, API contracts, database records, clusters, or UI designs without explicit approval for the current PR.
+- **CMS Publication Gate:** Only `SUPER_ADMIN` may publish, archive, or unpublish CMS entities (`Category`, `Service`, `Blog`, `About`) or modify already-published records. All newly created CMS content defaults to `DRAFT`.
+- **UI/UX Purity:** Keep interfaces clean, functional, and logo-aligned without decorative emojis, redundant pills/shadows, duplicated CTAs, or search bars inside navigation menus.
 - **No Secret Leakage:** Never commit `.env`, `.env.local`, credentials, API keys, or private keys (`scripts/scan-secrets.mjs`).
 
 ## 4. Mandatory Line Budgets & Zero-Baseline Permanent Lock

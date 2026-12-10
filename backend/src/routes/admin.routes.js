@@ -31,6 +31,8 @@ const {
   createBlogSchema,
   updateBlogSchema,
   updateAboutSchema,
+  updateAboutStatusSchema,
+  updatePublicationStatusSchema,
   updateSiteSettingsSchema,
 } = require('../validations/content.validation');
 const {
@@ -65,6 +67,7 @@ router.get('/dashboard/stats', dashboardController.getDashboard);
 // About Us
 router.get('/about', aboutController.getAbout);
 router.put('/about', validate(updateAboutSchema), aboutController.updateAbout);
+router.patch('/about/status', authorize(ROLES.SUPER_ADMIN), validate(updateAboutStatusSchema), aboutController.updateAboutStatus);
 
 // Admins (Users) - SUPER_ADMIN ONLY
 router.get('/users', authorize(ROLES.SUPER_ADMIN), adminController.listAdmins);
@@ -77,6 +80,7 @@ router.get('/blog', blogController.getAdminBlogs);
 router.get('/blog/:id/preview', blogController.getAdminBlogPreview);
 router.post('/blog', validate(createBlogSchema), blogController.createBlog);
 router.put('/blog/:id', validate(updateBlogSchema), blogController.updateBlog);
+router.patch('/blog/:id/status', authorize(ROLES.SUPER_ADMIN), validate(updatePublicationStatusSchema), blogController.updateBlogStatus);
 router.delete('/blog/:id', blogController.deleteBlog);
 router.post('/blog/upload', upload.single('image'), verifyImageUpload, blogController.uploadImage);
 
@@ -84,14 +88,15 @@ router.post('/blog/upload', upload.single('image'), verifyImageUpload, blogContr
 router.get('/categories', categoryController.getCategories);
 router.post('/categories', validate(createCategorySchema), categoryController.createCategory);
 router.put('/categories/:id', validate(updateCategorySchema), categoryController.updateCategory);
+router.patch('/categories/:id/status', authorize(ROLES.SUPER_ADMIN), validate(updatePublicationStatusSchema), categoryController.updateCategoryStatus);
 router.delete('/categories/:id', categoryController.deleteCategory);
 
 // Services
 router.get('/services', serviceController.getAdminServices);
 router.post('/services', validate(createServiceSchema), serviceController.createService);
 router.put('/services/:id', validate(updateServiceSchema), serviceController.updateService);
-router.patch('/services/:id/popular', serviceController.togglePopular);
-router.patch('/services/:id/active', serviceController.toggleActive);
+router.patch('/services/:id/status', authorize(ROLES.SUPER_ADMIN), validate(updatePublicationStatusSchema), serviceController.updateServiceStatus);
+router.patch('/services/:id/popular', authorize(ROLES.SUPER_ADMIN), serviceController.togglePopular);
 router.delete('/services/:id', serviceController.deleteService);
 
 // Historical Bookings (Read/Status/Delete preserved for historical records)

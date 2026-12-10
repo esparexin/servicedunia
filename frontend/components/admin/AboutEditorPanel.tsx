@@ -23,7 +23,8 @@ type AboutFormState = {
 const EMPTY_FORM: AboutFormState = { description: '', mission: '', vision: '', serviceArea: '', image: '', status: 'DRAFT' };
 
 export function AboutEditorPanel() {
-  const { token } = useAdminAuth();
+  const { token, admin } = useAdminAuth();
+  const isSuperAdmin = admin?.role === 'SUPER_ADMIN';
   const [form, setForm] = useState<AboutFormState>(EMPTY_FORM);
   const { busy, notice, setNotice, clearNotice, runMutation } = useMutationFeedback();
 
@@ -48,10 +49,13 @@ export function AboutEditorPanel() {
     });
   }, [data]);
 
+  const isLockedForAdmin = !isSuperAdmin && data?.status === 'PUBLISHED';
+
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!token) return;
-    const saved = await runMutation(() => adminUpdateAbout(token, form), 'About Us content saved successfully.');
+    if (!token || isLockedForAdmin) return;
+    const payload = isSuperAdmin ? form : { ...form, status: 'DRAFT' as AboutStatus };
+    const saved = await runMutation(() => adminUpdateAbout(token, payload), 'About Us content saved successfully.');
     if (saved) reload();
   };
 
@@ -62,9 +66,9 @@ export function AboutEditorPanel() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-blue-900">About Us Management</h1>
-          <p className="text-slate-600 text-sm">Update company overview, mission, vision, and publication state.</p>
+          <p className="text-slate-600 text-sm">Draft by default. Only Super Admin may publish or modify published About Us copy.</p>
         </div>
-        <Button variant="accent" loading={busy} onClick={handleSubmit}>Save Changes</Button>
+        <Button variant="accent" loading={busy} disabled={isLockedForAdmin} onClick={handleSubmit}>Save Changes</Button>
       </div>
 
       {error && <StateBanner tone="error" message={error} />}
@@ -83,10 +87,16 @@ export function AboutEditorPanel() {
 
           <div className="space-y-5">
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
-              <FormSelect label="Publish Status" value={form.status} onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as AboutStatus }))}>
-                <option value="DRAFT">DRAFT - Hidden from public</option>
-                <option value="PUBLISHED">PUBLISHED - Visible to public</option>
-              </FormSelect>
+              {isSuperAdmin ? (
+                <FormSelect label="Publish Status" value={form.status} onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as AboutStatus }))}>
+                  <option value="DRAFT">DRAFT - Hidden from public</option>
+                  <option value="PUBLISHED">PUBLISHED - Visible to public</option>
+                </FormSelect>
+              ) : (
+                <p className="text-xs font-semibold text-slate-600">
+                  Status: <strong>{form.status}</strong> — Super Admin required to publish or edit published About copy.
+                </p>
+              )}
             </div>
             <ImageUploadField
               label="Company Image"

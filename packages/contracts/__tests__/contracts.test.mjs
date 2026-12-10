@@ -46,6 +46,18 @@ test('shared Zod schemas validate valid payloads and reject invalid inputs', () 
     tags: ['SSD', 'Laptop Upgrade'],
   });
   assert.equal(validBlog.success, true);
+  assert.equal(
+    esmContracts.updatePublicationStatusSchema.safeParse({ status: 'PUBLISHED' }).success,
+    true,
+  );
+  assert.equal(
+    esmContracts.updateAboutStatusSchema.safeParse({ status: 'ARCHIVED' }).success,
+    false,
+  );
+  assert.equal(
+    esmContracts.createCategorySchema.safeParse({ name: 'Laptop Repair', status: 'DRAFT' }).success,
+    true,
+  );
 
   const validSettings = esmContracts.updateSiteSettingsSchema.safeParse({
     brandName: 'ServiceDunia',
