@@ -84,6 +84,19 @@ const apiLimiter = rateLimit({
   },
 });
 
+const approvalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: () => process.env.NODE_ENV === 'test',
+  message: {
+    success: false,
+    error: 'Too many requests for this Job Sheet link. Please try again later.',
+    status: 429,
+  },
+});
+
 function getJwtConfig() {
   const secret = (process.env.JWT_SECRET || '').trim();
   if (!secret) {
@@ -100,5 +113,6 @@ module.exports = {
   buildCorsOptions,
   loginLimiter,
   apiLimiter,
+  approvalLimiter,
   getJwtConfig,
 };

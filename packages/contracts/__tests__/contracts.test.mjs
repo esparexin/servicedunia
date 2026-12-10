@@ -66,4 +66,20 @@ test('shared Zod schemas validate valid payloads and reject invalid inputs', () 
   assert.equal(validatedAnalytics.ga4MeasurementId, 'G-VALID1234');
   assert.equal(validatedAnalytics.gscVerification, 'gsc-token');
   assert.equal(validatedAnalytics.bingVerification, 'bing-token');
+
+  const unconfirmedCust = esmContracts.createCustomerSchema.safeParse({
+    name: 'Ramesh',
+    phone: '9876543210',
+    email: 'ramesh@example.com',
+    emailConfirmedWithCustomer: false,
+  });
+  assert.equal(unconfirmedCust.success, false);
+
+  const validDevice = esmContracts.createDeviceSchema.safeParse({
+    customerId: '507f1f77bcf86cd799439011',
+    deviceType: 'LAPTOP',
+    brand: 'Lenovo',
+  });
+  assert.equal(validDevice.success, true);
+  assert.equal(esmContracts.API_ENDPOINTS.PUBLIC.JOB_SHEET_BY_TOKEN('abc'), '/public/jobsheets/abc');
 });

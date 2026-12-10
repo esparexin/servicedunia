@@ -239,3 +239,8 @@ p, li {
   text-wrap: pretty;
   line-height: 1.6;
 }
+
+@media print {
+  aside, header, .no-print { display: none !important; }
+  body { background: #FFFFFF; color: #000000; }
+}

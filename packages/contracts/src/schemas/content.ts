@@ -159,4 +159,8 @@ export interface DashboardStatsDto {
   completedBookings?: number;
   monthlyBookingsChart?: Array<{ month: string; count: number }>;
   systemStatus: string;
+  totalCustomers?: number;
+  totalJobSheets?: number;
+  pendingApprovals?: number;
+  activeRepairs?: number;
 }

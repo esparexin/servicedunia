@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/Button';
 
 const NAV_ITEMS = [
   { href: '/admin/dashboard', label: 'Dashboard' },
+  { href: '/admin/job-sheets', label: 'Job Sheets' },
+  { href: '/admin/customers', label: 'Customers' },
   { href: '/admin/inquiries', label: 'Inquiries' },
   { href: '/admin/services', label: 'Services' },
   { href: '/admin/categories', label: 'Categories' },

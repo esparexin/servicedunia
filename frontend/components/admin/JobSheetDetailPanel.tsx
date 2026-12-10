@@ -1,0 +1,81 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { adminGetJobSheet, adminReissueJobSheetAccess } from '@/lib/operations-api';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
+import { useAsyncResource } from '@/hooks/useAsyncResource';
+import { useMutationFeedback } from '@/hooks/useMutationFeedback';
+import { Button } from '@/components/ui/Button';
+import { SectionCard } from '@/components/ui/Card';
+import { ConfirmDialog } from '@/components/ui/ModalDialog';
+import { StateBanner } from '@/components/ui/StateBanner';
+import { StatusBadge } from '@/components/ui/StatusBadge';
+import { JobSheetPrintView } from '@/components/documents/JobSheetPrintView';
+
+export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
+  const { token } = useAdminAuth();
+  const [freshLink, setFreshLink] = useState('');
+  const [confirmReissue, setConfirmReissue] = useState(false);
+  const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
+
+  const { data: jobSheet, loading, error, reload } = useAsyncResource(
+    () => adminGetJobSheet(token || '', jobSheetId).then((res) => res.data),
+    null,
+    [token, jobSheetId],
+    Boolean(token && jobSheetId),
+  );
+
+  const handleReissue = async () => {
+    if (!token) return;
+    const res = await runMutation(() => adminReissueJobSheetAccess(token, jobSheetId), 'Issued new customer Job Sheet link (previous link revoked).');
+    if (res?.data?.customerAccessUrl) {
+      setFreshLink(res.data.customerAccessUrl);
+      setConfirmReissue(false);
+      reload();
+    }
+  };
+
+  if (loading) return <StateBanner tone="loading" message="Loading Job Sheet..." />;
+  if (error || !jobSheet) return <StateBanner tone="error" message={error || 'Job Sheet not found.'} />;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 no-print">
+        <div>
+          <Link href="/admin/job-sheets" className="text-xs font-bold text-blue-700 hover:underline">← Back to Job Sheets</Link>
+          <h1 className="text-2xl font-extrabold text-blue-900 mt-1">{jobSheet.jobNumber}</h1>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <StatusBadge tone="info">{jobSheet.lifecycleStatus.replace(/_/g, ' ')}</StatusBadge>
+          <Button variant="secondary" size="sm" onClick={() => setConfirmReissue(true)}>Reissue Customer Link</Button>
+          <Button variant="primary" size="sm" onClick={() => window.print()}>Print Job Sheet</Button>
+        </div>
+      </div>
+
+      {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
+      {freshLink && <StateBanner tone="info" message={`New Customer Job Sheet URL: ${freshLink}`} onDismiss={() => setFreshLink('')} />}
+
+      <JobSheetPrintView jobSheet={jobSheet} onPrint={() => window.print()} />
+
+      {(jobSheet.staffNotes || jobSheet.internalNotes) && (
+        <SectionCard className="bg-amber-50/40 border-amber-200 no-print space-y-2">
+          <h2 className="text-sm font-bold text-amber-900 uppercase tracking-wider">Internal Staff &amp; Technician Notes (Private)</h2>
+          {jobSheet.staffNotes && <p className="text-sm text-slate-800"><strong>Intake Note:</strong> {jobSheet.staffNotes}</p>}
+          {jobSheet.internalNotes && <p className="text-sm text-slate-800"><strong>Technician Note:</strong> {jobSheet.internalNotes}</p>}
+        </SectionCard>
+      )}
+
+      <ConfirmDialog
+        open={confirmReissue}
+        title="Reissue Customer Job Sheet Link"
+        message="This will revoke the previous customer access URL immediately and generate a new secure link. Continue?"
+        confirmLabel="Reissue Link"
+        danger={false}
+        loading={busy}
+        onConfirm={handleReissue}
+        onCancel={() => setConfirmReissue(false)}
+      />
+    </div>
+  );
+}

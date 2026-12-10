@@ -1,0 +1,147 @@
+import {
+  API_ENDPOINTS,
+  type AdminJobSheetDto,
+  type ApiSuccess,
+  type ConfirmApprovalDecisionInput,
+  type CreateCustomerInput,
+  type CreateDeviceInput,
+  type CreateJobSheetInput,
+  type CustomerDto,
+  type DeviceDto,
+  type PublicJobSheetDto,
+  type UpdateCustomerInput,
+  type UpdateEstimateInput,
+} from '@servicedunia/contracts';
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+
+async function opFetch<T>(path: string, options?: RequestInit): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    credentials: 'include',
+  });
+  const data = (await res.json()) as T & { error?: string; message?: string };
+  if (!res.ok) {
+    const err = new Error(data.error || data.message || 'API Error') as Error & { status?: number };
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+const authHeader = (token: string): HeadersInit => ({ Authorization: `Bearer ${token}` });
+
+// Customers
+export const adminSearchCustomers = (token: string, q = '') =>
+  opFetch<ApiSuccess<CustomerDto[]>>(
+    `${API_ENDPOINTS.ADMIN.CUSTOMERS}${q ? `?q=${encodeURIComponent(q)}` : ''}`,
+    { headers: authHeader(token) },
+  );
+
+export const adminCreateCustomer = (token: string, body: CreateCustomerInput) =>
+  opFetch<ApiSuccess<CustomerDto>>(API_ENDPOINTS.ADMIN.CUSTOMERS, {
+    method: 'POST',
+    headers: authHeader(token),
+    body: JSON.stringify(body),
+  });
+
+export const adminUpdateCustomer = (token: string, id: string, body: UpdateCustomerInput) =>
+  opFetch<ApiSuccess<CustomerDto>>(API_ENDPOINTS.ADMIN.CUSTOMER_BY_ID(id), {
+    method: 'PUT',
+    headers: authHeader(token),
+    body: JSON.stringify(body),
+  });
+
+// Devices
+export const adminListDevices = (token: string, customerId?: string) =>
+  opFetch<ApiSuccess<DeviceDto[]>>(
+    `${API_ENDPOINTS.ADMIN.DEVICES}${customerId ? `?customerId=${encodeURIComponent(customerId)}` : ''}`,
+    { headers: authHeader(token) },
+  );
+
+export const adminCreateDevice = (token: string, body: CreateDeviceInput) =>
+  opFetch<ApiSuccess<DeviceDto>>(API_ENDPOINTS.ADMIN.DEVICES, {
+    method: 'POST',
+    headers: authHeader(token),
+    body: JSON.stringify(body),
+  });
+
+// Job Sheets
+export const adminListJobSheets = (token: string, q = '', status = '') => {
+  const qs = new URLSearchParams();
+  if (q) qs.set('q', q);
+  if (status && status !== 'all') qs.set('status', status);
+  const query = qs.toString();
+  return opFetch<ApiSuccess<AdminJobSheetDto[]>>(
+    `${API_ENDPOINTS.ADMIN.JOB_SHEETS}${query ? `?${query}` : ''}`,
+    { headers: authHeader(token) },
+  );
+};
+
+export const adminGetJobSheet = (token: string, id: string) =>
+  opFetch<ApiSuccess<AdminJobSheetDto>>(API_ENDPOINTS.ADMIN.JOB_SHEET_BY_ID(id), {
+    headers: authHeader(token),
+  });
+
+export const adminCreateJobSheet = (token: string, body: CreateJobSheetInput) =>
+  opFetch<ApiSuccess<AdminJobSheetDto>>(API_ENDPOINTS.ADMIN.JOB_SHEETS, {
+    method: 'POST',
+    headers: authHeader(token),
+    body: JSON.stringify(body),
+  });
+
+export const adminReissueJobSheetAccess = (token: string, id: string) =>
+  opFetch<ApiSuccess<AdminJobSheetDto>>(API_ENDPOINTS.ADMIN.JOB_SHEET_REISSUE_ACCESS(id), {
+    method: 'POST',
+    headers: authHeader(token),
+  });
+
+export const adminUpdateJobSheetEstimate = (token: string, id: string, body: UpdateEstimateInput) =>
+  opFetch<ApiSuccess<AdminJobSheetDto>>(API_ENDPOINTS.ADMIN.JOB_SHEET_ESTIMATE(id), {
+    method: 'PATCH',
+    headers: authHeader(token),
+    body: JSON.stringify(body),
+  });
+
+export const adminSendJobSheetApproval = (token: string, id: string) =>
+  opFetch<ApiSuccess<AdminJobSheetDto>>(API_ENDPOINTS.ADMIN.JOB_SHEET_SEND_APPROVAL(id), {
+    method: 'POST',
+    headers: authHeader(token),
+  });
+
+export const adminResendJobSheetApproval = (token: string, id: string) =>
+  opFetch<ApiSuccess<AdminJobSheetDto>>(API_ENDPOINTS.ADMIN.JOB_SHEET_RESEND_APPROVAL(id), {
+    method: 'POST',
+    headers: authHeader(token),
+  });
+
+export const adminUpdateJobSheetLifecycle = (token: string, id: string, body: { lifecycleStatus: string; testingSummary?: string }) =>
+  opFetch<ApiSuccess<AdminJobSheetDto>>(API_ENDPOINTS.ADMIN.JOB_SHEET_LIFECYCLE(id), {
+    method: 'PATCH',
+    headers: authHeader(token),
+    body: JSON.stringify(body),
+  });
+
+export const adminReturnJobSheetDevice = (token: string, id: string, body: { reason: string; closeImmediately?: boolean }) =>
+  opFetch<ApiSuccess<AdminJobSheetDto>>(API_ENDPOINTS.ADMIN.JOB_SHEET_RETURN(id), {
+    method: 'POST',
+    headers: authHeader(token),
+    body: JSON.stringify(body),
+  });
+
+export const adminRetryJobSheetNotification = (token: string, id: string, logId: string) =>
+  opFetch<ApiSuccess<AdminJobSheetDto>>(API_ENDPOINTS.ADMIN.JOB_SHEET_RETRY_NOTIFICATION(id, logId), {
+    method: 'POST',
+    headers: authHeader(token),
+  });
+
+// Customer Job Sheet Token API
+export const getPublicJobSheetByToken = (viewToken: string) =>
+  opFetch<ApiSuccess<PublicJobSheetDto>>(API_ENDPOINTS.PUBLIC.JOB_SHEET_BY_TOKEN(viewToken));
+
+export const confirmPublicJobSheetDecision = (viewToken: string, body: ConfirmApprovalDecisionInput) =>
+  opFetch<ApiSuccess<PublicJobSheetDto>>(API_ENDPOINTS.PUBLIC.JOB_SHEET_APPROVAL_CONFIRM(viewToken), {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });

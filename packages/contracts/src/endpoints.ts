@@ -17,6 +17,8 @@ export const API_ENDPOINTS = {
     BLOGS: '/public/blog',
     BLOG_BY_SLUG: (slug: string) => `/public/blog/${slug}`,
     SETTINGS_LOGO: '/public/settings/logo',
+    JOB_SHEET_BY_TOKEN: (token: string) => `/public/jobsheets/${token}`,
+    JOB_SHEET_APPROVAL_CONFIRM: (token: string) => `/public/jobsheets/${token}/approval/confirm`,
   },
   ADMIN: {
     LOGIN: '/admin/login',
@@ -40,5 +42,19 @@ export const API_ENDPOINTS = {
     BOOKING_STATUS: (id: string) => `/admin/bookings/${id}/status`,
     SETTINGS: '/admin/settings',
     SETTINGS_UPLOAD: (type: string) => `/admin/settings/upload/${type}`,
+    CUSTOMERS: '/admin/customers',
+    CUSTOMER_BY_ID: (id: string) => `/admin/customers/${id}`,
+    DEVICES: '/admin/devices',
+    DEVICE_BY_ID: (id: string) => `/admin/devices/${id}`,
+    JOB_SHEETS: '/admin/job-sheets',
+    JOB_SHEET_BY_ID: (id: string) => `/admin/job-sheets/${id}`,
+    JOB_SHEET_ESTIMATE: (id: string) => `/admin/job-sheets/${id}/estimate`,
+    JOB_SHEET_SEND_APPROVAL: (id: string) => `/admin/job-sheets/${id}/send-approval`,
+    JOB_SHEET_RESEND_APPROVAL: (id: string) => `/admin/job-sheets/${id}/resend-approval`,
+    JOB_SHEET_REISSUE_ACCESS: (id: string) => `/admin/job-sheets/${id}/reissue-access`,
+    JOB_SHEET_LIFECYCLE: (id: string) => `/admin/job-sheets/${id}/lifecycle`,
+    JOB_SHEET_RETURN: (id: string) => `/admin/job-sheets/${id}/return-device`,
+    JOB_SHEET_RETRY_NOTIFICATION: (id: string, logId: string) =>
+      `/admin/job-sheets/${id}/notifications/${logId}/retry`,
   },
 } as const;

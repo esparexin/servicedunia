@@ -9,6 +9,9 @@ const dashboardController = require('../controllers/dashboard.controller');
 const blogController = require('../controllers/blog.controller');
 const aboutController = require('../controllers/about.controller');
 const settingController = require('../controllers/setting.controller');
+const customerController = require('../controllers/customer.controller');
+const deviceController = require('../controllers/device.controller');
+const jobSheetController = require('../controllers/jobSheet.controller');
 
 const { protect, authorize } = require('../middlewares/auth.middleware');
 const { ROLES } = require('../constants');
@@ -27,6 +30,12 @@ const {
   updateAboutSchema,
   updateSiteSettingsSchema,
 } = require('../validations/content.validation');
+const {
+  createCustomerSchema,
+  updateCustomerSchema,
+  createDeviceSchema,
+  createJobSheetSchema,
+} = require('../validations/operations.validation');
 
 // Auth
 router.post('/login', loginLimiter, validate(loginSchema), adminController.login);
@@ -74,6 +83,20 @@ router.get('/bookings', bookingController.getBookings);
 router.get('/bookings/:id', bookingController.getBooking);
 router.patch('/bookings/:id/status', validate(updateStatusSchema), bookingController.updateStatus);
 router.delete('/bookings/:id', bookingController.deleteBooking);
+
+// Business Operations (Customers, Devices, Job Sheets)
+router.get('/customers', customerController.searchCustomers);
+router.get('/customers/:id', customerController.getCustomer);
+router.post('/customers', validate(createCustomerSchema), customerController.createCustomer);
+router.put('/customers/:id', validate(updateCustomerSchema), customerController.updateCustomer);
+
+router.get('/devices', deviceController.listDevices);
+router.post('/devices', validate(createDeviceSchema), deviceController.createDevice);
+
+router.get('/job-sheets', jobSheetController.listJobSheets);
+router.get('/job-sheets/:id', jobSheetController.getJobSheet);
+router.post('/job-sheets', validate(createJobSheetSchema), jobSheetController.createJobSheet);
+router.post('/job-sheets/:id/reissue-access', jobSheetController.reissueAccessLink);
 
 // Settings - SUPER_ADMIN ONLY
 router.put('/settings', authorize(ROLES.SUPER_ADMIN), validate(updateSiteSettingsSchema), settingController.updateSettings);

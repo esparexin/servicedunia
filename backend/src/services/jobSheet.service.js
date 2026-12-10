@@ -1,0 +1,164 @@
+const crypto = require('node:crypto');
+const Customer = require('../models/customer.model');
+const Device = require('../models/device.model');
+const JobSheet = require('../models/jobSheet.model');
+const { getOperationsConfig } = require('../config/operations');
+const { JOB_SHEET_STATUS, APPROVAL_STATUS } = require('../constants');
+const { generateSecureToken, hashToken } = require('../utils/tokens');
+
+function buildCustomerAccessUrl(rawToken) {
+  const { publicOrigin } = getOperationsConfig();
+  return `${publicOrigin}/jobsheet/${rawToken}`;
+}
+
+async function generateUniqueJobNumber() {
+  const { jobSheetPrefix } = getOperationsConfig();
+  const now = new Date();
+  const ym = `${String(now.getFullYear()).slice(-2)}${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+  for (let i = 0; i < 6; i += 1) {
+    const suffix = crypto.randomInt(1000, 9999);
+    const candidate = `${jobSheetPrefix}-${ym}-${suffix}`;
+    const exists = await JobSheet.exists({ jobNumber: candidate });
+    if (!exists) return candidate;
+  }
+  return `${jobSheetPrefix}-${ym}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+}
+
+function toPublicJobSheetDto(doc) {
+  const obj = typeof doc.toObject === 'function' ? doc.toObject() : doc;
+  const currentEstimate =
+    Array.isArray(obj.estimates) && obj.currentEstimateVersion > 0
+      ? obj.estimates.find((e) => e.version === obj.currentEstimateVersion) || null
+      : null;
+
+  return {
+    jobNumber: obj.jobNumber,
+    customerName: obj.customer?.name || 'Valued Customer',
+    device: {
+      deviceType: obj.device?.deviceType || 'OTHER',
+      brand: obj.device?.brand || '',
+      model: obj.device?.model || '',
+      serialOrImei: obj.device?.serialOrImei || '',
+    },
+    reportedProblem: obj.reportedProblem,
+    physicalCondition: obj.physicalCondition || '',
+    receivedAccessories: obj.receivedAccessories || '',
+    receivedAt: obj.receivedAt,
+    lifecycleStatus: obj.lifecycleStatus,
+    currentEstimate,
+    latestApproval: obj.latestApproval || { status: APPROVAL_STATUS.NOT_REQUESTED },
+    testingSummary: obj.testingSummary || '',
+    deliveredAt: obj.deliveredAt || undefined,
+    returnedWithoutRepairAt: obj.returnedWithoutRepairAt || undefined,
+    closedAt: obj.closedAt || undefined,
+  };
+}
+
+async function listJobSheets(query = {}) {
+  const filter = {};
+  if (typeof query.status === 'string' && Object.values(JOB_SHEET_STATUS).includes(query.status)) {
+    filter.lifecycleStatus = query.status;
+  }
+  if (typeof query.customerId === 'string' && /^[0-9a-fA-F]{24}$/.test(query.customerId)) {
+    filter.customer = query.customerId;
+  }
+  if (typeof query.q === 'string' && query.q.trim()) {
+    const rx = new RegExp(query.q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    filter.$or = [{ jobNumber: rx }, { reportedProblem: rx }];
+  }
+
+  return await JobSheet.find(filter)
+    .populate('customer', 'name phone email contactRevision')
+    .populate('device', 'deviceType brand model serialOrImei')
+    .sort({ createdAt: -1 })
+    .limit(100);
+}
+
+async function getAdminJobSheetById(id) {
+  const jobSheet = await JobSheet.findById(id)
+    .select('+staffNotes +internalNotes')
+    .populate('customer', 'name phone email contactRevision emailConfirmedAt createdAt')
+    .populate('device', 'deviceType brand model serialOrImei notes createdAt');
+  if (!jobSheet) throw Object.assign(new Error('Job Sheet not found'), { status: 404 });
+  return jobSheet;
+}
+
+async function createJobSheet(data, adminId) {
+  const [customer, device] = await Promise.all([
+    Customer.findById(data.customerId),
+    Device.findById(data.deviceId),
+  ]);
+  if (!customer) throw Object.assign(new Error('Customer not found'), { status: 404 });
+  if (!device) throw Object.assign(new Error('Device not found'), { status: 404 });
+  if (String(device.customer) !== String(customer._id)) {
+    throw Object.assign(new Error('Selected device does not belong to this customer'), { status: 400 });
+  }
+
+  const jobNumber = await generateUniqueJobNumber();
+  const rawToken = generateSecureToken();
+  const tokenHash = hashToken(rawToken);
+
+  const created = await JobSheet.create({
+    jobNumber,
+    customer: customer._id,
+    device: device._id,
+    reportedProblem: data.reportedProblem,
+    physicalCondition: data.physicalCondition || '',
+    receivedAccessories: data.receivedAccessories || '',
+    staffNotes: data.staffNotes || '',
+    receivedAt: data.receivedAt ? new Date(data.receivedAt) : new Date(),
+    lifecycleStatus: JOB_SHEET_STATUS.RECEIVED,
+    contactRevisionSnapshot: customer.contactRevision || 1,
+    access: {
+      tokenHash,
+      tokenVersion: 1,
+      issuedAt: new Date(),
+      expiresAt: null,
+      revokedAt: null,
+    },
+    createdBy: adminId,
+  });
+
+  const populated = await getAdminJobSheetById(created._id);
+  return {
+    jobSheet: populated,
+    customerAccessUrl: buildCustomerAccessUrl(rawToken),
+    rawViewToken: rawToken,
+  };
+}
+
+async function reissueAccessLink(id) {
+  const jobSheet = await JobSheet.findById(id);
+  if (!jobSheet) throw Object.assign(new Error('Job Sheet not found'), { status: 404 });
+
+  const rawToken = generateSecureToken();
+  const { postClosureAccessDays } = getOperationsConfig();
+  const expiresAt = jobSheet.closedAt
+    ? new Date(jobSheet.closedAt.getTime() + postClosureAccessDays * 24 * 60 * 60 * 1000)
+    : null;
+
+  jobSheet.access = {
+    tokenHash: hashToken(rawToken),
+    tokenVersion: (jobSheet.access?.tokenVersion || 1) + 1,
+    issuedAt: new Date(),
+    expiresAt,
+    revokedAt: null,
+  };
+  await jobSheet.save();
+
+  return {
+    jobSheet: await getAdminJobSheetById(jobSheet._id),
+    customerAccessUrl: buildCustomerAccessUrl(rawToken),
+    rawViewToken: rawToken,
+  };
+}
+
+module.exports = {
+  buildCustomerAccessUrl,
+  toPublicJobSheetDto,
+  listJobSheets,
+  getAdminJobSheetById,
+  createJobSheet,
+  reissueAccessLink,
+};
