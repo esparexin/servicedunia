@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 import { useEffect, useState } from 'react';
 import { adminGetServices, adminGetCategories, adminCreateService, adminUpdateService, adminToggleServicePopular, adminToggleServiceActive, adminDeleteService, Service, Category } from '@/lib/api';
 
@@ -82,7 +82,7 @@ export default function AdminServicesPage() {
             {/* Search */}
             {!showForm && (
                 <div className="bg-white border border-blue-100 rounded-xl p-2 shadow-sm flex items-center max-w-md">
-                    <span className="pl-3 text-gray-400">ðŸ”</span>
+                    <span className="pl-3 text-gray-400">🔍</span>
                     <input
                         type="text"
                         placeholder="Search services..."
@@ -113,7 +113,7 @@ export default function AdminServicesPage() {
                         </div>
                         <div>
                             <label className="block text-xs font-bold text-gray-700 mb-1">Price (Optional)</label>
-                            <input placeholder="e.g. â‚¹500 â€“ â‚¹2,000" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))}
+                            <input placeholder="e.g. ₹500 – ₹2,000" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))}
                                 className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-gray-900 text-sm focus:outline-none focus:border-blue-500" />
                         </div>
                         <div className="flex items-center gap-3 bg-orange-50 p-3 rounded-xl border border-orange-100">
@@ -123,7 +123,7 @@ export default function AdminServicesPage() {
                     </div>
 
                     <div className="space-y-4 bg-blue-50/50 p-4 rounded-xl border border-blue-50">
-                        <h3 className="text-sm font-bold text-blue-900 flex items-center gap-2"><span>ðŸ”</span> SEO Configuration</h3>
+                        <h3 className="text-sm font-bold text-blue-900 flex items-center gap-2"><span>🔍</span> SEO Configuration</h3>
                         <div>
                             <label className="block text-xs font-bold text-gray-700 mb-1">SEO Title (max 70 chars)</label>
                             <input placeholder="Best Keyboard Repair in Macherla" value={form.seoTitle} onChange={e => setForm(f => ({ ...f, seoTitle: e.target.value }))}
@@ -192,7 +192,7 @@ export default function AdminServicesPage() {
                                                         onClick={() => { adminToggleServicePopular(token(), s._id).then(load).catch((err: unknown) => alert(err instanceof Error ? err.message : 'Failed to update service popularity')); }}
                                                         className={`text-[10px] uppercase tracking-tighter font-black px-2 py-1 rounded-md border transition-colors ${s.isPopular ? 'bg-orange-50 text-orange-700 border-orange-200' : 'bg-gray-50 text-gray-400 border-gray-200'}`}
                                                     >
-                                                        {s.isPopular ? 'Popular â­' : 'Regular'}
+                                                        {s.isPopular ? 'Popular ⭐' : 'Regular'}
                                                     </button>
                                                 </td>
                                                 <td className="px-6 py-4 text-gray-700 font-medium">

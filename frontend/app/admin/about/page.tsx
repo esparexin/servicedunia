@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 import { useEffect, useState, useRef } from 'react';
 import { adminGetAbout, adminUpdateAbout, adminUploadFile, type AboutStatus } from '@/lib/api';
 
@@ -63,8 +63,8 @@ export default function AdminAboutPage() {
             if (res.success && res.data.url) {
                 setForm(f => ({ ...f, image: res.data.url }));
             }
-        } catch (err: any) {
-            alert(err.message || 'File upload failed');
+        } catch (err: unknown) {
+            alert(err instanceof Error ? err.message : 'File upload failed');
         } finally {
             setUploading(false);
             if (fileInputRef.current) fileInputRef.current.value = '';
@@ -81,7 +81,7 @@ export default function AdminAboutPage() {
                     <p className="text-gray-500 text-sm font-medium">Update company description, mission, and vision.</p>
                 </div>
                 <button onClick={handleSubmit} disabled={saving} className="bg-orange-500 hover:bg-orange-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow-md transition-all">
-                    {saving ? 'Saving...' : 'ðŸ’¾ Save Changes'}
+                    {saving ? 'Saving...' : '💾 Save Changes'}
                 </button>
             </div>
 

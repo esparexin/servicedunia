@@ -3,7 +3,7 @@ const { sendError } = require('../utils/response');
 /**
  * Centralized Error Handler Middleware
  */
-const errorHandler = (err, req, res, next) => {
+const errorHandler = (err, req, res, _next) => {
     console.error(`[Error] ${err.stack || err.message}`);
 
     const status = err.status || 500;

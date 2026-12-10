@@ -1,15 +1,14 @@
 'use client';
 import { useEffect, useState, useRef } from 'react';
-import { getLogos, adminUploadLogo } from '@/lib/api';
+import { getLogos, adminUploadLogo, resolveAssetUrl, type SiteSettings } from '@/lib/api';
 
 export default function AdminSettingsPage() {
-    const [logos, setLogos] = useState<any>({});
+    const [logos, setLogos] = useState<SiteSettings>({});
     const [loading, setLoading] = useState(true);
     const [uploading, setUploading] = useState<string | null>(null);
     const [loadError, setLoadError] = useState('');
 
     const token = () => localStorage.getItem('adminToken') || '';
-    const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'http://localhost:5000';
 
     const load = async () => {
         setLoadError('');
@@ -32,15 +31,15 @@ export default function AdminSettingsPage() {
             await adminUploadLogo(token(), type, file);
             load();
             alert('Uploaded successfully!');
-        } catch (err: any) {
-            alert(err.message || 'Failed to upload');
+        } catch (err: unknown) {
+            alert(err instanceof Error ? err.message : 'Failed to upload');
         } finally {
             setUploading(null);
             e.target.value = ''; // Reset input
         }
     };
 
-    const logoTypes = [
+    const logoTypes: Array<{ id: keyof Pick<SiteSettings, 'headerLogo' | 'footerLogo' | 'favicon'>; label: string; desc: string; size: string }> = [
         { id: 'headerLogo', label: 'Main Header Logo', desc: 'Displayed on the top navigation bar', size: 'Recommended: 500x150px (WebP/PNG)' },
         { id: 'footerLogo', label: 'Footer Logo', desc: 'Displayed in the dark footer section', size: 'Recommended: 500x150px (WebP/PNG, White version)' },
         { id: 'favicon', label: 'Favicon', desc: 'Browser tab icon', size: 'Recommended: 32x32px or 64x64px (ICO/PNG/WebP)' },
@@ -74,7 +73,7 @@ export default function AdminSettingsPage() {
 
                             <div className={`w-full max-w-xs h-32 rounded-xl flex items-center justify-center border-2 border-dashed ${logos[t.id] ? 'border-gray-200 bg-gray-50/50' : 'border-blue-200 bg-blue-50/50'} relative mb-4 p-4`}>
                                 {logos[t.id] ? (
-                                    <img src={logos[t.id].startsWith('http') ? logos[t.id] : `${API_BASE_URL}${logos[t.id]}`} alt={t.label} className="max-h-full max-w-full object-contain" />
+                                    <img src={resolveAssetUrl(logos[t.id]!)} alt={t.label} className="max-h-full max-w-full object-contain" />
                                 ) : (
                                     <span className="text-4xl opacity-20">🖼️</span>
                                 )}

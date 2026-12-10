@@ -6,7 +6,7 @@ http.get('http://localhost:5000/api/public/categories', (res) => {
     res.on('end', () => {
         try {
             console.log('Categories API Response:', JSON.stringify(JSON.parse(data), null, 2));
-        } catch (e) {
+        } catch (_e) {
             console.log('Response was not JSON:', data);
         }
     });

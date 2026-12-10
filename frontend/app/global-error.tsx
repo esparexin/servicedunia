@@ -15,7 +15,7 @@ export default function GlobalError({
                         <div className="text-8xl sm:text-9xl mb-6">🔌</div>
                         <h1 className="text-3xl sm:text-4xl font-extrabold text-blue-900 mb-4">Application Error</h1>
                         <p className="text-gray-600 mb-8 text-[16px] leading-relaxed font-medium">
-                            We're experiencing a critical system issue. Please refresh the page or try again later.
+                            We&apos;re experiencing a critical system issue. Please refresh the page or try again later.
                         </p>
                         <button
                             onClick={() => reset()}

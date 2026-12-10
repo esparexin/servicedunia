@@ -8,7 +8,7 @@ http.get('http://localhost:5000/api/public/services', (res) => {
             const json = JSON.parse(data);
             console.log('Services API Response Status:', json.status);
             console.log('Services Count:', json.data ? json.data.length : 0);
-        } catch (e) {
+        } catch (_e) {
             console.log('Response was not JSON:', data);
         }
     });

@@ -33,14 +33,11 @@ export default async function CategoryPage({ params }: Props) {
     let services: Awaited<ReturnType<typeof getServices>>['data'] = [];
 
     try {
-        const [catRes] = await Promise.all([
-            getCategoryBySlug(category),
-            getCategories(),
-        ]);
+        const catRes = await getCategoryBySlug(category);
         cat = catRes.data;
         const svcsRes = await getServices(`category=${cat._id}`);
         services = svcsRes.data;
-    } catch (_) { }
+    } catch { }
 
     if (!cat) {
         return (
