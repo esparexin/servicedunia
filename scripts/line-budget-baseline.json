@@ -1,6 +1,5 @@
 {
-  "backend/src/scripts/migrateSeoFields.js": 251,
-  "backend/src/scripts/seedMacherlaSeoContent.js": 362,
+  "backend/src/scripts/seedMacherlaSeoContent.js": 358,
   "frontend/app/admin/about/page.tsx": 167,
   "frontend/app/admin/blogs/page.tsx": 243,
   "frontend/app/admin/categories/page.tsx": 148,

@@ -1,9 +1,9 @@
 require('dotenv').config();
-const mongoose = require('mongoose');
 const Category = require('./models/category.model');
 const Service = require('./models/service.model');
 const Admin = require('./models/admin.model');
 const { ROLES } = require('./constants');
+const { connectDB, disconnectDB } = require('./config/db');
 const slugify = require('slugify');
 
 const seedData = async () => {
@@ -14,7 +14,7 @@ const seedData = async () => {
             throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD must be set in environment before running seed.');
         }
 
-        await mongoose.connect(process.env.MONGODB_URI, { dbName: 'servicedunia' });
+        await connectDB();
         console.log('✅ Connected to MongoDB for seeding');
 
         // 1. Clear existing catalog data (Admin preserved)
@@ -112,9 +112,11 @@ const seedData = async () => {
         }
 
         console.log(`✅ Seeded ${servicesData.length} services`);
+        await disconnectDB();
         process.exit(0);
     } catch (error) {
         console.error('❌ Seeding error:', error);
+        await disconnectDB();
         process.exit(1);
     }
 };

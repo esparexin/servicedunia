@@ -1,5 +1,5 @@
 require('dotenv').config();
-const mongoose = require('mongoose');
+const { connectDB, disconnectDB } = require('../config/db');
 const slugify = require('slugify');
 
 const Category = require('../models/category.model');
@@ -310,11 +310,7 @@ const upsertBlog = async (blogInput) => {
 };
 
 const run = async () => {
-    if (!process.env.MONGODB_URI) {
-        throw new Error('MONGODB_URI is missing. Add it to backend/.env before running this script.');
-    }
-
-    await mongoose.connect(process.env.MONGODB_URI, { dbName: 'servicedunia' });
+    await connectDB();
     console.log('Connected to MongoDB');
 
     const defaultAdmin = await Admin.findOne({}).select('_id').lean();
@@ -355,7 +351,7 @@ if (require.main === module) {
             process.exitCode = 1;
         })
         .finally(async () => {
-            await mongoose.disconnect();
+            await disconnectDB();
         });
 }
 

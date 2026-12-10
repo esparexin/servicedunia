@@ -1,10 +1,14 @@
 const express = require('express');
 const router = express.Router();
 
+const healthController = require('../controllers/health.controller');
 const publicController = require('../controllers/service.controller');
 const categoryController = require('../controllers/category.controller');
 const blogController = require('../controllers/blog.controller');
 const settingController = require('../controllers/setting.controller');
+
+// Health / Readiness
+router.get('/health', healthController.getHealth);
 
 // Categories
 router.get('/categories', categoryController.getCategories);
