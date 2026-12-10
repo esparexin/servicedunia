@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { ServiceDto, SiteSettingsDto } from '@servicedunia/contracts';
+import type { BlogDto, ServiceDto, SiteSettingsDto } from '@servicedunia/contracts';
 import { buildWhatsAppUrl, resolveBusinessSettings } from '@servicedunia/contracts';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
@@ -12,10 +12,12 @@ export function ServiceDetailView({
   service,
   categorySlug,
   settings,
+  relatedGuides = [],
 }: {
   service: ServiceDto;
   categorySlug: string;
   settings?: SiteSettingsDto;
+  relatedGuides?: BlogDto[];
 }) {
   const biz = resolveBusinessSettings(settings);
   const cat = typeof service.category === 'object' ? service.category : null;
@@ -76,12 +78,27 @@ export function ServiceDetailView({
 
       <FaqSection items={service.faqItems} />
 
+      {relatedGuides.length > 0 && (
+        <section className="border-t border-[var(--brand-border)] pt-6 max-w-3xl space-y-2.5">
+          <h2 className="text-lg font-bold text-[var(--brand-text)]">Related Repair &amp; Troubleshooting Guides</h2>
+          <ul className="space-y-2 text-sm">
+            {relatedGuides.map((guide) => (
+              <li key={guide._id}>
+                <Link href={`/blog/${guide.slug}`} className="font-semibold text-[var(--brand-primary)] hover:underline">
+                  {guide.title} →
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm border-t border-[var(--brand-border)] pt-4">
         <Link href="/services" className="font-semibold text-[var(--brand-primary)] hover:underline">
           ← All Service Categories
         </Link>
-        <Link href="/blog" className="text-[var(--brand-muted)] hover:text-[var(--brand-primary)] hover:underline">
-          Troubleshooting &amp; Maintenance Guides →
+        <Link href={`/services/${categorySlug}`} className="text-[var(--brand-muted)] hover:text-[var(--brand-primary)] hover:underline">
+          More {cat?.name || 'Category'} Services →
         </Link>
       </div>
 

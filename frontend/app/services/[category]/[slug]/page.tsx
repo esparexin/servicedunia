@@ -1,7 +1,13 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getPublicSettings, getServiceBySlug, getServices } from '@/lib/api';
-import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildPageMetadata, buildServiceJsonLd } from '@/lib/seo';
+import { getBlogs, getPublicSettings, getServiceBySlug, getServices } from '@/lib/api';
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildPageMetadata,
+  buildServiceJsonLd,
+  matchRelatedGuides,
+} from '@/lib/seo';
 import { ServiceDetailView } from '@/components/public/ServiceDetailView';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
@@ -37,8 +43,13 @@ export async function generateStaticParams() {
 export default async function ServiceDetailPage({ params }: Props) {
   const { category, slug } = await params;
   const settings = await getPublicSettings();
-  let service: Awaited<ReturnType<typeof getServiceBySlug>>['data'] | null = null;
-  try { service = (await getServiceBySlug(slug)).data; } catch { notFound(); }
+  const [serviceRes, blogsRes] = await Promise.all([
+    getServiceBySlug(slug).catch(() => null),
+    getBlogs().catch(() => ({ data: [] })),
+  ]);
+  const service = serviceRes?.data || null;
+  if (!service) notFound();
+  const relatedGuides = matchRelatedGuides(blogsRes.data || [], service, category);
   const cat = service && typeof service.category === 'object' ? service.category : null;
   const isSvcPublished = service && (service.status ? service.status === 'PUBLISHED' : (service.isActive === true && !service.isArchived));
   const isCatPublished = cat && (cat.status ? cat.status === 'PUBLISHED' : true);
@@ -55,7 +66,7 @@ export default async function ServiceDetailPage({ params }: Props) {
   return (
     <>
       <JsonLdScript data={[buildServiceJsonLd(service, category, settings), buildBreadcrumbJsonLd(breadcrumbs), buildFaqJsonLd(service.faqItems)]} />
-      <ServiceDetailView service={service} categorySlug={category} settings={settings} />
+      <ServiceDetailView service={service} categorySlug={category} settings={settings} relatedGuides={relatedGuides} />
     </>
   );
 }
