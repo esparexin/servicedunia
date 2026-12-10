@@ -25,6 +25,7 @@ export const createBlogSchema = z.object({
   seoDescription: z.string().trim().max(SEO_LIMITS.DESCRIPTION_MAX).optional(),
   seo: seoSchema.optional(),
   faqItems: z.array(faqItemSchema).optional(),
+  tags: z.array(z.string().trim().min(1).max(40)).max(15).optional(),
   author: z.string().trim().max(100).optional(),
 });
 
@@ -47,6 +48,7 @@ export interface BlogDto {
   seoDescription: string;
   seo?: SeoDto;
   faqItems?: FaqItemDto[];
+  tags?: string[];
   reviewSummary?: ReviewSummaryDto;
   author: string;
   createdAt: string;
@@ -159,4 +161,8 @@ export interface DashboardStatsDto {
   completedBookings?: number;
   monthlyBookingsChart?: Array<{ month: string; count: number }>;
   systemStatus: string;
+  totalCustomers?: number;
+  totalJobSheets?: number;
+  pendingApprovals?: number;
+  activeRepairs?: number;
 }

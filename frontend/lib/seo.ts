@@ -169,6 +169,7 @@ export function buildArticleJsonLd(blog: BlogDto, settings?: SiteSettingsDto | n
       name: biz.brandName,
       url: biz.domain,
     },
+    ...(blog.tags && blog.tags.length > 0 ? { keywords: blog.tags.join(', ') } : {}),
     ...(blog.image ? { image: [resolveAssetUrl(blog.image)] } : {}),
   };
 }

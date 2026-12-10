@@ -21,13 +21,14 @@ test('blogService.getAllBlogs excludes drafts and archived items by default, ena
 
   try {
     await blogService.getAllBlogs({});
-    await blogService.getAllBlogs({ q: 'motherboard', contentType: 'troubleshooting' });
+    await blogService.getAllBlogs({ q: 'motherboard', contentType: 'troubleshooting', tag: 'ssd' });
 
     assert.deepEqual(filters[0].status, { $nin: ['DRAFT', 'ARCHIVED'] });
     assert.equal(filters[0].isPublished, true);
 
     assert.deepEqual(filters[1].status, { $ne: 'DRAFT' });
     assert.equal(filters[1].contentType, 'troubleshooting');
+    assert.ok(filters[1].tags instanceof RegExp);
     assert.ok(Array.isArray(filters[1].$or));
   } finally {
     Blog.find = originalFind;

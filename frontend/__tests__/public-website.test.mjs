@@ -9,13 +9,13 @@ function readFrontend(relPath) {
   return fs.readFileSync(path.join(FRONTEND_ROOT, relPath), 'utf-8');
 }
 
-test('Header navigation strictly exposes Home, Services, About Us, and Contact Us', () => {
+test('Header navigation strictly exposes Home, Services, Blogs, About Us, and Contact Us', () => {
   const header = readFrontend('components/Header.tsx');
   assert.ok(header.includes("label: 'Home', href: '/'"));
   assert.ok(header.includes("label: 'Services', href: '/services'"));
+  assert.ok(header.includes("label: 'Blogs', href: '/blog'"));
   assert.ok(header.includes("label: 'About Us', href: '/about'"));
   assert.ok(header.includes("label: 'Contact Us', href: '/contact'"));
-  assert.ok(!header.includes("label: 'Blog'"), 'Blog must not clutter main website navigation');
   assert.ok(!header.includes('/book'), 'Header must not expose retired booking link');
 });
 

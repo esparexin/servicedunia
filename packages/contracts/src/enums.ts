@@ -59,3 +59,124 @@ export const ANALYTICS_EVENTS = {
 } as const;
 
 export type AnalyticsEventName = (typeof ANALYTICS_EVENTS)[keyof typeof ANALYTICS_EVENTS];
+
+export const DEVICE_TYPES = {
+  LAPTOP: 'LAPTOP',
+  DESKTOP: 'DESKTOP',
+  MOTHERBOARD: 'MOTHERBOARD',
+  STORAGE: 'STORAGE',
+  MONITOR: 'MONITOR',
+  PRINTER: 'PRINTER',
+  OTHER: 'OTHER',
+} as const;
+
+export type DeviceType = (typeof DEVICE_TYPES)[keyof typeof DEVICE_TYPES];
+
+export const JOB_SHEET_STATUS = {
+  RECEIVED: 'RECEIVED',
+  DIAGNOSIS: 'DIAGNOSIS',
+  AWAITING_APPROVAL: 'AWAITING_APPROVAL',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  IN_REPAIR: 'IN_REPAIR',
+  TESTING: 'TESTING',
+  COMPLETED: 'COMPLETED',
+  READY_FOR_DELIVERY: 'READY_FOR_DELIVERY',
+  RETURNED_WITHOUT_REPAIR: 'RETURNED_WITHOUT_REPAIR',
+  DELIVERED: 'DELIVERED',
+  CLOSED: 'CLOSED',
+} as const;
+
+export type JobSheetStatus = (typeof JOB_SHEET_STATUS)[keyof typeof JOB_SHEET_STATUS];
+
+export const APPROVAL_STATUS = {
+  NOT_REQUESTED: 'NOT_REQUESTED',
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  EXPIRED: 'EXPIRED',
+  SUPERSEDED: 'SUPERSEDED',
+} as const;
+
+export type ApprovalStatus = (typeof APPROVAL_STATUS)[keyof typeof APPROVAL_STATUS];
+
+export const APPROVAL_DECISIONS = {
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+} as const;
+
+export type ApprovalDecision = (typeof APPROVAL_DECISIONS)[keyof typeof APPROVAL_DECISIONS];
+
+export const AUTHORIZATION_METHODS = {
+  EMAIL_LINK_CONFIRMATION: 'EMAIL_LINK_CONFIRMATION',
+} as const;
+
+export type AuthorizationMethod = (typeof AUTHORIZATION_METHODS)[keyof typeof AUTHORIZATION_METHODS];
+
+export const NOTIFICATION_CHANNELS = {
+  EMAIL: 'EMAIL',
+  WHATSAPP: 'WHATSAPP',
+} as const;
+
+export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[keyof typeof NOTIFICATION_CHANNELS];
+
+export const NOTIFICATION_DELIVERY_STATUS = {
+  QUEUED: 'QUEUED',
+  ACCEPTED_BY_PROVIDER: 'ACCEPTED_BY_PROVIDER',
+  FAILED: 'FAILED',
+  DISABLED: 'DISABLED',
+} as const;
+
+export type NotificationDeliveryStatus =
+  (typeof NOTIFICATION_DELIVERY_STATUS)[keyof typeof NOTIFICATION_DELIVERY_STATUS];
+
+export const NOTIFICATION_TEMPLATES = {
+  JOB_SHEET_CONFIRMATION: 'JOB_SHEET_CONFIRMATION',
+  REPAIR_APPROVAL_REQUEST: 'REPAIR_APPROVAL_REQUEST',
+  APPROVAL_CONFIRMATION: 'APPROVAL_CONFIRMATION',
+  REJECTION_CONFIRMATION: 'REJECTION_CONFIRMATION',
+  REVISED_ESTIMATE_REQUEST: 'REVISED_ESTIMATE_REQUEST',
+  REPAIR_COMPLETED: 'REPAIR_COMPLETED',
+  DEVICE_DELIVERED: 'DEVICE_DELIVERED',
+} as const;
+
+export type NotificationTemplateKey = (typeof NOTIFICATION_TEMPLATES)[keyof typeof NOTIFICATION_TEMPLATES];
+
+export const DOCUMENT_PREFIXES = {
+  JOB_SHEET: 'JS',
+  BILL: 'BILL',
+  RECEIPT: 'RCPT',
+} as const;
+
+export type DocumentPrefix = (typeof DOCUMENT_PREFIXES)[keyof typeof DOCUMENT_PREFIXES];
+
+export const PAYMENT_METHODS = {
+  CASH: 'CASH',
+  UPI: 'UPI',
+} as const;
+
+export type PaymentMethod = (typeof PAYMENT_METHODS)[keyof typeof PAYMENT_METHODS];
+
+export const PAYMENT_TYPES = {
+  ADVANCE: 'ADVANCE',
+  PARTIAL: 'PARTIAL',
+  FULL: 'FULL',
+  CREDIT_REFUND: 'CREDIT_REFUND',
+  REVERSAL: 'REVERSAL',
+} as const;
+
+export type PaymentType = (typeof PAYMENT_TYPES)[keyof typeof PAYMENT_TYPES];
+
+export const PAYMENT_RECORD_STATUS = {
+  RECORDED: 'RECORDED',
+  REVERSED: 'REVERSED',
+} as const;
+
+export type PaymentRecordStatus = (typeof PAYMENT_RECORD_STATUS)[keyof typeof PAYMENT_RECORD_STATUS];
+
+export const BILL_STATUS = {
+  FINALIZED: 'FINALIZED',
+  PAID: 'PAID',
+} as const;
+
+export type BillStatus = (typeof BILL_STATUS)[keyof typeof BILL_STATUS];
