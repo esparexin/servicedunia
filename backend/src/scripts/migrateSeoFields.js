@@ -8,8 +8,10 @@ const Category = require('../models/category.model');
 
 const SEO_TITLE_MAX = 70;
 const SEO_DESCRIPTION_MAX = 160;
-const DEFAULT_CITY = 'Bangalore';
-const DEFAULT_STATE = 'Karnataka';
+const DEFAULT_CITY = 'Macherla';
+const DEFAULT_STATE = 'Andhra Pradesh';
+const LEGACY_DEFAULT_CITY = 'Bangalore';
+const LEGACY_DEFAULT_STATE = 'Karnataka';
 
 const STOP_WORDS = new Set([
     'and', 'for', 'the', 'with', 'from', 'that', 'this', 'your',
@@ -19,6 +21,7 @@ const STOP_WORDS = new Set([
 
 const trimText = (value) => (typeof value === 'string' ? value.trim() : '');
 const cut = (value, max) => trimText(value).slice(0, max);
+const matchesValue = (value, expected) => trimText(value).toLowerCase() === expected.toLowerCase();
 
 const buildKeywords = (...sources) => {
     const words = sources
@@ -53,7 +56,7 @@ const normalizeSeo = ({
 
     const keywords = Array.isArray(currentSeo.keywords) && currentSeo.keywords.length > 0
         ? [...new Set(currentSeo.keywords.map((keyword) => trimText(keyword).toLowerCase()).filter(Boolean))]
-        : buildKeywords(metaTitle, metaDescription);
+        : buildKeywords(metaTitle, metaDescription, DEFAULT_CITY, DEFAULT_STATE, 'palnadu');
 
     return {
         metaTitle,
@@ -100,8 +103,12 @@ const migrateServices = async () => {
         service.seoDescription = seo.metaDescription;
 
         if (!service.location) service.location = {};
-        if (!service.location.city) service.location.city = DEFAULT_CITY;
-        if (!service.location.state) service.location.state = DEFAULT_STATE;
+        if (!service.location.city || matchesValue(service.location.city, LEGACY_DEFAULT_CITY)) {
+            service.location.city = DEFAULT_CITY;
+        }
+        if (!service.location.state || matchesValue(service.location.state, LEGACY_DEFAULT_STATE)) {
+            service.location.state = DEFAULT_STATE;
+        }
 
         if (!Array.isArray(service.faqItems)) service.faqItems = [];
 

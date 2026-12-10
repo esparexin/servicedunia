@@ -36,8 +36,8 @@ const seoSchema = new mongoose.Schema(
 
 const locationSchema = new mongoose.Schema(
     {
-        city: { type: String, trim: true, default: 'Bangalore' },
-        state: { type: String, trim: true, default: 'Karnataka' },
+        city: { type: String, trim: true, default: 'Macherla' },
+        state: { type: String, trim: true, default: 'Andhra Pradesh' },
         pincode: { type: String, trim: true },
         geo: {
             lat: { type: Number },
@@ -182,8 +182,8 @@ serviceSchema.pre('validate', async function (next) {
         }
 
         if (!this.location) this.location = {};
-        if (!this.location.city) this.location.city = 'Bangalore';
-        if (!this.location.state) this.location.state = 'Karnataka';
+        if (!this.location.city) this.location.city = 'Macherla';
+        if (!this.location.state) this.location.state = 'Andhra Pradesh';
 
         this.seoTitle = this.seo.metaTitle;
         this.seoDescription = this.seo.metaDescription;
