@@ -18,7 +18,13 @@ const recentEvents = new Map<string, number>();
 
 export function isAnalyticsPermitted(): boolean {
   if (typeof window === 'undefined') return false;
-  if (window.location.pathname.startsWith('/admin')) return false;
+  if (
+    window.location.pathname.startsWith('/admin') ||
+    window.location.pathname.startsWith('/desk') ||
+    window.location.pathname.startsWith('/jobsheet')
+  ) {
+    return false;
+  }
   const gpc = (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl;
   if (gpc) return false;
   return window.localStorage.getItem('sd_analytics_consent') !== 'denied';

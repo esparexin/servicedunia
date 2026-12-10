@@ -3,13 +3,19 @@ import {
   type AdminJobSheetDto,
   type ApiSuccess,
   type ConfirmApprovalDecisionInput,
+  type ContentStatus,
   type CreateCustomerInput,
+  type CreateDeviceBrandInput,
   type CreateDeviceInput,
   type CreateJobSheetInput,
   type CustomerDto,
+  type DeskBootstrapDto,
+  type DeviceBrandDto,
   type DeviceDto,
   type PublicJobSheetDto,
   type UpdateCustomerInput,
+  type UpdateDeskConfigInput,
+  type UpdateDeviceBrandInput,
   type UpdateEstimateInput,
 } from '@servicedunia/contracts';
 
@@ -19,10 +25,13 @@ async function opFetch<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    credentials: 'include',
   });
   const data = (await res.json()) as T & { error?: string; message?: string };
   if (!res.ok) {
+    if (typeof window !== 'undefined' && res.status === 401 && path.startsWith('/admin')) {
+      localStorage.removeItem('adminToken');
+      localStorage.removeItem('adminUser');
+    }
     const err = new Error(data.error || data.message || 'API Error') as Error & { status?: number };
     err.status = res.status;
     throw err;
@@ -146,4 +155,43 @@ export const confirmPublicJobSheetDecision = (viewToken: string, body: ConfirmAp
   opFetch<ApiSuccess<PublicJobSheetDto>>(API_ENDPOINTS.PUBLIC.JOB_SHEET_APPROVAL_CONFIRM(viewToken), {
     method: 'POST',
     body: JSON.stringify(body),
+  });
+
+// Desk Configuration & Centralized Brand Registry
+export const adminGetDeskBootstrap = (token: string) =>
+  opFetch<ApiSuccess<DeskBootstrapDto>>(API_ENDPOINTS.ADMIN.DESK_CONFIG, {
+    headers: authHeader(token),
+  });
+
+export const adminUpdateDeskConfig = (token: string, body: UpdateDeskConfigInput) =>
+  opFetch<ApiSuccess<DeskBootstrapDto>>(API_ENDPOINTS.ADMIN.DESK_CONFIG, {
+    method: 'PUT',
+    headers: authHeader(token),
+    body: JSON.stringify(body),
+  });
+
+export const adminListBrands = (token: string) =>
+  opFetch<ApiSuccess<DeviceBrandDto[]>>(API_ENDPOINTS.ADMIN.BRANDS, {
+    headers: authHeader(token),
+  });
+
+export const adminCreateBrand = (token: string, body: CreateDeviceBrandInput) =>
+  opFetch<ApiSuccess<DeviceBrandDto>>(API_ENDPOINTS.ADMIN.BRANDS, {
+    method: 'POST',
+    headers: authHeader(token),
+    body: JSON.stringify(body),
+  });
+
+export const adminUpdateBrand = (token: string, id: string, body: UpdateDeviceBrandInput) =>
+  opFetch<ApiSuccess<DeviceBrandDto>>(API_ENDPOINTS.ADMIN.BRAND_BY_ID(id), {
+    method: 'PUT',
+    headers: authHeader(token),
+    body: JSON.stringify(body),
+  });
+
+export const adminUpdateBrandPublicStatus = (token: string, id: string, publicStatus: ContentStatus) =>
+  opFetch<ApiSuccess<DeviceBrandDto>>(API_ENDPOINTS.ADMIN.BRAND_PUBLIC_STATUS(id), {
+    method: 'PATCH',
+    headers: authHeader(token),
+    body: JSON.stringify({ publicStatus }),
   });

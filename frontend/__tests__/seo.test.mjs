@@ -32,12 +32,14 @@ test('canonical sitemap.ts and robots.ts use public endpoints, include /about, a
   assert.ok(sitemapSrc.includes('isPublishedItem(s.category)'));
 
   const robotsSrc = readFrontend('app/robots.ts');
-  assert.ok(robotsSrc.includes("disallow: ['/admin/', '/api/', '/jobsheet/']"));
+  assert.ok(robotsSrc.includes("disallow: ['/admin/', '/desk/', '/api/', '/jobsheet/']"));
   assert.ok(robotsSrc.includes('sitemap.xml'));
 
   const nextConfig = readFrontend('next.config.ts');
   assert.ok(nextConfig.includes('X-Robots-Tag'));
   assert.ok(nextConfig.includes('/admin/:path*'));
+  assert.ok(nextConfig.includes('/desk/:path*'));
+  assert.ok(nextConfig.includes('no-store'));
 });
 
 test('centralized seo.ts provides LocalBusiness, Service, Article, BreadcrumbList, and accurate FAQPage builders', () => {

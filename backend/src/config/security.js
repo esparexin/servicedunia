@@ -1,7 +1,7 @@
 const rateLimit = require('express-rate-limit');
 
-const DEFAULT_DEV_ORIGINS = ['http://localhost:3000'];
-const DEFAULT_PROD_ORIGINS = ['https://servicedunia.com'];
+const DEFAULT_DEV_ORIGINS = ['http://localhost:3000', 'http://desk.localhost:3000'];
+const DEFAULT_PROD_ORIGINS = ['https://servicedunia.com', 'https://desk.servicedunia.com'];
 
 /**
  * Parse and validate CORS_ORIGINS from environment.

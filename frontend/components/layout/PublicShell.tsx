@@ -15,7 +15,8 @@ type PublicShellProps = {
 
 export default function PublicShell({ children, settings, jsonLd }: PublicShellProps) {
   const pathname = usePathname() || '';
-  const isIsolatedRoute = pathname.startsWith('/admin') || pathname.startsWith('/jobsheet');
+  const isIsolatedRoute =
+    pathname.startsWith('/admin') || pathname.startsWith('/desk') || pathname.startsWith('/jobsheet');
 
   if (isIsolatedRoute) {
     return <>{children}</>;

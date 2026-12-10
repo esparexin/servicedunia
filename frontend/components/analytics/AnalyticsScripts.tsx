@@ -27,7 +27,7 @@ export function AnalyticsScripts({ settings }: { settings?: SiteSettings }) {
     });
   }, [pathname]);
 
-  if (!permitted || pathname.startsWith('/admin') || pathname.startsWith('/jobsheet')) return null;
+  if (!permitted || pathname.startsWith('/admin') || pathname.startsWith('/desk') || pathname.startsWith('/jobsheet')) return null;
 
   if (config.gtmId) {
     return (
