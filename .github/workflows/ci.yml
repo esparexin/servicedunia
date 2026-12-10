@@ -57,8 +57,9 @@ jobs:
           npm --prefix backend run type-check
           npm --prefix backend run test
 
-      - name: Gate 4 - Contracts & Frontend Lint Ratchet, Type-Check & Tests
+      - name: Gate 4 - Governance, Contracts & Frontend Lint Ratchet, Type-Check & Tests
         run: |
+          node --test "scripts/__tests__/*.test.mjs"
           npm --workspace=@servicedunia/contracts run type-check
           npm --workspace=@servicedunia/contracts run test
           node scripts/check-frontend-lint.mjs

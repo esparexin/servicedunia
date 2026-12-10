@@ -46,11 +46,11 @@ All maintained source files must satisfy strict tiered line limits enforced by `
 | `backend_handler` | `backend/src/{routes,controllers,handlers}/**/*.js` | 200 |
 | `other_source` | Global source-file maximum (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs`, `.css`) | 250 |
 
-**Ratchet & Lock Rules:**
-- `scripts/line-budget-baseline.json` records the verified 14 grandfathered violations only.
-- **Zero new violations** and **zero budget growth** (`actual <= baseline`). Do not bypass limits via artificial file splitting, code compression, renaming, or exclusions.
-- Remove graduated files from `scripts/line-budget-baseline.json` immediately; once empty (`{}`), **Zero-Baseline Permanent Lock** applies with zero exceptions.
-- DangerJS (`dangerfile.ts`) blocks any PR adding entries to or increasing values in `scripts/line-budget-baseline.json`.
+**Ratchet & Lock Rules (Permanent Zero-Baseline Lock):**
+- `scripts/line-budget-baseline.json` is permanently locked at `{}` (0 exceptions across all 5 tiers).
+- CI (`scripts/check-line-budget.sh`) fails if `scripts/line-budget-baseline.json` is missing, malformed, contains any entry, or if any maintained source file exceeds its tier limit.
+- Do not bypass limits via artificial file splitting, code compression, renaming, or exclusions.
+- DangerJS (`dangerfile.ts`) blocks any PR deleting, corrupting, or adding entries to `scripts/line-budget-baseline.json` or `scripts/frontend-lint-baseline.json`.
 
 ## 5. Mandatory Verification, CI & PR Governance
 

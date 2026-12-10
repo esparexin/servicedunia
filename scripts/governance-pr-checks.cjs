@@ -5,9 +5,15 @@ const {
   VALID_IMPACTS,
   validatePrDeclarations,
 } = require('./governance-pr-declarations.cjs');
+const {
+  AUTHORIZED_OWNER_LOGINS,
+  SOLE_REPO_OWNER_LOGINS,
+  collapseReviewerStates,
+  evaluateReviews,
+} = require('./governance-pr-reviews.cjs');
 
-const AUTHORIZED_OWNER_LOGINS = ['esparexin'];
-const SOLE_REPO_OWNER_LOGINS = ['esparexin'];
+const CONVENTIONAL_TITLE_RE =
+  /^(feat|fix|chore|docs|refactor|test|ci|build|perf|style|revert)(?:\([a-z0-9._/-]+\))?!?: \S/;
 
 const PROTECTED_GOVERNANCE_MATCHERS = [
   /^AGENTS\.md$/,
@@ -16,13 +22,16 @@ const PROTECTED_GOVERNANCE_MATCHERS = [
   /^\.github\//,
   /^dangerfile\.ts$/,
   /^scripts\/check-.*\.sh$/,
+  /^scripts\/check-frontend-lint\.mjs$/,
+  /^scripts\/check-code-hygiene\.mjs$/,
   /^scripts\/hygiene-audit\.sh$/,
   /^scripts\/scan-secrets\.mjs$/,
   /^scripts\/governance-pr-.*\.cjs$/,
-  /^scripts\/line-budget-baseline\.json$/,
+  /^scripts\/(?:line-budget|frontend-lint)-baseline\.json$/,
+  /^(?:frontend|backend)\/eslint\.config\.mjs$/,
   /^package\.json$/,
   /^package-lock\.json$/,
-  /^(?:frontend|backend)\/package\.json$/,
+  /^(?:frontend|backend|packages\/contracts)\/package\.json$/,
   /^(?:frontend|backend)\/package-lock\.json$/,
 ];
 
@@ -31,6 +40,8 @@ const PROTECTED_BUSINESS_MATCHERS = [
   /^backend\/src\/app\.js$/,
   /^backend\/src\/(?:config|constants|controllers|middlewares|models|routes|services|utils|validations)\//,
   /^frontend\/(?:app|components|hooks|lib)\//,
+  /^frontend\/(?:proxy\.ts|next\.config\.ts)$/,
+  /^packages\/contracts\/src\//,
 ];
 
 const CRITICAL_NON_DELETABLE_GOVERNANCE = [
@@ -40,113 +51,19 @@ const CRITICAL_NON_DELETABLE_GOVERNANCE = [
   /^dangerfile\.ts$/,
   /^scripts\/governance-pr-.*\.cjs$/,
   /^scripts\/check-line-budget\.sh$/,
+  /^scripts\/check-frontend-lint\.mjs$/,
+  /^scripts\/check-code-hygiene\.mjs$/,
   /^scripts\/hygiene-audit\.sh$/,
   /^scripts\/scan-secrets\.mjs$/,
+  /^scripts\/(?:line-budget|frontend-lint)-baseline\.json$/,
   /^\.github\/CODEOWNERS$/,
   /^\.github\/PULL_REQUEST_TEMPLATE\.md$/,
+  /^\.github\/workflows\/(?:ci|dangerjs-governance)\.yml$/,
 ];
 
 const matchesAny = (filePath, matchers) => matchers.some((rx) => rx.test(filePath));
 const isTestFile = (filePath) =>
   filePath.includes('.test.') || filePath.includes('.spec.') || filePath.includes('/__tests__/');
-
-function collapseReviewerStates(reviews) {
-  const byReviewer = new Map();
-  for (const review of reviews) {
-    const login = String(review && review.userLogin ? review.userLogin : '').trim();
-    const state = String(review && review.state ? review.state : '').trim().toUpperCase();
-    if (!login || (state !== 'APPROVED' && state !== 'CHANGES_REQUESTED' && state !== 'DISMISSED')) {
-      continue;
-    }
-    byReviewer.set(login, {
-      userLogin: login,
-      state,
-      commitId: String(review.commitId || '').trim(),
-      isBot: Boolean(review.isBot),
-    });
-  }
-  return [...byReviewer.values()];
-}
-
-function evaluateReviews({
-  prAuthor,
-  headSha,
-  reviewMetadataAvailable,
-  reviews,
-  authorizedReviewers,
-  soleOwnerLogins,
-  requiresReview,
-  cleanBody,
-  failures,
-  messages,
-}) {
-  const latestByReviewer = collapseReviewerStates(reviews);
-  const authorizedSet = new Set(authorizedReviewers);
-  const soleOwnerSet = new Set(soleOwnerLogins);
-
-  const selfApprovals = latestByReviewer.filter(
-    (r) => r.state === 'APPROVED' && prAuthor && r.userLogin === prAuthor,
-  );
-  if (selfApprovals.length > 0) {
-    failures.push('Self-approval by PR author is not valid owner approval.');
-  }
-
-  const activeChangesRequested = latestByReviewer.filter((r) => r.state === 'CHANGES_REQUESTED');
-  if (activeChangesRequested.length > 0) {
-    failures.push(
-      `Active \`CHANGES_REQUESTED\` review blocks merge (${activeChangesRequested.map((r) => r.userLogin).join(', ')}).`,
-    );
-  }
-
-  const unauthorizedApprovals = latestByReviewer.filter(
-    (r) => r.state === 'APPROVED' && !r.isBot && (!prAuthor || r.userLogin !== prAuthor) && !authorizedSet.has(r.userLogin),
-  );
-  if (unauthorizedApprovals.length > 0) {
-    failures.push(
-      `Approval from non-authorized reviewer (${unauthorizedApprovals.map((r) => r.userLogin).join(', ')}) does not constitute owner approval.`,
-    );
-  }
-
-  const validApprovals = latestByReviewer.filter(
-    (r) =>
-      r.state === 'APPROVED' &&
-      !r.isBot &&
-      authorizedSet.has(r.userLogin) &&
-      (!prAuthor || r.userLogin !== prAuthor) &&
-      (!headSha || !r.commitId || r.commitId === headSha),
-  );
-
-  const staleApprovals = latestByReviewer.filter(
-    (r) =>
-      r.state === 'APPROVED' &&
-      !r.isBot &&
-      authorizedSet.has(r.userLogin) &&
-      headSha &&
-      r.commitId &&
-      r.commitId !== headSha,
-  );
-
-  if (staleApprovals.length > 0) {
-    failures.push('Stale approval detected: PR has new commits after the latest owner approval. Re-approval on current HEAD is required.');
-  }
-
-  if (requiresReview && validApprovals.length === 0) {
-    if (!reviewMetadataAvailable || !prAuthor) {
-      failures.push('Incomplete GitHub PR/review metadata: cannot verify authorized owner approval.');
-    } else if (soleOwnerSet.has(prAuthor)) {
-      messages.push(`Single-maintainer mode (\`${prAuthor}\`): self-approval is not required; all CI, DangerJS, and acceptance gates remain enforced.`);
-    } else {
-      failures.push(`Authorized owner approval from ${authorizedReviewers.join(', ')} is required before merge.`);
-    }
-  }
-
-  const checkedBoxClaimsOwner = /^\s*-\s*\[[xX]\]\s*.*(?:owner|approved|merge\s+authorized)/im.test(cleanBody);
-  if (checkedBoxClaimsOwner && validApprovals.length === 0) {
-    failures.push('PR body asserts owner approval without trusted GitHub `APPROVED` review metadata.');
-  }
-
-  return { validApprovals, staleApprovals };
-}
 
 function checkLockfileSync(modifiedFiles, createdFiles, failures, lockfileRelevantPackageChange) {
   const all = new Set([...modifiedFiles, ...createdFiles]);
@@ -158,6 +75,36 @@ function checkLockfileSync(modifiedFiles, createdFiles, failures, lockfileReleva
   if (touchedPkg && requiresLockSync && !all.has('package-lock.json')) {
     failures.push('Workspace `package.json` changed without updating root `package-lock.json`.');
   }
+}
+
+function checkLayerTestCoverage(allChangedFiles, nonDeletedChangedFiles, failures) {
+  const nonTestChanges = allChangedFiles.filter((f) => !isTestFile(f));
+  const testChanges = nonDeletedChangedFiles.filter((f) => isTestFile(f));
+
+  const touchesContracts = nonTestChanges.some((f) => /^packages\/contracts\/src\//.test(f));
+  const touchesBackend = nonTestChanges.some((f) => /^backend\/(?:server\.js|src\/)/.test(f));
+  const touchesFrontend = nonTestChanges.some((f) =>
+    /^frontend\/(?:app\/|components\/|hooks\/|lib\/|proxy\.ts$|next\.config\.ts$)/.test(f),
+  );
+  const touchesFrontendUi = nonTestChanges.some((f) => /^frontend\/(?:components\/|hooks\/|app\/.*\.(?:tsx|css)$)/.test(f));
+
+  if (touchesContracts && !testChanges.some((f) => /^(?:packages\/contracts|backend|frontend)\/__tests__\//.test(f) || isTestFile(f))) {
+    failures.push('`packages/contracts/src/` modified without regression test coverage.');
+  }
+  if (touchesBackend && !testChanges.some((f) => f.startsWith('backend/'))) {
+    failures.push('Backend source files modified without `backend/__tests__/` regression test coverage.');
+  }
+  if (touchesFrontend && !testChanges.some((f) => f.startsWith('frontend/'))) {
+    failures.push('Frontend source files modified without `frontend/__tests__/` regression test coverage.');
+  }
+
+  return {
+    touchesContracts,
+    touchesBackend,
+    touchesFrontend,
+    touchesFrontendUi,
+    touchesRuntimeLayers: touchesContracts || touchesBackend || touchesFrontend,
+  };
 }
 
 function evaluatePrGovernance(ctx) {
@@ -175,33 +122,42 @@ function evaluatePrGovernance(ctx) {
   const allChangedFiles = [...modifiedFiles, ...createdFiles, ...deletedFiles];
   const nonDeletedChangedFiles = [...modifiedFiles, ...createdFiles];
 
+  if (typeof pr.title === 'string' && !CONVENTIONAL_TITLE_RE.test(pr.title.trim())) {
+    failures.push('PR title must follow Conventional Commits (`<type>(<scope>): <summary>`).');
+  }
   if (Number(pr.additions || 0) + Number(pr.deletions || 0) > 600) {
     warnings.push(`PR size warning: ${Number(pr.additions || 0) + Number(pr.deletions || 0)} lines changed (prefer small single-category PRs).`);
   }
 
   checkLockfileSync(modifiedFiles, createdFiles, failures, git.lockfileRelevantPackageChange);
 
-  if (allChangedFiles.includes('scripts/line-budget-baseline.json')) {
-    if (git.baselineIncreased) {
-      failures.push('`scripts/line-budget-baseline.json` added new entries or increased line budgets. Ratchet allows decreases only.');
+  if (
+    allChangedFiles.includes('scripts/line-budget-baseline.json') ||
+    allChangedFiles.includes('scripts/frontend-lint-baseline.json')
+  ) {
+    if (git.baselineIncreased || git.baselineNonEmpty) {
+      failures.push('Permanent Zero-Baseline Lock: `scripts/line-budget-baseline.json` and `scripts/frontend-lint-baseline.json` must remain `{}`.');
     } else {
-      messages.push('Line-budget baseline was modified. Verify that baseline counts only decreased.');
+      messages.push('Baseline lock file touched while remaining `{}`.');
     }
   }
 
+  for (const finding of Array.isArray(git.bypassFindings) ? git.bypassFindings : []) failures.push(finding);
+  for (const warnText of Array.isArray(git.bypassWarnings) ? git.bypassWarnings : []) warnings.push(warnText);
   for (const delFile of deletedFiles) {
     if (matchesAny(delFile, CRITICAL_NON_DELETABLE_GOVERNANCE)) {
       failures.push(`Unauthorized deletion of protected governance file: \`${delFile}\`.`);
     }
   }
 
-  const { cleanBody, impact, matchedClasses } = validatePrDeclarations(String(pr.body || ''), failures);
+  const changeScope = checkLayerTestCoverage(allChangedFiles, nonDeletedChangedFiles, failures);
+  const { cleanBody, impact, matchedClasses } = validatePrDeclarations(String(pr.body || ''), failures, changeScope);
   const touchesProtectedGovernance = allChangedFiles.some((f) => matchesAny(f, PROTECTED_GOVERNANCE_MATCHERS));
   const touchesProtectedBusiness = allChangedFiles.some((f) => !isTestFile(f) && matchesAny(f, PROTECTED_BUSINESS_MATCHERS));
   const hasTestChanges = nonDeletedChangedFiles.some((f) => isTestFile(f));
 
   if (touchesProtectedBusiness && !hasTestChanges) {
-    failures.push('Protected business/UI code was modified without corresponding test coverage (`.test.` / `.spec.` / `__tests__/`).');
+    failures.push('Protected business/UI/contracts code was modified without corresponding test coverage (`.test.` / `.spec.` / `__tests__/`).');
   }
 
   const { validApprovals, staleApprovals } = evaluateReviews({
@@ -226,6 +182,7 @@ function evaluatePrGovernance(ctx) {
       matchedClasses,
       touchesProtectedBusiness,
       touchesProtectedGovernance,
+      ...changeScope,
       validApprovalsCount: validApprovals.length,
       staleApprovalsCount: staleApprovals.length,
     },

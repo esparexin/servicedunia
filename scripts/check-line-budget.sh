@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
-# Deterministic tiered line-budget & ratchet audit for maintained source files.
+# Deterministic tiered line-budget & Permanent Zero-Baseline Lock audit for maintained source files.
 # Tiers:
 #   - page_shell:      100 lines (frontend/app/**/{page,layout}.tsx, frontend/components/layout/*.tsx)
 #   - custom_hook:     150 lines (frontend/**/use[A-Z]*.{ts,tsx}, frontend/hooks/**/*.{ts,tsx}, non-test)
-#   - ui_component:    150 lines (frontend/components/**/*.tsx, non-special frontend/app/**/*.tsx, non-test)
-#   - backend_handler: 200 lines (backend/src/{routes,controllers,handlers}/**/*.js, non-test)
+#   - ui_component:    150 lines (frontend/components/**/*.tsx, non-shell frontend/app/**/*.tsx, non-test)
+#   - backend_handler: 200 lines (backend/src/{routes,controllers,handlers}/**/*.{js,ts,mjs,cjs}, non-test)
 #   - other_source:    250 lines (all remaining maintained source files)
-# Ratchet: scripts/line-budget-baseline.json holds temporary grandfathered counts during remediation.
-#          Once empty ({}), permanent Zero-Baseline Lock applies across all tiers.
+# Permanent Zero-Baseline Lock: scripts/line-budget-baseline.json must exist as `{}` (0 exceptions).
 
 set -euo pipefail
 DEFAULT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -31,10 +30,12 @@ TIERS = {
     "other_source": 250,
 }
 
+# Only justified generated, build-output, static-asset, or third-party directories are excluded.
 IGNORED_DIRS = {"node_modules", ".next", "dist", "build", "coverage", ".git", ".turbo", "public", "uploads"}
+GENERATED_FILES = {"next-env.d.ts"}
 SOURCE_EXTS = (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".css")
 TEST_SUFFIXES = (".test.ts", ".test.tsx", ".test.js", ".test.mjs", ".test.cjs", ".spec.ts", ".spec.tsx")
-ROUTE_SPECIALS = {"page.tsx", "layout.tsx", "error.tsx", "global-error.tsx", "loading.tsx", "not-found.tsx"}
+HANDLER_SUFFIXES = (".handler.js", ".controller.js", ".routes.js", ".handler.ts", ".controller.ts", ".routes.ts")
 
 
 def is_test_file(rel_posix: str, filename: str) -> bool:
@@ -57,8 +58,7 @@ def classify_file(rel_path: str) -> tuple[str, int]:
         if re.match(r"^use[A-Z].*\.(ts|tsx)$", filename) or rel_posix.startswith("frontend/hooks/"):
             return "custom_hook", TIERS["custom_hook"]
         if filename.endswith(".tsx") and (
-            rel_posix.startswith("frontend/components/")
-            or (rel_posix.startswith("frontend/app/") and filename not in ROUTE_SPECIALS)
+            rel_posix.startswith("frontend/components/") or rel_posix.startswith("frontend/app/")
         ):
             return "ui_component", TIERS["ui_component"]
         return "other_source", TIERS["other_source"]
@@ -66,7 +66,7 @@ def classify_file(rel_path: str) -> tuple[str, int]:
     if rel_posix.startswith("backend/src/"):
         if (
             rel_posix.startswith(("backend/src/routes/", "backend/src/controllers/", "backend/src/handlers/"))
-            or filename.endswith((".handler.js", ".controller.js", ".routes.js", ".handler.ts", ".controller.ts", ".routes.ts"))
+            or filename.endswith(HANDLER_SUFFIXES)
         ):
             return "backend_handler", TIERS["backend_handler"]
         return "other_source", TIERS["other_source"]
@@ -74,110 +74,57 @@ def classify_file(rel_path: str) -> tuple[str, int]:
     return "other_source", TIERS["other_source"]
 
 
-baseline: dict[str, int] = {}
-if os.path.exists(baseline_path):
+if not os.path.isfile(baseline_path):
+    print(f"[FAIL] Missing required Zero-Baseline Lock file: {baseline_path}")
+    sys.exit(1)
+
+try:
     with open(baseline_path, "r", encoding="utf-8") as f:
         loaded = json.load(f)
-    if not isinstance(loaded, dict):
-        print(f"[FAIL] {baseline_path} must be a JSON object mapping relative paths to line counts.")
-        sys.exit(1)
-    baseline = loaded
+except (OSError, json.JSONDecodeError) as exc:
+    print(f"[FAIL] Invalid JSON in {baseline_path}: {exc}")
+    sys.exit(1)
+
+if not isinstance(loaded, dict):
+    print(f"[FAIL] {baseline_path} must be an empty JSON object ({{}}).")
+    sys.exit(1)
+
+if len(loaded) > 0:
+    print(f"[FAIL] Permanent Zero-Baseline Lock violated: {baseline_path} must remain empty ({{}}), found {len(loaded)} entry/entries:")
+    for key, val in sorted(loaded.items()):
+        print(f"  - {key}: {val}")
+    sys.exit(1)
 
 seen_files: dict[str, tuple[str, int, int]] = {}
 
-for entry in sorted(os.listdir(root)):
-    full = os.path.join(root, entry)
-    if os.path.isfile(full) and entry.endswith(SOURCE_EXTS) and not entry.endswith(".d.ts"):
-        with open(full, "r", encoding="utf-8", errors="ignore") as fp:
+for dirpath, dirnames, filenames in os.walk(root):
+    dirnames[:] = sorted(d for d in dirnames if d not in IGNORED_DIRS and not d.startswith("."))
+    for fn in sorted(filenames):
+        if fn in GENERATED_FILES or not fn.endswith(SOURCE_EXTS):
+            continue
+        full_path = os.path.join(dirpath, fn)
+        rel_path = os.path.relpath(full_path, root).replace("\\", "/")
+        with open(full_path, "r", encoding="utf-8", errors="ignore") as fp:
             lines = sum(1 for _ in fp)
-        seen_files[entry] = ("other_source", TIERS["other_source"], lines)
+        category, limit = classify_file(rel_path)
+        seen_files[rel_path] = (category, limit, lines)
 
-for top_dir in ("frontend", "backend", "packages", "scripts"):
-    s_dir = os.path.join(root, top_dir)
-    if not os.path.exists(s_dir):
-        continue
-    for dirpath, dirnames, filenames in os.walk(s_dir):
-        dirnames[:] = sorted(d for d in dirnames if d not in IGNORED_DIRS)
-        for fn in sorted(filenames):
-            if fn.endswith(".d.ts") or not fn.endswith(SOURCE_EXTS):
-                continue
-            full_path = os.path.join(dirpath, fn)
-            rel_path = os.path.relpath(full_path, root).replace("\\", "/")
-            with open(full_path, "r", encoding="utf-8", errors="ignore") as fp:
-                lines = sum(1 for _ in fp)
-            category, limit = classify_file(rel_path)
-            seen_files[rel_path] = (category, limit, lines)
-
-exit_code = 0
-new_violations = []
-grew_violations = []
-stale_entries = []
-invalid_entries = []
-grandfathered = {cat: 0 for cat in TIERS}
-reduced_notes = []
-
-for rel_path, allowed in sorted(baseline.items()):
-    if not isinstance(allowed, int) or allowed <= 0:
-        invalid_entries.append((rel_path, allowed, "baseline value must be a positive integer"))
-        exit_code = 1
-        continue
-    if rel_path not in seen_files:
-        stale_entries.append((rel_path, allowed, "file does not exist or is excluded"))
-        exit_code = 1
-        continue
-    category, limit, actual = seen_files[rel_path]
-    if actual <= limit:
-        stale_entries.append((rel_path, allowed, f"already <= tier limit ({actual} <= {limit}); remove from baseline"))
-        exit_code = 1
-
+violations = []
 for rel_path, (category, limit, actual) in sorted(seen_files.items()):
     if actual > limit:
-        if rel_path in baseline:
-            allowed = baseline[rel_path]
-            if isinstance(allowed, int) and actual > allowed:
-                grew_violations.append((category, rel_path, actual, allowed, limit))
-                exit_code = 1
-            else:
-                grandfathered[category] += 1
-                if isinstance(allowed, int) and actual < allowed:
-                    reduced_notes.append((rel_path, allowed, actual, limit))
-        else:
-            new_violations.append((category, rel_path, actual, limit))
-            exit_code = 1
+        violations.append((category, rel_path, actual, limit))
 
 print("=== TIERED LINE BUDGET AUDIT (100/150/150/200/250) ===")
 for cat, lim in TIERS.items():
-    print(f"  - {cat:<16} limit={lim:3d} | baselined={grandfathered[cat]}")
-print(f"  Total scanned: {len(seen_files)} | Total baselined: {sum(grandfathered.values())}")
+    print(f"  - {cat:<16} limit={lim:3d} | baselined=0")
+print(f"  Total scanned: {len(seen_files)} | Total baselined: 0")
 
-if invalid_entries:
-    print(f"\n[FAIL] {len(invalid_entries)} invalid baseline entry/entries:")
-    for rel_path, val, reason in invalid_entries:
-        print(f"  - {rel_path}: {val} ({reason})")
-
-if stale_entries:
-    print(f"\n[FAIL] {len(stale_entries)} stale/graduated baseline entry/entries (remove to ratchet down):")
-    for rel_path, val, reason in stale_entries:
-        print(f"  - {rel_path}: {val} ({reason})")
-
-if grew_violations:
-    print(f"\n[FAIL] {len(grew_violations)} baselined file(s) grew above their recorded line budget:")
-    for cat, rel_path, actual, allowed, limit in grew_violations:
-        print(f"  - [{cat}] {rel_path}: {actual} > {allowed} baseline (target <= {limit})")
-
-if new_violations:
-    print(f"\n[FAIL] {len(new_violations)} unbaselined file(s) exceed tier limit:")
-    for cat, rel_path, actual, limit in new_violations:
+if violations:
+    print(f"\n[FAIL] {len(violations)} maintained file(s) exceed tier limit (Zero-Baseline Lock):")
+    for cat, rel_path, actual, limit in violations:
         print(f"  - [{cat}] {rel_path}: {actual} > {limit}")
+    sys.exit(1)
 
-if reduced_notes:
-    print(f"\n[INFO] {len(reduced_notes)} baselined file(s) shrank; update baseline lower.")
-
-if exit_code == 0:
-    if len(baseline) == 0:
-        print("\n[PASS] Permanent Zero-Baseline Lock: 0 exceptions across all 5 tiers.")
-    else:
-        print(f"\n[PASS] Tiered ratchet holds: 0 new violations, 0 regressions, {len(baseline)} grandfathered entries.")
-
-sys.exit(exit_code)
+print("\n[PASS] Permanent Zero-Baseline Lock: 0 exceptions across all 5 tiers.")
+sys.exit(0)
 EOF

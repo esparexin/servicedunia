@@ -16,10 +16,12 @@ export default [
       },
     },
     rules: {
-      'no-unused-vars': ['warn', { argsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' }],
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' }],
       'no-undef': 'error',
       'no-dupe-keys': 'error',
       'no-unreachable': 'error',
+      'no-constant-condition': 'error',
+      'no-duplicate-imports': 'error',
       'no-useless-catch': 'warn',
     },
   },
@@ -31,6 +33,11 @@ export default [
       globals: {
         ...globals.node,
       },
+    },
+    rules: {
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' }],
+      'no-unreachable': 'error',
+      'no-constant-condition': 'error',
     },
   },
 ];
