@@ -137,8 +137,20 @@ test('shared Zod schemas validate valid payloads and reject invalid inputs', () 
   assert.equal(esmContracts.API_ENDPOINTS.ADMIN.DESK_CONFIG, '/admin/desk/config');
   assert.equal(esmContracts.API_ENDPOINTS.PUBLIC.BRANDS, '/public/brands');
   assert.equal(
-    esmContracts.createDeviceBrandSchema.safeParse({ name: 'Framework', deviceTypes: ['LAPTOP'] }).success,
+    esmContracts.createDeviceBrandSchema.safeParse({
+      name: 'Framework',
+      deviceTypes: ['LAPTOP'],
+      modelFamilies: [{ name: 'Framework 13', deviceType: 'LAPTOP' }],
+    }).success,
     true,
+  );
+  assert.equal(
+    esmContracts.createDeviceBrandSchema.safeParse({
+      name: 'Framework',
+      deviceTypes: ['LAPTOP'],
+      modelFamilies: [{ name: 'Bad', deviceType: 'INVALID_TYPE' }],
+    }).success,
+    false,
   );
   assert.equal(
     esmContracts.createDeviceBrandSchema.safeParse({ name: 'Empty', deviceTypes: [] }).success,

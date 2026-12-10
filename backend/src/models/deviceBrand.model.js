@@ -1,6 +1,14 @@
 const mongoose = require('mongoose');
 const { CONTENT_STATUS, DEVICE_TYPES } = require('../constants');
 
+const modelFamilySchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    deviceType: { type: String, enum: Object.values(DEVICE_TYPES), required: true },
+  },
+  { _id: false },
+);
+
 const deviceBrandSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
@@ -10,6 +18,7 @@ const deviceBrandSchema = new mongoose.Schema(
       required: true,
       validate: [(arr) => Array.isArray(arr) && arr.length > 0, 'At least one device type is required'],
     },
+    modelFamilies: { type: [modelFamilySchema], default: [] },
     deskEnabled: { type: Boolean, default: true, index: true },
     publicStatus: {
       type: String,

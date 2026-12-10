@@ -5,6 +5,8 @@ const Admin = require('../models/admin.model');
 const Category = require('../models/category.model');
 const Service = require('../models/service.model');
 const Blog = require('../models/blog.model');
+const DeviceBrand = require('../models/deviceBrand.model');
+const { mapSeedBrandsForInsert } = require('../services/deskConfigDefaults');
 const { SERVICEDUNIA_CATEGORIES } = require('./data/serviceduniaCategoriesData');
 const { REPAIR_SERVICES_SEED } = require('./data/serviceduniaRepairServicesData');
 const { SUPPORT_SERVICES_SEED } = require('./data/serviceduniaSupportServicesData');
@@ -46,13 +48,16 @@ async function ensureInitialSuperAdmin({ adminModel = Admin, env = process.env }
 async function seedLaunchCatalogue({
   dryRun = false,
   env = process.env,
-  models = { Admin, Category, Service, Blog },
+  models = { Admin, Category, Service, Blog, DeviceBrand },
   connect = connectDB,
   disconnect = disconnectDB,
 } = {}) {
   const { categories, services, blogs } = buildLaunchCatalogPayload();
+  const defaultBrands = mapSeedBrandsForInsert();
   const summary = {
     adminBootstrapped: false,
+    brandsCreated: 0,
+    brandsSkipped: 0,
     categoriesCreated: 0,
     categoriesSkipped: 0,
     servicesCreated: 0,
@@ -65,6 +70,7 @@ async function seedLaunchCatalogue({
   if (dryRun) {
     return {
       ...summary,
+      brandsPrepared: defaultBrands.length,
       categoriesPrepared: categories.length,
       servicesPrepared: services.length,
       blogsPrepared: blogs.length,
@@ -77,6 +83,17 @@ async function seedLaunchCatalogue({
       adminModel: models.Admin,
       env,
     });
+    if (models.DeviceBrand) {
+      for (const brandData of defaultBrands) {
+        const existingBrand = await models.DeviceBrand.findOne({ slug: brandData.slug }).select('_id');
+        if (existingBrand) {
+          summary.brandsSkipped += 1;
+          continue;
+        }
+        await models.DeviceBrand.create({ ...brandData, publicStatus: CONTENT_STATUS.DRAFT });
+        summary.brandsCreated += 1;
+      }
+    }
     const categoryIdBySlug = new Map();
 
     for (const catData of categories) {

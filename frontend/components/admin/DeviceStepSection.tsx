@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import {
   DEVICE_TYPES,
   type DeviceBrandDto,
@@ -40,9 +40,14 @@ export function DeviceStepSection({
     model: string;
     serialOrImei: string;
   }>({ deviceType: enabledDeviceTypes[0] || DEVICE_TYPES.LAPTOP, brand: '', model: '', serialOrImei: '' });
+  const modelListId = useId();
   const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
 
   const matchingBrands = getBrandsForDeviceType(devForm.deviceType);
+  const selectedBrand = matchingBrands.find((b) => b.name === devForm.brand);
+  const familySuggestions = (selectedBrand?.modelFamilies || []).filter(
+    (mf) => mf.deviceType === devForm.deviceType,
+  );
   const isCustom = devForm.brand === '__custom__';
 
   const handleCreate = async (e: FormEvent) => {
@@ -83,7 +88,18 @@ export function DeviceStepSection({
           {isCustom && (
             <FormInput label="Custom Brand Name" required value={customBrand} onChange={(e) => setCustomBrand(e.target.value)} />
           )}
-          <FormInput label="Model" value={devForm.model} onChange={(e) => setDevForm((f) => ({ ...f, model: e.target.value }))} />
+          <FormInput
+            label="Model"
+            list={familySuggestions.length > 0 ? modelListId : undefined}
+            hint={familySuggestions.length > 0 ? `Families: ${familySuggestions.map((f) => f.name).join(', ')} (or enter exact model)` : 'Enter exact model or series'}
+            value={devForm.model}
+            onChange={(e) => setDevForm((f) => ({ ...f, model: e.target.value }))}
+          />
+          {familySuggestions.length > 0 && (
+            <datalist id={modelListId}>
+              {familySuggestions.map((mf) => <option key={mf.name} value={mf.name} />)}
+            </datalist>
+          )}
           <FormInput label="Serial / IMEI" value={devForm.serialOrImei} onChange={(e) => setDevForm((f) => ({ ...f, serialOrImei: e.target.value }))} />
           <div className="col-span-full"><Button type="submit" size="sm" loading={busy}>Save Device</Button></div>
         </form>

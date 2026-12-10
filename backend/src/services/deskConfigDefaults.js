@@ -15,17 +15,60 @@ const {
   OTHER,
 } = DEVICE_TYPES;
 
+const VALID_DEVICE_TYPE_SET = new Set(Object.values(DEVICE_TYPES));
+
+const fam = (deviceType, names) => names.map((name) => ({ name, deviceType }));
+
 const DEFAULT_DEVICE_BRANDS = [
-  { name: 'Apple', deviceTypes: [MACBOOK, LAPTOP, DESKTOP, MOBILE_PHONE], sortOrder: 10 },
-  { name: 'Dell', deviceTypes: [LAPTOP, DESKTOP, MONITOR], sortOrder: 20 },
-  { name: 'HP', deviceTypes: [LAPTOP, DESKTOP, MONITOR, PRINTER, SCANNER], sortOrder: 30 },
-  { name: 'Lenovo', deviceTypes: [LAPTOP, DESKTOP, MONITOR, MOBILE_PHONE], sortOrder: 40 },
-  { name: 'Asus', deviceTypes: [LAPTOP, DESKTOP, MOTHERBOARD, MONITOR, NETWORKING], sortOrder: 50 },
-  { name: 'Acer', deviceTypes: [LAPTOP, DESKTOP, MONITOR], sortOrder: 60 },
-  { name: 'MSI', deviceTypes: [LAPTOP, DESKTOP, MOTHERBOARD, MONITOR], sortOrder: 70 },
-  { name: 'Samsung', deviceTypes: [LAPTOP, STORAGE, MONITOR, MOBILE_PHONE], sortOrder: 80 },
-  { name: 'LG', deviceTypes: [LAPTOP, MONITOR], sortOrder: 90 },
-  { name: 'Microsoft', deviceTypes: [LAPTOP], sortOrder: 100 },
+  {
+    name: 'Apple',
+    deviceTypes: [MACBOOK, LAPTOP, DESKTOP, MOBILE_PHONE],
+    modelFamilies: [...fam(MACBOOK, ['MacBook Air', 'MacBook Pro']), ...fam(DESKTOP, ['iMac', 'Mac mini'])],
+    sortOrder: 10,
+  },
+  {
+    name: 'Dell',
+    deviceTypes: [LAPTOP, DESKTOP, MONITOR],
+    modelFamilies: [...fam(LAPTOP, ['Inspiron', 'Latitude', 'Vostro', 'XPS']), ...fam(DESKTOP, ['OptiPlex', 'Inspiron Desktop'])],
+    sortOrder: 20,
+  },
+  {
+    name: 'HP',
+    deviceTypes: [LAPTOP, DESKTOP, MONITOR, PRINTER, SCANNER],
+    modelFamilies: [...fam(LAPTOP, ['Pavilion', 'Envy', 'EliteBook', 'ProBook', 'Victus']), ...fam(DESKTOP, ['ProDesk', 'All-in-One'])],
+    sortOrder: 30,
+  },
+  {
+    name: 'Lenovo',
+    deviceTypes: [LAPTOP, DESKTOP, MONITOR, MOBILE_PHONE],
+    modelFamilies: [...fam(LAPTOP, ['IdeaPad', 'ThinkPad', 'ThinkBook', 'Yoga', 'Legion']), ...fam(DESKTOP, ['ThinkCentre'])],
+    sortOrder: 40,
+  },
+  {
+    name: 'Asus',
+    deviceTypes: [LAPTOP, DESKTOP, MOTHERBOARD, MONITOR, NETWORKING],
+    modelFamilies: fam(LAPTOP, ['VivoBook', 'ZenBook', 'ROG', 'TUF Gaming']),
+    sortOrder: 50,
+  },
+  {
+    name: 'Acer',
+    deviceTypes: [LAPTOP, DESKTOP, MONITOR],
+    modelFamilies: fam(LAPTOP, ['Aspire', 'Swift', 'Nitro', 'Extensa', 'Predator']),
+    sortOrder: 60,
+  },
+  {
+    name: 'MSI',
+    deviceTypes: [LAPTOP, DESKTOP, MOTHERBOARD, MONITOR],
+    modelFamilies: fam(LAPTOP, ['Modern', 'Prestige', 'GF / Cyborg', 'Katana']),
+    sortOrder: 70,
+  },
+  { name: 'Samsung', deviceTypes: [LAPTOP, STORAGE, MONITOR, MOBILE_PHONE], modelFamilies: fam(LAPTOP, ['Galaxy Book']), sortOrder: 80 },
+  { name: 'LG', deviceTypes: [LAPTOP, MONITOR], modelFamilies: fam(LAPTOP, ['Gram']), sortOrder: 90 },
+  { name: 'Microsoft', deviceTypes: [LAPTOP], modelFamilies: fam(LAPTOP, ['Surface']), sortOrder: 100 },
+  { name: 'Toshiba / Dynabook', deviceTypes: [LAPTOP], modelFamilies: fam(LAPTOP, ['Satellite', 'Tecra', 'Portégé']), sortOrder: 104 },
+  { name: 'Sony / VAIO', deviceTypes: [LAPTOP], modelFamilies: fam(LAPTOP, ['VAIO']), sortOrder: 106 },
+  { name: 'Honor', deviceTypes: [LAPTOP, MOBILE_PHONE], modelFamilies: fam(LAPTOP, ['MagicBook']), sortOrder: 107 },
+  { name: 'Razer', deviceTypes: [LAPTOP], modelFamilies: fam(LAPTOP, ['Blade']), sortOrder: 108 },
   { name: 'Gigabyte', deviceTypes: [LAPTOP, DESKTOP, MOTHERBOARD, MONITOR], sortOrder: 110 },
   { name: 'ASRock', deviceTypes: [MOTHERBOARD, DESKTOP], sortOrder: 120 },
   { name: 'Intel', deviceTypes: [DESKTOP, MOTHERBOARD, STORAGE], sortOrder: 130 },
@@ -48,7 +91,12 @@ const DEFAULT_DEVICE_BRANDS = [
   { name: 'CP Plus', deviceTypes: [CCTV], sortOrder: 300 },
   { name: 'Dahua', deviceTypes: [CCTV], sortOrder: 310 },
   { name: 'OnePlus', deviceTypes: [MOBILE_PHONE], sortOrder: 320 },
-  { name: 'Xiaomi / Redmi', deviceTypes: [MOBILE_PHONE, LAPTOP], sortOrder: 330 },
+  {
+    name: 'Xiaomi / Redmi',
+    deviceTypes: [MOBILE_PHONE, LAPTOP],
+    modelFamilies: fam(LAPTOP, ['Mi Notebook', 'RedmiBook']),
+    sortOrder: 330,
+  },
   { name: 'Vivo', deviceTypes: [MOBILE_PHONE], sortOrder: 340 },
   { name: 'Oppo', deviceTypes: [MOBILE_PHONE], sortOrder: 350 },
   { name: 'Realme', deviceTypes: [MOBILE_PHONE], sortOrder: 360 },
@@ -90,9 +138,26 @@ function buildBrandSlug(name) {
     .replace(/^-+|-+$/g, '');
 }
 
+function normalizeModelFamilies(list = []) {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set();
+  const result = [];
+  for (const item of list) {
+    const name = String(item?.name || '').trim();
+    const deviceType = String(item?.deviceType || '').trim();
+    if (!name || !VALID_DEVICE_TYPE_SET.has(deviceType)) continue;
+    const key = `${deviceType}:${name.toLowerCase()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push({ name, deviceType });
+  }
+  return result;
+}
+
 function mapSeedBrandsForInsert() {
   return DEFAULT_DEVICE_BRANDS.map((b) => ({
     ...b,
+    modelFamilies: normalizeModelFamilies(b.modelFamilies || []),
     slug: buildBrandSlug(b.name),
     deskEnabled: true,
     publicStatus: CONTENT_STATUS.DRAFT,
@@ -103,5 +168,6 @@ module.exports = {
   DEFAULT_DEVICE_BRANDS,
   buildDefaultDeskConfig,
   buildBrandSlug,
+  normalizeModelFamilies,
   mapSeedBrandsForInsert,
 };

@@ -5,7 +5,12 @@ const { getOperationsConfig } = require('../config/operations');
 const { CONTENT_STATUS, DEVICE_TYPES } = require('../constants');
 const settingService = require('./setting.service');
 const { assertCanTransitionStatus, resolveCreateStatus } = require('./publication.guard');
-const { buildBrandSlug, buildDefaultDeskConfig, mapSeedBrandsForInsert } = require('./deskConfigDefaults');
+const {
+  buildBrandSlug,
+  buildDefaultDeskConfig,
+  mapSeedBrandsForInsert,
+  normalizeModelFamilies,
+} = require('./deskConfigDefaults');
 
 async function ensureDeskDefaults() {
   let config = await DeskConfig.findOne({ key: 'default' });
@@ -111,6 +116,7 @@ async function createBrand(payload, actor) {
     name: payload.name.trim(),
     slug,
     deviceTypes: payload.deviceTypes,
+    modelFamilies: normalizeModelFamilies(payload.modelFamilies),
     deskEnabled: payload.deskEnabled !== false,
     publicStatus,
     sortOrder: Number.isFinite(payload.sortOrder) ? payload.sortOrder : 0,
@@ -132,6 +138,7 @@ async function updateBrand(id, payload, actor) {
     brand.name = payload.name.trim();
   }
   if (payload.deviceTypes !== undefined) brand.deviceTypes = payload.deviceTypes;
+  if (payload.modelFamilies !== undefined) brand.modelFamilies = normalizeModelFamilies(payload.modelFamilies);
   if (payload.deskEnabled !== undefined) brand.deskEnabled = Boolean(payload.deskEnabled);
   if (payload.sortOrder !== undefined) brand.sortOrder = payload.sortOrder;
   if (payload.publicStatus !== undefined && payload.publicStatus !== brand.publicStatus) {

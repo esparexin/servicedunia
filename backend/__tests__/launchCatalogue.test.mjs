@@ -81,6 +81,7 @@ test('seedLaunchCatalogue executes idempotently without deletes or overwriting e
 
   const models = {
     Admin: makeStore('email'),
+    DeviceBrand: makeStore('slug'),
     Category: makeStore('slug'),
     Service: makeStore('slug'),
     Blog: makeStore('slug'),

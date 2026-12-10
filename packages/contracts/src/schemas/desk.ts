@@ -20,9 +20,17 @@ const PAYMENT_METHOD_VALUES = Object.values(PAYMENT_METHODS) as [
   ...PaymentMethod[],
 ];
 
+export const deviceBrandModelFamilySchema = z.object({
+  name: z.string().trim().min(1, 'Model family name is required').max(60),
+  deviceType: z.enum(DEVICE_TYPE_VALUES),
+});
+
+export type DeviceBrandModelFamilyDto = z.infer<typeof deviceBrandModelFamilySchema>;
+
 export const createDeviceBrandSchema = z.object({
   name: z.string().trim().min(1, 'Brand name is required').max(80),
   deviceTypes: z.array(z.enum(DEVICE_TYPE_VALUES)).min(1, 'Select at least one device type').max(12),
+  modelFamilies: z.array(deviceBrandModelFamilySchema).max(40).default([]),
   deskEnabled: z.boolean().default(true),
   publicStatus: z
     .enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED])
@@ -58,6 +66,7 @@ export interface DeviceBrandDto {
   name: string;
   slug: string;
   deviceTypes: DeviceType[];
+  modelFamilies?: DeviceBrandModelFamilyDto[];
   deskEnabled: boolean;
   publicStatus: ContentStatus;
   sortOrder: number;

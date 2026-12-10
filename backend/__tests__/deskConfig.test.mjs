@@ -70,6 +70,23 @@ test('deskConfigService enforces SUPER_ADMIN for public brand publication while 
     const updated = await deskConfigService.updateBrandPublicStatus('b1', 'PUBLISHED', superAdmin);
     assert.equal(updated.publicStatus, 'PUBLISHED');
     assert.equal(updated.deskEnabled, true);
+
+    const createdBrand = await deskConfigService.createBrand(
+      {
+        name: 'Dell',
+        deviceTypes: ['LAPTOP'],
+        modelFamilies: [
+          { name: 'Latitude', deviceType: 'LAPTOP' },
+          { name: 'latitude', deviceType: 'LAPTOP' },
+          { name: 'XPS', deviceType: 'LAPTOP' },
+        ],
+      },
+      regularAdmin,
+    );
+    assert.deepEqual(createdBrand.modelFamilies, [
+      { name: 'Latitude', deviceType: 'LAPTOP' },
+      { name: 'XPS', deviceType: 'LAPTOP' },
+    ]);
   } finally {
     DeviceBrand.findOne = origFindOne;
     DeviceBrand.create = origCreate;
