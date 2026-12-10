@@ -7,6 +7,10 @@ const publicController = require('../controllers/service.controller');
 const categoryController = require('../controllers/category.controller');
 const blogController = require('../controllers/blog.controller');
 const settingController = require('../controllers/setting.controller');
+const approvalController = require('../controllers/approval.controller');
+const { approvalLimiter } = require('../config/security');
+const validate = require('../middlewares/validate.middleware');
+const { confirmApprovalDecisionSchema } = require('../validations/operations.validation');
 
 // Health / Readiness
 router.get('/health', healthController.getHealth);
@@ -28,5 +32,14 @@ router.get('/blog/:slug', blogController.getBlogBySlug);
 
 // Settings
 router.get('/settings/logo', settingController.getSettings);
+
+// Secure Customer Job Sheet & Option A Email Link Confirmation
+router.get('/jobsheets/:token', approvalLimiter, approvalController.getPublicJobSheet);
+router.post(
+  '/jobsheets/:token/approval/confirm',
+  approvalLimiter,
+  validate(confirmApprovalDecisionSchema),
+  approvalController.confirmPublicApprovalDecision,
+);
 
 module.exports = router;

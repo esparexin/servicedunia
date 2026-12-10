@@ -144,6 +144,9 @@ test('auth login and protect middleware reject inactive admins and require JWT_S
 });
 
 test('public booking POST route is retired', () => {
-  const postRoutes = publicRoutes.stack.filter((layer) => layer.route && layer.route.methods.post);
-  assert.equal(postRoutes.length, 0);
+  const postPaths = publicRoutes.stack
+    .filter((layer) => layer.route && layer.route.methods.post)
+    .map((layer) => layer.route.path);
+  assert.ok(!postPaths.some((p) => String(p).includes('booking')));
+  assert.deepEqual(postPaths, ['/jobsheets/:token/approval/confirm']);
 });

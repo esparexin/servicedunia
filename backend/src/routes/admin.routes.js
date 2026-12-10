@@ -12,6 +12,7 @@ const settingController = require('../controllers/setting.controller');
 const customerController = require('../controllers/customer.controller');
 const deviceController = require('../controllers/device.controller');
 const jobSheetController = require('../controllers/jobSheet.controller');
+const approvalController = require('../controllers/approval.controller');
 
 const { protect, authorize } = require('../middlewares/auth.middleware');
 const { ROLES } = require('../constants');
@@ -35,6 +36,7 @@ const {
   updateCustomerSchema,
   createDeviceSchema,
   createJobSheetSchema,
+  updateEstimateSchema,
 } = require('../validations/operations.validation');
 
 // Auth
@@ -97,6 +99,9 @@ router.get('/job-sheets', jobSheetController.listJobSheets);
 router.get('/job-sheets/:id', jobSheetController.getJobSheet);
 router.post('/job-sheets', validate(createJobSheetSchema), jobSheetController.createJobSheet);
 router.post('/job-sheets/:id/reissue-access', jobSheetController.reissueAccessLink);
+router.patch('/job-sheets/:id/estimate', validate(updateEstimateSchema), approvalController.saveDiagnosisAndEstimate);
+router.post('/job-sheets/:id/send-approval', approvalController.sendApprovalRequest);
+router.post('/job-sheets/:id/resend-approval', approvalController.resendApprovalRequest);
 
 // Settings - SUPER_ADMIN ONLY
 router.put('/settings', authorize(ROLES.SUPER_ADMIN), validate(updateSiteSettingsSchema), settingController.updateSettings);

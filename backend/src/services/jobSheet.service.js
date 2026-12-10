@@ -154,6 +154,37 @@ async function reissueAccessLink(id) {
   };
 }
 
+async function resolveActiveJobSheetByViewToken(rawViewToken) {
+  const tokenHash = hashToken(rawViewToken);
+  const jobSheet = await JobSheet.findOne({ 'access.tokenHash': tokenHash })
+    .populate('customer', 'name contactRevision')
+    .populate('device', 'deviceType brand model serialOrImei');
+
+  if (!jobSheet) {
+    throw Object.assign(new Error('Job Sheet link is invalid'), { status: 404 });
+  }
+  if (jobSheet.access?.revokedAt) {
+    throw Object.assign(new Error('This Job Sheet link has been revoked. Contact ServiceDunia for a new link.'), { status: 410 });
+  }
+  if (jobSheet.access?.expiresAt && new Date(jobSheet.access.expiresAt) <= new Date()) {
+    throw Object.assign(new Error('This Job Sheet link expired 90 days after closure. Contact ServiceDunia for assistance.'), { status: 410 });
+  }
+  return jobSheet;
+}
+
+async function getPublicJobSheetByToken(rawViewToken) {
+  const jobSheet = await resolveActiveJobSheetByViewToken(rawViewToken);
+  const dto = toPublicJobSheetDto(jobSheet);
+  if (
+    dto.latestApproval?.status === APPROVAL_STATUS.PENDING &&
+    dto.latestApproval?.expiresAt &&
+    new Date(dto.latestApproval.expiresAt) <= new Date()
+  ) {
+    dto.latestApproval.status = APPROVAL_STATUS.EXPIRED;
+  }
+  return dto;
+}
+
 module.exports = {
   buildCustomerAccessUrl,
   toPublicJobSheetDto,
@@ -161,4 +192,6 @@ module.exports = {
   getAdminJobSheetById,
   createJobSheet,
   reissueAccessLink,
+  resolveActiveJobSheetByViewToken,
+  getPublicJobSheetByToken,
 };

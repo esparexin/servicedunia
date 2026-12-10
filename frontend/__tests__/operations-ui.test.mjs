@@ -24,3 +24,25 @@ test('JobSheetIntakePanel requires customer search-first selection and email con
   assert.ok(!printView.includes('internalNotes'));
   assert.ok(!printView.includes('staffNotes'));
 });
+
+test('/jobsheet/[token] is isolated from analytics, indexing, caching, and navigation', () => {
+  const shell = readFrontend('components/layout/PublicShell.tsx');
+  assert.ok(shell.includes("/jobsheet"));
+
+  const analytics = readFrontend('components/analytics/AnalyticsScripts.tsx');
+  assert.ok(analytics.includes("/jobsheet"));
+
+  const robots = readFrontend('app/robots.ts');
+  assert.ok(robots.includes('/jobsheet/'));
+
+  const nextConfig = readFrontend('next.config.ts');
+  assert.ok(nextConfig.includes('/jobsheet/:path*'));
+  assert.ok(nextConfig.includes('no-store'));
+
+  const pageShell = readFrontend('app/jobsheet/[token]/page.tsx');
+  assert.ok(pageShell.includes('index: false'));
+
+  const view = readFrontend('components/public/PublicJobSheetView.tsx');
+  assert.ok(view.includes('ApprovalConfirmDialog'));
+  assert.ok(view.includes('confirmPublicJobSheetDecision'));
+});

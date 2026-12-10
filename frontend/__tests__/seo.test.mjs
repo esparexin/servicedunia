@@ -30,7 +30,7 @@ test('canonical sitemap.ts and robots.ts use public endpoints, include /about, a
   assert.ok(sitemapSrc.includes('includeArchived=true'));
 
   const robotsSrc = readFrontend('app/robots.ts');
-  assert.ok(robotsSrc.includes("disallow: ['/admin/', '/api/']"));
+  assert.ok(robotsSrc.includes("disallow: ['/admin/', '/api/', '/jobsheet/']"));
   assert.ok(robotsSrc.includes('sitemap.xml'));
 
   const nextConfig = readFrontend('next.config.ts');
