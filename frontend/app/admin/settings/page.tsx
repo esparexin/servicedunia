@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { adminUploadLogo, getLogos, resolveAssetUrl, type SiteSettings } from '@/lib/api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
+import { BusinessSettingsForm } from '@/components/admin/BusinessSettingsForm';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
 import { StateBanner } from '@/components/ui/StateBanner';
@@ -19,7 +20,7 @@ export default function AdminSettingsPage() {
   const [uploading, setUploading] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: 'success' | 'error'; message: string } | null>(null);
 
-  const { data: logos, loading, error, reload } = useAsyncResource(
+  const { data: settings, loading, error, reload } = useAsyncResource(
     () => getLogos().then((res) => res.data),
     {} as SiteSettings,
     [],
@@ -47,35 +48,37 @@ export default function AdminSettingsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold text-blue-900">Site Settings</h1>
-        <p className="text-slate-600 text-sm">Manage brand logos and favicon assets.</p>
+        <p className="text-slate-600 text-sm">Manage business profile, brand logos, Maps, and search verification tags.</p>
       </div>
 
       {error && <StateBanner tone="error" message={error} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={() => setNotice(null)} />}
 
-      {loading ? (
-        <StateBanner tone="loading" message="Loading settings..." />
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {LOGO_TYPES.map((item) => (
-            <SectionCard key={item.id} className="flex flex-col items-center text-center gap-3">
-              <h2 className="text-lg font-bold text-blue-900">{item.label}</h2>
-              <p className="text-xs text-slate-600">{item.desc}</p>
-              <div className="w-full h-28 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 flex items-center justify-center p-3">
-                {logos[item.id] ? (
-                  <img src={resolveAssetUrl(logos[item.id] || '')} alt={item.label} className="max-h-full max-w-full object-contain" />
-                ) : (
-                  <span aria-hidden="true" className="text-3xl opacity-30">🖼️</span>
-                )}
-              </div>
-              <p className="text-[11px] font-bold text-slate-500 uppercase">{item.size}</p>
-              <input type="file" id={`upload-${item.id}`} accept="image/*" className="hidden" onChange={(e) => handleUpload(e, item.id)} />
-              <Button variant="secondary" loading={uploading === item.id} onClick={() => document.getElementById(`upload-${item.id}`)?.click()}>
-                {logos[item.id] ? 'Change Image' : 'Upload Image'}
-              </Button>
-            </SectionCard>
-          ))}
-        </div>
+      {loading ? <StateBanner tone="loading" message="Loading settings..." /> : (
+        <>
+          <BusinessSettingsForm token={token} initial={settings} onSaved={reload} />
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {LOGO_TYPES.map((item) => (
+              <SectionCard key={item.id} className="flex flex-col items-center text-center gap-3">
+                <h2 className="text-lg font-bold text-blue-900">{item.label}</h2>
+                <p className="text-xs text-slate-600">{item.desc}</p>
+                <div className="w-full h-28 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 flex items-center justify-center p-3">
+                  {settings[item.id] ? (
+                    <img src={resolveAssetUrl(settings[item.id] || '')} alt={item.label} className="max-h-full max-w-full object-contain" />
+                  ) : (
+                    <span aria-hidden="true" className="text-3xl opacity-30">🖼️</span>
+                  )}
+                </div>
+                <p className="text-[11px] font-bold text-slate-500 uppercase">{item.size}</p>
+                <input type="file" id={`upload-${item.id}`} accept="image/*" className="hidden" onChange={(e) => handleUpload(e, item.id)} />
+                <Button variant="secondary" loading={uploading === item.id} onClick={() => document.getElementById(`upload-${item.id}`)?.click()}>
+                  {settings[item.id] ? 'Change Image' : 'Upload Image'}
+                </Button>
+              </SectionCard>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

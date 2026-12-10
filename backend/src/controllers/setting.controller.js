@@ -11,6 +11,14 @@ const getSettings = asyncHandler(async (_req, res) => {
 });
 
 /**
+ * Update Site & Business Settings (Admin)
+ */
+const updateSettings = asyncHandler(async (req, res) => {
+  const settings = await settingService.updateSettings(req.body);
+  return sendSuccess(res, settings);
+});
+
+/**
  * Upload Logo (Admin)
  */
 const uploadLogo = asyncHandler(async (req, res) => {
@@ -20,5 +28,6 @@ const uploadLogo = asyncHandler(async (req, res) => {
 
 module.exports = {
   getSettings,
+  updateSettings,
   uploadLogo,
 };

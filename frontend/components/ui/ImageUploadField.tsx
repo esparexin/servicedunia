@@ -8,7 +8,7 @@ export interface ImageUploadFieldProps {
   label: string;
   token: string;
   value: string;
-  onChange: (url: string) => void;
+  onChange: (url: string, publicId?: string) => void;
   onError: (message: string) => void;
   endpoint?: string;
   alt?: string;
@@ -34,7 +34,7 @@ export function ImageUploadField({
     try {
       const res = await adminUploadFile(token, file, endpoint);
       if (res.success && res.data.url) {
-        onChange(res.data.url);
+        onChange(res.data.url, res.data.public_id);
       }
     } catch (err: unknown) {
       onError(err instanceof Error ? err.message : 'Image upload failed.');
@@ -55,7 +55,7 @@ export function ImageUploadField({
         {value ? 'Change Image' : 'Upload Image'}
       </Button>
       {value && (
-        <Button variant="danger" size="sm" className="w-full" onClick={() => onChange('')}>
+        <Button variant="danger" size="sm" className="w-full" onClick={() => onChange('', '')}>
           Remove Image
         </Button>
       )}

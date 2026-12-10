@@ -41,6 +41,15 @@ test('shared Zod schemas validate valid payloads and reject invalid inputs', () 
   const validBlog = esmContracts.createBlogSchema.safeParse({
     title: 'SSD Guide',
     content: 'Upgrade to SSD for better speed.',
+    contentType: 'knowledge_base',
+    status: 'ARCHIVED',
   });
   assert.equal(validBlog.success, true);
+
+  const validSettings = esmContracts.updateSiteSettingsSchema.safeParse({
+    brandName: 'ServiceDunia',
+    city: 'Macherla',
+    gtmId: 'GTM-TEST123',
+  });
+  assert.equal(validSettings.success, true);
 });

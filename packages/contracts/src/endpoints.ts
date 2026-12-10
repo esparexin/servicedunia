@@ -27,6 +27,7 @@ export const API_ENDPOINTS = {
     USER_BY_ID: (id: string) => `/admin/users/${id}`,
     BLOGS: '/admin/blog',
     BLOG_BY_ID: (id: string) => `/admin/blog/${id}`,
+    BLOG_PREVIEW: (id: string) => `/admin/blog/${id}/preview`,
     BLOG_UPLOAD: '/admin/blog/upload',
     CATEGORIES: '/admin/categories',
     CATEGORY_BY_ID: (id: string) => `/admin/categories/${id}`,
@@ -37,6 +38,7 @@ export const API_ENDPOINTS = {
     BOOKINGS: '/admin/bookings',
     BOOKING_BY_ID: (id: string) => `/admin/bookings/${id}`,
     BOOKING_STATUS: (id: string) => `/admin/bookings/${id}/status`,
+    SETTINGS: '/admin/settings',
     SETTINGS_UPLOAD: (type: string) => `/admin/settings/upload/${type}`,
   },
 } as const;

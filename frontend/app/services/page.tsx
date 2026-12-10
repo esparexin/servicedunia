@@ -4,6 +4,7 @@ import { resolveBusinessSettings } from '@servicedunia/contracts';
 import { getCategories, getPublicSettings } from '@/lib/api';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
+import { ServiceSearchClient } from '@/components/public/ServiceSearchClient';
 
 export const metadata: Metadata = {
   title: 'All Services',
@@ -33,6 +34,8 @@ export default async function ServicesPage() {
           Laptop repair, desktop services, chip-level diagnostics, data recovery, and IT solutions in {biz.address.city}, {biz.address.district}.
         </p>
       </div>
+
+      <ServiceSearchClient />
 
       {categories.length === 0 ? (
         <p className="text-center text-slate-600 py-8 text-sm">No service categories published yet.</p>

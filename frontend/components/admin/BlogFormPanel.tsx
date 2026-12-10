@@ -1,8 +1,11 @@
 'use client';
 
+import type { ContentStatus, ContentType } from '@/lib/api';
+import type { FaqItemDto } from '@servicedunia/contracts';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
-import { FormInput, FormTextarea } from '@/components/ui/FormField';
+import { FaqItemsEditor } from '@/components/ui/FaqItemsEditor';
+import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
 import { ImageUploadField } from '@/components/ui/ImageUploadField';
 
 export interface BlogFormValues {
@@ -13,7 +16,10 @@ export interface BlogFormValues {
   seoDescription: string;
   author: string;
   image: string;
+  contentType: ContentType;
+  status: ContentStatus;
   isPublished: boolean;
+  faqItems: FaqItemDto[];
 }
 
 export const EMPTY_BLOG_FORM: BlogFormValues = {
@@ -24,7 +30,10 @@ export const EMPTY_BLOG_FORM: BlogFormValues = {
   seoDescription: '',
   author: 'ServiceDunia Team',
   image: '',
+  contentType: 'blog',
+  status: 'PUBLISHED',
   isPublished: true,
+  faqItems: [],
 };
 
 export function BlogFormPanel({
@@ -50,22 +59,36 @@ export function BlogFormPanel({
     <SectionCard>
       <form onSubmit={onSubmit} className="space-y-5">
         <h2 className="text-lg font-bold text-blue-900 border-b border-slate-100 pb-2">
-          {editId ? 'Edit Post' : 'Create New Post'}
+          {editId ? 'Edit Content' : 'Create Content'}
         </h2>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-4">
-            <FormInput label="Post Title" required placeholder="Five warning signs your laptop needs repair" value={form.title} onChange={(e) => onChange((f) => ({ ...f, title: e.target.value }))} />
+            <FormInput label="Title" required placeholder="Five warning signs your laptop needs repair" value={form.title} onChange={(e) => onChange((f) => ({ ...f, title: e.target.value }))} />
             <FormTextarea label="Excerpt" rows={2} placeholder="Brief summary shown on cards..." value={form.excerpt} onChange={(e) => onChange((f) => ({ ...f, excerpt: e.target.value }))} />
-            <FormTextarea label="Full Content" required rows={10} placeholder="Write post content..." value={form.content} onChange={(e) => onChange((f) => ({ ...f, content: e.target.value }))} />
+            <FormTextarea label="Full Content" required rows={10} placeholder="Write article, guide, or troubleshooting steps..." value={form.content} onChange={(e) => onChange((f) => ({ ...f, content: e.target.value }))} />
+            <FaqItemsEditor items={form.faqItems} onChange={(faqItems) => onChange((f) => ({ ...f, faqItems }))} />
           </div>
 
           <div className="space-y-4">
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-              <p className="text-xs font-bold text-blue-900 uppercase tracking-wider">Publish Options</p>
-              <label className="flex items-center gap-2 cursor-pointer text-sm font-semibold text-slate-700">
-                <input type="checkbox" checked={form.isPublished} onChange={(e) => onChange((f) => ({ ...f, isPublished: e.target.checked }))} className="w-4 h-4 rounded border-slate-300" />
-                <span>Publish immediately</span>
-              </label>
+              <p className="text-xs font-bold text-blue-900 uppercase tracking-wider">Classification &amp; Status</p>
+              <FormSelect label="Content Type" value={form.contentType} onChange={(e) => onChange((f) => ({ ...f, contentType: e.target.value as ContentType }))}>
+                <option value="blog">Blog Article</option>
+                <option value="knowledge_base">Knowledge Base</option>
+                <option value="troubleshooting">Troubleshooting Guide</option>
+              </FormSelect>
+              <FormSelect
+                label="Publication Status"
+                value={form.status}
+                onChange={(e) => {
+                  const status = e.target.value as ContentStatus;
+                  onChange((f) => ({ ...f, status, isPublished: status !== 'DRAFT' }));
+                }}
+              >
+                <option value="DRAFT">DRAFT - Private, Not Indexable</option>
+                <option value="PUBLISHED">PUBLISHED - Live &amp; Searchable</option>
+                <option value="ARCHIVED">ARCHIVED - Direct URL &amp; Search Archive</option>
+              </FormSelect>
               <FormInput label="Author Name" required value={form.author} onChange={(e) => onChange((f) => ({ ...f, author: e.target.value }))} />
             </div>
 
@@ -80,7 +103,7 @@ export function BlogFormPanel({
         </div>
 
         <div className="flex gap-3 pt-4 border-t border-slate-100">
-          <Button type="submit" loading={saving}>{editId ? 'Update Post' : 'Publish Post'}</Button>
+          <Button type="submit" loading={saving}>{editId ? 'Update Content' : 'Save Content'}</Button>
           <Button variant="ghost" onClick={onCancel}>Cancel</Button>
         </div>
       </form>

@@ -104,6 +104,7 @@ test('listPublic whitelists query filters and blocks injection of isActive/isDel
     assert.deepEqual(capturedFilter, {
       isActive: true,
       isDeleted: false,
+      isArchived: { $ne: true },
       isPopular: true,
       category: '507f1f77bcf86cd799439011',
     });

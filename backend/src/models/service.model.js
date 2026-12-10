@@ -46,6 +46,7 @@ const serviceSchema = new mongoose.Schema(
     },
     isPopular: { type: Boolean, default: false },
     isActive: { type: Boolean, default: true },
+    isArchived: { type: Boolean, default: false },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'Admin' },
     isDeleted: { type: Boolean, default: false, select: false },
     deletedAt: { type: Date, default: null, select: false },

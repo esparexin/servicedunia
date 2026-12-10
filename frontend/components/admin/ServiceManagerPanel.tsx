@@ -23,6 +23,23 @@ import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { EMPTY_SERVICE_FORM, ServiceFormPanel, type ServiceFormValues } from './ServiceFormPanel';
 
+function buildServicePayload(form: ServiceFormValues) {
+  return {
+    title: form.title,
+    categoryId: form.categoryId,
+    shortDescription: form.shortDescription,
+    description: form.description,
+    price: form.price,
+    seoTitle: form.seoTitle,
+    seoDescription: form.seoDescription,
+    isPopular: form.isPopular,
+    isArchived: form.isArchived,
+    location: { city: form.city, state: form.state },
+    faqItems: form.faqItems,
+    ...(form.imageUrl && form.imagePublicId ? { image: { public_id: form.imagePublicId, secure_url: form.imageUrl } } : {}),
+  };
+}
+
 export function ServiceManagerPanel() {
   const { token } = useAdminAuth();
   const [form, setForm] = useState<ServiceFormValues>(EMPTY_SERVICE_FORM);
@@ -30,7 +47,7 @@ export function ServiceManagerPanel() {
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [pendingDelete, setPendingDelete] = useState<Service | null>(null);
-  const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
+  const { busy, notice, setNotice, clearNotice, runMutation } = useMutationFeedback();
 
   const { data, loading, error, reload } = useAsyncResource(
     async () => {
@@ -47,7 +64,8 @@ export function ServiceManagerPanel() {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!token) return;
-    const saved = await runMutation(() => (editId ? adminUpdateService(token, editId, form) : adminCreateService(token, form)), `Service ${editId ? 'updated' : 'created'} successfully.`);
+    const payload = buildServicePayload(form);
+    const saved = await runMutation(() => (editId ? adminUpdateService(token, editId, payload) : adminCreateService(token, payload)), `Service ${editId ? 'updated' : 'created'} successfully.`);
     if (saved) { resetForm(); reload(); }
   };
 
@@ -64,7 +82,7 @@ export function ServiceManagerPanel() {
     },
     {
       key: 'flags',
-      header: 'Status & Popularity',
+      header: 'Status & Archive',
       render: (s) => (
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => runMutation(() => adminToggleServiceActive(token || '', s._id), 'Visibility updated.').then((ok) => ok && reload())} className="cursor-pointer">
@@ -73,6 +91,7 @@ export function ServiceManagerPanel() {
           <button type="button" onClick={() => runMutation(() => adminToggleServicePopular(token || '', s._id), 'Popularity updated.').then((ok) => ok && reload())} className="cursor-pointer">
             <StatusBadge tone={s.isPopular ? 'accent' : 'neutral'}>{s.isPopular ? 'Popular' : 'Regular'}</StatusBadge>
           </button>
+          {s.isArchived && <StatusBadge tone="warning">Archived</StatusBadge>}
         </div>
       ),
     },
@@ -85,7 +104,7 @@ export function ServiceManagerPanel() {
         <div className="flex justify-end gap-2">
           <Button variant="secondary" size="sm" onClick={() => {
             const catId = typeof s.category === 'object' ? s.category._id : s.category;
-            setForm({ title: s.title, categoryId: catId, shortDescription: s.shortDescription || '', description: s.description || '', price: s.price || '', seoTitle: s.seoTitle || '', seoDescription: s.seoDescription || '', isPopular: s.isPopular });
+            setForm({ title: s.title, categoryId: catId, shortDescription: s.shortDescription || '', description: s.description || '', price: s.price || '', seoTitle: s.seoTitle || '', seoDescription: s.seoDescription || '', city: s.location?.city || 'Macherla', state: s.location?.state || 'Andhra Pradesh', isPopular: s.isPopular, isArchived: Boolean(s.isArchived), imageUrl: s.image?.secure_url || '', imagePublicId: s.image?.public_id || '', faqItems: s.faqItems || [] });
             setEditId(s._id);
             setShowForm(true);
           }}>Edit</Button>
@@ -100,7 +119,7 @@ export function ServiceManagerPanel() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-blue-900">Manage Services</h1>
-          <p className="text-slate-600 text-sm">Add, edit, and organize ServiceDunia service offerings.</p>
+          <p className="text-slate-600 text-sm">Manage service offerings, FAQs, images, SEO, and archived items.</p>
         </div>
         <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? resetForm() : setShowForm(true))}>{showForm ? 'Cancel' : '+ Add Service'}</Button>
       </div>
@@ -108,23 +127,12 @@ export function ServiceManagerPanel() {
       {error && <StateBanner tone="error" message={error} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
       {!showForm && <SearchFilterBar query={searchTerm} onQueryChange={setSearchTerm} placeholder="Search services..." searchLabel="Search services" />}
-      {showForm && <ServiceFormPanel editId={editId} categories={data.categories} form={form} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm} saving={busy} />}
+      {showForm && token && (
+        <ServiceFormPanel token={token} editId={editId} categories={data.categories} form={form} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm} saving={busy} onUploadError={(msg) => setNotice({ tone: 'error', message: msg })} />
+      )}
       {loading ? <StateBanner tone="loading" message="Loading services..." /> : <DataTable caption="Services catalog" columns={columns} rows={filtered} rowKey={(s) => s._id} emptyMessage="No services found." />}
 
-      <ConfirmDialog
-        open={Boolean(pendingDelete)}
-        title="Delete Service"
-        message={`Delete service "${pendingDelete?.title || ''}"?`}
-        confirmLabel="Delete"
-        loading={busy}
-        onConfirm={() => {
-          if (!pendingDelete || !token) return;
-          runMutation(() => adminDeleteService(token, pendingDelete._id), 'Service deleted.').then((ok) => {
-            if (ok) { setPendingDelete(null); reload(); }
-          });
-        }}
-        onCancel={() => setPendingDelete(null)}
-      />
+      <ConfirmDialog open={Boolean(pendingDelete)} title="Delete Service" message={`Delete service "${pendingDelete?.title || ''}"?`} confirmLabel="Delete" loading={busy} onConfirm={() => { if (!pendingDelete || !token) return; runMutation(() => adminDeleteService(token, pendingDelete._id), 'Service deleted.').then((ok) => { if (ok) { setPendingDelete(null); reload(); } }); }} onCancel={() => setPendingDelete(null)} />
     </div>
   );
 }

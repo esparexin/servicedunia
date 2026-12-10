@@ -18,6 +18,7 @@ export const createCategorySchema = z.object({
   icon: z.string().trim().max(30).optional(),
   seo: seoSchema.optional(),
   isActive: z.boolean().optional(),
+  isArchived: z.boolean().optional(),
 });
 
 export const updateCategorySchema = createCategorySchema.partial();
@@ -32,6 +33,7 @@ export interface CategoryDto {
   description: string;
   icon: string;
   isActive: boolean;
+  isArchived?: boolean;
   seo?: SeoDto;
   faqItems?: FaqItemDto[];
   reviewSummary?: ReviewSummaryDto;
@@ -57,6 +59,7 @@ const servicePayloadSchema = z.object({
     })
     .optional(),
   isActive: z.boolean().optional(),
+  isArchived: z.boolean().optional(),
   isPopular: z.boolean().optional(),
 });
 
@@ -81,6 +84,7 @@ export interface ServiceDto {
   price: string;
   isPopular: boolean;
   isActive: boolean;
+  isArchived?: boolean;
   seoTitle: string;
   seoDescription: string;
   seo?: SeoDto;

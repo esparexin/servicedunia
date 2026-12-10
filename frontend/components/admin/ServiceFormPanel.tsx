@@ -1,9 +1,12 @@
 'use client';
 
+import type { FaqItemDto } from '@servicedunia/contracts';
 import type { Category } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
+import { FaqItemsEditor } from '@/components/ui/FaqItemsEditor';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
+import { ImageUploadField } from '@/components/ui/ImageUploadField';
 
 export interface ServiceFormValues {
   title: string;
@@ -13,7 +16,13 @@ export interface ServiceFormValues {
   price: string;
   seoTitle: string;
   seoDescription: string;
+  city: string;
+  state: string;
   isPopular: boolean;
+  isArchived: boolean;
+  imageUrl: string;
+  imagePublicId: string;
+  faqItems: FaqItemDto[];
 }
 
 export const EMPTY_SERVICE_FORM: ServiceFormValues = {
@@ -24,10 +33,17 @@ export const EMPTY_SERVICE_FORM: ServiceFormValues = {
   price: '',
   seoTitle: '',
   seoDescription: '',
+  city: 'Macherla',
+  state: 'Andhra Pradesh',
   isPopular: false,
+  isArchived: false,
+  imageUrl: '',
+  imagePublicId: '',
+  faqItems: [],
 };
 
 export function ServiceFormPanel({
+  token,
   editId,
   categories,
   form,
@@ -35,7 +51,9 @@ export function ServiceFormPanel({
   onSubmit,
   onCancel,
   saving,
+  onUploadError,
 }: {
+  token: string;
   editId: string | null;
   categories: Category[];
   form: ServiceFormValues;
@@ -43,6 +61,7 @@ export function ServiceFormPanel({
   onSubmit: (event: React.FormEvent) => void;
   onCancel: () => void;
   saving: boolean;
+  onUploadError: (message: string) => void;
 }) {
   return (
     <SectionCard>
@@ -55,26 +74,43 @@ export function ServiceFormPanel({
           <FormInput label="Service Title" required placeholder="e.g. Keyboard Replacement" value={form.title} onChange={(e) => onChange((f) => ({ ...f, title: e.target.value }))} />
           <FormSelect label="Category" required value={form.categoryId} onChange={(e) => onChange((f) => ({ ...f, categoryId: e.target.value }))}>
             <option value="">Select category</option>
-            {categories.map((c) => (
-              <option key={c._id} value={c._id}>{c.name}</option>
-            ))}
+            {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
           </FormSelect>
           <FormInput label="Price (Optional)" placeholder="e.g. ₹500 – ₹2,000" value={form.price} onChange={(e) => onChange((f) => ({ ...f, price: e.target.value }))} />
+          <div className="grid grid-cols-2 gap-3">
+            <FormInput label="City" value={form.city} onChange={(e) => onChange((f) => ({ ...f, city: e.target.value }))} />
+            <FormInput label="State" value={form.state} onChange={(e) => onChange((f) => ({ ...f, state: e.target.value }))} />
+          </div>
           <label className="flex items-center gap-3 bg-orange-50 p-3 rounded-xl border border-orange-100 cursor-pointer text-sm font-bold text-orange-900">
             <input type="checkbox" checked={form.isPopular} onChange={(e) => onChange((f) => ({ ...f, isPopular: e.target.checked }))} className="w-4 h-4 rounded border-slate-300" />
             <span>Mark as Popular Service</span>
           </label>
+          <label className="flex items-center gap-3 bg-amber-50 p-3 rounded-xl border border-amber-200 cursor-pointer text-sm font-bold text-amber-900">
+            <input type="checkbox" checked={form.isArchived} onChange={(e) => onChange((f) => ({ ...f, isArchived: e.target.checked }))} className="w-4 h-4 rounded border-slate-300" />
+            <span>Archive from main listings (keep direct URL searchable)</span>
+          </label>
         </div>
 
-        <div className="space-y-4 bg-blue-50/50 p-4 rounded-xl border border-blue-100">
-          <p className="text-sm font-bold text-blue-900">SEO Configuration</p>
-          <FormInput label="SEO Title (max 70 chars)" maxLength={70} value={form.seoTitle} onChange={(e) => onChange((f) => ({ ...f, seoTitle: e.target.value }))} />
-          <FormTextarea label="SEO Description (max 160 chars)" rows={3} maxLength={160} value={form.seoDescription} onChange={(e) => onChange((f) => ({ ...f, seoDescription: e.target.value }))} />
+        <div className="space-y-4">
+          <ImageUploadField
+            label="Service Image"
+            token={token}
+            value={form.imageUrl}
+            alt="Service image preview"
+            onChange={(url, publicId) => onChange((f) => ({ ...f, imageUrl: url, imagePublicId: publicId || '' }))}
+            onError={onUploadError}
+          />
+          <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100 space-y-3">
+            <p className="text-sm font-bold text-blue-900">SEO Configuration</p>
+            <FormInput label="SEO Title (max 70 chars)" maxLength={70} value={form.seoTitle} onChange={(e) => onChange((f) => ({ ...f, seoTitle: e.target.value }))} />
+            <FormTextarea label="SEO Description (max 160 chars)" rows={3} maxLength={160} value={form.seoDescription} onChange={(e) => onChange((f) => ({ ...f, seoDescription: e.target.value }))} />
+          </div>
         </div>
 
         <div className="col-span-full space-y-4">
           <FormTextarea label="Short Description" rows={2} placeholder="Brief snippet shown on cards..." value={form.shortDescription} onChange={(e) => onChange((f) => ({ ...f, shortDescription: e.target.value }))} />
           <FormTextarea label="Detailed Description" rows={4} placeholder="Detailed repair workflow and included checks..." value={form.description} onChange={(e) => onChange((f) => ({ ...f, description: e.target.value }))} />
+          <FaqItemsEditor items={form.faqItems} onChange={(faqItems) => onChange((f) => ({ ...f, faqItems }))} />
         </div>
 
         <div className="col-span-full flex gap-3 pt-4 border-t border-slate-100">

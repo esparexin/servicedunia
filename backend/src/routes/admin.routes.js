@@ -25,6 +25,7 @@ const {
   createBlogSchema,
   updateBlogSchema,
   updateAboutSchema,
+  updateSiteSettingsSchema,
 } = require('../validations/content.validation');
 
 // Auth
@@ -48,6 +49,7 @@ router.delete('/users/:id', authorize(ROLES.SUPER_ADMIN), adminController.delete
 
 // Blogs
 router.get('/blog', blogController.getAdminBlogs);
+router.get('/blog/:id/preview', blogController.getAdminBlogPreview);
 router.post('/blog', validate(createBlogSchema), blogController.createBlog);
 router.put('/blog/:id', validate(updateBlogSchema), blogController.updateBlog);
 router.delete('/blog/:id', blogController.deleteBlog);
@@ -74,6 +76,7 @@ router.patch('/bookings/:id/status', validate(updateStatusSchema), bookingContro
 router.delete('/bookings/:id', bookingController.deleteBooking);
 
 // Settings - SUPER_ADMIN ONLY
+router.put('/settings', authorize(ROLES.SUPER_ADMIN), validate(updateSiteSettingsSchema), settingController.updateSettings);
 router.post(
   '/settings/upload/:type',
   authorize(ROLES.SUPER_ADMIN),
