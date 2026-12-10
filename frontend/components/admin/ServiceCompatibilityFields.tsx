@@ -1,7 +1,11 @@
 'use client';
 
-import { DEVICE_TYPES, type DeviceBrandDto, type DeviceType } from '@servicedunia/contracts';
-import { FormInput } from '@/components/ui/FormField';
+import {
+  DEVICE_TYPES,
+  type CommonProblemPresetDto,
+  type DeviceBrandDto,
+  type DeviceType,
+} from '@servicedunia/contracts';
 
 const DEVICE_TYPE_OPTIONS = [
   DEVICE_TYPES.LAPTOP,
@@ -18,6 +22,7 @@ const DEVICE_TYPE_OPTIONS = [
 
 export function ServiceCompatibilityFields({
   brands,
+  symptomPresets = [],
   deviceTypes,
   supportedBrands,
   supportedModelFamilies,
@@ -30,6 +35,7 @@ export function ServiceCompatibilityFields({
   onChangeSpecialist,
 }: {
   brands: DeviceBrandDto[];
+  symptomPresets?: CommonProblemPresetDto[];
   deviceTypes: DeviceType[];
   supportedBrands: string[];
   supportedModelFamilies: string[];
@@ -46,6 +52,18 @@ export function ServiceCompatibilityFields({
 
   const relevantBrands = brands.filter(
     (b) => deviceTypes.length === 0 || b.deviceTypes.some((dt) => deviceTypes.includes(dt)),
+  );
+  const selectedBrandRows = relevantBrands.filter((b) => supportedBrands.includes(b._id));
+  const availableFamilies = Array.from(
+    new Set(
+      (selectedBrandRows.length > 0 ? selectedBrandRows : relevantBrands)
+        .flatMap((b) => b.modelFamilies || [])
+        .filter((mf) => deviceTypes.length === 0 || deviceTypes.includes(mf.deviceType))
+        .map((mf) => mf.name),
+    ),
+  );
+  const relevantSymptoms = symptomPresets.filter(
+    (p) => deviceTypes.length === 0 || p.deviceTypes.some((dt) => deviceTypes.includes(dt)),
   );
 
   return (
@@ -84,20 +102,33 @@ export function ServiceCompatibilityFields({
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <FormInput
-          label="Model Families (comma-separated)"
-          placeholder="e.g. Latitude, ThinkPad, MacBook Air"
-          value={supportedModelFamilies.join(', ')}
-          onChange={(e) => onChangeModelFamilies(e.target.value.split(',').map((s) => s.trim()).filter(Boolean))}
-        />
-        <FormInput
-          label="Symptom Keys (comma-separated)"
-          placeholder="e.g. no_power, overheating, no_display"
-          value={symptomKeys.join(', ')}
-          onChange={(e) => onChangeSymptomKeys(e.target.value.split(',').map((s) => s.trim()).filter(Boolean))}
-        />
-      </div>
+      {availableFamilies.length > 0 && (
+        <div className="space-y-1">
+          <p className="text-xs font-bold text-slate-700">Compatible Model Families</p>
+          <div className="flex flex-wrap gap-2 max-h-24 overflow-y-auto">
+            {availableFamilies.map((fam) => (
+              <label key={fam} className="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
+                <input type="checkbox" checked={supportedModelFamilies.includes(fam)} onChange={() => toggleItem(supportedModelFamilies, fam, onChangeModelFamilies)} />
+                <span>{fam}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {relevantSymptoms.length > 0 && (
+        <div className="space-y-1">
+          <p className="text-xs font-bold text-slate-700">Linked Desk Symptom Presets</p>
+          <div className="flex flex-wrap gap-2 max-h-24 overflow-y-auto">
+            {relevantSymptoms.map((sym) => (
+              <label key={sym.key} className="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
+                <input type="checkbox" checked={symptomKeys.includes(sym.key)} onChange={() => toggleItem(symptomKeys, sym.key, onChangeSymptomKeys)} />
+                <span>{sym.label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

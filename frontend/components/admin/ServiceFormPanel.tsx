@@ -1,6 +1,6 @@
 'use client';
 
-import type { DeviceBrandDto } from '@servicedunia/contracts';
+import type { CommonProblemPresetDto, DeviceBrandDto } from '@servicedunia/contracts';
 import type { Category, ContentStatus } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
@@ -16,6 +16,7 @@ export function ServiceFormPanel({
   editId,
   categories,
   brands = [],
+  symptomPresets = [],
   form,
   onChange,
   onSubmit,
@@ -28,6 +29,7 @@ export function ServiceFormPanel({
   editId: string | null;
   categories: Category[];
   brands?: DeviceBrandDto[];
+  symptomPresets?: CommonProblemPresetDto[];
   form: ServiceFormValues;
   onChange: (updater: (prev: ServiceFormValues) => ServiceFormValues) => void;
   onSubmit: (event: React.FormEvent) => void;
@@ -97,6 +99,7 @@ export function ServiceFormPanel({
           <FormTextarea label="Detailed Description" rows={4} placeholder="Detailed repair workflow and included checks..." value={form.description} onChange={(e) => onChange((f) => ({ ...f, description: e.target.value }))} />
           <ServiceCompatibilityFields
             brands={brands}
+            symptomPresets={symptomPresets}
             deviceTypes={form.deviceTypes}
             supportedBrands={form.supportedBrands}
             supportedModelFamilies={form.supportedModelFamilies}

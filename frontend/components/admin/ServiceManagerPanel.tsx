@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { DeviceBrandDto } from '@servicedunia/contracts';
+import type { CommonProblemPresetDto, DeviceBrandDto } from '@servicedunia/contracts';
 import {
   adminCreateService,
   adminDeleteService,
@@ -14,7 +14,7 @@ import {
   type ContentStatus,
   type Service,
 } from '@/lib/api';
-import { adminListBrands } from '@/lib/operations-api';
+import { adminGetDeskBootstrap, adminListBrands } from '@/lib/operations-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
@@ -44,10 +44,12 @@ export function ServiceManagerPanel() {
 
   const { data, loading, error, reload } = useAsyncResource(
     async () => {
-      const [sRes, cRes, bRes] = await Promise.all([adminGetServices(token || ''), adminGetCategories(token || ''), adminListBrands(token || '')]);
-      return { services: sRes.data, categories: cRes.data, brands: bRes.data };
+      const [sRes, cRes, bRes, dRes] = await Promise.all([
+        adminGetServices(token || ''), adminGetCategories(token || ''), adminListBrands(token || ''), adminGetDeskBootstrap(token || ''),
+      ]);
+      return { services: sRes.data, categories: cRes.data, brands: bRes.data, symptomPresets: dRes.data.config.commonProblemPresets || [] };
     },
-    { services: [] as Service[], categories: [] as Category[], brands: [] as DeviceBrandDto[] },
+    { services: [] as Service[], categories: [] as Category[], brands: [] as DeviceBrandDto[], symptomPresets: [] as CommonProblemPresetDto[] },
     [token],
     Boolean(token),
   );
@@ -131,7 +133,7 @@ export function ServiceManagerPanel() {
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
       {!showForm && <SearchFilterBar query={searchTerm} onQueryChange={setSearchTerm} placeholder="Search services..." searchLabel="Search services" />}
       {showForm && token && (
-        <ServiceFormPanel token={token} isSuperAdmin={isSuperAdmin} editId={editId} categories={data.categories} brands={data.brands} form={form} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm} saving={busy} onUploadError={(msg) => setNotice({ tone: 'error', message: msg })} />
+        <ServiceFormPanel token={token} isSuperAdmin={isSuperAdmin} editId={editId} categories={data.categories} brands={data.brands} symptomPresets={data.symptomPresets} form={form} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm} saving={busy} onUploadError={(msg) => setNotice({ tone: 'error', message: msg })} />
       )}
       {loading ? <StateBanner tone="loading" message="Loading services..." /> : <DataTable caption="Services catalog" columns={columns} rows={filtered} rowKey={(s) => s._id} emptyMessage="No services found." />}
 
