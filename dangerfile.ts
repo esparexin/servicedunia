@@ -79,7 +79,7 @@ async function detectBypassSignals(
     for (const line of addedLines) {
       const trimmed = line.replace(/^\+/, '').trim();
       if (!trimmed) continue;
-      if (/\beslint-disable(?:-next-line|-line)?\b/.test(trimmed) && !file.startsWith('scripts/')) {
+      if (/(?:\/\/|\/\*)\s*eslint-disable(?:-next-line|-line)?\b/.test(trimmed) && !file.startsWith('scripts/')) {
         bypassFindings.push(`Disallowed \`eslint-disable\` added in \`${file}\`; fix the underlying lint issue.`);
         break;
       }

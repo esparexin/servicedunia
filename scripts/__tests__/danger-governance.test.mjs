@@ -209,6 +209,18 @@ test('Dangerfile blocks eslint-disable additions, compressed code lines, and non
   });
   assert.ok(bypassRes.fail.some((f) => f.includes('eslint-disable')));
 
+  const selfRegexRes = await runDangerfileWithMock({
+    modified_files: ['dangerfile.ts'],
+    created_files: [],
+    deleted_files: [],
+    head: 'abc1234',
+    JSONDiffForFile: async () => ({}),
+    diffForFile: async () => ({
+      added: "+      if (/(?:\\/\\/|\\/\\*)\\s*eslint-disable(?:-next-line|-line)?\\b/.test(trimmed)) {",
+    }),
+  });
+  assert.deepEqual(selfRegexRes.fail, []);
+
   const scriptsOnly = await runDangerfileWithMock({
     modified_files: ['backend/package.json', 'backend/__tests__/launchCatalogue.test.mjs'],
     created_files: [],
