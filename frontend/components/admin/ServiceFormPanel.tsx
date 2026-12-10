@@ -1,7 +1,7 @@
 'use client';
 
 import type { FaqItemDto } from '@servicedunia/contracts';
-import type { Category } from '@/lib/api';
+import type { Category, ContentStatus } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
 import { FaqItemsEditor } from '@/components/ui/FaqItemsEditor';
@@ -19,7 +19,7 @@ export interface ServiceFormValues {
   city: string;
   state: string;
   isPopular: boolean;
-  isArchived: boolean;
+  status: ContentStatus;
   imageUrl: string;
   imagePublicId: string;
   faqItems: FaqItemDto[];
@@ -36,14 +36,32 @@ export const EMPTY_SERVICE_FORM: ServiceFormValues = {
   city: 'Macherla',
   state: 'Andhra Pradesh',
   isPopular: false,
-  isArchived: false,
+  status: 'DRAFT',
   imageUrl: '',
   imagePublicId: '',
   faqItems: [],
 };
 
+export function buildServicePayload(form: ServiceFormValues, isSuperAdmin: boolean) {
+  return {
+    title: form.title,
+    categoryId: form.categoryId,
+    shortDescription: form.shortDescription,
+    description: form.description,
+    price: form.price,
+    seoTitle: form.seoTitle,
+    seoDescription: form.seoDescription,
+    isPopular: form.isPopular,
+    ...(isSuperAdmin ? { status: form.status } : {}),
+    location: { city: form.city, state: form.state },
+    faqItems: form.faqItems,
+    ...(form.imageUrl && form.imagePublicId ? { image: { public_id: form.imagePublicId, secure_url: form.imageUrl } } : {}),
+  };
+}
+
 export function ServiceFormPanel({
   token,
+  isSuperAdmin = false,
   editId,
   categories,
   form,
@@ -54,6 +72,7 @@ export function ServiceFormPanel({
   onUploadError,
 }: {
   token: string;
+  isSuperAdmin?: boolean;
   editId: string | null;
   categories: Category[];
   form: ServiceFormValues;
@@ -85,10 +104,17 @@ export function ServiceFormPanel({
             <input type="checkbox" checked={form.isPopular} onChange={(e) => onChange((f) => ({ ...f, isPopular: e.target.checked }))} className="w-4 h-4 rounded border-slate-300" />
             <span>Mark as Popular Service</span>
           </label>
-          <label className="flex items-center gap-3 bg-amber-50 p-3 rounded-xl border border-amber-200 cursor-pointer text-sm font-bold text-amber-900">
-            <input type="checkbox" checked={form.isArchived} onChange={(e) => onChange((f) => ({ ...f, isArchived: e.target.checked }))} className="w-4 h-4 rounded border-slate-300" />
-            <span>Archive from main listings (keep direct URL searchable)</span>
-          </label>
+          {isSuperAdmin ? (
+            <FormSelect label="Publication Status" value={form.status} onChange={(e) => onChange((f) => ({ ...f, status: e.target.value as ContentStatus }))}>
+              <option value="DRAFT">DRAFT - Hidden from public</option>
+              <option value="PUBLISHED">PUBLISHED - Live &amp; Searchable</option>
+              <option value="ARCHIVED">ARCHIVED - Searchable Archive &amp; Direct URL</option>
+            </FormSelect>
+          ) : (
+            <p className="text-xs font-semibold text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">
+              Status: <strong>{form.status}</strong> — Only Super Admin may publish or archive services.
+            </p>
+          )}
         </div>
 
         <div className="space-y-4">

@@ -13,10 +13,20 @@ test('CMS workflows expose knowledge base, troubleshooting, preview, FAQs, and b
   const blogForm = readFrontend('components/admin/BlogFormPanel.tsx');
   assert.ok(blogForm.includes('knowledge_base'));
   assert.ok(blogForm.includes('troubleshooting'));
-  assert.ok(blogForm.includes('ARCHIVED'));
+  assert.ok(blogForm.includes("status: 'DRAFT'"));
+  assert.ok(blogForm.includes('isSuperAdmin'));
+
+  const svcForm = readFrontend('components/admin/ServiceFormPanel.tsx');
+  assert.ok(svcForm.includes("status: 'DRAFT'"));
+  assert.ok(svcForm.includes('isSuperAdmin'));
+
+  const catManager = readFrontend('components/admin/CategoryManagerPanel.tsx');
+  assert.ok(catManager.includes("status: 'DRAFT'"));
+  assert.ok(catManager.includes('adminUpdateCategoryStatus'));
 
   const blogManager = readFrontend('components/admin/BlogManagerPanel.tsx');
   assert.ok(blogManager.includes('adminGetBlogPreview'));
+  assert.ok(blogManager.includes('adminUpdateBlogStatus'));
   assert.ok(blogManager.includes('ModalDialog'));
 
   const settingsForm = readFrontend('components/admin/BusinessSettingsForm.tsx');

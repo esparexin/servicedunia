@@ -108,6 +108,7 @@ export const adminDeleteRequest = (token: string, id: string) =>
 export const adminGetCategories = (token: string) => adminJson<Category[]>('GET', API_ENDPOINTS.ADMIN.CATEGORIES, token);
 export const adminCreateCategory = (token: string, data: Partial<Category>) => adminJson<Category>('POST', API_ENDPOINTS.ADMIN.CATEGORIES, token, data);
 export const adminUpdateCategory = (token: string, id: string, data: Partial<Category>) => adminJson<Category>('PUT', API_ENDPOINTS.ADMIN.CATEGORY_BY_ID(id), token, data);
+export const adminUpdateCategoryStatus = (token: string, id: string, status: ContentStatus) => adminJson<Category>('PATCH', API_ENDPOINTS.ADMIN.CATEGORY_STATUS(id), token, { status });
 export const adminDeleteCategory = (token: string, id: string) => adminJson<{ message: string }>('DELETE', API_ENDPOINTS.ADMIN.CATEGORY_BY_ID(id), token);
 
 export const adminGetServices = (token: string) => adminJson<Service[]>('GET', API_ENDPOINTS.ADMIN.SERVICES, token);
@@ -115,14 +116,17 @@ export const adminCreateService = (token: string, data: Partial<Service> & { cat
   adminJson<Service>('POST', API_ENDPOINTS.ADMIN.SERVICES, token, data);
 export const adminUpdateService = (token: string, id: string, data: Partial<Service> & { categoryId?: string }) =>
   adminJson<Service>('PUT', API_ENDPOINTS.ADMIN.SERVICE_BY_ID(id), token, data);
+export const adminUpdateServiceStatus = (token: string, id: string, status: ContentStatus) =>
+  adminJson<Service>('PATCH', API_ENDPOINTS.ADMIN.SERVICE_STATUS(id), token, { status });
 export const adminToggleServicePopular = (token: string, id: string) => adminJson<Service>('PATCH', API_ENDPOINTS.ADMIN.SERVICE_TOGGLE_POPULAR(id), token);
-export const adminToggleServiceActive = (token: string, id: string) => adminJson<Service>('PATCH', API_ENDPOINTS.ADMIN.SERVICE_TOGGLE_ACTIVE(id), token);
 export const adminDeleteService = (token: string, id: string) => adminJson<{ message: string }>('DELETE', API_ENDPOINTS.ADMIN.SERVICE_BY_ID(id), token);
 
 export const adminGetBlogs = (token: string) => adminJson<Blog[]>('GET', API_ENDPOINTS.ADMIN.BLOGS, token);
 export const adminGetBlogPreview = (token: string, id: string) => adminJson<Blog>('GET', API_ENDPOINTS.ADMIN.BLOG_PREVIEW(id), token);
 export const adminCreateBlog = (token: string, data: Partial<Blog>) => adminJson<Blog>('POST', API_ENDPOINTS.ADMIN.BLOGS, token, data);
 export const adminUpdateBlog = (token: string, id: string, data: Partial<Blog>) => adminJson<Blog>('PUT', API_ENDPOINTS.ADMIN.BLOG_BY_ID(id), token, data);
+export const adminUpdateBlogStatus = (token: string, id: string, status: ContentStatus) =>
+  adminJson<Blog>('PATCH', API_ENDPOINTS.ADMIN.BLOG_STATUS(id), token, { status });
 export const adminDeleteBlog = (token: string, id: string) => adminJson<{ message: string }>('DELETE', API_ENDPOINTS.ADMIN.BLOG_BY_ID(id), token);
 
 export const adminUploadFile = (token: string, file: File, endpoint: string) => {
@@ -134,6 +138,8 @@ export const adminUpdateSettings = (token: string, data: UpdateSiteSettingsInput
 export const adminUploadLogo = (token: string, type: string, file: File) => adminUploadFile(token, file, API_ENDPOINTS.ADMIN.SETTINGS_UPLOAD(type));
 export const adminGetAbout = (token: string) => adminJson<AboutData>('GET', API_ENDPOINTS.ADMIN.ABOUT, token);
 export const adminUpdateAbout = (token: string, data: UpdateAboutInput) => adminJson<AboutData>('PUT', API_ENDPOINTS.ADMIN.ABOUT, token, data);
+export const adminUpdateAboutStatus = (token: string, status: AboutStatus) =>
+  adminJson<AboutData>('PATCH', API_ENDPOINTS.ADMIN.ABOUT_STATUS, token, { status });
 
 export const adminGetUsers = (token: string) => adminJson<AdminUser[]>('GET', API_ENDPOINTS.ADMIN.USERS, token);
 export const adminCreateUser = (token: string, data: CreateAdminInput) => adminJson<AdminUser>('POST', API_ENDPOINTS.ADMIN.USERS, token, data);

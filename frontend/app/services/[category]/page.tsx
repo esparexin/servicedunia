@@ -14,10 +14,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { category } = await params;
   try {
     const cat = (await getCategoryBySlug(category)).data;
+    const isDraft = cat.status === 'DRAFT' || cat.isActive === false;
     return buildPageMetadata({
       title: cat.seo?.metaTitle || `${cat.name} in ${BUSINESS_SETTINGS.address.city}`,
       description: cat.seo?.metaDescription || `${cat.description} Free diagnosis at ${BUSINESS_SETTINGS.brandName}.`,
       path: `/services/${category}`,
+      noIndex: isDraft,
     });
   } catch {
     return buildPageMetadata({ title: 'Category Not Found', description: 'Service category not found.', path: `/services/${category}`, noIndex: true });
@@ -44,7 +46,7 @@ export default async function CategoryPage({ params }: Props) {
   } catch {
     notFound();
   }
-  if (!cat || !cat.isActive) notFound();
+  if (!cat || cat.status === 'DRAFT' || cat.isActive === false) notFound();
 
   const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }, { label: cat.name, href: `/services/${category}` }];
 

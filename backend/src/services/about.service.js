@@ -1,10 +1,17 @@
 const About = require('../models/about.model');
 const { ABOUT_STATUS } = require('../constants');
+const {
+  assertCanTransitionStatus,
+  assertCanUpdateContent,
+  resolveCreateStatus,
+} = require('./publication.guard');
+
+const ABOUT_ALLOWED = Object.values(ABOUT_STATUS);
 
 const getAbout = async () => {
   let about = await About.findOne();
   if (!about) {
-    about = await About.create({ description: 'Welcome to ServiceDunia' });
+    about = await About.create({ description: 'Welcome to ServiceDunia', status: ABOUT_STATUS.DRAFT });
   }
   return about;
 };
@@ -14,12 +21,26 @@ const getPublicAbout = async () => {
   return about || null;
 };
 
-const updateAbout = async (data) => {
+const updateAbout = async (data, actor) => {
   const about = await About.findOne();
   if (!about) {
-    return await About.create(data);
+    const status = resolveCreateStatus(data, actor, ABOUT_ALLOWED);
+    return await About.create({ ...data, status });
   }
+  assertCanUpdateContent(about, data, actor, ABOUT_ALLOWED);
   return await About.findByIdAndUpdate(about._id, data, { new: true });
 };
 
-module.exports = { getAbout, getPublicAbout, updateAbout };
+const updateAboutStatus = async (status, actor) => {
+  const nextStatus = assertCanTransitionStatus(status, actor, ABOUT_ALLOWED);
+  let about = await About.findOne();
+  if (!about) {
+    about = await About.create({ description: 'Welcome to ServiceDunia', status: nextStatus });
+    return about;
+  }
+  about.status = nextStatus;
+  await about.save();
+  return about;
+};
+
+module.exports = { getAbout, getPublicAbout, updateAbout, updateAboutStatus };

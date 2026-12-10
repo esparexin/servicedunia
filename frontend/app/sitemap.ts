@@ -22,21 +22,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       fetch(`${API_BASE}${API_ENDPOINTS.PUBLIC.BLOGS}?includeArchived=true`, { next: { revalidate: 300 } }).then((r) => r.json()),
     ]);
 
-    const categoryPages: MetadataRoute.Sitemap = (catRes.data || []).map((c: { slug: string }) => ({
-      url: `${base}/services/${c.slug}`,
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    }));
+    const categoryPages: MetadataRoute.Sitemap = (catRes.data || [])
+      .filter((c: { status?: string; isActive?: boolean }) => c.status !== CONTENT_STATUS.DRAFT && c.isActive !== false)
+      .map((c: { slug: string }) => ({
+        url: `${base}/services/${c.slug}`,
+        lastModified: now,
+        changeFrequency: 'weekly',
+        priority: 0.8,
+      }));
 
-    const servicePages: MetadataRoute.Sitemap = (svcRes.data || []).map(
-      (s: { slug: string; updatedAt?: string; category?: { slug?: string } }) => ({
+    const servicePages: MetadataRoute.Sitemap = (svcRes.data || [])
+      .filter(
+        (s: { status?: string; isActive?: boolean; category?: { status?: string } }) =>
+          s.status !== CONTENT_STATUS.DRAFT && s.isActive !== false && s.category?.status !== CONTENT_STATUS.DRAFT,
+      )
+      .map((s: { slug: string; updatedAt?: string; category?: { slug?: string } }) => ({
         url: `${base}/services/${s.category?.slug || 'services'}/${s.slug}`,
         lastModified: s.updatedAt ? new Date(s.updatedAt) : now,
         changeFrequency: 'weekly',
         priority: 0.7,
-      }),
-    );
+      }));
 
     const blogPages: MetadataRoute.Sitemap = (blogRes.data || [])
       .filter((b: { isPublished?: boolean; status?: string }) => b.isPublished !== false && b.status !== CONTENT_STATUS.DRAFT)

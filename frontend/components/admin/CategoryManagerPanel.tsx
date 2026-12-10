@@ -6,21 +6,26 @@ import {
   adminDeleteCategory,
   adminGetCategories,
   adminUpdateCategory,
+  adminUpdateCategoryStatus,
   type Category,
+  type ContentStatus,
 } from '@/lib/api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
-import { FormInput } from '@/components/ui/FormField';
+import { FormInput, FormSelect } from '@/components/ui/FormField';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 
 export function CategoryManagerPanel() {
-  const { token } = useAdminAuth();
-  const [form, setForm] = useState({ name: '', description: '', icon: '', isArchived: false });
+  const { token, admin } = useAdminAuth();
+  const isSuperAdmin = admin?.role === 'SUPER_ADMIN';
+  const [form, setForm] = useState<{ name: string; description: string; icon: string; status: ContentStatus }>({
+    name: '', description: '', icon: '', status: 'DRAFT',
+  });
   const [editId, setEditId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<Category | null>(null);
@@ -34,7 +39,7 @@ export function CategoryManagerPanel() {
   );
 
   const resetForm = () => {
-    setForm({ name: '', description: '', icon: '', isArchived: false });
+    setForm({ name: '', description: '', icon: '', status: 'DRAFT' });
     setEditId(null);
     setShowForm(false);
   };
@@ -42,26 +47,18 @@ export function CategoryManagerPanel() {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!token) return;
+    const payload = isSuperAdmin ? form : { name: form.name, description: form.description, icon: form.icon };
     const saved = await runMutation(
-      () => (editId ? adminUpdateCategory(token, editId, form) : adminCreateCategory(token, form)),
-      `Category ${editId ? 'updated' : 'created'} successfully.`,
+      () => (editId ? adminUpdateCategory(token, editId, payload) : adminCreateCategory(token, payload)),
+      `Category ${editId ? 'updated' : 'created as Draft'}.`,
     );
-    if (saved) {
-      resetForm();
-      reload();
-    }
+    if (saved) { resetForm(); reload(); }
   };
 
   const confirmDelete = async () => {
     if (!token || !pendingDelete) return;
-    const deleted = await runMutation(
-      () => adminDeleteCategory(token, pendingDelete._id),
-      `Category "${pendingDelete.name}" deleted.`,
-    );
-    if (deleted) {
-      setPendingDelete(null);
-      reload();
-    }
+    const deleted = await runMutation(() => adminDeleteCategory(token, pendingDelete._id), `Category "${pendingDelete.name}" deleted.`);
+    if (deleted) { setPendingDelete(null); reload(); }
   };
 
   return (
@@ -69,7 +66,7 @@ export function CategoryManagerPanel() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-blue-900">Manage Categories</h1>
-          <p className="text-slate-600 text-sm">Organize services into clear customer-facing categories.</p>
+          <p className="text-slate-600 text-sm">New categories default to Draft. Only Super Admin may publish or archive categories.</p>
         </div>
         <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? resetForm() : setShowForm(true))}>
           {showForm ? 'Cancel' : '+ Add Category'}
@@ -82,18 +79,23 @@ export function CategoryManagerPanel() {
       {showForm && (
         <SectionCard>
           <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <h2 className="col-span-full text-lg font-bold text-blue-900">{editId ? 'Edit Category' : 'Create New Category'}</h2>
+            <h2 className="col-span-full text-lg font-bold text-blue-900">{editId ? 'Edit Category' : 'Create Draft Category'}</h2>
             <FormInput label="Category Name" required placeholder="e.g. Laptop Repair" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
-            <FormInput label="Icon (Emoji)" placeholder="e.g. 💻" value={form.icon} onChange={(e) => setForm((f) => ({ ...f, icon: e.target.value }))} />
+            <FormInput label="Icon (Optional)" placeholder="e.g. Laptop" value={form.icon} onChange={(e) => setForm((f) => ({ ...f, icon: e.target.value }))} />
             <div className="col-span-full">
               <FormInput label="Description" placeholder="Brief description of this category" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
             </div>
-            <label className="col-span-full flex items-center gap-2 text-sm font-semibold text-amber-900 bg-amber-50 p-3 rounded-xl border border-amber-200 cursor-pointer">
-              <input type="checkbox" checked={form.isArchived} onChange={(e) => setForm((f) => ({ ...f, isArchived: e.target.checked }))} className="w-4 h-4 rounded border-slate-300" />
-              <span>Archive category from main public listings (keep direct URL active)</span>
-            </label>
+            {isSuperAdmin && (
+              <div className="col-span-full">
+                <FormSelect label="Publication Status" value={form.status} onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as ContentStatus }))}>
+                  <option value="DRAFT">DRAFT - Hidden from public</option>
+                  <option value="PUBLISHED">PUBLISHED - Live in listings &amp; sitemap</option>
+                  <option value="ARCHIVED">ARCHIVED - Direct URL only</option>
+                </FormSelect>
+              </div>
+            )}
             <div className="col-span-full flex gap-3">
-              <Button type="submit" loading={busy}>{editId ? 'Update Category' : 'Save Category'}</Button>
+              <Button type="submit" loading={busy}>{editId ? 'Update Category' : 'Save Draft Category'}</Button>
               <Button variant="ghost" onClick={resetForm}>Cancel</Button>
             </div>
           </form>
@@ -102,29 +104,36 @@ export function CategoryManagerPanel() {
 
       {loading ? <StateBanner tone="loading" message="Loading categories..." /> : categories.length === 0 ? <StateBanner tone="empty" message="No categories found." /> : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {categories.map((cat) => (
-            <SectionCard key={cat._id} className="flex flex-col gap-4">
-              <div className="flex items-center gap-3">
-                <span aria-hidden="true" className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-2xl">{cat.icon || '📁'}</span>
-                <div>
-                  <p className="font-extrabold text-blue-900">{cat.name}</p>
-                  <div className="flex flex-wrap gap-1.5 mt-1">
-                    <StatusBadge tone={cat.isActive ? 'success' : 'danger'}>{cat.isActive ? 'Active' : 'Hidden'}</StatusBadge>
-                    {cat.isArchived && <StatusBadge tone="warning">Archived</StatusBadge>}
+          {categories.map((cat) => {
+            const status = cat.status || (cat.isArchived ? 'ARCHIVED' : cat.isActive === false ? 'DRAFT' : 'PUBLISHED');
+            const canEdit = isSuperAdmin || status === 'DRAFT';
+            return (
+              <SectionCard key={cat._id} className="flex flex-col gap-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-extrabold text-blue-900">{cat.name}</p>
+                    <div className="flex flex-wrap gap-1.5 mt-1">
+                      <StatusBadge tone={status === 'PUBLISHED' ? 'success' : status === 'ARCHIVED' ? 'warning' : 'neutral'}>{status}</StatusBadge>
+                    </div>
                   </div>
+                  {isSuperAdmin && (
+                    <Button size="sm" variant="ghost" onClick={() => runMutation(() => adminUpdateCategoryStatus(token || '', cat._id, status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED'), 'Status updated.').then((ok) => ok && reload())}>
+                      {status === 'PUBLISHED' ? 'Unpublish' : 'Publish'}
+                    </Button>
+                  )}
                 </div>
-              </div>
-              <p className="text-slate-600 text-sm line-clamp-2 min-h-[40px]">{cat.description || 'No description provided.'}</p>
-              <div className="flex gap-2 pt-3 border-t border-slate-100 mt-auto">
-                <Button variant="secondary" size="sm" className="flex-1" onClick={() => { setEditId(cat._id); setForm({ name: cat.name, description: cat.description, icon: cat.icon || '', isArchived: Boolean(cat.isArchived) }); setShowForm(true); }}>Edit</Button>
-                <Button variant="danger" size="sm" className="flex-1" onClick={() => setPendingDelete(cat)}>Delete</Button>
-              </div>
-            </SectionCard>
-          ))}
+                <p className="text-slate-600 text-sm line-clamp-2 min-h-[40px]">{cat.description || 'No description provided.'}</p>
+                <div className="flex gap-2 pt-3 border-t border-slate-100 mt-auto">
+                  <Button variant="secondary" size="sm" className="flex-1" disabled={!canEdit} onClick={() => { setEditId(cat._id); setForm({ name: cat.name, description: cat.description, icon: cat.icon || '', status }); setShowForm(true); }}>Edit</Button>
+                  <Button variant="danger" size="sm" className="flex-1" disabled={!canEdit} onClick={() => setPendingDelete(cat)}>Delete</Button>
+                </div>
+              </SectionCard>
+            );
+          })}
         </div>
       )}
 
-      <ConfirmDialog open={Boolean(pendingDelete)} title="Delete Category" message={`Delete category "${pendingDelete?.name || ''}"? This cannot be undone.`} confirmLabel="Delete" loading={busy} onConfirm={confirmDelete} onCancel={() => setPendingDelete(null)} />
+      <ConfirmDialog open={Boolean(pendingDelete)} title="Delete Category" message={`Delete category "${pendingDelete?.name || ''}"?`} confirmLabel="Delete" loading={busy} onConfirm={confirmDelete} onCancel={() => setPendingDelete(null)} />
     </div>
   );
 }

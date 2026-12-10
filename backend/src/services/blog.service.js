@@ -1,6 +1,12 @@
 const slugify = require('slugify');
 const Blog = require('../models/blog.model');
 const { CONTENT_STATUS, CONTENT_TYPES } = require('../constants');
+const {
+  assertCanTransitionStatus,
+  assertCanUpdateContent,
+  resolveCreateStatus,
+  stripLegacyFlags,
+} = require('./publication.guard');
 
 const ALLOWED_TYPES = new Set(Object.values(CONTENT_TYPES));
 
@@ -15,18 +21,17 @@ const getAllBlogs = async (query = {}) => {
     query.includeArchived === 'true' || query.includeArchived === true || hasSearch || hasTag;
 
   const filter = {
-    isPublished: true,
-    status: includeArchived ? { $ne: CONTENT_STATUS.DRAFT } : { $nin: [CONTENT_STATUS.DRAFT, CONTENT_STATUS.ARCHIVED] },
+    status: includeArchived
+      ? { $in: [CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED] }
+      : CONTENT_STATUS.PUBLISHED,
   };
 
   if (typeof query.contentType === 'string' && ALLOWED_TYPES.has(query.contentType)) {
     filter.contentType = query.contentType;
   }
-
   if (hasTag) {
     filter.tags = new RegExp(`^${escapeRegex(query.tag.trim())}$`, 'i');
   }
-
   if (hasSearch) {
     const pattern = new RegExp(escapeRegex(query.q.trim()), 'i');
     filter.$or = [{ title: pattern }, { excerpt: pattern }, { content: pattern }, { tags: pattern }];
@@ -46,24 +51,25 @@ const getAdminById = async (id) => {
 const getBySlug = async (slug) => {
   const blog = await Blog.findOne({
     slug,
-    isPublished: true,
-    status: { $ne: CONTENT_STATUS.DRAFT },
+    status: { $in: [CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED] },
   });
   if (!blog) throw Object.assign(new Error('Blog post not found'), { status: 404 });
   return blog;
 };
 
-const createBlog = async (data) => {
-  const payload = { ...data };
+const createBlog = async (data, actor) => {
+  const status = resolveCreateStatus(data, actor);
+  const payload = stripLegacyFlags(data);
   const slug = slugify(payload.title, { lower: true, strict: true });
-  return await Blog.create({ ...payload, slug });
+  return await Blog.create({ ...payload, slug, status });
 };
 
-const updateBlog = async (id, data) => {
+const updateBlog = async (id, data, actor) => {
   const blog = await Blog.findById(id);
   if (!blog) throw Object.assign(new Error('Blog post not found'), { status: 404 });
+  assertCanUpdateContent(blog, data, actor);
 
-  const payload = { ...data };
+  const payload = stripLegacyFlags(data);
   if (payload.title) payload.slug = slugify(payload.title, { lower: true, strict: true });
 
   if (payload.seo && typeof payload.seo === 'object') {
@@ -76,6 +82,29 @@ const updateBlog = async (id, data) => {
   return blog;
 };
 
-const deleteBlog = async (id) => await Blog.findByIdAndDelete(id);
+const updateBlogStatus = async (id, status, actor) => {
+  const nextStatus = assertCanTransitionStatus(status, actor);
+  const blog = await Blog.findById(id);
+  if (!blog) throw Object.assign(new Error('Blog post not found'), { status: 404 });
+  blog.status = nextStatus;
+  await blog.save();
+  return blog;
+};
 
-module.exports = { getAllBlogs, getAdminBlogs, getAdminById, getBySlug, createBlog, updateBlog, deleteBlog };
+const deleteBlog = async (id, actor) => {
+  const blog = await Blog.findById(id);
+  if (!blog) throw Object.assign(new Error('Blog post not found'), { status: 404 });
+  assertCanUpdateContent(blog, {}, actor);
+  return await Blog.findByIdAndDelete(id);
+};
+
+module.exports = {
+  getAllBlogs,
+  getAdminBlogs,
+  getAdminById,
+  getBySlug,
+  createBlog,
+  updateBlog,
+  updateBlogStatus,
+  deleteBlog,
+};

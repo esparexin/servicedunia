@@ -7,8 +7,10 @@ import {
   adminGetBlogPreview,
   adminGetBlogs,
   adminUpdateBlog,
+  adminUpdateBlogStatus,
   resolveAssetUrl,
   type Blog,
+  type ContentStatus,
 } from '@/lib/api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
@@ -22,7 +24,8 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { BlogFormPanel, EMPTY_BLOG_FORM, type BlogFormValues } from './BlogFormPanel';
 
 export function BlogManagerPanel() {
-  const { token } = useAdminAuth();
+  const { token, admin } = useAdminAuth();
+  const isSuperAdmin = admin?.role === 'SUPER_ADMIN';
   const [form, setForm] = useState<BlogFormValues>(EMPTY_BLOG_FORM);
   const [editId, setEditId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -43,10 +46,10 @@ export function BlogManagerPanel() {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!token) return;
-    const { tagsText, ...rest } = form;
+    const { tagsText, status, ...rest } = form;
     const tags = Array.from(new Set(tagsText.split(',').map((t) => t.trim()).filter(Boolean))).slice(0, 15);
-    const payload = { ...rest, tags };
-    const saved = await runMutation(() => (editId ? adminUpdateBlog(token, editId, payload) : adminCreateBlog(token, payload)), `Content ${editId ? 'updated' : 'saved'} successfully.`);
+    const payload = { ...rest, tags, ...(isSuperAdmin ? { status } : {}) };
+    const saved = await runMutation(() => (editId ? adminUpdateBlog(token, editId, payload) : adminCreateBlog(token, payload)), `Content ${editId ? 'updated' : 'saved as Draft'}.`);
     if (saved) { resetForm(); reload(); }
   };
 
@@ -63,10 +66,10 @@ export function BlogManagerPanel() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-blue-900">Content &amp; Knowledge Base</h1>
-          <p className="text-slate-600 text-sm">Manage blog posts, knowledge base articles, troubleshooting guides, and archives.</p>
+          <p className="text-slate-600 text-sm">Draft by default. Only Super Admin may publish, archive, or modify live articles.</p>
         </div>
         <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? resetForm() : setShowForm(true))}>
-          {showForm ? 'Cancel' : '+ New Entry'}
+          {showForm ? 'Cancel' : '+ New Draft Entry'}
         </Button>
       </div>
 
@@ -74,13 +77,14 @@ export function BlogManagerPanel() {
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
       {!showForm && <SearchFilterBar query={searchTerm} onQueryChange={setSearchTerm} placeholder="Search content..." searchLabel="Search CMS content" />}
       {showForm && token && (
-        <BlogFormPanel token={token} editId={editId} form={form} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm} saving={busy} onUploadError={(msg) => setNotice({ tone: 'error', message: msg })} />
+        <BlogFormPanel token={token} isSuperAdmin={isSuperAdmin} editId={editId} form={form} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm} saving={busy} onUploadError={(msg) => setNotice({ tone: 'error', message: msg })} />
       )}
 
       {loading ? <StateBanner tone="loading" message="Loading content..." /> : filtered.length === 0 ? <StateBanner tone="empty" message="No content found." /> : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {filtered.map((b) => {
-            const effectiveStatus = b.status || (b.isPublished ? 'PUBLISHED' : 'DRAFT');
+            const effectiveStatus: ContentStatus = b.status || (b.isPublished ? 'PUBLISHED' : 'DRAFT');
+            const canEdit = isSuperAdmin || effectiveStatus === 'DRAFT';
             return (
               <SectionCard key={b._id} className="flex flex-col sm:flex-row gap-4">
                 {b.image && <img src={resolveAssetUrl(b.image)} alt={b.title} className="w-full sm:w-28 h-28 object-cover rounded-xl flex-shrink-0" />}
@@ -93,8 +97,13 @@ export function BlogManagerPanel() {
                   <p className="text-slate-600 text-sm line-clamp-2 mb-3">{b.excerpt || b.content.replace(/<[^>]+>/g, '').slice(0, 100)}</p>
                   <div className="flex flex-wrap gap-2 mt-auto">
                     <Button variant="ghost" size="sm" onClick={() => openPreview(b._id)}>Preview</Button>
-                    <Button variant="secondary" size="sm" onClick={() => { setEditId(b._id); setForm({ title: b.title, content: b.content, excerpt: b.excerpt || '', seoTitle: b.seoTitle || '', seoDescription: b.seoDescription || '', author: b.author || 'ServiceDunia Team', image: b.image || '', contentType: b.contentType || 'blog', status: effectiveStatus, isPublished: b.isPublished ?? true, tagsText: (b.tags || []).join(', '), faqItems: b.faqItems || [] }); setShowForm(true); }}>Edit</Button>
-                    <Button variant="danger" size="sm" onClick={() => setPendingDelete(b)}>Delete</Button>
+                    <Button variant="secondary" size="sm" disabled={!canEdit} onClick={() => { setEditId(b._id); setForm({ title: b.title, content: b.content, excerpt: b.excerpt || '', seoTitle: b.seoTitle || '', seoDescription: b.seoDescription || '', author: b.author || 'ServiceDunia Team', image: b.image || '', contentType: b.contentType || 'blog', status: effectiveStatus, tagsText: (b.tags || []).join(', '), faqItems: b.faqItems || [] }); setShowForm(true); }}>Edit</Button>
+                    {isSuperAdmin && (
+                      <Button variant="ghost" size="sm" onClick={() => runMutation(() => adminUpdateBlogStatus(token || '', b._id, effectiveStatus === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED'), 'Status updated.').then((ok) => ok && reload())}>
+                        {effectiveStatus === 'PUBLISHED' ? 'Unpublish' : 'Publish'}
+                      </Button>
+                    )}
+                    <Button variant="danger" size="sm" disabled={!canEdit} onClick={() => setPendingDelete(b)}>Delete</Button>
                   </div>
                 </div>
               </SectionCard>

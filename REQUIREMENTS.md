@@ -5,9 +5,13 @@
 ## 1. Core Business Requirements
 
 1. **Public Website (`servicedunia.com`):**
-   - Primary navigation menus: **Home**, **Services**, **Blogs**, **About Us**, and **Contact Us**.
-   - **WhatsApp Free Diagnosis:** Persistent WhatsApp Free Diagnosis entry points and CTAs across all public pages.
-   - **Published Searchable Archives:** Services, Blogs, and Knowledge Base / troubleshooting guides support published, searchable, tagged (`tags`), search-engine-accessible archives without cluttering navigation.
+   - Primary navigation menus strictly remain: **Home**, **Services**, **Blogs**, **About Us**, and **Contact Us** (no `Archive` menu item; no search bar inside navigation menus).
+   - **Approved 12 Business Divisions:** (1) Laptop repair, (2) Desktop repair, (3) MacBook repair, (4) Printer and scanner repair, (5) Networking and IT support, (6) Doorstep repair, (7) Pickup and delivery, (8) Spare parts sales, (9) Annual Maintenance Contracts (AMC), (10) CCTV installation and servicing, (11) Mobile phone repair, (12) Laptop rentals.
+   - **WhatsApp Free Diagnosis:** Persistent WhatsApp Free Diagnosis entry points and CTAs across all public pages without visual clutter.
+   - **Public Content Archive & Controlled Publishing:**
+     - **Draft by default:** All newly created `Category`, `Service`, `Blog`, and `About` records default to `DRAFT` and remain excluded from public APIs, public slugs, and `sitemap.xml`.
+     - **Super Admin-only publishing:** Only `SUPER_ADMIN` may publish, archive, unpublish, or modify already-published content. Regular `ADMIN` accounts may only create and edit `DRAFT` records.
+     - Published repair services, price guides, FAQs, technical articles, and blogs remain publicly accessible and indexable on Google through existing `/services`, `/blog`, and dynamic routes (`ARCHIVED` content stays searchable & directly accessible without cluttering navigation).
 2. **Role & Workflow Boundaries:**
    - **NO customer login**, **NO customer dashboard**, and **NO public job-sheet creation**.
    - **Customer Job Sheets (`/jobsheet/[secure-token]`):** Created exclusively by staff (`ADMIN` / `SUPER_ADMIN`). Customers view status, diagnosis, estimate, billing/payment summary, warranty, and confirm approval/rejection via single-use email action links (`72h` validity, explicit `POST` confirmation, no Email OTP/SMS/DLT). Customer Job Sheet links remain active throughout repair and expire `90 days` after closure.
@@ -29,6 +33,7 @@ Maintain one authoritative settings source consumed by public pages, headers, fo
 ## 3. UI/UX, Mobile & Accessibility (`WCAG 2.2 AA`)
 
 - Shared UI primitives, design tokens, custom hooks, semantic `<header>`, `<nav>`, `<main>`, `<footer>`, native `<dialog>` confirmations, `@media print` receipts/bills, responsive `@container` tables, `>= 44x44px` mobile touch targets, verified across Desktop, Tablet, and iPhone 13 Mini (`375x812`).
+- **Human-Curated Minimalist UI:** Every visible element serves a functional purpose; zero decorative emojis/symbols, unnecessary pills/badges/shadows, duplicated CTAs, excessive scrolling, or arbitrary colors mismatched with the approved ServiceDunia logo palette. Compact mobile header (`logo` + accessible hamburger menu).
 - Confidential `/jobsheet/*` routes exclude public chrome, analytics/tracking, caching (`no-store`), `Referrer-Policy: no-referrer`, and indexing (`noindex, nofollow`).
 
 ## 4. Centralized SEO, AEO, GEO & Search/Analytics Integrations

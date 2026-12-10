@@ -1,5 +1,7 @@
 const mongoose = require('mongoose');
 const Category = require('./category.model');
+const { CONTENT_STATUS } = require('../constants');
+const { STATUS_FIELD, attachStatusVirtuals } = require('./shared/publication.schema');
 const {
   SEO_TITLE_MAX,
   SEO_DESCRIPTION_MAX,
@@ -45,14 +47,15 @@ const serviceSchema = new mongoose.Schema(
       secure_url: { type: String },
     },
     isPopular: { type: Boolean, default: false },
-    isActive: { type: Boolean, default: true },
-    isArchived: { type: Boolean, default: false },
+    status: { ...STATUS_FIELD },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'Admin' },
     isDeleted: { type: Boolean, default: false, select: false },
     deletedAt: { type: Date, default: null, select: false },
   },
   { timestamps: true },
 );
+
+attachStatusVirtuals(serviceSchema);
 
 serviceSchema.pre('validate', async function (next) {
   try {
@@ -77,8 +80,8 @@ serviceSchema.pre('validate', async function (next) {
     if (!this.location.city) this.location.city = 'Macherla';
     if (!this.location.state) this.location.state = 'Andhra Pradesh';
 
-    if (this.isActive && (!this.seo.metaTitle || !this.seo.metaDescription)) {
-      return next(new Error('Active services must include metaTitle and metaDescription'));
+    if (this.status !== CONTENT_STATUS.DRAFT && (!this.seo.metaTitle || !this.seo.metaDescription)) {
+      return next(new Error('Published or archived services must include metaTitle and metaDescription'));
     }
 
     return next();
@@ -90,9 +93,8 @@ serviceSchema.pre('validate', async function (next) {
 serviceSchema.index({ title: 'text' });
 serviceSchema.index({ category: 1 });
 serviceSchema.index({ isPopular: 1 });
-serviceSchema.index({ isActive: 1 });
-serviceSchema.index({ slug: 1, isActive: 1, isDeleted: 1 });
-serviceSchema.index({ isActive: 1, createdAt: -1 });
+serviceSchema.index({ slug: 1, status: 1, isDeleted: 1 });
+serviceSchema.index({ status: 1, createdAt: -1 });
 
 serviceSchema.pre(/^find/, function (next) {
   this.where({ isDeleted: false });

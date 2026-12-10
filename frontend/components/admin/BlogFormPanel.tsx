@@ -18,7 +18,6 @@ export interface BlogFormValues {
   image: string;
   contentType: ContentType;
   status: ContentStatus;
-  isPublished: boolean;
   tagsText: string;
   faqItems: FaqItemDto[];
 }
@@ -32,14 +31,14 @@ export const EMPTY_BLOG_FORM: BlogFormValues = {
   author: 'ServiceDunia Team',
   image: '',
   contentType: 'blog',
-  status: 'PUBLISHED',
-  isPublished: true,
+  status: 'DRAFT',
   tagsText: '',
   faqItems: [],
 };
 
 export function BlogFormPanel({
   token,
+  isSuperAdmin = false,
   editId,
   form,
   onChange,
@@ -49,6 +48,7 @@ export function BlogFormPanel({
   onUploadError,
 }: {
   token: string;
+  isSuperAdmin?: boolean;
   editId: string | null;
   form: BlogFormValues;
   onChange: (updater: (prev: BlogFormValues) => BlogFormValues) => void;
@@ -79,18 +79,21 @@ export function BlogFormPanel({
                 <option value="knowledge_base">Knowledge Base</option>
                 <option value="troubleshooting">Troubleshooting Guide</option>
               </FormSelect>
-              <FormSelect
-                label="Publication Status"
-                value={form.status}
-                onChange={(e) => {
-                  const status = e.target.value as ContentStatus;
-                  onChange((f) => ({ ...f, status, isPublished: status !== 'DRAFT' }));
-                }}
-              >
-                <option value="DRAFT">DRAFT - Private, Not Indexable</option>
-                <option value="PUBLISHED">PUBLISHED - Live &amp; Searchable</option>
-                <option value="ARCHIVED">ARCHIVED - Direct URL &amp; Search Archive</option>
-              </FormSelect>
+              {isSuperAdmin ? (
+                <FormSelect
+                  label="Publication Status"
+                  value={form.status}
+                  onChange={(e) => onChange((f) => ({ ...f, status: e.target.value as ContentStatus }))}
+                >
+                  <option value="DRAFT">DRAFT - Private, Not Indexable</option>
+                  <option value="PUBLISHED">PUBLISHED - Live &amp; Searchable</option>
+                  <option value="ARCHIVED">ARCHIVED - Direct URL &amp; Search Archive</option>
+                </FormSelect>
+              ) : (
+                <p className="text-xs font-semibold text-slate-600">
+                  Status: <strong>{form.status}</strong> — Only Super Admin may publish or archive articles.
+                </p>
+              )}
               <FormInput label="Author Name" required value={form.author} onChange={(e) => onChange((f) => ({ ...f, author: e.target.value }))} />
               <FormInput label="SEO Tags (comma-separated)" placeholder="laptop repair, ssd, macbook" value={form.tagsText} onChange={(e) => onChange((f) => ({ ...f, tagsText: e.target.value }))} />
             </div>

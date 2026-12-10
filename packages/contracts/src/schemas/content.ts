@@ -20,7 +20,6 @@ export const createBlogSchema = z.object({
   image: z.string().trim().max(500).optional(),
   contentType: z.enum([CONTENT_TYPES.BLOG, CONTENT_TYPES.KNOWLEDGE_BASE, CONTENT_TYPES.TROUBLESHOOTING]).optional(),
   status: z.enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED]).optional(),
-  isPublished: z.boolean().optional(),
   seoTitle: z.string().trim().max(SEO_LIMITS.TITLE_MAX).optional(),
   seoDescription: z.string().trim().max(SEO_LIMITS.DESCRIPTION_MAX).optional(),
   seo: seoSchema.optional(),
@@ -42,8 +41,8 @@ export interface BlogDto {
   content: string;
   image: string;
   contentType?: ContentType;
-  status?: ContentStatus;
-  isPublished: boolean;
+  status: ContentStatus;
+  isPublished?: boolean;
   seoTitle: string;
   seoDescription: string;
   seo?: SeoDto;
@@ -65,6 +64,17 @@ export const updateAboutSchema = z.object({
 });
 
 export type UpdateAboutInput = z.infer<typeof updateAboutSchema>;
+
+export const updatePublicationStatusSchema = z.object({
+  status: z.enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED]),
+});
+
+export const updateAboutStatusSchema = z.object({
+  status: z.enum([ABOUT_STATUS.DRAFT, ABOUT_STATUS.PUBLISHED]),
+});
+
+export type UpdatePublicationStatusInput = z.infer<typeof updatePublicationStatusSchema>;
+export type UpdateAboutStatusInput = z.infer<typeof updateAboutStatusSchema>;
 
 export interface AboutDto {
   _id?: string;

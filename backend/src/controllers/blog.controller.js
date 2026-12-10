@@ -24,17 +24,22 @@ exports.getAdminBlogPreview = asyncHandler(async (req, res) => {
 });
 
 exports.createBlog = asyncHandler(async (req, res) => {
-  const blog = await blogService.createBlog(req.body);
+  const blog = await blogService.createBlog(req.body, req.admin);
   return sendSuccess(res, blog, 201);
 });
 
 exports.updateBlog = asyncHandler(async (req, res) => {
-  const blog = await blogService.updateBlog(req.params.id, req.body);
+  const blog = await blogService.updateBlog(req.params.id, req.body, req.admin);
+  return sendSuccess(res, blog);
+});
+
+exports.updateBlogStatus = asyncHandler(async (req, res) => {
+  const blog = await blogService.updateBlogStatus(req.params.id, req.body.status, req.admin);
   return sendSuccess(res, blog);
 });
 
 exports.deleteBlog = asyncHandler(async (req, res) => {
-  await blogService.deleteBlog(req.params.id);
+  await blogService.deleteBlog(req.params.id, req.admin);
   return sendSuccess(res, { message: 'Blog deleted' });
 });
 

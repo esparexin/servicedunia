@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SEO_LIMITS } from '../enums.js';
+import { CONTENT_STATUS, SEO_LIMITS, type ContentStatus } from '../enums.js';
 import {
   faqItemSchema,
   locationSchema,
@@ -17,8 +17,7 @@ export const createCategorySchema = z.object({
   description: z.string().trim().max(500).optional(),
   icon: z.string().trim().max(30).optional(),
   seo: seoSchema.optional(),
-  isActive: z.boolean().optional(),
-  isArchived: z.boolean().optional(),
+  status: z.enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED]).optional(),
 });
 
 export const updateCategorySchema = createCategorySchema.partial();
@@ -32,7 +31,8 @@ export interface CategoryDto {
   slug: string;
   description: string;
   icon: string;
-  isActive: boolean;
+  status: ContentStatus;
+  isActive?: boolean;
   isArchived?: boolean;
   seo?: SeoDto;
   faqItems?: FaqItemDto[];
@@ -58,8 +58,7 @@ const servicePayloadSchema = z.object({
       secure_url: z.string().url('Invalid image URL'),
     })
     .optional(),
-  isActive: z.boolean().optional(),
-  isArchived: z.boolean().optional(),
+  status: z.enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED]).optional(),
   isPopular: z.boolean().optional(),
 });
 
@@ -77,13 +76,14 @@ export interface ServiceDto {
   _id: string;
   title: string;
   slug: string;
-  category: Pick<CategoryDto, '_id' | 'name' | 'slug'> & { icon?: string } | string;
+  category: Pick<CategoryDto, '_id' | 'name' | 'slug' | 'status'> & { icon?: string } | string;
   shortDescription: string;
   description: string;
   image: { public_id: string; secure_url: string };
   price: string;
   isPopular: boolean;
-  isActive: boolean;
+  status: ContentStatus;
+  isActive?: boolean;
   isArchived?: boolean;
   seoTitle: string;
   seoDescription: string;

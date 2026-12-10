@@ -38,9 +38,10 @@ export default async function ServiceDetailPage({ params }: Props) {
   const settings = await getPublicSettings();
   let service: Awaited<ReturnType<typeof getServiceBySlug>>['data'] | null = null;
   try { service = (await getServiceBySlug(slug)).data; } catch { notFound(); }
-  if (!service || !service.isActive) notFound();
-
-  const cat = typeof service.category === 'object' ? service.category : null;
+  const cat = service && typeof service.category === 'object' ? service.category : null;
+  if (!service || service.status === 'DRAFT' || service.isActive === false || !cat || cat.status === 'DRAFT' || cat.slug !== category) {
+    notFound();
+  }
   const breadcrumbs = [
     { label: 'Home', href: '/' },
     { label: 'Services', href: '/services' },
