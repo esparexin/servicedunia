@@ -56,8 +56,7 @@ export default async function CategoryPage({ params }: Props) {
       <JsonLdScript data={[buildBreadcrumbJsonLd(breadcrumbs), buildFaqJsonLd(cat.faqItems)]} />
       <BreadcrumbNav items={breadcrumbs} />
       <div className="text-center section-heading">
-        <div aria-hidden="true" className="text-4xl sm:text-5xl mb-2">{cat.icon || '🔧'}</div>
-        <h1 className="font-extrabold mb-2 text-blue-900">{cat.name}</h1>
+        <h1 className="font-extrabold mb-2 text-slate-900">{cat.name}</h1>
         <p className="text-slate-600 text-sm sm:text-base max-w-xl mx-auto">{cat.description}</p>
       </div>
       <ServiceCardGrid services={services} fallbackCategorySlug={category} />

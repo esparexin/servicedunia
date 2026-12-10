@@ -28,7 +28,7 @@ export function ServiceSearchClient() {
       />
       {debounced && (
         loading ? (
-          <p role="status" className="text-sm text-blue-700 font-semibold">Searching services...</p>
+          <p role="status" className="text-sm text-[var(--brand-primary)] font-semibold">Searching services...</p>
         ) : (
           <ServiceCardGrid services={results} />
         )

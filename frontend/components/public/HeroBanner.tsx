@@ -6,40 +6,45 @@ export function HeroBanner({ settings }: { settings?: SiteSettings }) {
   const biz = resolveBusinessSettings(settings);
 
   return (
-    <section className="relative overflow-hidden section-pad">
-      <div className="absolute inset-0 bg-gradient-to-br from-blue-100/60 via-transparent to-orange-50/40 pointer-events-none" />
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center relative">
-        <span className="inline-block px-3 py-1 text-xs font-semibold bg-orange-100 text-orange-800 border border-orange-200 rounded-full mb-3">
-          📍 {biz.address.city}, {biz.address.district} – {biz.address.state}
-        </span>
-        <h1 className="font-extrabold leading-tight mb-3 text-blue-900">
-          Laptop, Desktop &amp; Chip-Level Repair in
-          <br />
-          <span className="text-gradient">
+    <section className="section-pad bg-gradient-to-b from-[#EFF6FF] to-white border-b border-slate-200">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center">
+        <p className="text-xs sm:text-sm font-semibold uppercase tracking-wide text-[#2E6F00] mb-3">
+          {biz.address.city}, {biz.address.district} — {biz.address.state}
+        </p>
+        <h1 className="font-extrabold leading-tight mb-3 text-slate-900">
+          Laptop, Desktop &amp; Chip-Level Repair in{' '}
+          <span className="text-[var(--brand-primary)]">
             {biz.address.city}, {biz.address.district}
           </span>
         </h1>
-        <p className="text-slate-600 text-base sm:text-lg max-w-xl mx-auto mb-5">
+        <p className="text-slate-600 text-base sm:text-lg max-w-xl mx-auto mb-6">
           Free Diagnosis · Data Recovery · Transparent Quotes · Approved IT Services
         </p>
-        <div className="flex flex-col sm:flex-row gap-3 justify-center mb-5">
-          <TrackedActionLink eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK} placement="hero" targetType="whatsapp" href={biz.whatsappUrl} target="_blank" rel="noopener noreferrer" className="gradient-accent px-8 py-3.5 rounded-xl font-bold text-base hover:shadow-lg hover:opacity-95 transition-all text-white inline-flex items-center justify-center">
+        <div className="flex flex-col sm:flex-row gap-3 justify-center mb-6">
+          <TrackedActionLink
+            eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK}
+            placement="hero"
+            targetType="whatsapp"
+            href={biz.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-[#2E6F00] hover:bg-[#245700] px-7 py-3 rounded-lg font-semibold text-base text-white inline-flex items-center justify-center transition-colors"
+          >
             WhatsApp Free Diagnosis
           </TrackedActionLink>
-          <TrackedActionLink eventName={ANALYTICS_EVENTS.PHONE_CALL_CLICK} placement="hero" targetType="phone" href={biz.phoneHref} className="flex items-center justify-center gap-2 border-2 border-orange-500 text-orange-700 bg-white px-8 py-3.5 rounded-xl font-bold text-base hover:bg-orange-50 transition-colors">
+          <TrackedActionLink
+            eventName={ANALYTICS_EVENTS.PHONE_CALL_CLICK}
+            placement="hero"
+            targetType="phone"
+            href={biz.phoneHref}
+            className="inline-flex items-center justify-center border border-[var(--brand-primary)] text-[var(--brand-primary)] bg-white px-7 py-3 rounded-lg font-semibold text-base hover:bg-[#EFF6FF] transition-colors"
+          >
             Call {biz.phoneDisplay}
           </TrackedActionLink>
         </div>
-        <div className="flex flex-wrap justify-center gap-2">
-          {biz.serviceAreas.map((area) => (
-            <span
-              key={area}
-              className="px-3 py-1 border border-blue-200 text-blue-800 rounded-full text-xs font-semibold bg-white/80"
-            >
-              📍 {area}
-            </span>
-          ))}
-        </div>
+        <p className="text-xs sm:text-sm text-slate-600">
+          Serving: {biz.serviceAreas.join(' · ')}
+        </p>
       </div>
     </section>
   );

@@ -21,7 +21,7 @@ export default async function BlogPage() {
       <JsonLdScript data={buildBreadcrumbJsonLd(breadcrumbs)} />
       <BreadcrumbNav items={breadcrumbs} />
       <div className="text-center section-heading">
-        <h1 className="font-extrabold mb-2 text-blue-900">Knowledge Base &amp; <span className="text-gradient">Guides</span></h1>
+        <h1 className="font-extrabold mb-2 text-slate-900">Knowledge Base &amp; <span className="text-gradient">Guides</span></h1>
         <p className="text-slate-600 text-sm sm:text-base font-medium">
           Search laptop repair tips, troubleshooting guides, and published technical archives.
         </p>
