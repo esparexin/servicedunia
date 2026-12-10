@@ -50,3 +50,12 @@ export const SEO_LIMITS = {
   TITLE_MAX: 70,
   DESCRIPTION_MAX: 160,
 } as const;
+
+export const ANALYTICS_EVENTS = {
+  WHATSAPP_DIAGNOSIS_CLICK: 'whatsapp_diagnosis_click',
+  PHONE_CALL_CLICK: 'phone_call_click',
+  GOOGLE_MAPS_CLICK: 'google_maps_click',
+  ARCHIVE_SEARCH: 'archive_search',
+} as const;
+
+export type AnalyticsEventName = (typeof ANALYTICS_EVENTS)[keyof typeof ANALYTICS_EVENTS];

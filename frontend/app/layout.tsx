@@ -1,29 +1,44 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
-import { BUSINESS_SETTINGS } from '@servicedunia/contracts';
+import { BUSINESS_SETTINGS, resolveAnalyticsConfig } from '@servicedunia/contracts';
 import { getPublicSettings, resolveAssetUrl } from '@/lib/api';
 import { buildLocalBusinessJsonLd } from '@/lib/seo';
 import PublicShell from '@/components/layout/PublicShell';
 
 const inter = Inter({ subsets: ['latin'], display: 'swap' });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(BUSINESS_SETTINGS.domain),
-  title: {
-    default: `${BUSINESS_SETTINGS.brandName} | Laptop, Desktop & Chip-Level Repair in ${BUSINESS_SETTINGS.address.city}`,
-    template: `%s | ${BUSINESS_SETTINGS.brandName}`,
-  },
-  description:
-    'ServiceDunia offers expert laptop repair, desktop service, chip-level diagnostics, data recovery and IT support in Macherla, Palnadu. Free diagnosis on WhatsApp.',
-  keywords: ['laptop repair Macherla', 'desktop repair Palnadu', 'chip level repair Macherla', 'data recovery Macherla'],
-  openGraph: {
-    type: 'website',
-    locale: 'en_IN',
-    url: BUSINESS_SETTINGS.domain,
-    siteName: BUSINESS_SETTINGS.brandName,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getPublicSettings();
+  const analytics = resolveAnalyticsConfig(settings, {
+    NEXT_PUBLIC_GTM_ID: process.env.NEXT_PUBLIC_GTM_ID,
+    NEXT_PUBLIC_GA4_ID: process.env.NEXT_PUBLIC_GA4_ID,
+    NEXT_PUBLIC_GSC_VERIFICATION: process.env.NEXT_PUBLIC_GSC_VERIFICATION,
+    NEXT_PUBLIC_BING_VERIFICATION: process.env.NEXT_PUBLIC_BING_VERIFICATION,
+  });
+
+  const verification: Metadata['verification'] = {};
+  if (analytics.gscVerification) verification.google = analytics.gscVerification;
+  if (analytics.bingVerification) verification.other = { 'msvalidate.01': analytics.bingVerification };
+
+  return {
+    metadataBase: new URL(BUSINESS_SETTINGS.domain),
+    title: {
+      default: `${BUSINESS_SETTINGS.brandName} | Laptop, Desktop & Chip-Level Repair in ${BUSINESS_SETTINGS.address.city}`,
+      template: `%s | ${BUSINESS_SETTINGS.brandName}`,
+    },
+    description:
+      'ServiceDunia offers expert laptop repair, desktop service, chip-level diagnostics, data recovery and IT support in Macherla, Palnadu. Free diagnosis on WhatsApp.',
+    keywords: ['laptop repair Macherla', 'desktop repair Palnadu', 'chip level repair Macherla', 'data recovery Macherla'],
+    verification: Object.keys(verification).length > 0 ? verification : undefined,
+    openGraph: {
+      type: 'website',
+      locale: 'en_IN',
+      url: BUSINESS_SETTINGS.domain,
+      siteName: BUSINESS_SETTINGS.brandName,
+    },
+  };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const settings = await getPublicSettings();
@@ -31,9 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang="en">
-      <head>
-        {settings.favicon && <link rel="icon" href={resolveAssetUrl(settings.favicon)} />}
-      </head>
+      <head>{settings.favicon && <link rel="icon" href={resolveAssetUrl(settings.favicon)} />}</head>
       <body className={`${inter.className} bg-[var(--brand-bg)] text-[var(--brand-text)] antialiased`}>
         <PublicShell settings={settings} jsonLd={JSON.stringify(jsonLd)}>
           {children}

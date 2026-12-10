@@ -1,5 +1,6 @@
-import { resolveBusinessSettings } from '@servicedunia/contracts';
+import { ANALYTICS_EVENTS, resolveBusinessSettings } from '@servicedunia/contracts';
 import type { SiteSettings } from '@/lib/api';
+import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
 
 export function HeroBanner({ settings }: { settings?: SiteSettings }) {
   const biz = resolveBusinessSettings(settings);
@@ -22,20 +23,12 @@ export function HeroBanner({ settings }: { settings?: SiteSettings }) {
           Free Diagnosis · Data Recovery · Transparent Quotes · Approved IT Services
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center mb-5">
-          <a
-            href={biz.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="gradient-accent px-8 py-3.5 rounded-xl font-bold text-base hover:shadow-lg hover:opacity-95 transition-all text-white inline-flex items-center justify-center"
-          >
+          <TrackedActionLink eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK} placement="hero" targetType="whatsapp" href={biz.whatsappUrl} target="_blank" rel="noopener noreferrer" className="gradient-accent px-8 py-3.5 rounded-xl font-bold text-base hover:shadow-lg hover:opacity-95 transition-all text-white inline-flex items-center justify-center">
             WhatsApp Free Diagnosis
-          </a>
-          <a
-            href={biz.phoneHref}
-            className="flex items-center justify-center gap-2 border-2 border-orange-500 text-orange-700 bg-white px-8 py-3.5 rounded-xl font-bold text-base hover:bg-orange-50 transition-colors"
-          >
+          </TrackedActionLink>
+          <TrackedActionLink eventName={ANALYTICS_EVENTS.PHONE_CALL_CLICK} placement="hero" targetType="phone" href={biz.phoneHref} className="flex items-center justify-center gap-2 border-2 border-orange-500 text-orange-700 bg-white px-8 py-3.5 rounded-xl font-bold text-base hover:bg-orange-50 transition-colors">
             Call {biz.phoneDisplay}
-          </a>
+          </TrackedActionLink>
         </div>
         <div className="flex flex-wrap justify-center gap-2">
           {biz.serviceAreas.map((area) => (

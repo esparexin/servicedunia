@@ -4,6 +4,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import DiagnosisPopup from '@/components/DiagnosisPopup';
+import { AnalyticsScripts } from '@/components/analytics/AnalyticsScripts';
 import { usePathname } from 'next/navigation';
 import type { SiteSettings } from '@/lib/api';
 
@@ -32,6 +33,7 @@ export default function PublicShell({ children, settings, jsonLd }: PublicShellP
       </div>
       <WhatsAppButton settings={settings} />
       <DiagnosisPopup settings={settings} />
+      <AnalyticsScripts settings={settings} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
     </>
   );

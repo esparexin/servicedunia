@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { resolveBusinessSettings } from '@servicedunia/contracts';
+import { ANALYTICS_EVENTS, resolveBusinessSettings } from '@servicedunia/contracts';
 import type { SiteSettings } from '@/lib/api';
 import { ModalDialog } from '@/components/ui/ModalDialog';
+import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
 
 const POPUP_STORAGE_KEY = 'sd_diagnosis_popup_last_shown';
 const SHOW_DELAY_MS = 15000;
@@ -82,14 +83,17 @@ export default function DiagnosisPopup({ settings }: { settings?: SiteSettings }
       </ul>
 
       <div className="space-y-3">
-        <a
+        <TrackedActionLink
+          eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK}
+          placement="diagnosis_popup"
+          targetType="whatsapp"
           href={biz.whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center justify-center gap-2 w-full bg-[#128C7E] hover:bg-[#0F766E] text-white py-3.5 rounded-xl font-bold text-base shadow-sm transition-colors"
         >
           WhatsApp Free Diagnosis
-        </a>
+        </TrackedActionLink>
         <button
           type="button"
           onClick={closePopup}

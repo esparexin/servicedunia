@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
-import { resolveBusinessSettings } from '@servicedunia/contracts';
+import { ANALYTICS_EVENTS, resolveBusinessSettings } from '@servicedunia/contracts';
 import { getPublicSettings } from '@/lib/api';
 import { buildBreadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
 import { BreadcrumbNav, SectionCard } from '@/components/ui/Card';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
+import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
 
 export const metadata: Metadata = buildPageMetadata({
   title: 'Contact Us — ServiceDunia Macherla, Palnadu',
@@ -34,12 +35,12 @@ export default async function ContactPage() {
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3">
-        <a href={biz.whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex-1 bg-[#128C7E] hover:bg-[#0F766E] text-white py-3.5 px-6 rounded-xl font-bold text-center transition-colors shadow-sm text-base">
+        <TrackedActionLink eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK} placement="contact_page" targetType="whatsapp" href={biz.whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex-1 bg-[#128C7E] hover:bg-[#0F766E] text-white py-3.5 px-6 rounded-xl font-bold text-center transition-colors shadow-sm text-base">
           WhatsApp Free Diagnosis
-        </a>
-        <a href={biz.phoneHref} className="flex-1 gradient-accent text-white py-3.5 px-6 rounded-xl font-bold text-center hover:shadow-md transition-all text-base">
+        </TrackedActionLink>
+        <TrackedActionLink eventName={ANALYTICS_EVENTS.PHONE_CALL_CLICK} placement="contact_page" targetType="phone" href={biz.phoneHref} className="flex-1 gradient-accent text-white py-3.5 px-6 rounded-xl font-bold text-center hover:shadow-md transition-all text-base">
           Call {biz.phoneDisplay}
-        </a>
+        </TrackedActionLink>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -62,9 +63,16 @@ export default async function ContactPage() {
             <h2 className="font-bold text-blue-900 text-lg">Find Us in {biz.address.city}</h2>
             <p className="text-sm text-slate-600">{biz.address.street}, {biz.address.city}, {biz.address.district}, {biz.address.state}</p>
           </div>
-          <a href={biz.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="bg-blue-50 text-blue-900 hover:bg-blue-100 border border-blue-200 px-4 py-2.5 rounded-xl text-sm font-bold transition-colors">
-            Open in Google Maps →
-          </a>
+          <div className="flex flex-wrap gap-2">
+            <TrackedActionLink eventName={ANALYTICS_EVENTS.GOOGLE_MAPS_CLICK} placement="contact_page" targetType="google_maps" href={biz.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="bg-blue-50 text-blue-900 hover:bg-blue-100 border border-blue-200 px-4 py-2.5 rounded-xl text-sm font-bold transition-colors">
+              Open in Google Maps →
+            </TrackedActionLink>
+            {biz.googleBusinessProfileUrl && (
+              <a href={biz.googleBusinessProfileUrl} target="_blank" rel="noopener noreferrer" className="bg-slate-100 text-slate-900 hover:bg-slate-200 border border-slate-200 px-4 py-2.5 rounded-xl text-sm font-bold transition-colors">
+                Google Business Profile →
+              </a>
+            )}
+          </div>
         </div>
         {biz.googleMapsEmbedUrl && (
           <div className="rounded-xl overflow-hidden border border-slate-200 aspect-video">

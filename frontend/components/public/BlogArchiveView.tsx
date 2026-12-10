@@ -1,8 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { ANALYTICS_EVENTS } from '@servicedunia/contracts';
 import { getBlogs, resolveAssetUrl, type Blog } from '@/lib/api';
+import { trackConversionEvent } from '@/lib/analytics';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { SearchFilterBar, type FilterOption } from '@/components/ui/SearchFilterBar';
@@ -34,6 +36,14 @@ export function BlogArchiveView({ initialBlogs }: { initialBlogs: Blog[] }) {
   );
 
   const items = shouldFetch ? queriedBlogs : initialBlogs;
+
+  useEffect(() => {
+    if (!debouncedQuery) return;
+    trackConversionEvent(ANALYTICS_EVENTS.ARCHIVE_SEARCH, {
+      placement: 'blog_archive',
+      contentType,
+    });
+  }, [debouncedQuery, contentType]);
 
   return (
     <div className="space-y-6">

@@ -52,4 +52,18 @@ test('shared Zod schemas validate valid payloads and reject invalid inputs', () 
     gtmId: 'GTM-TEST123',
   });
   assert.equal(validSettings.success, true);
+
+  const emptyAnalytics = esmContracts.resolveAnalyticsConfig({});
+  assert.deepEqual(emptyAnalytics, { gtmId: '', ga4MeasurementId: '', gscVerification: '', bingVerification: '' });
+
+  const validatedAnalytics = esmContracts.resolveAnalyticsConfig({
+    gtmId: 'invalid-script-tag',
+    ga4MeasurementId: 'G-VALID1234',
+    gscVerification: 'gsc-token',
+    bingVerification: 'bing-token',
+  });
+  assert.equal(validatedAnalytics.gtmId, '');
+  assert.equal(validatedAnalytics.ga4MeasurementId, 'G-VALID1234');
+  assert.equal(validatedAnalytics.gscVerification, 'gsc-token');
+  assert.equal(validatedAnalytics.bingVerification, 'bing-token');
 });

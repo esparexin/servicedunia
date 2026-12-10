@@ -4,8 +4,9 @@ import { useEffect, useId, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { resolveBusinessSettings } from '@servicedunia/contracts';
+import { ANALYTICS_EVENTS, resolveBusinessSettings } from '@servicedunia/contracts';
 import { resolveAssetUrl, type SiteSettings } from '@/lib/api';
+import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
 
 const NAV_LINKS = [
   { label: 'Home', href: '/' },
@@ -60,18 +61,18 @@ export default function Header({ settings }: { settings?: SiteSettings }) {
         </nav>
 
         <div className="hidden md:flex items-center gap-3">
-          <a href={biz.phoneHref} className="text-sm font-semibold text-orange-700 bg-orange-50 border border-orange-200 px-4 py-2.5 rounded-lg hover:bg-orange-100 transition-colors">
+          <TrackedActionLink eventName={ANALYTICS_EVENTS.PHONE_CALL_CLICK} placement="header_desktop" targetType="phone" href={biz.phoneHref} className="text-sm font-semibold text-orange-700 bg-orange-50 border border-orange-200 px-4 py-2.5 rounded-lg hover:bg-orange-100 transition-colors">
             {biz.phoneDisplay}
-          </a>
-          <a href={biz.whatsappUrl} target="_blank" rel="noopener noreferrer" className="gradient-brand px-5 py-2.5 rounded-lg text-sm font-bold hover:opacity-95 transition-opacity">
+          </TrackedActionLink>
+          <TrackedActionLink eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK} placement="header_desktop" targetType="whatsapp" href={biz.whatsappUrl} target="_blank" rel="noopener noreferrer" className="gradient-brand px-5 py-2.5 rounded-lg text-sm font-bold hover:opacity-95 transition-opacity">
             Free Diagnosis
-          </a>
+          </TrackedActionLink>
         </div>
 
         <div className="md:hidden flex items-center gap-2">
-          <a href={biz.phoneHref} className="flex items-center text-orange-700 font-bold text-sm px-3 py-2 rounded-lg bg-orange-50 border border-orange-200 min-h-[44px]" aria-label={`Call ${biz.brandName}`}>
+          <TrackedActionLink eventName={ANALYTICS_EVENTS.PHONE_CALL_CLICK} placement="header_mobile" targetType="phone" href={biz.phoneHref} className="flex items-center text-orange-700 font-bold text-sm px-3 py-2 rounded-lg bg-orange-50 border border-orange-200 min-h-[44px]" aria-label={`Call ${biz.brandName}`}>
             Call
-          </a>
+          </TrackedActionLink>
           <button
             type="button"
             onClick={() => setIsOpen((v) => !v)}

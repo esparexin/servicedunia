@@ -76,3 +76,23 @@ export function resolveBusinessSettings(siteSettings?: SiteSettingsDto | null) {
     serviceAreas: BUSINESS_SETTINGS.serviceAreas,
   };
 }
+
+const GTM_ID_RE = /^GTM-[A-Z0-9]{4,16}$/;
+const GA4_ID_RE = /^G-[A-Z0-9]{4,16}$/;
+
+export function resolveAnalyticsConfig(
+  siteSettings?: SiteSettingsDto | null,
+  env: Record<string, string | undefined> = {},
+) {
+  const rawGtm = (siteSettings?.gtmId || env.NEXT_PUBLIC_GTM_ID || '').trim();
+  const rawGa4 = (siteSettings?.ga4MeasurementId || env.NEXT_PUBLIC_GA4_ID || '').trim();
+  const gscVerification = (siteSettings?.gscVerification || env.NEXT_PUBLIC_GSC_VERIFICATION || '').trim();
+  const bingVerification = (siteSettings?.bingVerification || env.NEXT_PUBLIC_BING_VERIFICATION || '').trim();
+
+  return {
+    gtmId: GTM_ID_RE.test(rawGtm) ? rawGtm : '',
+    ga4MeasurementId: GA4_ID_RE.test(rawGa4) ? rawGa4 : '',
+    gscVerification,
+    bingVerification,
+  };
+}
