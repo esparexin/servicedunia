@@ -1,0 +1,95 @@
+import { z } from 'zod';
+import {
+  CONTENT_STATUS,
+  DEVICE_TYPES,
+  FULFILLMENT_MODES,
+  PAYMENT_METHODS,
+  type ContentStatus,
+  type DeviceType,
+  type FulfillmentMode,
+  type PaymentMethod,
+} from '../enums.js';
+
+const DEVICE_TYPE_VALUES = Object.values(DEVICE_TYPES) as [DeviceType, ...DeviceType[]];
+const FULFILLMENT_MODE_VALUES = Object.values(FULFILLMENT_MODES) as [
+  FulfillmentMode,
+  ...FulfillmentMode[],
+];
+const PAYMENT_METHOD_VALUES = Object.values(PAYMENT_METHODS) as [
+  PaymentMethod,
+  ...PaymentMethod[],
+];
+
+export const createDeviceBrandSchema = z.object({
+  name: z.string().trim().min(1, 'Brand name is required').max(80),
+  deviceTypes: z.array(z.enum(DEVICE_TYPE_VALUES)).min(1, 'Select at least one device type').max(12),
+  deskEnabled: z.boolean().default(true),
+  publicStatus: z
+    .enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED])
+    .default(CONTENT_STATUS.DRAFT),
+  sortOrder: z.number().int().min(0).max(10000).default(0),
+});
+
+export const updateDeviceBrandSchema = createDeviceBrandSchema.partial();
+
+export const updateBrandPublicStatusSchema = z.object({
+  publicStatus: z.enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED]),
+});
+
+export type CreateDeviceBrandInput = z.infer<typeof createDeviceBrandSchema>;
+export type UpdateDeviceBrandInput = z.infer<typeof updateDeviceBrandSchema>;
+export type UpdateBrandPublicStatusInput = z.infer<typeof updateBrandPublicStatusSchema>;
+
+export const updateDeskConfigSchema = z.object({
+  enabledDeviceTypes: z.array(z.enum(DEVICE_TYPE_VALUES)).min(1).max(12).optional(),
+  enabledFulfillmentModes: z.array(z.enum(FULFILLMENT_MODE_VALUES)).min(1).max(3).optional(),
+  enabledPaymentMethods: z.array(z.enum(PAYMENT_METHOD_VALUES)).min(1).max(2).optional(),
+  physicalConditionPresets: z.array(z.string().trim().min(1).max(100)).max(20).optional(),
+  receivedAccessoriesPresets: z.array(z.string().trim().min(1).max(100)).max(20).optional(),
+  warrantyDurationPresets: z.array(z.number().int().min(1).max(3650)).min(1).max(12).optional(),
+  defaultWarrantyDays: z.number().int().min(0).max(3650).optional(),
+  nonGstNotice: z.string().trim().min(5).max(240).optional(),
+});
+
+export type UpdateDeskConfigInput = z.infer<typeof updateDeskConfigSchema>;
+
+export interface DeviceBrandDto {
+  _id: string;
+  name: string;
+  slug: string;
+  deviceTypes: DeviceType[];
+  deskEnabled: boolean;
+  publicStatus: ContentStatus;
+  sortOrder: number;
+}
+
+export interface DeskConfigDto {
+  enabledDeviceTypes: DeviceType[];
+  enabledFulfillmentModes: FulfillmentMode[];
+  enabledPaymentMethods: PaymentMethod[];
+  physicalConditionPresets: string[];
+  receivedAccessoriesPresets: string[];
+  warrantyDurationPresets: number[];
+  defaultWarrantyDays: number;
+  nonGstNotice: string;
+  updatedAt?: string;
+}
+
+export interface DeskBootstrapDto {
+  config: DeskConfigDto;
+  brands: DeviceBrandDto[];
+  prefixes: {
+    jobSheet: string;
+    bill: string;
+    receipt: string;
+  };
+  approvalRequestTtlHours: number;
+  postClosureAccessDays: number;
+  business: {
+    brandName: string;
+    phoneDisplay: string;
+    email: string;
+    city: string;
+    district: string;
+  };
+}

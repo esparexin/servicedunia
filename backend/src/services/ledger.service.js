@@ -1,7 +1,5 @@
 const PaymentTransaction = require('../models/paymentTransaction.model');
-const { BILL_STATUS, PAYMENT_RECORD_STATUS, PAYMENT_TYPES } = require('../constants');
-
-const NON_GST_NOTICE = 'Non-GST Bill — No GST is charged or collected on this document.';
+const { BILL_STATUS, NON_GST_NOTICE, PAYMENT_RECORD_STATUS, PAYMENT_TYPES } = require('../constants');
 
 function round2(n) {
   return Math.round((Number(n) || 0) * 100) / 100;

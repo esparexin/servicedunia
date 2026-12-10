@@ -49,10 +49,10 @@ test('CORS_ORIGINS rejects wildcard and unauthorized origins while honoring env 
   try {
     delete process.env.CORS_ORIGINS;
     process.env.NODE_ENV = 'development';
-    assert.deepEqual(getAllowedOrigins(), ['http://localhost:3000']);
+    assert.deepEqual(getAllowedOrigins(), ['http://localhost:3000', 'http://desk.localhost:3000']);
 
     process.env.NODE_ENV = 'production';
-    assert.deepEqual(getAllowedOrigins(), ['https://servicedunia.com']);
+    assert.deepEqual(getAllowedOrigins(), ['https://servicedunia.com', 'https://desk.servicedunia.com']);
 
     process.env.CORS_ORIGINS = '*';
     assert.throws(() => getAllowedOrigins(), /prohibited/);

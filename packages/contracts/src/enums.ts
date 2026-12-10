@@ -193,3 +193,5 @@ export const BILL_STATUS = {
 } as const;
 
 export type BillStatus = (typeof BILL_STATUS)[keyof typeof BILL_STATUS];
+
+export const NON_GST_NOTICE = 'Non-GST Bill — No GST is charged or collected on this document.';

@@ -4,12 +4,13 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import type { AdminSessionUser } from '@/hooks/useAdminAuth';
+import { buildDeskUrl } from '@/lib/desk-url';
 import { Button } from '@/components/ui/Button';
 
 const NAV_ITEMS = [
   { href: '/admin/dashboard', label: 'Dashboard' },
-  { href: '/admin/job-sheets', label: 'Job Sheets' },
-  { href: '/admin/customers', label: 'Customers' },
+  { href: buildDeskUrl('/job-sheets'), label: 'Service Desk' },
+  { href: buildDeskUrl('/customers'), label: 'Desk Customers' },
   { href: '/admin/inquiries', label: 'Inquiries' },
   { href: '/admin/services', label: 'Services' },
   { href: '/admin/categories', label: 'Categories' },

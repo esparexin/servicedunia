@@ -1,5 +1,6 @@
-import { JobSheetListPanel } from '@/components/admin/JobSheetListPanel';
+import { redirect } from 'next/navigation';
+import { buildDeskUrl } from '@/lib/desk-url';
 
-export default function AdminJobSheetsPage() {
-  return <JobSheetListPanel />;
+export default function AdminJobSheetsRedirectPage() {
+  redirect(buildDeskUrl('/job-sheets'));
 }

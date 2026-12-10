@@ -6,9 +6,9 @@
 
 | Component | Path | Stack | Canonical Responsibility |
 |---|---|---|---|
-| **Frontend Web, Admin & Customer Job Sheet** | `frontend/` | Next.js 16, React 19, TS 5, Tailwind v4 | Public website (`servicedunia.com`), Staff Admin (`/admin/*`), isolated Customer Job Sheet (`/jobsheet/[token]`) |
+| **Frontend Web, Admin, Desk & Customer Job Sheet** | `frontend/` | Next.js 16, React 19, TS 5, Tailwind v4 | Public website (`servicedunia.com`), Staff Admin (`/admin/*`), isolated Service Desk (`desk.servicedunia.com` → `/desk/*`), isolated Customer Job Sheet (`/jobsheet/[token]`) |
 | **Backend API** | `backend/` | Node.js, Express 4, Mongoose 8, Zod 4, JWT, Cloudinary | `/api/public/*` & `/api/admin/*` REST API + MSG91 HTTP v5 transactional email integration |
-| **Reverse Proxy** | `nginx/nginx.conf` | Nginx | Routes `/api/` and `/`; zero Cloudflare dependency |
+| **Reverse Proxy** | `nginx/nginx.conf` | Nginx | Routes `/api/` and `/` for `servicedunia.com` and `desk.servicedunia.com`; zero Cloudflare dependency |
 | **Shared Contracts** | `packages/contracts/` | TypeScript + Zod (`@servicedunia/contracts`) | SSOT schemas, Zod rules, enums, endpoints, DTOs, business & analytics helpers |
 | **Governance & CI** | `scripts/`, `.github/`, `dangerfile.ts` | Bash, Node.js, DangerJS | Permanent Zero-Baseline Lock (`100/150/150/200/250`), secret scan, lint, type-check, tests, build |
 
@@ -18,10 +18,10 @@
 |---|---|---|
 | **Contracts, Enums, DTOs & Schemas** | `packages/contracts/src/` | Enums, API endpoints, Zod schemas (`z.infer`), sequential prefixes (`JS`, `BILL`, `RCPT`), non-GST billing, payment, warranty & blog-tag DTOs |
 | **API Clients** | `frontend/lib/{api,operations-api}.ts` | Typed fetch wrappers, auth headers, response/error normalization |
-| **Routes, Controllers & Services** | `backend/src/{routes,controllers,services}/` | Rate limiting, RBAC (`protect`, `authorize`), Zod validation, atomic transitions, sequential counters (`sequence.service.js`), billing/ledger (`billing.service.js`), MSG91 dispatcher (`notification.service.js`) |
-| **UI Primitives & Hooks** | `frontend/{components/ui,hooks}/` | Reusable buttons, inputs, tables, dialogs, banners, print documents, resource & mutation hooks |
-| **Database Models & Connection** | `backend/src/{config/db.js,models/}` | Single Mongoose connection pool per process; `Sequence`, `Customer`, `Device`, `JobSheet`, `PaymentTransaction`, `RepairApprovalRequest`, `NotificationLog`, `Blog` (with `tags`), `Service`, `Category`, `About`, `Setting`, `Admin`, preserved `Booking` |
-| **SEO & Analytics** | `frontend/lib/{seo,analytics}.ts` | Metadata, JSON-LD, sitemap/robots, consent-safe GTM/GA4 (excluded from `/admin/*` & `/jobsheet/*`) |
+| **Routes, Controllers & Services** | `backend/src/{routes,controllers,services}/` | Rate limiting, RBAC (`protect`, `authorize`), Zod validation, atomic transitions, sequential counters (`sequence.service.js`), billing/ledger (`billing.service.js`), Desk config & brand registry (`deskConfig.service.js`), MSG91 dispatcher (`notification.service.js`) |
+| **UI Primitives & Hooks** | `frontend/{components/ui,hooks}/` | Reusable buttons, inputs, tables, dialogs, banners, print documents, resource, desk-config & mutation hooks |
+| **Database Models & Connection** | `backend/src/{config/db.js,models/}` | Single Mongoose connection pool per process; `Sequence`, `Customer`, `Device`, `DeviceBrand`, `DeskConfig`, `JobSheet`, `PaymentTransaction`, `RepairApprovalRequest`, `NotificationLog`, `Blog` (with `tags`), `Service`, `Category`, `About`, `Setting`, `Admin`, preserved `Booking` |
+| **SEO & Analytics** | `frontend/lib/{seo,analytics}.ts` | Metadata, JSON-LD, sitemap/robots, consent-safe GTM/GA4 (excluded from `/admin/*`, `/desk/*` & `/jobsheet/*`) |
 
 ## 3. Application Data Flow
 

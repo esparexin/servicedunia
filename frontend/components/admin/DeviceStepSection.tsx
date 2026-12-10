@@ -1,0 +1,102 @@
+'use client';
+
+import { useState, type FormEvent } from 'react';
+import {
+  DEVICE_TYPES,
+  type DeviceBrandDto,
+  type DeviceDto,
+  type DeviceType,
+} from '@servicedunia/contracts';
+import { adminCreateDevice } from '@/lib/operations-api';
+import { useMutationFeedback } from '@/hooks/useMutationFeedback';
+import { Button } from '@/components/ui/Button';
+import { FormInput, FormSelect } from '@/components/ui/FormField';
+import { StateBanner } from '@/components/ui/StateBanner';
+
+export function DeviceStepSection({
+  token,
+  customerId,
+  devices,
+  selectedDeviceId,
+  onSelectDevice,
+  onDeviceCreated,
+  enabledDeviceTypes,
+  getBrandsForDeviceType,
+}: {
+  token: string;
+  customerId: string;
+  devices: DeviceDto[];
+  selectedDeviceId: string;
+  onSelectDevice: (id: string) => void;
+  onDeviceCreated: (id: string) => void;
+  enabledDeviceTypes: DeviceType[];
+  getBrandsForDeviceType: (dt: DeviceType) => DeviceBrandDto[];
+}) {
+  const [showNew, setShowNew] = useState(false);
+  const [customBrand, setCustomBrand] = useState('');
+  const [devForm, setDevForm] = useState<{
+    deviceType: DeviceType;
+    brand: string;
+    model: string;
+    serialOrImei: string;
+  }>({ deviceType: enabledDeviceTypes[0] || DEVICE_TYPES.LAPTOP, brand: '', model: '', serialOrImei: '' });
+  const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
+
+  const matchingBrands = getBrandsForDeviceType(devForm.deviceType);
+  const isCustom = devForm.brand === '__custom__';
+
+  const handleCreate = async (e: FormEvent) => {
+    e.preventDefault();
+    const resolvedBrand = isCustom ? customBrand.trim() : devForm.brand;
+    const res = await runMutation(
+      () => adminCreateDevice(token, { customerId, ...devForm, brand: resolvedBrand }),
+      'Device registered.',
+    );
+    if (res?.data) {
+      setShowNew(false);
+      setCustomBrand('');
+      onDeviceCreated(res.data._id);
+    }
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-semibold text-slate-700">2. Select customer device or register a new device</p>
+        <Button size="sm" variant="secondary" onClick={() => setShowNew((v) => !v)}>{showNew ? 'Cancel' : '+ Add Device'}</Button>
+      </div>
+      {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
+      {showNew ? (
+        <form onSubmit={handleCreate} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <FormSelect
+            label="Type"
+            value={devForm.deviceType}
+            onChange={(e) => setDevForm((f) => ({ ...f, deviceType: e.target.value as DeviceType, brand: '' }))}
+          >
+            {enabledDeviceTypes.map((t) => <option key={t} value={t}>{t.replace(/_/g, ' ')}</option>)}
+          </FormSelect>
+          <FormSelect label="Brand" required value={devForm.brand} onChange={(e) => setDevForm((f) => ({ ...f, brand: e.target.value }))}>
+            <option value="">Choose brand...</option>
+            {matchingBrands.map((b) => <option key={b._id} value={b.name}>{b.name}</option>)}
+            <option value="__custom__">Other (Enter manually)</option>
+          </FormSelect>
+          {isCustom && (
+            <FormInput label="Custom Brand Name" required value={customBrand} onChange={(e) => setCustomBrand(e.target.value)} />
+          )}
+          <FormInput label="Model" value={devForm.model} onChange={(e) => setDevForm((f) => ({ ...f, model: e.target.value }))} />
+          <FormInput label="Serial / IMEI" value={devForm.serialOrImei} onChange={(e) => setDevForm((f) => ({ ...f, serialOrImei: e.target.value }))} />
+          <div className="col-span-full"><Button type="submit" size="sm" loading={busy}>Save Device</Button></div>
+        </form>
+      ) : (
+        <FormSelect label="Select Device" required value={selectedDeviceId} onChange={(e) => onSelectDevice(e.target.value)}>
+          <option value="">Choose device...</option>
+          {devices.map((d) => (
+            <option key={d._id} value={d._id}>
+              {d.brand} {d.model || ''} ({d.deviceType}){d.serialOrImei ? ` - ${d.serialOrImei}` : ''}
+            </option>
+          ))}
+        </FormSelect>
+      )}
+    </div>
+  );
+}

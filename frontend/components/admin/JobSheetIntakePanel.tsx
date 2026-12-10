@@ -1,32 +1,43 @@
 'use client';
 
-import { useState } from 'react';
-import { DEVICE_TYPES, FULFILLMENT_MODES, type AdminJobSheetDto, type CustomerDto, type DeviceDto, type DeviceType, type FulfillmentMode } from '@servicedunia/contracts';
-import { adminCreateCustomer, adminCreateDevice, adminCreateJobSheet, adminListDevices, adminSearchCustomers } from '@/lib/operations-api';
+import { useId, useState, type FormEvent } from 'react';
+import { DEVICE_TYPES, FULFILLMENT_MODES, type AdminJobSheetDto, type CustomerDto, type DeviceDto, type FulfillmentMode } from '@servicedunia/contracts';
+import { adminCreateCustomer, adminCreateJobSheet, adminListDevices, adminSearchCustomers } from '@/lib/operations-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useDeskConfig } from '@/hooks/useDeskConfig';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { StateBanner } from '@/components/ui/StateBanner';
+import { DeviceStepSection } from './DeviceStepSection';
 
 export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJobSheetDto) => void }) {
   const { token } = useAdminAuth();
+  const { bootstrap, getBrandsForDeviceType } = useDeskConfig();
+  const condListId = useId();
+  const accListId = useId();
+
   const [customerQuery, setCustomerQuery] = useState('');
   const [selectedCustomer, setSelectedCustomer] = useState<CustomerDto | null>(null);
   const [selectedDeviceId, setSelectedDeviceId] = useState('');
   const [showNewCustomer, setShowNewCustomer] = useState(false);
-  const [showNewDevice, setShowNewDevice] = useState(false);
   const [custForm, setCustForm] = useState({ name: '', phone: '', email: '', emailConfirmedWithCustomer: false });
-  const [devForm, setDevForm] = useState<{ deviceType: DeviceType; brand: string; model: string; serialOrImei: string }>({
-    deviceType: 'LAPTOP', brand: '', model: '', serialOrImei: '',
+  const [jobForm, setJobForm] = useState({
+    fulfillmentMode: 'WALK_IN' as FulfillmentMode,
+    reportedProblem: '',
+    physicalCondition: '',
+    receivedAccessories: '',
+    staffNotes: '',
   });
-  const [jobForm, setJobForm] = useState<{ fulfillmentMode: FulfillmentMode; reportedProblem: string; physicalCondition: string; receivedAccessories: string; staffNotes: string }>({ fulfillmentMode: 'WALK_IN', reportedProblem: '', physicalCondition: '', receivedAccessories: '', staffNotes: '' });
   const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
   const debouncedQuery = useDebouncedValue(customerQuery.trim(), 250);
+
+  const enabledTypes = bootstrap?.config.enabledDeviceTypes || Object.values(DEVICE_TYPES);
+  const enabledModes = bootstrap?.config.enabledFulfillmentModes || Object.values(FULFILLMENT_MODES);
 
   const { data: matches } = useAsyncResource(
     () => adminSearchCustomers(token || '', debouncedQuery).then((res) => res.data),
@@ -42,21 +53,14 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
     Boolean(token && selectedCustomer?._id),
   );
 
-  const createCustomerStep = async (e: React.FormEvent) => {
+  const createCustomerStep = async (e: FormEvent) => {
     e.preventDefault();
     if (!token) return;
     const res = await runMutation(() => adminCreateCustomer(token, custForm), 'Customer registered.');
     if (res?.data) { setSelectedCustomer(res.data); setShowNewCustomer(false); }
   };
 
-  const createDeviceStep = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!token || !selectedCustomer) return;
-    const res = await runMutation(() => adminCreateDevice(token, { customerId: selectedCustomer._id, ...devForm }), 'Device registered.');
-    if (res?.data) { setSelectedDeviceId(res.data._id); setShowNewDevice(false); reloadDevices(); }
-  };
-
-  const submitJobSheet = async (e: React.FormEvent) => {
+  const submitJobSheet = async (e: FormEvent) => {
     e.preventDefault();
     if (!token || !selectedCustomer || !selectedDeviceId) return;
     const res = await runMutation(
@@ -109,35 +113,29 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
             <Button size="sm" variant="ghost" onClick={() => { setSelectedCustomer(null); setSelectedDeviceId(''); }}>Change</Button>
           </div>
 
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm font-semibold text-slate-700">2. Select customer device or register a new device</p>
-              <Button size="sm" variant="secondary" onClick={() => setShowNewDevice((v) => !v)}>{showNewDevice ? 'Cancel' : '+ Add Device'}</Button>
-            </div>
-            {showNewDevice ? (
-              <form onSubmit={createDeviceStep} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                <FormSelect label="Type" value={devForm.deviceType} onChange={(e) => setDevForm((f) => ({ ...f, deviceType: e.target.value as DeviceType }))}>
-                  {Object.values(DEVICE_TYPES).map((t) => <option key={t} value={t}>{t}</option>)}
-                </FormSelect>
-                <FormInput label="Brand" required value={devForm.brand} onChange={(e) => setDevForm((f) => ({ ...f, brand: e.target.value }))} />
-                <FormInput label="Model" value={devForm.model} onChange={(e) => setDevForm((f) => ({ ...f, model: e.target.value }))} />
-                <FormInput label="Serial / IMEI" value={devForm.serialOrImei} onChange={(e) => setDevForm((f) => ({ ...f, serialOrImei: e.target.value }))} />
-                <div className="col-span-full"><Button type="submit" size="sm" loading={busy}>Save Device</Button></div>
-              </form>
-            ) : (
-              <FormSelect label="Select Device" required value={selectedDeviceId} onChange={(e) => setSelectedDeviceId(e.target.value)}>
-                <option value="">Choose device...</option>
-                {devices.map((d) => <option key={d._id} value={d._id}>{d.brand} {d.model || ''} ({d.deviceType}){d.serialOrImei ? ` - ${d.serialOrImei}` : ''}</option>)}
-              </FormSelect>
-            )}
-          </div>
+          <DeviceStepSection
+            token={token || ''}
+            customerId={selectedCustomer._id}
+            devices={devices}
+            selectedDeviceId={selectedDeviceId}
+            onSelectDevice={setSelectedDeviceId}
+            onDeviceCreated={(id) => { setSelectedDeviceId(id); reloadDevices(); }}
+            enabledDeviceTypes={enabledTypes}
+            getBrandsForDeviceType={getBrandsForDeviceType}
+          />
 
           <form onSubmit={submitJobSheet} className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
             <FormSelect label="Service Mode" value={jobForm.fulfillmentMode} onChange={(e) => setJobForm((f) => ({ ...f, fulfillmentMode: e.target.value as FulfillmentMode }))}>
-              {Object.values(FULFILLMENT_MODES).map((m) => <option key={m} value={m}>{m.replace(/_/g, ' ')}</option>)}
+              {enabledModes.map((m) => <option key={m} value={m}>{m.replace(/_/g, ' ')}</option>)}
             </FormSelect>
-            <FormInput label="Physical Condition" placeholder="e.g. Minor hinge scratch" value={jobForm.physicalCondition} onChange={(e) => setJobForm((f) => ({ ...f, physicalCondition: e.target.value }))} />
-            <FormInput label="Received Accessories" placeholder="e.g. Charger, Laptop Bag" value={jobForm.receivedAccessories} onChange={(e) => setJobForm((f) => ({ ...f, receivedAccessories: e.target.value }))} />
+            <FormInput label="Physical Condition" list={condListId} placeholder="e.g. Minor hinge scratch" value={jobForm.physicalCondition} onChange={(e) => setJobForm((f) => ({ ...f, physicalCondition: e.target.value }))} />
+            <FormInput label="Received Accessories" list={accListId} placeholder="e.g. Charger, Laptop Bag" value={jobForm.receivedAccessories} onChange={(e) => setJobForm((f) => ({ ...f, receivedAccessories: e.target.value }))} />
+            <datalist id={condListId}>
+              {(bootstrap?.config.physicalConditionPresets || []).map((p) => <option key={p} value={p} />)}
+            </datalist>
+            <datalist id={accListId}>
+              {(bootstrap?.config.receivedAccessoriesPresets || []).map((p) => <option key={p} value={p} />)}
+            </datalist>
             <div className="col-span-full"><FormTextarea label="Reported Problem" required rows={2} value={jobForm.reportedProblem} onChange={(e) => setJobForm((f) => ({ ...f, reportedProblem: e.target.value }))} /></div>
             <div className="col-span-full"><FormTextarea label="Internal Staff Notes (Never Customer-Visible)" rows={2} value={jobForm.staffNotes} onChange={(e) => setJobForm((f) => ({ ...f, staffNotes: e.target.value }))} /></div>
             <div className="col-span-full"><Button type="submit" variant="accent" loading={busy} disabled={!selectedDeviceId}>Create Job Sheet</Button></div>

@@ -1,6 +1,7 @@
 'use client';
 
-import { createContext, useContext } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import type { Role } from '@servicedunia/contracts';
 
 export interface AdminSessionUser {
@@ -60,6 +61,45 @@ export function clearStoredAdminSession(): void {
   if (typeof window === 'undefined') return;
   localStorage.removeItem('adminToken');
   localStorage.removeItem('adminUser');
+}
+
+/** Shared staff session guard for /admin and /desk authenticated layouts. */
+export function useStaffSessionGuard(loginPath: string) {
+  const router = useRouter();
+  const pathname = usePathname() || '';
+  const isLoginRoute = pathname.startsWith(loginPath);
+
+  const [session, setSession] = useState<{
+    checked: boolean;
+    token: string | null;
+    admin: AdminSessionUser | null;
+  }>({ checked: false, token: null, admin: null });
+
+  useEffect(() => {
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      const current = readStoredAdminSession();
+      if (!current.token) {
+        clearStoredAdminSession();
+      }
+      setSession({ checked: true, token: current.token, admin: current.admin });
+      if (!current.token && !isLoginRoute) {
+        router.replace(loginPath);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [isLoginRoute, loginPath, pathname, router]);
+
+  const logout = useCallback(() => {
+    clearStoredAdminSession();
+    setSession({ checked: true, token: null, admin: null });
+    router.replace(loginPath);
+  }, [loginPath, router]);
+
+  return { isLoginRoute, session, logout };
 }
 
 /** Consume centralized admin authentication context. */
