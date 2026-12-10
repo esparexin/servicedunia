@@ -14,10 +14,11 @@ import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { DeviceStepSection } from './DeviceStepSection';
+import { SymptomPresetSelector } from './SymptomPresetSelector';
 
 export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJobSheetDto) => void }) {
   const { token } = useAdminAuth();
-  const { bootstrap, getBrandsForDeviceType } = useDeskConfig();
+  const { bootstrap, getBrandsForDeviceType, getSymptomsForDeviceType } = useDeskConfig();
   const condListId = useId();
   const accListId = useId();
 
@@ -69,6 +70,9 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
     );
     if (res?.data) onCreated(res.data);
   };
+
+  const selectedDeviceType = devices.find((d) => d._id === selectedDeviceId)?.deviceType;
+  const symptomPresets = getSymptomsForDeviceType(selectedDeviceType);
 
   return (
     <SectionCard className="space-y-5">
@@ -130,12 +134,11 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
             </FormSelect>
             <FormInput label="Physical Condition" list={condListId} placeholder="e.g. Minor hinge scratch" value={jobForm.physicalCondition} onChange={(e) => setJobForm((f) => ({ ...f, physicalCondition: e.target.value }))} />
             <FormInput label="Received Accessories" list={accListId} placeholder="e.g. Charger, Laptop Bag" value={jobForm.receivedAccessories} onChange={(e) => setJobForm((f) => ({ ...f, receivedAccessories: e.target.value }))} />
-            <datalist id={condListId}>
-              {(bootstrap?.config.physicalConditionPresets || []).map((p) => <option key={p} value={p} />)}
-            </datalist>
-            <datalist id={accListId}>
-              {(bootstrap?.config.receivedAccessoriesPresets || []).map((p) => <option key={p} value={p} />)}
-            </datalist>
+            <datalist id={condListId}>{(bootstrap?.config.physicalConditionPresets || []).map((p) => <option key={p} value={p} />)}</datalist>
+            <datalist id={accListId}>{(bootstrap?.config.receivedAccessoriesPresets || []).map((p) => <option key={p} value={p} />)}</datalist>
+            <div className="col-span-full">
+              <SymptomPresetSelector presets={symptomPresets} reportedProblem={jobForm.reportedProblem} onSelectReportedProblem={(reportedProblem) => setJobForm((f) => ({ ...f, reportedProblem }))} />
+            </div>
             <div className="col-span-full"><FormTextarea label="Reported Problem" required rows={2} value={jobForm.reportedProblem} onChange={(e) => setJobForm((f) => ({ ...f, reportedProblem: e.target.value }))} /></div>
             <div className="col-span-full"><FormTextarea label="Internal Staff Notes (Never Customer-Visible)" rows={2} value={jobForm.staffNotes} onChange={(e) => setJobForm((f) => ({ ...f, staffNotes: e.target.value }))} /></div>
             <div className="col-span-full"><Button type="submit" variant="accent" loading={busy} disabled={!selectedDeviceId}>Create Job Sheet</Button></div>

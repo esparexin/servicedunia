@@ -48,12 +48,21 @@ export type CreateDeviceBrandInput = z.infer<typeof createDeviceBrandSchema>;
 export type UpdateDeviceBrandInput = z.infer<typeof updateDeviceBrandSchema>;
 export type UpdateBrandPublicStatusInput = z.infer<typeof updateBrandPublicStatusSchema>;
 
+export const commonProblemPresetSchema = z.object({
+  key: z.string().trim().min(1, 'Preset key is required').max(60),
+  label: z.string().trim().min(1, 'Preset label is required').max(120),
+  deviceTypes: z.array(z.enum(DEVICE_TYPE_VALUES)).min(1).max(12),
+});
+
+export type CommonProblemPresetDto = z.infer<typeof commonProblemPresetSchema>;
+
 export const updateDeskConfigSchema = z.object({
   enabledDeviceTypes: z.array(z.enum(DEVICE_TYPE_VALUES)).min(1).max(12).optional(),
   enabledFulfillmentModes: z.array(z.enum(FULFILLMENT_MODE_VALUES)).min(1).max(3).optional(),
   enabledPaymentMethods: z.array(z.enum(PAYMENT_METHOD_VALUES)).min(1).max(2).optional(),
   physicalConditionPresets: z.array(z.string().trim().min(1).max(100)).max(20).optional(),
   receivedAccessoriesPresets: z.array(z.string().trim().min(1).max(100)).max(20).optional(),
+  commonProblemPresets: z.array(commonProblemPresetSchema).max(40).optional(),
   warrantyDurationPresets: z.array(z.number().int().min(1).max(3650)).min(1).max(12).optional(),
   defaultWarrantyDays: z.number().int().min(0).max(3650).optional(),
   nonGstNotice: z.string().trim().min(5).max(240).optional(),
@@ -78,6 +87,7 @@ export interface DeskConfigDto {
   enabledPaymentMethods: PaymentMethod[];
   physicalConditionPresets: string[];
   receivedAccessoriesPresets: string[];
+  commonProblemPresets?: CommonProblemPresetDto[];
   warrantyDurationPresets: number[];
   defaultWarrantyDays: number;
   nonGstNotice: string;

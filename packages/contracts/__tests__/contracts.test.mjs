@@ -161,8 +161,18 @@ test('shared Zod schemas validate valid payloads and reject invalid inputs', () 
     true,
   );
   assert.equal(
-    esmContracts.updateDeskConfigSchema.safeParse({ defaultWarrantyDays: 90, warrantyDurationPresets: [30, 90] }).success,
+    esmContracts.updateDeskConfigSchema.safeParse({
+      defaultWarrantyDays: 90,
+      warrantyDurationPresets: [30, 90],
+      commonProblemPresets: [{ key: 'no_power', label: 'Device not turning on', deviceTypes: ['LAPTOP', 'DESKTOP'] }],
+    }).success,
     true,
+  );
+  assert.equal(
+    esmContracts.updateDeskConfigSchema.safeParse({
+      commonProblemPresets: [{ key: 'no_power', label: 'Device not turning on', deviceTypes: [] }],
+    }).success,
+    false,
   );
   assert.equal(
     esmContracts.createServiceSchema.safeParse({

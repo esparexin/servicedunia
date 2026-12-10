@@ -104,6 +104,41 @@ const DEFAULT_DEVICE_BRANDS = [
   { name: 'Other / Generic', deviceTypes: [OTHER, LAPTOP, DESKTOP, MOTHERBOARD, STORAGE, MONITOR, PRINTER, SCANNER, NETWORKING, CCTV, MOBILE_PHONE], sortOrder: 999 },
 ];
 
+const DEFAULT_COMMON_PROBLEM_PRESETS = [
+  { key: 'no_power', label: 'Device not turning on', deviceTypes: [LAPTOP, DESKTOP, MACBOOK, MONITOR, PRINTER] },
+  { key: 'not_charging', label: 'Battery not charging', deviceTypes: [LAPTOP, MACBOOK, MOBILE_PHONE] },
+  { key: 'no_display', label: 'Black screen or no display', deviceTypes: [LAPTOP, DESKTOP, MACBOOK, MONITOR] },
+  { key: 'display_damage', label: 'Cracked or flickering screen', deviceTypes: [LAPTOP, MACBOOK, MONITOR, MOBILE_PHONE] },
+  { key: 'slow_performance', label: 'Slow performance', deviceTypes: [LAPTOP, DESKTOP, MACBOOK] },
+  { key: 'frequent_restart', label: 'Frequent restart', deviceTypes: [LAPTOP, DESKTOP, MACBOOK] },
+  { key: 'overheating', label: 'Overheating', deviceTypes: [LAPTOP, DESKTOP, MACBOOK] },
+  { key: 'keyboard_fault', label: 'Keyboard not working', deviceTypes: [LAPTOP, MACBOOK] },
+  { key: 'battery_drain', label: 'Battery draining quickly', deviceTypes: [LAPTOP, MACBOOK, MOBILE_PHONE] },
+  { key: 'storage_not_detected', label: 'Storage not detected', deviceTypes: [STORAGE, LAPTOP, DESKTOP, MACBOOK] },
+  { key: 'data_loss', label: 'Data loss / accidental format', deviceTypes: [STORAGE, LAPTOP, DESKTOP, MACBOOK] },
+  { key: 'liquid_damage', label: 'Liquid damage', deviceTypes: [LAPTOP, MACBOOK, MOBILE_PHONE] },
+  { key: 'boot_failure', label: 'Boot failure / OS error', deviceTypes: [LAPTOP, DESKTOP, MACBOOK] },
+  { key: 'wireless_fault', label: 'Wi-Fi or Bluetooth failure', deviceTypes: [LAPTOP, DESKTOP, MACBOOK, NETWORKING] },
+  { key: 'hinge_body_port', label: 'Hinge, body or port damage', deviceTypes: [LAPTOP, MACBOOK, DESKTOP, MOBILE_PHONE] },
+];
+
+function normalizeCommonProblemPresets(list = []) {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const item of list) {
+    const key = String(item?.key || '').trim().toLowerCase().replace(/[^a-z0-9_]+/g, '_');
+    const label = String(item?.label || '').trim();
+    const deviceTypes = Array.isArray(item?.deviceTypes)
+      ? [...new Set(item.deviceTypes.filter((dt) => VALID_DEVICE_TYPE_SET.has(dt)))]
+      : [];
+    if (!key || !label || deviceTypes.length === 0 || seen.has(key)) continue;
+    seen.add(key);
+    out.push({ key, label, deviceTypes });
+  }
+  return out;
+}
+
 function buildDefaultDeskConfig() {
   return {
     key: 'default',
@@ -124,6 +159,7 @@ function buildDefaultDeskConfig() {
       'USB / HDMI cable',
       'No accessories (Device only)',
     ],
+    commonProblemPresets: DEFAULT_COMMON_PROBLEM_PRESETS,
     warrantyDurationPresets: [30, 90, 180, 365],
     defaultWarrantyDays: 30,
     nonGstNotice: NON_GST_NOTICE,
@@ -165,9 +201,11 @@ function mapSeedBrandsForInsert() {
 }
 
 module.exports = {
+  DEFAULT_COMMON_PROBLEM_PRESETS,
   DEFAULT_DEVICE_BRANDS,
   buildDefaultDeskConfig,
   buildBrandSlug,
+  normalizeCommonProblemPresets,
   normalizeModelFamilies,
   mapSeedBrandsForInsert,
 };

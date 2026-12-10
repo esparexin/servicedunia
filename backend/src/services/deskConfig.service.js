@@ -6,9 +6,11 @@ const { CONTENT_STATUS, DEVICE_TYPES } = require('../constants');
 const settingService = require('./setting.service');
 const { assertCanTransitionStatus, resolveCreateStatus } = require('./publication.guard');
 const {
+  DEFAULT_COMMON_PROBLEM_PRESETS,
   buildBrandSlug,
   buildDefaultDeskConfig,
   mapSeedBrandsForInsert,
+  normalizeCommonProblemPresets,
   normalizeModelFamilies,
 } = require('./deskConfigDefaults');
 
@@ -57,6 +59,10 @@ async function getDeskBootstrap() {
       enabledPaymentMethods: configDoc.enabledPaymentMethods,
       physicalConditionPresets: configDoc.physicalConditionPresets,
       receivedAccessoriesPresets: configDoc.receivedAccessoriesPresets,
+      commonProblemPresets:
+        Array.isArray(configDoc.commonProblemPresets) && configDoc.commonProblemPresets.length > 0
+          ? configDoc.commonProblemPresets
+          : DEFAULT_COMMON_PROBLEM_PRESETS,
       warrantyDurationPresets: configDoc.warrantyDurationPresets,
       defaultWarrantyDays: configDoc.defaultWarrantyDays,
       nonGstNotice: configDoc.nonGstNotice,
@@ -88,13 +94,17 @@ async function updateDeskConfig(payload = {}, adminId) {
     'enabledPaymentMethods',
     'physicalConditionPresets',
     'receivedAccessoriesPresets',
+    'commonProblemPresets',
     'warrantyDurationPresets',
     'defaultWarrantyDays',
     'nonGstNotice',
   ];
   for (const field of fields) {
     if (payload[field] !== undefined) {
-      config[field] = payload[field];
+      config[field] =
+        field === 'commonProblemPresets'
+          ? normalizeCommonProblemPresets(payload[field])
+          : payload[field];
     }
   }
   config.updatedBy = adminId || null;

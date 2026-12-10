@@ -124,6 +124,7 @@ test('deskConfigService.getDeskBootstrap aggregates backend config, prefixes, an
     assert.equal(bootstrap.postClosureAccessDays, 90);
     assert.equal(bootstrap.business.brandName, 'ServiceDunia');
     assert.equal(bootstrap.brands[0].name, 'Dell');
+    assert.ok(Array.isArray(bootstrap.config.commonProblemPresets) && bootstrap.config.commonProblemPresets.length >= 15);
   } finally {
     DeskConfig.findOne = origConfigFindOne;
     DeviceBrand.countDocuments = origCount;
