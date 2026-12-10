@@ -47,9 +47,9 @@ export default async function HomePage() {
           <div className="text-center mt-7">
             <Link
               href="/services"
-              className="bg-[#EFF6FF] text-[var(--brand-primary)] px-6 py-3 rounded-lg font-semibold hover:bg-blue-100 transition-colors border border-blue-200 inline-block text-sm sm:text-base"
+              className="text-[var(--brand-primary)] font-semibold hover:underline inline-flex items-center gap-1 text-sm sm:text-base py-2"
             >
-              {categoriesCount > 0 ? `Explore All ${categoriesCount} Service Categories` : 'View All Repair Services'}
+              {categoriesCount > 0 ? `Explore all ${categoriesCount} service categories →` : 'View all repair services →'}
             </Link>
           </div>
         </div>

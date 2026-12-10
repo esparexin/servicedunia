@@ -34,13 +34,16 @@ test('CMS workflows expose knowledge base, troubleshooting, preview, FAQs, and b
   assert.ok(settingsForm.includes('gscVerification'));
 });
 
-test('public archive search components and draft noindex guard are present', () => {
-  const archiveView = readFrontend('components/public/BlogArchiveView.tsx');
-  assert.ok(archiveView.includes('SearchFilterBar'));
-  assert.ok(archiveView.includes('knowledge_base'));
+test('public service and blog pages omit unnecessary search bars and enforce draft noindex guard', () => {
+  const servicesPage = readFrontend('app/services/page.tsx');
+  assert.ok(!servicesPage.includes('SearchFilterBar'), 'Public services page must not render a search bar');
+  assert.ok(!servicesPage.includes('ServiceSearchClient'), 'Public services page must not mount ServiceSearchClient');
+  assert.ok(!fs.existsSync(path.join(FRONTEND_ROOT, 'components/public/ServiceSearchClient.tsx')), 'Retired ServiceSearchClient must be removed');
 
-  const serviceSearch = readFrontend('components/public/ServiceSearchClient.tsx');
-  assert.ok(!serviceSearch.includes('includeArchived=true'), 'Public search must expose PUBLISHED content only');
+  const archiveView = readFrontend('components/public/BlogArchiveView.tsx');
+  assert.ok(!archiveView.includes('SearchFilterBar'), 'Public blog archive must not render a search bar');
+  assert.ok(archiveView.includes('knowledge_base'));
+  assert.ok(!archiveView.includes('includeArchived=true'), 'Public archive must expose PUBLISHED content only');
 
   const blogDetail = readFrontend('app/blog/[slug]/page.tsx');
   assert.ok(blogDetail.includes('noIndex: isHidden'));

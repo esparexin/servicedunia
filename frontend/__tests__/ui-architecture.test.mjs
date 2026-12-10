@@ -64,15 +64,26 @@ test('PublicShell omits auto-popup and Header provides skip-link & ARIA attribut
   assert.ok(header.includes('aria-expanded'), 'Header mobile button must declare aria-expanded');
   assert.ok(header.includes('aria-controls'), 'Header mobile button must declare aria-controls');
   assert.ok(header.includes('aria-current'), 'Header links must mark current page with aria-current');
+  assert.ok(header.includes('pointerdown'), 'Header mobile menu must close on outside pointerdown/backdrop click');
 
   const shell = readFrontend('components/layout/PublicShell.tsx');
   assert.ok(!shell.includes('DiagnosisPopup'), 'PublicShell must not mount intrusive auto-popup');
   assert.ok(shell.includes('id="main-content"'), 'PublicShell main landmark must expose #main-content target');
 });
 
-test('globals.css enforces accessible touch targets, modal overscroll containment, and responsive table rules', () => {
+test('globals.css enforces keyboard-only skip-link, touch targets, modal overscroll containment, and responsive table rules', () => {
   const css = readFrontend('app/globals.css');
+  assert.ok(css.includes('.skip-link:focus-visible'), 'Skip link must reveal only on keyboard focus-visible');
+  assert.ok(css.includes('clip-path: inset(50%)'), 'Skip link must be visually clipped during normal browsing');
+  assert.ok(css.includes('nav:not([aria-label="Breadcrumb"]) a'), 'Breadcrumbs must be excluded from 44px block-size distortion');
   assert.ok(css.includes('--target-size: 44px'), 'Coarse pointer touch target minimum missing');
   assert.ok(css.includes('overscroll-behavior: contain'), 'Modal overscroll containment missing');
   assert.ok(css.includes('@container sd-table'), 'Container-query responsive table rules missing');
+
+  const cardSrc = readFrontend('components/ui/Card.tsx');
+  assert.ok(cardSrc.includes('<ol'), 'BreadcrumbNav must use semantic ordered list markup');
+
+  const layoutSrc = readFrontend('app/layout.tsx');
+  assert.ok(layoutSrc.includes('Plus_Jakarta_Sans'), 'RootLayout must load Plus Jakarta Sans display font');
+  assert.ok(css.includes('--font-display'), 'globals.css must wire --font-display heading font');
 });

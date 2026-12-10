@@ -11,7 +11,7 @@ function readFrontend(relPath) {
   return fs.readFileSync(path.join(FRONTEND_ROOT, relPath), 'utf-8');
 }
 
-test('Header navigation strictly exposes Home, Services, Blogs, About Us, and Contact Us', () => {
+test('Header and footer navigation hide Blog menu while preserving /blog routes and SEO sitemap', () => {
   const header = readFrontend('components/Header.tsx');
   assert.ok(header.includes('NAVIGATION_CONFIG.mainNav'), 'Header must consume centralized NAVIGATION_CONFIG.mainNav');
   assert.deepEqual(
@@ -19,12 +19,15 @@ test('Header navigation strictly exposes Home, Services, Blogs, About Us, and Co
     [
       { label: 'Home', href: '/' },
       { label: 'Services', href: '/services' },
-      { label: 'Blogs', href: '/blog' },
       { label: 'About Us', href: '/about' },
       { label: 'Contact Us', href: '/contact' },
     ],
   );
+  assert.ok(!NAVIGATION_CONFIG.footerCompany.some((item) => item.href === '/blog'), 'Footer company menu must hide /blog');
   assert.ok(!header.includes('/book'), 'Header must not expose retired booking link');
+  assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/blog/page.tsx')), 'Direct /blog route must remain preserved');
+  assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/blog/[slug]/page.tsx')), 'Direct /blog/[slug] route must remain preserved');
+  assert.ok(readFrontend('app/sitemap.ts').includes('/blog'), 'Sitemap must keep /blog URLs for SEO');
 });
 
 test('Public About Us and Contact Us routes exist without customer login/booking routes', () => {
@@ -37,4 +40,22 @@ test('Public About Us and Contact Us routes exist without customer login/booking
   const nextConfig = readFrontend('next.config.ts');
   assert.ok(nextConfig.includes("source: '/book'"));
   assert.ok(nextConfig.includes("destination: '/contact'"));
+});
+
+test('Footer renders a clean three-column link layout in mobile view', () => {
+  const footer = readFrontend('components/Footer.tsx');
+  assert.ok(footer.includes('grid-cols-3'), 'Footer must use a 3-column grid on mobile');
+  assert.ok(footer.includes('NAVIGATION_CONFIG.footerServices'));
+  assert.ok(footer.includes('NAVIGATION_CONFIG.footerCompany'));
+});
+
+test('Public pages use centralized CSS design tokens and omit redundant StatusBadge pills', () => {
+  const hero = readFrontend('components/public/HeroBanner.tsx');
+  const why = readFrontend('components/public/WhyChooseUs.tsx');
+  const archive = readFrontend('components/public/BlogArchiveView.tsx');
+
+  assert.ok(hero.includes('var(--brand-primary)'));
+  assert.ok(why.includes('var(--brand-border)'));
+  assert.ok(why.includes('grid-cols-2'), 'WhyChooseUs must use a 2-column grid on mobile');
+  assert.ok(!archive.includes('StatusBadge'), 'Public blog archive should use clean plain text instead of pill badges');
 });

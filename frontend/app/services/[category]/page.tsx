@@ -52,12 +52,12 @@ export default async function CategoryPage({ params }: Props) {
   const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }, { label: cat.name, href: `/services/${category}` }];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 section-pad space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 section-pad space-y-6">
       <JsonLdScript data={[buildBreadcrumbJsonLd(breadcrumbs), buildFaqJsonLd(cat.faqItems)]} />
       <BreadcrumbNav items={breadcrumbs} />
-      <div className="text-center section-heading">
-        <h1 className="font-extrabold mb-2 text-slate-900">{cat.name}</h1>
-        <p className="text-slate-600 text-sm sm:text-base max-w-xl mx-auto">{cat.description}</p>
+      <div className="section-heading max-w-2xl">
+        <h1 className="font-extrabold mb-2 text-[var(--brand-text)]">{cat.name}</h1>
+        <p className="text-[var(--brand-muted)] text-sm sm:text-base">{cat.description}</p>
       </div>
       <ServiceCardGrid services={services} fallbackCategorySlug={category} />
       <DiagnosisCtaBanner settings={settings} contained />
