@@ -45,4 +45,8 @@ test('/jobsheet/[token] is isolated from analytics, indexing, caching, and navig
   const view = readFrontend('components/public/PublicJobSheetView.tsx');
   assert.ok(view.includes('ApprovalConfirmDialog'));
   assert.ok(view.includes('confirmPublicJobSheetDecision'));
+
+  const detail = readFrontend('components/admin/JobSheetDetailPanel.tsx');
+  assert.ok(detail.includes('EstimateEditorPanel'));
+  assert.ok(detail.includes('LifecycleHistoryPanel'));
 });

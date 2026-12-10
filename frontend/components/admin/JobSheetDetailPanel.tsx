@@ -13,6 +13,7 @@ import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { JobSheetPrintView } from '@/components/documents/JobSheetPrintView';
 import { EstimateEditorPanel } from '@/components/admin/EstimateEditorPanel';
+import { LifecycleHistoryPanel } from '@/components/admin/LifecycleHistoryPanel';
 
 export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
   const { token } = useAdminAuth();
@@ -60,6 +61,7 @@ export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
       <JobSheetPrintView jobSheet={jobSheet} onPrint={() => window.print()} />
 
       {token && <EstimateEditorPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
+      {token && <LifecycleHistoryPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
 
       {(jobSheet.staffNotes || jobSheet.internalNotes) && (
         <SectionCard className="bg-amber-50/40 border-amber-200 no-print space-y-2">

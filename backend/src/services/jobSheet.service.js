@@ -2,6 +2,7 @@ const crypto = require('node:crypto');
 const Customer = require('../models/customer.model');
 const Device = require('../models/device.model');
 const JobSheet = require('../models/jobSheet.model');
+const RepairApprovalRequest = require('../models/repairApprovalRequest.model');
 const { getOperationsConfig } = require('../config/operations');
 const { JOB_SHEET_STATUS, APPROVAL_STATUS } = require('../constants');
 const { generateSecureToken, hashToken } = require('../utils/tokens');
@@ -156,14 +157,27 @@ async function reissueAccessLink(id) {
 
 async function resolveActiveJobSheetByViewToken(rawViewToken) {
   const tokenHash = hashToken(rawViewToken);
-  const jobSheet = await JobSheet.findOne({ 'access.tokenHash': tokenHash })
+  let jobSheet = await JobSheet.findOne({ 'access.tokenHash': tokenHash })
     .populate('customer', 'name contactRevision')
     .populate('device', 'deviceType brand model serialOrImei');
+
+  let matchedViaApprovalView = null;
+  if (!jobSheet) {
+    matchedViaApprovalView = await RepairApprovalRequest.findOne({ viewTokenHash: tokenHash });
+    if (matchedViaApprovalView) {
+      jobSheet = await JobSheet.findById(matchedViaApprovalView.jobSheet)
+        .populate('customer', 'name contactRevision')
+        .populate('device', 'deviceType brand model serialOrImei');
+    }
+  }
 
   if (!jobSheet) {
     throw Object.assign(new Error('Job Sheet link is invalid'), { status: 404 });
   }
-  if (jobSheet.access?.revokedAt) {
+  if (
+    jobSheet.access?.revokedAt ||
+    (matchedViaApprovalView && matchedViaApprovalView.accessTokenVersion !== (jobSheet.access?.tokenVersion || 1))
+  ) {
     throw Object.assign(new Error('This Job Sheet link has been revoked. Contact ServiceDunia for a new link.'), { status: 410 });
   }
   if (jobSheet.access?.expiresAt && new Date(jobSheet.access.expiresAt) <= new Date()) {

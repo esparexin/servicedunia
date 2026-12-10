@@ -12,6 +12,8 @@ const repairApprovalRequestSchema = new mongoose.Schema(
     actionable: { type: Boolean, default: true },
     approveTokenHash: { type: String, sparse: true, unique: true },
     rejectTokenHash: { type: String, sparse: true, unique: true },
+    viewTokenHash: { type: String, sparse: true, unique: true },
+    accessTokenVersion: { type: Number, default: 1 },
     expiresAt: { type: Date, required: true, index: true },
     decision: { type: String, enum: Object.values(APPROVAL_DECISIONS) },
     authorizationMethod: { type: String, enum: Object.values(AUTHORIZATION_METHODS) },

@@ -97,9 +97,11 @@ async function createApprovalRequest(jobSheetId, adminId, { isResend = false } =
   const { approvalRequestTtlHours, publicOrigin } = getOperationsConfig();
   const approveToken = generateSecureToken();
   const rejectToken = generateSecureToken();
+  const viewLinkToken = generateSecureToken();
   const now = new Date();
   const expiresAt = new Date(now.getTime() + approvalRequestTtlHours * 60 * 60 * 1000);
   const contactRevision = jobSheet.customer?.contactRevision || jobSheet.contactRevisionSnapshot || 1;
+  const accessTokenVersion = jobSheet.access?.tokenVersion || 1;
 
   const request = await RepairApprovalRequest.create({
     jobSheet: jobSheet._id,
@@ -111,6 +113,8 @@ async function createApprovalRequest(jobSheetId, adminId, { isResend = false } =
     actionable: true,
     approveTokenHash: hashToken(approveToken),
     rejectTokenHash: hashToken(rejectToken),
+    viewTokenHash: hashToken(viewLinkToken),
+    accessTokenVersion,
     expiresAt,
     channel: NOTIFICATION_CHANNELS.EMAIL,
     requestedBy: adminId,
@@ -135,6 +139,7 @@ async function createApprovalRequest(jobSheetId, adminId, { isResend = false } =
     approvalRequest: request,
     approveToken,
     rejectToken,
+    viewLinkToken,
     publicOrigin,
   };
 }
@@ -221,7 +226,7 @@ async function confirmApprovalDecision(rawViewToken, { decision, approvalToken }
 
 async function listApprovalHistory(jobSheetId) {
   return await RepairApprovalRequest.find({ jobSheet: jobSheetId })
-    .select('-approveTokenHash -rejectTokenHash')
+    .select('-approveTokenHash -rejectTokenHash -viewTokenHash')
     .sort({ requestedAt: -1 });
 }
 

@@ -13,6 +13,7 @@ const customerController = require('../controllers/customer.controller');
 const deviceController = require('../controllers/device.controller');
 const jobSheetController = require('../controllers/jobSheet.controller');
 const approvalController = require('../controllers/approval.controller');
+const lifecycleController = require('../controllers/lifecycle.controller');
 
 const { protect, authorize } = require('../middlewares/auth.middleware');
 const { ROLES } = require('../constants');
@@ -37,6 +38,8 @@ const {
   createDeviceSchema,
   createJobSheetSchema,
   updateEstimateSchema,
+  updateJobSheetLifecycleSchema,
+  returnDeviceSchema,
 } = require('../validations/operations.validation');
 
 // Auth
@@ -102,6 +105,9 @@ router.post('/job-sheets/:id/reissue-access', jobSheetController.reissueAccessLi
 router.patch('/job-sheets/:id/estimate', validate(updateEstimateSchema), approvalController.saveDiagnosisAndEstimate);
 router.post('/job-sheets/:id/send-approval', approvalController.sendApprovalRequest);
 router.post('/job-sheets/:id/resend-approval', approvalController.resendApprovalRequest);
+router.patch('/job-sheets/:id/lifecycle', validate(updateJobSheetLifecycleSchema), lifecycleController.updateLifecycle);
+router.post('/job-sheets/:id/return-device', validate(returnDeviceSchema), lifecycleController.returnDevice);
+router.post('/job-sheets/:id/notifications/:logId/retry', lifecycleController.retryNotification);
 
 // Settings - SUPER_ADMIN ONLY
 router.put('/settings', authorize(ROLES.SUPER_ADMIN), validate(updateSiteSettingsSchema), settingController.updateSettings);
