@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { ServiceDto, SiteSettingsDto } from '@servicedunia/contracts';
 import { buildWhatsAppUrl, resolveBusinessSettings } from '@servicedunia/contracts';
 import { BreadcrumbNav } from '@/components/ui/Card';
@@ -103,6 +104,15 @@ export function ServiceDetailView({
           ))}
         </section>
       )}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm mb-6 border-t border-slate-200 pt-4">
+        <Link href="/blog" className="font-semibold text-[var(--brand-primary)] hover:underline">
+          Read Troubleshooting &amp; Maintenance Guides
+        </Link>
+        <Link href="/services" className="font-semibold text-slate-700 hover:underline">
+          All Service Categories
+        </Link>
+      </div>
 
       <DiagnosisCtaBanner
         settings={settings}

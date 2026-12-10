@@ -29,13 +29,20 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description:
       'ServiceDunia offers expert laptop repair, desktop service, chip-level diagnostics, data recovery and IT support in Macherla, Palnadu. Free diagnosis on WhatsApp.',
-    keywords: ['laptop repair Macherla', 'desktop repair Palnadu', 'chip level repair Macherla', 'data recovery Macherla'],
+    keywords: [
+      'laptop repair Macherla',
+      'MacBook repair Palnadu',
+      'desktop and printer repair Macherla',
+      'CCTV and IT support Palnadu',
+      'data recovery Macherla',
+    ],
     verification: Object.keys(verification).length > 0 ? verification : undefined,
     openGraph: {
       type: 'website',
       locale: 'en_IN',
       url: BUSINESS_SETTINGS.domain,
       siteName: BUSINESS_SETTINGS.brandName,
+      images: [{ url: resolveBrandAssets(settings).headerLogo }],
     },
   };
 }

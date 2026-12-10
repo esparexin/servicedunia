@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import {
   BUSINESS_SETTINGS,
   SEO_LIMITS,
+  resolveBrandAssets,
   resolveBusinessSettings,
   type BlogDto,
   type FaqItemDto,
@@ -9,6 +10,12 @@ import {
   type SiteSettingsDto,
 } from '@servicedunia/contracts';
 import { resolveAssetUrl } from './api';
+
+function resolveAbsoluteUrl(src: string | undefined, fallback: string, domain: string): string {
+  const raw = src ? resolveAssetUrl(src) : fallback;
+  if (/^https?:\/\//i.test(raw)) return raw;
+  return `${domain}${raw.startsWith('/') ? raw : `/${raw}`}`;
+}
 
 function clampText(value: string, maxLength: number): string {
   const clean = value.trim().replace(/\s+/g, ' ');
@@ -29,7 +36,8 @@ export function buildPageMetadata(input: PageSeoInput): Metadata {
   const description = clampText(input.description, SEO_LIMITS.DESCRIPTION_MAX);
   const normalizedPath = input.path === '/' ? '/' : `/${input.path.replace(/^\/+/, '')}`;
   const canonicalUrl = `${BUSINESS_SETTINGS.domain}${normalizedPath}`;
-  const imageUrl = input.ogImage ? resolveAssetUrl(input.ogImage) : `${BUSINESS_SETTINGS.domain}/logo.png`;
+  const brand = resolveBrandAssets();
+  const imageUrl = resolveAbsoluteUrl(input.ogImage, brand.headerLogo, BUSINESS_SETTINGS.domain);
 
   return {
     title,
@@ -57,7 +65,8 @@ export function buildPageMetadata(input: PageSeoInput): Metadata {
 
 export function buildLocalBusinessJsonLd(settings?: SiteSettingsDto | null) {
   const biz = resolveBusinessSettings(settings);
-  const logo = settings?.headerLogo ? resolveAssetUrl(settings.headerLogo) : `${biz.domain}/logo.png`;
+  const brand = resolveBrandAssets(settings);
+  const logo = resolveAbsoluteUrl(settings?.headerLogo, brand.headerLogo, biz.domain);
 
   return {
     '@context': 'https://schema.org',
@@ -147,13 +156,19 @@ export function buildServiceJsonLd(service: ServiceDto, categorySlug: string, se
       },
     },
     areaServed: `${service.location?.city || biz.address.city}, ${biz.address.district}`,
-    ...(service.price ? { offers: { '@type': 'Offer', price: service.price, priceCurrency: 'INR' } } : {}),
+    ...(service.price
+      ? /^\d+(?:\.\d+)?$/.test(service.price.trim())
+        ? { offers: { '@type': 'Offer', price: service.price.trim(), priceCurrency: 'INR' } }
+        : { offers: { '@type': 'Offer', description: service.price.trim() } }
+      : {}),
   };
 }
 
 export function buildArticleJsonLd(blog: BlogDto, settings?: SiteSettingsDto | null) {
   const biz = resolveBusinessSettings(settings);
+  const brand = resolveBrandAssets(settings);
   const url = `${biz.domain}/blog/${blog.slug}`;
+  const articleImage = resolveAbsoluteUrl(blog.image, brand.headerLogo, biz.domain);
 
   return {
     '@context': 'https://schema.org',
@@ -168,8 +183,9 @@ export function buildArticleJsonLd(blog: BlogDto, settings?: SiteSettingsDto | n
       '@type': 'Organization',
       name: biz.brandName,
       url: biz.domain,
+      logo: { '@type': 'ImageObject', url: resolveAbsoluteUrl(settings?.headerLogo, brand.headerLogo, biz.domain) },
     },
     ...(blog.tags && blog.tags.length > 0 ? { keywords: blog.tags.join(', ') } : {}),
-    ...(blog.image ? { image: [resolveAssetUrl(blog.image)] } : {}),
+    image: [articleImage],
   };
 }

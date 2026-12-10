@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getBlogBySlug, getBlogs, getPublicSettings, resolveAssetUrl } from '@/lib/api';
@@ -81,6 +82,14 @@ export default async function BlogPostPage({ params }: Props) {
           </section>
         )}
       </article>
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm border-t border-slate-200 pt-4">
+        <Link href="/services" className="font-semibold text-[var(--brand-primary)] hover:underline">
+          Explore Repair &amp; IT Services
+        </Link>
+        <Link href="/blog" className="font-semibold text-slate-700 hover:underline">
+          All Knowledge Base Guides
+        </Link>
+      </div>
       <DiagnosisCtaBanner settings={settings} contained title="Need Technical Help?" />
     </div>
   );

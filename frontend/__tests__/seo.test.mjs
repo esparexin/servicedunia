@@ -48,6 +48,7 @@ test('centralized seo.ts provides LocalBusiness, Service, Article, BreadcrumbLis
   assert.ok(seoSrc.includes('buildArticleJsonLd'));
   assert.ok(seoSrc.includes('buildBreadcrumbJsonLd'));
   assert.ok(seoSrc.includes('buildFaqJsonLd'));
+  assert.ok(seoSrc.includes('resolveBrandAssets'), 'SEO builders should consume centralized BRAND_ASSETS');
   assert.ok(seoSrc.includes('blog.tags'), 'Article JSON-LD should include centralized blog tags as keywords');
   assert.ok(!seoSrc.includes('AggregateRating'), 'Do not inject synthetic review/rating structured data');
 });
