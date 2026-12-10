@@ -1,5 +1,6 @@
-import { CustomerManagerPanel } from '@/components/admin/CustomerManagerPanel';
+import { redirect } from 'next/navigation';
+import { buildDeskUrl } from '@/lib/desk-url';
 
-export default function AdminCustomersPage() {
-  return <CustomerManagerPanel />;
+export default function AdminCustomersRedirectPage() {
+  redirect(buildDeskUrl('/customers'));
 }

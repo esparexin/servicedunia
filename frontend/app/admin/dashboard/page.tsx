@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import type { DashboardStatsDto } from '@servicedunia/contracts';
 import { adminGetDashboardStats } from '@/lib/api';
+import { buildDeskUrl } from '@/lib/desk-url';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { SectionCard } from '@/components/ui/Card';
@@ -64,8 +65,8 @@ export default function AdminDashboardPage() {
         <h2 className="text-xl font-bold text-slate-900 mb-4">Quick Actions</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { href: '/admin/job-sheets', label: 'Manage Job Sheets', desc: 'Create Job Sheets, diagnoses, estimates & links' },
-            { href: '/admin/customers', label: 'Manage Customers', desc: 'Search, register, and verify customer contacts' },
+            { href: buildDeskUrl('/job-sheets'), label: 'Open Service Desk', desc: 'Create Job Sheets, diagnoses, estimates & links' },
+            { href: buildDeskUrl('/customers'), label: 'Desk Customers', desc: 'Search, register, and verify customer contacts' },
             { href: '/admin/services', label: 'Manage Services', desc: 'Add or update service offerings' },
             { href: '/admin/settings', label: 'Site Settings', desc: 'Configure brand logos and site details' },
           ].map((q) => (

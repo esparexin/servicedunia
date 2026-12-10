@@ -1,6 +1,11 @@
-import { JobSheetDetailPanel } from '@/components/admin/JobSheetDetailPanel';
+import { redirect } from 'next/navigation';
+import { buildDeskUrl } from '@/lib/desk-url';
 
-export default async function AdminJobSheetDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function AdminJobSheetDetailRedirectPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
-  return <JobSheetDetailPanel jobSheetId={id} />;
+  redirect(buildDeskUrl(`/job-sheets/${id}`));
 }

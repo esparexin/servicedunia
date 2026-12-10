@@ -9,10 +9,45 @@ function readFrontend(relPath) {
   return fs.readFileSync(path.join(FRONTEND_ROOT, relPath), 'utf-8');
 }
 
-test('AdminShell exposes Job Sheets and Customers inside existing Admin navigation', () => {
+test('AdminShell links to canonical Service Desk without duplicating /admin operational UIs', () => {
   const shell = readFrontend('components/admin/AdminShell.tsx');
-  assert.ok(shell.includes("href: '/admin/job-sheets'"));
-  assert.ok(shell.includes("href: '/admin/customers'"));
+  assert.ok(shell.includes("buildDeskUrl('/job-sheets')"));
+  assert.ok(shell.includes("buildDeskUrl('/customers')"));
+  assert.ok(!shell.includes("href: '/admin/job-sheets'"));
+  assert.ok(!shell.includes("href: '/admin/customers'"));
+
+  const adminJobsPage = readFrontend('app/admin/job-sheets/page.tsx');
+  const adminCustPage = readFrontend('app/admin/customers/page.tsx');
+  assert.ok(adminJobsPage.includes('redirect(buildDeskUrl'));
+  assert.ok(adminCustPage.includes('redirect(buildDeskUrl'));
+});
+
+test('Service Desk routes, DeskShell, host proxy, sticky action bar, and backend-driven config are wired cleanly', () => {
+  const deskShell = readFrontend('components/desk/DeskShell.tsx');
+  assert.ok(deskShell.includes("href: '/desk/job-sheets'"));
+  assert.ok(deskShell.includes("href: '/desk/customers'"));
+  assert.ok(deskShell.includes("href: '/desk/config'"));
+  assert.ok(deskShell.includes('ROLES.SUPER_ADMIN'));
+  assert.ok(!deskShell.includes('/admin/blogs'));
+
+  const proxy = readFrontend('proxy.ts');
+  assert.ok(proxy.includes('desk.servicedunia.com'));
+  assert.ok(proxy.includes("'/desk/job-sheets'"));
+
+  const publicShell = readFrontend('components/layout/PublicShell.tsx');
+  assert.ok(publicShell.includes("pathname.startsWith('/desk')"));
+
+  const intake = readFrontend('components/admin/JobSheetIntakePanel.tsx');
+  assert.ok(intake.includes('useDeskConfig'));
+  const deviceStep = readFrontend('components/admin/DeviceStepSection.tsx');
+  assert.ok(deviceStep.includes('matchingBrands'));
+
+  const jobList = readFrontend('components/admin/JobSheetListPanel.tsx');
+  const custPanel = readFrontend('components/admin/CustomerManagerPanel.tsx');
+  const detailPanel = readFrontend('components/admin/JobSheetDetailPanel.tsx');
+  assert.ok(jobList.includes('StickyActionBar'));
+  assert.ok(custPanel.includes('StickyActionBar'));
+  assert.ok(detailPanel.includes('StickyActionBar'));
 });
 
 test('JobSheetIntakePanel requires customer search-first selection, fulfillment mode, and email confirmation', () => {
