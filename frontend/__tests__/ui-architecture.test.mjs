@@ -70,8 +70,10 @@ test('PublicShell omits auto-popup and Header provides skip-link & ARIA attribut
   assert.ok(shell.includes('id="main-content"'), 'PublicShell main landmark must expose #main-content target');
 });
 
-test('globals.css enforces accessible touch targets, modal overscroll containment, and responsive table rules', () => {
+test('globals.css enforces keyboard-only skip-link, touch targets, modal overscroll containment, and responsive table rules', () => {
   const css = readFrontend('app/globals.css');
+  assert.ok(css.includes('.skip-link:focus-visible'), 'Skip link must reveal only on keyboard focus-visible');
+  assert.ok(css.includes('clip-path: inset(50%)'), 'Skip link must be visually clipped during normal browsing');
   assert.ok(css.includes('--target-size: 44px'), 'Coarse pointer touch target minimum missing');
   assert.ok(css.includes('overscroll-behavior: contain'), 'Modal overscroll containment missing');
   assert.ok(css.includes('@container sd-table'), 'Container-query responsive table rules missing');

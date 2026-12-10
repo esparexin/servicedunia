@@ -58,7 +58,6 @@ export const NAVIGATION_CONFIG = {
   mainNav: [
     { label: 'Home', href: '/' },
     { label: 'Services', href: '/services' },
-    { label: 'Blogs', href: '/blog' },
     { label: 'About Us', href: '/about' },
     { label: 'Contact Us', href: '/contact' },
   ] as const,
@@ -66,7 +65,6 @@ export const NAVIGATION_CONFIG = {
     { label: 'Home', href: '/' },
     { label: 'About Us', href: '/about' },
     { label: 'Contact Us', href: '/contact' },
-    { label: 'Blogs & Repair Guides', href: '/blog' },
   ] as const,
   footerServices: [
     { label: 'Laptop & MacBook Repair', href: '/services/laptop-repair' },
