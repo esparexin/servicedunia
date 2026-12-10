@@ -68,10 +68,10 @@ export const NAVIGATION_CONFIG = {
     { label: 'Contact Us', href: '/contact' },
   ] as const,
   footerServices: [
-    { label: 'Laptop & MacBook Repair', href: '/services/laptop-repair' },
-    { label: 'Desktop & PC Repair', href: '/services/desktop-repair' },
-    { label: 'Printers & Networking', href: '/services/printer-and-scanner-repair' },
-    { label: 'AMC & Business Support', href: '/services/annual-maintenance-contracts' },
+    { label: 'Laptop Repair', href: '/services/laptop-repair' },
+    { label: 'MacBook Repair', href: '/services/macbook-repair' },
+    { label: 'Desktop Repair', href: '/services/desktop-repair' },
+    { label: 'Data Recovery', href: '/services/data-recovery' },
     { label: 'All Repair Services', href: '/services' },
   ] as const,
 } as const;

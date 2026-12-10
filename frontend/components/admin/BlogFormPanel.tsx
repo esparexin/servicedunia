@@ -17,6 +17,7 @@ export interface BlogFormValues {
   author: string;
   image: string;
   contentType: ContentType;
+  navVisible: boolean;
   status: ContentStatus;
   tagsText: string;
   faqItems: FaqItemDto[];
@@ -31,6 +32,7 @@ export const EMPTY_BLOG_FORM: BlogFormValues = {
   author: 'ServiceDunia Team',
   image: '',
   contentType: 'blog',
+  navVisible: true,
   status: 'DRAFT',
   tagsText: '',
   faqItems: [],
@@ -80,15 +82,21 @@ export function BlogFormPanel({
                 <option value="troubleshooting">Troubleshooting Guide</option>
               </FormSelect>
               {isSuperAdmin ? (
-                <FormSelect
-                  label="Publication Status"
-                  value={form.status}
-                  onChange={(e) => onChange((f) => ({ ...f, status: e.target.value as ContentStatus }))}
-                >
-                  <option value="DRAFT">DRAFT - Private, Not Indexable</option>
-                  <option value="PUBLISHED">PUBLISHED - Live &amp; Indexable</option>
-                  <option value="ARCHIVED">ARCHIVED - Retired, Hidden from public</option>
-                </FormSelect>
+                <>
+                  <FormSelect
+                    label="Publication Status"
+                    value={form.status}
+                    onChange={(e) => onChange((f) => ({ ...f, status: e.target.value as ContentStatus }))}
+                  >
+                    <option value="DRAFT">DRAFT - Private, Not Indexable</option>
+                    <option value="PUBLISHED">PUBLISHED - Live &amp; Indexable</option>
+                    <option value="ARCHIVED">ARCHIVED - Retired, Hidden from public</option>
+                  </FormSelect>
+                  <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                    <input type="checkbox" checked={form.navVisible} onChange={(e) => onChange((f) => ({ ...f, navVisible: e.target.checked }))} />
+                    <span>Show in archive navigation</span>
+                  </label>
+                </>
               ) : (
                 <p className="text-xs font-semibold text-slate-600">
                   Status: <strong>{form.status}</strong> — Only Super Admin may publish or archive articles.

@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const Category = require('./category.model');
 const { CONTENT_STATUS, DEVICE_TYPES } = require('../constants');
-const { STATUS_FIELD, attachStatusVirtuals } = require('./shared/publication.schema');
+const { NAV_VISIBLE_FIELD, STATUS_FIELD, attachStatusVirtuals } = require('./shared/publication.schema');
 const {
   SEO_TITLE_MAX,
   SEO_DESCRIPTION_MAX,
@@ -52,6 +52,7 @@ const serviceSchema = new mongoose.Schema(
     symptomKeys: { type: [String], default: [] },
     isSpecialist: { type: Boolean, default: false },
     isPopular: { type: Boolean, default: false },
+    navVisible: { ...NAV_VISIBLE_FIELD },
     status: { ...STATUS_FIELD },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'Admin' },
     isDeleted: { type: Boolean, default: false, select: false },

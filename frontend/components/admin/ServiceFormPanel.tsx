@@ -58,11 +58,17 @@ export function ServiceFormPanel({
             <span>Mark as Popular Service</span>
           </label>
           {isSuperAdmin ? (
-            <FormSelect label="Publication Status" value={form.status} onChange={(e) => onChange((f) => ({ ...f, status: e.target.value as ContentStatus }))}>
-              <option value="DRAFT">DRAFT - Hidden from public</option>
-              <option value="PUBLISHED">PUBLISHED - Live &amp; Indexable</option>
-              <option value="ARCHIVED">ARCHIVED - Retired, Hidden from public</option>
-            </FormSelect>
+            <div className="space-y-2">
+              <FormSelect label="Publication Status" value={form.status} onChange={(e) => onChange((f) => ({ ...f, status: e.target.value as ContentStatus }))}>
+                <option value="DRAFT">DRAFT - Hidden from public</option>
+                <option value="PUBLISHED">PUBLISHED - Live &amp; Indexable</option>
+                <option value="ARCHIVED">ARCHIVED - Retired, Hidden from public</option>
+              </FormSelect>
+              <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                <input type="checkbox" checked={form.navVisible} onChange={(e) => onChange((f) => ({ ...f, navVisible: e.target.checked }))} />
+                <span>Show in navigation &amp; featured listings</span>
+              </label>
+            </div>
           ) : (
             <p className="text-xs font-semibold text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">
               Status: <strong>{form.status}</strong> — Only Super Admin may publish or archive services.

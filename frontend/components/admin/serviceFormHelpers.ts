@@ -17,6 +17,7 @@ export interface ServiceFormValues {
   supportedBrands: string[];
   supportedModelFamilies: string[];
   symptomKeys: string[];
+  navVisible: boolean;
   status: ContentStatus;
   imageUrl: string;
   imagePublicId: string;
@@ -39,6 +40,7 @@ export const EMPTY_SERVICE_FORM: ServiceFormValues = {
   supportedBrands: [],
   supportedModelFamilies: [],
   symptomKeys: [],
+  navVisible: true,
   status: 'DRAFT',
   imageUrl: '',
   imagePublicId: '',
@@ -64,6 +66,7 @@ export function toServiceFormValues(s: Service, status: ContentStatus): ServiceF
     supportedBrands,
     supportedModelFamilies: s.supportedModelFamilies || [],
     symptomKeys: s.symptomKeys || [],
+    navVisible: s.navVisible !== false,
     status,
     imageUrl: s.image?.secure_url || '',
     imagePublicId: s.image?.public_id || '',
@@ -86,7 +89,7 @@ export function buildServicePayload(form: ServiceFormValues, isSuperAdmin: boole
     supportedBrands: form.supportedBrands,
     supportedModelFamilies: form.supportedModelFamilies,
     symptomKeys: form.symptomKeys,
-    ...(isSuperAdmin ? { status: form.status } : {}),
+    ...(isSuperAdmin ? { status: form.status, navVisible: form.navVisible } : {}),
     location: { city: form.city, state: form.state },
     faqItems: form.faqItems,
     ...(form.imageUrl && form.imagePublicId

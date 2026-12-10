@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const { CONTENT_STATUS, DEVICE_TYPES } = require('../constants');
-const { STATUS_FIELD, attachStatusVirtuals } = require('./shared/publication.schema');
+const { NAV_VISIBLE_FIELD, STATUS_FIELD, attachStatusVirtuals } = require('./shared/publication.schema');
 const {
   seoSchema,
   faqItemSchema,
@@ -18,6 +18,7 @@ const categorySchema = new mongoose.Schema(
     seo: { type: seoSchema, default: () => ({}) },
     faqItems: [faqItemSchema],
     reviewSummary: reviewSummarySchema,
+    navVisible: { ...NAV_VISIBLE_FIELD },
     status: { ...STATUS_FIELD },
   },
   { timestamps: true },

@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const { CONTENT_STATUS, CONTENT_TYPES } = require('../constants');
-const { STATUS_FIELD, attachStatusVirtuals } = require('./shared/publication.schema');
+const { NAV_VISIBLE_FIELD, STATUS_FIELD, attachStatusVirtuals } = require('./shared/publication.schema');
 const {
   SEO_TITLE_MAX,
   SEO_DESCRIPTION_MAX,
@@ -18,6 +18,7 @@ const blogSchema = new mongoose.Schema(
     excerpt: { type: String, trim: true },
     image: { type: String, trim: true },
     contentType: { type: String, enum: Object.values(CONTENT_TYPES), default: CONTENT_TYPES.BLOG },
+    navVisible: { ...NAV_VISIBLE_FIELD },
     status: { ...STATUS_FIELD },
     seo: { type: seoSchema, default: () => ({}) },
     seoTitle: { type: String, trim: true, maxlength: SEO_TITLE_MAX },

@@ -18,7 +18,9 @@ export default async function ServicesPage() {
   const biz = resolveBusinessSettings(settings);
   const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }];
   let categories: Awaited<ReturnType<typeof getCategories>>['data'] = [];
-  try { categories = (await getCategories()).data; } catch { /* empty fallback */ }
+  try {
+    categories = (await getCategories()).data.filter((cat) => cat.navVisible !== false);
+  } catch { /* empty fallback */ }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 section-pad space-y-6">

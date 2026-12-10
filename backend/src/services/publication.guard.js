@@ -20,6 +20,9 @@ function resolveCreateStatus(payload = {}, actor, allowed = CONTENT_ALLOWED) {
     payload.isActive === true || payload.isPublished === true || payload.isArchived === true;
 
   if (!isSuperAdmin(actor)) {
+    if (payload.navVisible !== undefined) {
+      throw Object.assign(new Error('Only Super Admin may configure navigation visibility'), { status: 403 });
+    }
     if ((requested && requested !== CONTENT_STATUS.DRAFT) || legacyAttempt) {
       throw Object.assign(new Error('Only Super Admin may publish or archive content'), { status: 403 });
     }
@@ -51,6 +54,9 @@ function assertCanUpdateContent(existingDoc, payload = {}, actor, allowed = CONT
     }
     if (hasStatusChange || legacyAttempt) {
       throw Object.assign(new Error('Only Super Admin may publish or archive content'), { status: 403 });
+    }
+    if (payload.navVisible !== undefined && payload.navVisible !== (existingDoc?.navVisible ?? true)) {
+      throw Object.assign(new Error('Only Super Admin may change navigation visibility'), { status: 403 });
     }
     return;
   }

@@ -20,6 +20,9 @@ const getAllBlogs = async (query = {}) => {
 
   // Public Content Archive exposes strictly PUBLISHED articles; DRAFT and retired ARCHIVED stay excluded.
   const filter = { status: CONTENT_STATUS.PUBLISHED };
+  if (query.nav === 'true' || query.navOnly === true) {
+    filter.navVisible = { $ne: false };
+  }
 
   if (typeof query.contentType === 'string' && ALLOWED_TYPES.has(query.contentType)) {
     filter.contentType = query.contentType;

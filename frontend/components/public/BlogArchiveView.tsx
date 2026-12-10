@@ -8,7 +8,8 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 export function BlogArchiveView({ initialBlogs }: { initialBlogs: Blog[] }) {
-  if (initialBlogs.length === 0) {
+  const visibleBlogs = initialBlogs.filter((b) => b.navVisible !== false);
+  if (visibleBlogs.length === 0) {
     return (
       <p className="text-center py-10 text-slate-600 text-sm">
         No published articles available yet.
@@ -18,7 +19,7 @@ export function BlogArchiveView({ initialBlogs }: { initialBlogs: Blog[] }) {
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      {initialBlogs.map((blog) => (
+      {visibleBlogs.map((blog) => (
         <Link
           key={blog._id}
           href={`/blog/${blog.slug}`}

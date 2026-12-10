@@ -7,6 +7,12 @@ const STATUS_FIELD = {
   index: true,
 };
 
+const NAV_VISIBLE_FIELD = {
+  type: Boolean,
+  default: true,
+  index: true,
+};
+
 function attachStatusVirtuals(schema) {
   schema.set('toJSON', { virtuals: true });
   schema.set('toObject', { virtuals: true });
@@ -26,5 +32,6 @@ function attachStatusVirtuals(schema) {
 
 module.exports = {
   STATUS_FIELD,
+  NAV_VISIBLE_FIELD,
   attachStatusVirtuals,
 };

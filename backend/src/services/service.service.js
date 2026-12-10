@@ -71,6 +71,9 @@ const listPublic = async (query = {}) => {
   if (eligibleIds.length === 0) return [];
 
   const filter = { status: CONTENT_STATUS.PUBLISHED, isDeleted: false };
+  if (query.nav === 'true' || query.navOnly === true) {
+    filter.navVisible = { $ne: false };
+  }
 
   if (typeof query.category === 'string' && OBJECT_ID_RE.test(query.category.trim())) {
     const requestedCatId = query.category.trim();

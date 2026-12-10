@@ -25,6 +25,7 @@ export const createCategorySchema = z.object({
   description: z.string().trim().max(500).optional(),
   icon: z.string().trim().max(30).optional(),
   deviceTypes: z.array(z.enum(DEVICE_TYPE_VALUES)).max(12).optional(),
+  navVisible: z.boolean().optional(),
   seo: seoSchema.optional(),
   status: z.enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED]).optional(),
 });
@@ -41,6 +42,7 @@ export interface CategoryDto {
   description: string;
   icon: string;
   deviceTypes?: DeviceType[];
+  navVisible?: boolean;
   status: ContentStatus;
   isActive?: boolean;
   isArchived?: boolean;
@@ -81,6 +83,7 @@ const servicePayloadSchema = z.object({
   supportedModelFamilies: z.array(z.string().trim().min(1).max(60)).max(60).optional(),
   symptomKeys: z.array(z.string().trim().min(1).max(80)).max(30).optional(),
   isSpecialist: z.boolean().optional(),
+  navVisible: z.boolean().optional(),
   status: z.enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED]).optional(),
   isPopular: z.boolean().optional(),
 });
@@ -110,6 +113,7 @@ export interface ServiceDto {
   supportedModelFamilies?: string[];
   symptomKeys?: string[];
   isSpecialist?: boolean;
+  navVisible?: boolean;
   status: ContentStatus;
   isActive?: boolean;
   isArchived?: boolean;

@@ -19,6 +19,7 @@ export const createBlogSchema = z.object({
   excerpt: z.string().trim().max(500).optional(),
   image: z.string().trim().max(500).optional(),
   contentType: z.enum([CONTENT_TYPES.BLOG, CONTENT_TYPES.KNOWLEDGE_BASE, CONTENT_TYPES.TROUBLESHOOTING]).optional(),
+  navVisible: z.boolean().optional(),
   status: z.enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED]).optional(),
   seoTitle: z.string().trim().max(SEO_LIMITS.TITLE_MAX).optional(),
   seoDescription: z.string().trim().max(SEO_LIMITS.DESCRIPTION_MAX).optional(),
@@ -41,6 +42,7 @@ export interface BlogDto {
   content: string;
   image: string;
   contentType?: ContentType;
+  navVisible?: boolean;
   status: ContentStatus;
   isPublished?: boolean;
   seoTitle: string;

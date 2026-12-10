@@ -23,8 +23,8 @@ export default async function HomePage() {
 
   try {
     const [catRes, svcRes] = await Promise.all([getCategories(), getServices('isPopular=true')]);
-    categoriesCount = catRes.data.length;
-    services = svcRes.data;
+    categoriesCount = catRes.data.filter((c) => c.navVisible !== false).length;
+    services = svcRes.data.filter((s) => s.navVisible !== false);
   } catch {
     // Public API unavailable during static build
   }
