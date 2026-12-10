@@ -9,7 +9,7 @@ export function SectionCard({
   className?: string;
 }) {
   return (
-    <div className={`bg-white border border-blue-100 shadow-sm rounded-2xl p-5 sm:p-6 ${className}`}>
+    <div className={`bg-white border border-slate-200 rounded-xl p-5 sm:p-6 ${className}`}>
       {children}
     </div>
   );
@@ -28,9 +28,9 @@ export function BreadcrumbNav({ items }: { items: BreadcrumbItem[] }) {
         const isLast = idx === items.length - 1;
         return (
           <span key={`${item.label}-${idx}`} className="inline-flex items-center gap-1.5">
-            {idx > 0 && <span className="text-slate-300" aria-hidden="true">/</span>}
+            {idx > 0 && <span className="text-slate-400" aria-hidden="true">/</span>}
             {item.href && !isLast ? (
-              <Link href={item.href} className="hover:text-orange-600 transition-colors">
+              <Link href={item.href} className="hover:text-[var(--brand-primary)] transition-colors">
                 {item.label}
               </Link>
             ) : (

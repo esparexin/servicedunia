@@ -44,7 +44,7 @@ export function DataTable<T>({
   }
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden sd-table-container">
+    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden sd-table-container">
       <div className="overflow-x-auto" role="region" aria-label={caption} tabIndex={0}>
         <table className="w-full text-left text-sm sd-responsive-table">
           <caption className="visually-hidden">{caption}</caption>
@@ -54,7 +54,7 @@ export function DataTable<T>({
                 <th
                   key={col.key}
                   scope="col"
-                  className={`px-5 py-3.5 ${col.align === 'right' ? 'text-right' : 'text-left'}`}
+                  className={`px-4 py-3 ${col.align === 'right' ? 'text-right' : 'text-left'}`}
                 >
                   {col.header}
                 </th>
@@ -63,12 +63,12 @@ export function DataTable<T>({
           </thead>
           <tbody className="divide-y divide-slate-100">
             {rows.map((row) => (
-              <tr key={rowKey(row)} className="hover:bg-blue-50/30 transition-colors">
+              <tr key={rowKey(row)} className="hover:bg-slate-50 transition-colors">
                 {columns.map((col) => (
                   <td
                     key={col.key}
                     data-label={col.header}
-                    className={`px-5 py-3.5 ${col.align === 'right' ? 'text-right' : 'text-left'}`}
+                    className={`px-4 py-3 ${col.align === 'right' ? 'text-right' : 'text-left'}`}
                   >
                     {col.render(row)}
                   </td>

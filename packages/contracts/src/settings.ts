@@ -54,6 +54,29 @@ export function resolveBrandAssets(siteSettings?: SiteSettingsDto | null) {
   };
 }
 
+export const NAVIGATION_CONFIG = {
+  mainNav: [
+    { label: 'Home', href: '/' },
+    { label: 'Services', href: '/services' },
+    { label: 'Blogs', href: '/blog' },
+    { label: 'About Us', href: '/about' },
+    { label: 'Contact Us', href: '/contact' },
+  ] as const,
+  footerCompany: [
+    { label: 'Home', href: '/' },
+    { label: 'About Us', href: '/about' },
+    { label: 'Contact Us', href: '/contact' },
+    { label: 'Blogs & Repair Guides', href: '/blog' },
+  ] as const,
+  footerServices: [
+    { label: 'Laptop & MacBook Repair', href: '/services/laptop-repair' },
+    { label: 'Desktop & PC Repair', href: '/services/desktop-repair' },
+    { label: 'Printers & Networking', href: '/services/printer-and-scanner-repair' },
+    { label: 'AMC & Business Support', href: '/services/annual-maintenance-contracts' },
+    { label: 'All Repair Services', href: '/services' },
+  ] as const,
+} as const;
+
 export function buildWhatsAppUrl(
   message: string = BUSINESS_SETTINGS.whatsappDiagnosisMessage,
   whatsappNumber: string = BUSINESS_SETTINGS.whatsappNumber,

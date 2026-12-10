@@ -17,7 +17,7 @@ export interface SearchFilterBarProps {
   onFilterChange?: (value: string) => void;
 }
 
-/** Semantic `<search>` bar with optional filter chips for public archives and Admin tables. */
+/** Semantic `<search>` bar with clean optional filter buttons for archives and tables. */
 export function SearchFilterBar({
   query,
   onQueryChange,
@@ -31,8 +31,7 @@ export function SearchFilterBar({
 
   return (
     <search className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 shadow-sm flex items-center gap-2 w-full sm:max-w-md focus-within:border-blue-600">
-        <span aria-hidden="true" className="text-slate-400">🔍</span>
+      <div className="bg-white border border-slate-200 rounded-lg px-3 py-1.5 flex items-center gap-2 w-full sm:max-w-md focus-within:border-[var(--brand-primary)]">
         <label htmlFor={inputId} className="visually-hidden">
           {searchLabel}
         </label>
@@ -49,7 +48,7 @@ export function SearchFilterBar({
             type="button"
             onClick={() => onQueryChange('')}
             aria-label="Clear search"
-            className="text-xs font-bold text-slate-500 hover:text-slate-800 px-2 py-1"
+            className="text-xs font-semibold text-slate-600 hover:text-slate-900 px-2 py-1"
           >
             Clear
           </button>
@@ -57,7 +56,7 @@ export function SearchFilterBar({
       </div>
 
       {filters && filters.length > 0 && onFilterChange && (
-        <div className="flex flex-wrap gap-1.5 bg-white border border-slate-200 rounded-xl p-1 shadow-sm" role="group" aria-label="Filter items">
+        <div className="flex flex-wrap gap-1.5 bg-white border border-slate-200 rounded-lg p-1" role="group" aria-label="Filter items">
           {filters.map((option) => {
             const active = activeFilter === option.value;
             return (
@@ -66,10 +65,10 @@ export function SearchFilterBar({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onFilterChange(option.value)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                   active
-                    ? 'bg-orange-600 text-white shadow-sm'
-                    : 'text-slate-600 hover:text-blue-900 hover:bg-blue-50'
+                    ? 'bg-[var(--brand-primary)] text-white'
+                    : 'text-slate-700 hover:text-[var(--brand-primary)] hover:bg-slate-100'
                 }`}
               >
                 {option.label}

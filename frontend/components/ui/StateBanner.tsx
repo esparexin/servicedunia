@@ -5,11 +5,11 @@ import type { ReactNode } from 'react';
 export type BannerTone = 'loading' | 'empty' | 'error' | 'success' | 'info';
 
 const TONE_CLASSES: Record<BannerTone, string> = {
-  loading: 'bg-white border-blue-100 text-blue-700',
+  loading: 'bg-white border-slate-200 text-[var(--brand-primary)]',
   empty: 'bg-white border-slate-200 text-slate-600',
   error: 'bg-red-50 border-red-200 text-red-800',
-  success: 'bg-emerald-50 border-emerald-200 text-emerald-800',
-  info: 'bg-blue-50 border-blue-200 text-blue-900',
+  success: 'bg-[#F4FAEB] border-[#BCE38A] text-[#2E6F00]',
+  info: 'bg-[#EFF6FF] border-[#BFDBFE] text-[var(--brand-primary-hover)]',
 };
 
 export interface StateBannerProps {
