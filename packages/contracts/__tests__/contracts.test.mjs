@@ -26,6 +26,12 @@ test('WhatsApp builder and business settings return canonical values', () => {
   });
   assert.equal(resolved.phoneHref, 'tel:+919000011111');
   assert.match(resolved.whatsappUrl, /^https:\/\/wa\.me\/919000011111\?/);
+
+  const brand = esmContracts.resolveBrandAssets({});
+  assert.ok(brand.headerLogo.includes('servicedunia/branding/'));
+  assert.equal(brand.fallbackLogo, '/logo.png');
+  assert.equal(esmContracts.BRAND_ASSETS.palette.primaryBlue, '#006BB6');
+  assert.equal(esmContracts.BRAND_ASSETS.palette.accessibleGreen, '#2E6F00');
 });
 
 test('shared Zod schemas validate valid payloads and reject invalid inputs', () => {

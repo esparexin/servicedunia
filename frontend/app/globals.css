@@ -1,18 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --brand-primary: #1E3A8A;
-  --brand-primary-hover: #1E40AF;
-  --brand-secondary: #2563EB;
-  --brand-accent: #EA580C;
-  --brand-accent-hover: #C2410C;
-  --brand-accent-light: #FFF7ED;
+  --brand-primary: #006BB6;
+  --brand-primary-hover: #005594;
+  --brand-secondary: #0077C8;
+  --brand-green-accent: #7EC22B;
+  --brand-green: #2E6F00;
+  --brand-green-hover: #235700;
+  --brand-accent: #2E6F00;
+  --brand-accent-hover: #235700;
+  --brand-accent-light: #F4FAEB;
   --brand-surface: #FFFFFF;
   --brand-bg: #F8FAFC;
   --brand-text: #0F172A;
   --brand-muted: #475569;
   --brand-border: #E2E8F0;
-  --brand-focus: #2563EB;
+  --brand-focus: #006BB6;
   --target-size: 24px;
 }
 
@@ -101,26 +104,21 @@ img, video {
 }
 
 .gradient-accent {
-  background: linear-gradient(135deg, #F97316 0%, var(--brand-accent) 100%);
+  background: linear-gradient(135deg, var(--brand-green) 0%, #3A8500 100%);
   color: #FFFFFF;
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--brand-primary);
 }
 
 .card-glow {
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
   background-color: var(--brand-surface);
 }
 
 .card-glow:hover {
-  box-shadow: 0 10px 24px -6px rgba(37, 99, 235, 0.14), 0 4px 8px -4px rgba(37, 99, 235, 0.08);
-  transform: translateY(-2px);
+  border-color: var(--brand-primary);
 }
 
 .section-pad {

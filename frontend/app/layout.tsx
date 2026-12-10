@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
-import { BUSINESS_SETTINGS, resolveAnalyticsConfig } from '@servicedunia/contracts';
+import { BUSINESS_SETTINGS, resolveAnalyticsConfig, resolveBrandAssets } from '@servicedunia/contracts';
 import { getPublicSettings, resolveAssetUrl } from '@/lib/api';
 import { buildLocalBusinessJsonLd } from '@/lib/seo';
 import PublicShell from '@/components/layout/PublicShell';
@@ -42,11 +42,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const settings = await getPublicSettings();
+  const brand = resolveBrandAssets(settings);
   const jsonLd = buildLocalBusinessJsonLd(settings);
 
   return (
     <html lang="en">
-      <head>{settings.favicon && <link rel="icon" href={resolveAssetUrl(settings.favicon)} />}</head>
+      <head>
+        <link rel="icon" href={settings.favicon ? resolveAssetUrl(settings.favicon) : brand.favicon} />
+      </head>
       <body className={`${inter.className} bg-[var(--brand-bg)] text-[var(--brand-text)] antialiased`}>
         <PublicShell settings={settings} jsonLd={JSON.stringify(jsonLd)}>
           {children}
