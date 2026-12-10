@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const Category = require('./category.model');
-const { CONTENT_STATUS } = require('../constants');
+const { CONTENT_STATUS, DEVICE_TYPES } = require('../constants');
 const { STATUS_FIELD, attachStatusVirtuals } = require('./shared/publication.schema');
 const {
   SEO_TITLE_MAX,
@@ -46,6 +46,11 @@ const serviceSchema = new mongoose.Schema(
       public_id: { type: String },
       secure_url: { type: String },
     },
+    deviceTypes: { type: [{ type: String, enum: Object.values(DEVICE_TYPES) }], default: [] },
+    supportedBrands: [{ type: mongoose.Schema.Types.ObjectId, ref: 'DeviceBrand' }],
+    supportedModelFamilies: { type: [String], default: [] },
+    symptomKeys: { type: [String], default: [] },
+    isSpecialist: { type: Boolean, default: false },
     isPopular: { type: Boolean, default: false },
     status: { ...STATUS_FIELD },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'Admin' },

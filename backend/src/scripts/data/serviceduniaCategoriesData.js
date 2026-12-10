@@ -1,4 +1,4 @@
-const { CONTENT_STATUS } = require('../../constants');
+const { CONTENT_STATUS, DEVICE_TYPES } = require('../../constants');
 
 const LOCATION = {
   city: 'Macherla',
@@ -11,8 +11,9 @@ const SERVICEDUNIA_CATEGORIES = [
     division: 'Laptop repair',
     name: 'Laptop Repair',
     slug: 'laptop-repair',
-    description: 'Chip-level motherboard, display, battery, hinge, keyboard, and overheating repair in Macherla, Palnadu.',
+    description: 'Motherboard diagnostics, display, battery, hinge, keyboard, and overheating repair in Macherla, Palnadu.',
     icon: '',
+    deviceTypes: [DEVICE_TYPES.LAPTOP],
     status: CONTENT_STATUS.DRAFT,
     seo: {
       metaTitle: 'Laptop Repair in Macherla, Palnadu | ServiceDunia',
@@ -37,6 +38,7 @@ const SERVICEDUNIA_CATEGORIES = [
     slug: 'macbook-repair',
     description: 'MacBook Air and Pro logic board diagnostics, Retina display, battery, keyboard, and macOS service in Palnadu.',
     icon: '',
+    deviceTypes: [DEVICE_TYPES.MACBOOK],
     status: CONTENT_STATUS.DRAFT,
     seo: {
       metaTitle: 'MacBook Repair in Macherla & Palnadu | ServiceDunia',
@@ -57,6 +59,7 @@ const SERVICEDUNIA_CATEGORIES = [
     slug: 'desktop-repair',
     description: 'Desktop PC troubleshooting, SMPS replacement, motherboard diagnostics, and SSD/RAM upgrades in Macherla.',
     icon: '',
+    deviceTypes: [DEVICE_TYPES.DESKTOP],
     status: CONTENT_STATUS.DRAFT,
     seo: {
       metaTitle: 'Desktop PC Repair & Upgrades in Macherla | ServiceDunia',
@@ -97,6 +100,7 @@ const SERVICEDUNIA_CATEGORIES = [
     slug: 'data-recovery',
     description: 'Logical recovery and backup support for formatted drives, corrupted partitions, SSDs, and external HDDs.',
     icon: '',
+    deviceTypes: [DEVICE_TYPES.STORAGE, DEVICE_TYPES.LAPTOP, DEVICE_TYPES.DESKTOP, DEVICE_TYPES.MACBOOK],
     status: CONTENT_STATUS.DRAFT,
     seo: {
       metaTitle: 'Data Recovery Service in Macherla | ServiceDunia',

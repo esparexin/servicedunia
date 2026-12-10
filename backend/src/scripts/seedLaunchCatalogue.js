@@ -83,14 +83,17 @@ async function seedLaunchCatalogue({
       adminModel: models.Admin,
       env,
     });
+    const brandIdBySlug = new Map();
     if (models.DeviceBrand) {
       for (const brandData of defaultBrands) {
         const existingBrand = await models.DeviceBrand.findOne({ slug: brandData.slug }).select('_id');
         if (existingBrand) {
+          brandIdBySlug.set(brandData.slug, existingBrand._id);
           summary.brandsSkipped += 1;
           continue;
         }
-        await models.DeviceBrand.create({ ...brandData, publicStatus: CONTENT_STATUS.DRAFT });
+        const createdBrand = await models.DeviceBrand.create({ ...brandData, publicStatus: CONTENT_STATUS.DRAFT });
+        brandIdBySlug.set(brandData.slug, createdBrand._id);
         summary.brandsCreated += 1;
       }
     }
@@ -118,8 +121,12 @@ async function seedLaunchCatalogue({
       if (!categoryId) {
         throw new Error(`Missing category id for slug "${svcData.categorySlug}"`);
       }
-      const payload = { ...svcData, category: categoryId, status: CONTENT_STATUS.DRAFT };
+      const supportedBrands = Array.isArray(svcData.brandSlugs)
+        ? svcData.brandSlugs.map((slug) => brandIdBySlug.get(slug)).filter(Boolean)
+        : [];
+      const payload = { ...svcData, category: categoryId, supportedBrands, status: CONTENT_STATUS.DRAFT };
       delete payload.categorySlug;
+      delete payload.brandSlugs;
       await models.Service.create(payload);
       summary.servicesCreated += 1;
     }

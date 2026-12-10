@@ -1,69 +1,21 @@
 'use client';
 
-import type { FaqItemDto } from '@servicedunia/contracts';
+import type { DeviceBrandDto } from '@servicedunia/contracts';
 import type { Category, ContentStatus } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
 import { FaqItemsEditor } from '@/components/ui/FaqItemsEditor';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
 import { ImageUploadField } from '@/components/ui/ImageUploadField';
-
-export interface ServiceFormValues {
-  title: string;
-  categoryId: string;
-  shortDescription: string;
-  description: string;
-  price: string;
-  seoTitle: string;
-  seoDescription: string;
-  city: string;
-  state: string;
-  isPopular: boolean;
-  status: ContentStatus;
-  imageUrl: string;
-  imagePublicId: string;
-  faqItems: FaqItemDto[];
-}
-
-export const EMPTY_SERVICE_FORM: ServiceFormValues = {
-  title: '',
-  categoryId: '',
-  shortDescription: '',
-  description: '',
-  price: '',
-  seoTitle: '',
-  seoDescription: '',
-  city: 'Macherla',
-  state: 'Andhra Pradesh',
-  isPopular: false,
-  status: 'DRAFT',
-  imageUrl: '',
-  imagePublicId: '',
-  faqItems: [],
-};
-
-export function buildServicePayload(form: ServiceFormValues, isSuperAdmin: boolean) {
-  return {
-    title: form.title,
-    categoryId: form.categoryId,
-    shortDescription: form.shortDescription,
-    description: form.description,
-    price: form.price,
-    seoTitle: form.seoTitle,
-    seoDescription: form.seoDescription,
-    isPopular: form.isPopular,
-    ...(isSuperAdmin ? { status: form.status } : {}),
-    location: { city: form.city, state: form.state },
-    faqItems: form.faqItems,
-    ...(form.imageUrl && form.imagePublicId ? { image: { public_id: form.imagePublicId, secure_url: form.imageUrl } } : {}),
-  };
-}
+import { ServiceCompatibilityFields } from './ServiceCompatibilityFields';
+import type { ServiceFormValues } from './serviceFormHelpers';
 
 export function ServiceFormPanel({
   token,
   isSuperAdmin = false,
   editId,
   categories,
+  brands = [],
   form,
   onChange,
   onSubmit,
@@ -75,6 +27,7 @@ export function ServiceFormPanel({
   isSuperAdmin?: boolean;
   editId: string | null;
   categories: Category[];
+  brands?: DeviceBrandDto[];
   form: ServiceFormValues;
   onChange: (updater: (prev: ServiceFormValues) => ServiceFormValues) => void;
   onSubmit: (event: React.FormEvent) => void;
@@ -136,6 +89,19 @@ export function ServiceFormPanel({
         <div className="col-span-full space-y-4">
           <FormTextarea label="Short Description" rows={2} placeholder="Brief snippet shown on cards..." value={form.shortDescription} onChange={(e) => onChange((f) => ({ ...f, shortDescription: e.target.value }))} />
           <FormTextarea label="Detailed Description" rows={4} placeholder="Detailed repair workflow and included checks..." value={form.description} onChange={(e) => onChange((f) => ({ ...f, description: e.target.value }))} />
+          <ServiceCompatibilityFields
+            brands={brands}
+            deviceTypes={form.deviceTypes}
+            supportedBrands={form.supportedBrands}
+            supportedModelFamilies={form.supportedModelFamilies}
+            symptomKeys={form.symptomKeys}
+            isSpecialist={form.isSpecialist}
+            onChangeDeviceTypes={(deviceTypes) => onChange((f) => ({ ...f, deviceTypes }))}
+            onChangeSupportedBrands={(supportedBrands) => onChange((f) => ({ ...f, supportedBrands }))}
+            onChangeModelFamilies={(supportedModelFamilies) => onChange((f) => ({ ...f, supportedModelFamilies }))}
+            onChangeSymptomKeys={(symptomKeys) => onChange((f) => ({ ...f, symptomKeys }))}
+            onChangeSpecialist={(isSpecialist) => onChange((f) => ({ ...f, isSpecialist }))}
+          />
           <FaqItemsEditor items={form.faqItems} onChange={(faqItems) => onChange((f) => ({ ...f, faqItems }))} />
         </div>
 

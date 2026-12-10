@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const { CONTENT_STATUS } = require('../constants');
+const { CONTENT_STATUS, DEVICE_TYPES } = require('../constants');
 const { STATUS_FIELD, attachStatusVirtuals } = require('./shared/publication.schema');
 const {
   seoSchema,
@@ -14,6 +14,7 @@ const categorySchema = new mongoose.Schema(
     slug: { type: String, required: true, unique: true, trim: true, lowercase: true },
     description: { type: String, trim: true },
     icon: { type: String, trim: true },
+    deviceTypes: { type: [{ type: String, enum: Object.values(DEVICE_TYPES) }], default: [] },
     seo: { type: seoSchema, default: () => ({}) },
     faqItems: [faqItemSchema],
     reviewSummary: reviewSummarySchema,

@@ -17,8 +17,10 @@ test('CMS workflows expose knowledge base, troubleshooting, preview, FAQs, and b
   assert.ok(blogForm.includes('isSuperAdmin'));
 
   const svcForm = readFrontend('components/admin/ServiceFormPanel.tsx');
-  assert.ok(svcForm.includes("status: 'DRAFT'"));
+  const svcHelpers = readFrontend('components/admin/serviceFormHelpers.ts');
+  assert.ok(svcHelpers.includes("status: 'DRAFT'"));
   assert.ok(svcForm.includes('isSuperAdmin'));
+  assert.ok(svcForm.includes('ServiceCompatibilityFields'));
 
   const catManager = readFrontend('components/admin/CategoryManagerPanel.tsx');
   assert.ok(catManager.includes("status: 'DRAFT'"));

@@ -1,22 +1,28 @@
-const { CONTENT_STATUS } = require('../../constants');
+const { CONTENT_STATUS, DEVICE_TYPES } = require('../../constants');
 const { LOCATION } = require('./serviceduniaCategoriesData');
+
+const LAPTOP_BRAND_SLUGS = ['dell', 'hp', 'lenovo', 'asus', 'acer', 'msi'];
 
 const REPAIR_SERVICES_SEED = [
   {
-    title: 'Chip-Level Laptop Motherboard Repair in Macherla',
+    title: 'Laptop Motherboard Diagnostics & Repair in Macherla',
     slug: 'chip-level-laptop-motherboard-repair-macherla',
     categorySlug: 'laptop-repair',
-    shortDescription: 'Component-level fault diagnosis and repair for dead, short-circuit, or no-display laptops.',
+    deviceTypes: [DEVICE_TYPES.LAPTOP],
+    brandSlugs: LAPTOP_BRAND_SLUGS,
+    symptomKeys: ['no_power', 'frequent_restart', 'no_display'],
+    isSpecialist: true,
+    shortDescription: 'Fault diagnosis and board-level troubleshooting for dead, short-circuit, or no-display laptops.',
     description:
-      'When a laptop fails to power on, turns off under load, or shows no display after charger verification, component-level motherboard troubleshooting avoids expensive full board replacement where feasible. ServiceDunia tests power rails, charging ICs, BIOS firmware, and display circuits before issuing an itemized approval estimate.',
+      'When a laptop fails to power on, turns off under load, or shows no display after charger verification, accurate motherboard troubleshooting avoids unnecessary board replacement where feasible. ServiceDunia tests power rails, charging circuits, and BIOS firmware before issuing an itemized approval estimate.',
     price: 'Free Diagnosis',
     isPopular: true,
     status: CONTENT_STATUS.DRAFT,
     location: LOCATION,
     seo: {
-      metaTitle: 'Chip-Level Laptop Motherboard Repair Macherla | ServiceDunia',
-      metaDescription: 'Expert dead-laptop, short-circuit, BIOS, and power-rail motherboard diagnostics in Macherla, Palnadu. Free WhatsApp diagnosis.',
-      keywords: ['chip level laptop repair macherla', 'dead laptop fix palnadu'],
+      metaTitle: 'Laptop Motherboard Diagnostics in Macherla | ServiceDunia',
+      metaDescription: 'Dead-laptop, short-circuit, BIOS, and power-rail motherboard diagnostics in Macherla, Palnadu. Free diagnosis.',
+      keywords: ['laptop motherboard repair macherla', 'dead laptop fix palnadu'],
     },
     faqItems: [
       { question: 'What happens if my motherboard cannot be repaired?', answer: 'We follow a free diagnosis policy — if the board cannot be fixed or you decline the estimate, no repair fee is charged.' },
@@ -26,6 +32,9 @@ const REPAIR_SERVICES_SEED = [
     title: 'Laptop Screen & Display Replacement in Macherla',
     slug: 'laptop-screen-display-replacement-macherla',
     categorySlug: 'laptop-repair',
+    deviceTypes: [DEVICE_TYPES.LAPTOP],
+    brandSlugs: LAPTOP_BRAND_SLUGS,
+    symptomKeys: ['display_damage', 'no_display'],
     shortDescription: 'Panel replacement for cracked, flickering, dim, or line-affected FHD and HD laptop screens.',
     description:
       'Cracked LCD panels, vertical lines, backlight bleed, or eDP display cable faults are diagnosed accurately to match size, resolution, pin connector, and refresh rate. Hinges and display bezels are checked during installation to protect the new panel.',
@@ -43,6 +52,9 @@ const REPAIR_SERVICES_SEED = [
     title: 'Laptop Battery, Charger & DC Jack Repair',
     slug: 'laptop-battery-charger-dc-jack-repair',
     categorySlug: 'laptop-repair',
+    deviceTypes: [DEVICE_TYPES.LAPTOP],
+    brandSlugs: LAPTOP_BRAND_SLUGS,
+    symptomKeys: ['not_charging', 'battery_drain'],
     shortDescription: 'Fix swollen batteries, rapid drain, loose charging ports, and adapter recognition errors.',
     description:
       'We test the charger output, DC jack socket, battery health, and motherboard charging controller before recommending replacement. Genuine-specification batteries and DC jacks prevent sudden shutdowns and board stress.',
@@ -60,6 +72,9 @@ const REPAIR_SERVICES_SEED = [
     title: 'Laptop Keyboard, Trackpad & Hinge Repair',
     slug: 'laptop-keyboard-trackpad-hinge-repair',
     categorySlug: 'laptop-repair',
+    deviceTypes: [DEVICE_TYPES.LAPTOP],
+    brandSlugs: LAPTOP_BRAND_SLUGS,
+    symptomKeys: ['keyboard_fault', 'hinge_body_port'],
     shortDescription: 'Repair stuck or dead keys, erratic touchpads, and broken laptop display hinges or body panels.',
     description:
       'Stiff hinges quickly crack base panels and pull screen cables. ServiceDunia reinforces hinge mounts cleanly and installs model-matched backlit or non-backlit keyboards and trackpads tested across every key.',
@@ -77,6 +92,9 @@ const REPAIR_SERVICES_SEED = [
     title: 'Laptop Overheating, Fan & Liquid Spill Service',
     slug: 'laptop-overheating-fan-liquid-spill-service',
     categorySlug: 'laptop-repair',
+    deviceTypes: [DEVICE_TYPES.LAPTOP],
+    brandSlugs: LAPTOP_BRAND_SLUGS,
+    symptomKeys: ['overheating', 'liquid_damage', 'slow_performance'],
     shortDescription: 'Thermal paste renewal, dust cleaning, noisy fan replacement, and emergency liquid spill cleaning.',
     description:
       'Thermal throttling and fan rattle shorten motherboard life. We clean cooling vents, renew thermal compound, replace failing fans, and perform ultrasonic/chemical cleaning on moisture-affected boards.',
@@ -94,7 +112,10 @@ const REPAIR_SERVICES_SEED = [
     title: 'MacBook Air & Pro Logic Board, Display & Battery Service',
     slug: 'macbook-air-pro-repair-macherla',
     categorySlug: 'macbook-repair',
-    shortDescription: 'Specialized MacBook diagnostics for USB-C charging, Retina screen, battery, and logic board issues.',
+    deviceTypes: [DEVICE_TYPES.MACBOOK],
+    brandSlugs: ['apple'],
+    symptomKeys: ['no_power', 'not_charging', 'display_damage', 'keyboard_fault'],
+    shortDescription: 'MacBook diagnostics for USB-C charging, Retina screen, battery, and logic board issues.',
     description:
       'ServiceDunia handles Apple MacBook Air and MacBook Pro inspections in Macherla, covering Type-C power faults, battery swelling, trackpad/keyboard failures, liquid spill remediation, and macOS recovery.',
     price: 'Free Diagnosis',
@@ -111,6 +132,9 @@ const REPAIR_SERVICES_SEED = [
     title: 'Desktop PC Repair, SMPS & SSD/RAM Upgrade',
     slug: 'desktop-pc-repair-smps-upgrade-macherla',
     categorySlug: 'desktop-repair',
+    deviceTypes: [DEVICE_TYPES.DESKTOP],
+    brandSlugs: ['dell', 'hp', 'lenovo', 'asus', 'acer'],
+    symptomKeys: ['no_power', 'slow_performance', 'boot_failure'],
     shortDescription: 'Troubleshooting for no-boot PCs, SMPS faults, motherboard issues, and NVMe SSD/RAM speed upgrades.',
     description:
       'Complete bench testing for office, billing, and home desktops in Macherla and surrounding towns. Includes power supply inspection, thermal maintenance, OS installation, and NVMe/SATA SSD upgrades.',
@@ -145,7 +169,11 @@ const REPAIR_SERVICES_SEED = [
     title: 'Hard Drive, SSD & Partition Data Recovery',
     slug: 'hard-drive-ssd-data-recovery-macherla',
     categorySlug: 'data-recovery',
-    shortDescription: 'Confidential file recovery from deleted partitions, corrupted drives, USBs, and unbootable PCs.',
+    deviceTypes: [DEVICE_TYPES.STORAGE, DEVICE_TYPES.LAPTOP, DEVICE_TYPES.DESKTOP, DEVICE_TYPES.MACBOOK],
+    brandSlugs: ['western-digital-wd', 'seagate', 'sandisk', 'kingston', 'crucial', 'samsung'],
+    symptomKeys: ['data_loss', 'storage_not_detected'],
+    isSpecialist: true,
+    shortDescription: 'Confidential logical file recovery assessment from deleted partitions, drives, and unbootable PCs.',
     description:
       'Stop writing new files if a drive stops mounting or asks to format. ServiceDunia clones readable sectors safely and recovers photos, Tally data, documents, and project files with strict privacy.',
     price: 'Free Diagnosis',

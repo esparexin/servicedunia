@@ -164,4 +164,16 @@ test('shared Zod schemas validate valid payloads and reject invalid inputs', () 
     esmContracts.updateDeskConfigSchema.safeParse({ defaultWarrantyDays: 90, warrantyDurationPresets: [30, 90] }).success,
     true,
   );
+  assert.equal(
+    esmContracts.createServiceSchema.safeParse({
+      title: 'Screen Replacement',
+      categoryId: '507f1f77bcf86cd799439011',
+      deviceTypes: ['LAPTOP'],
+      supportedBrands: ['507f1f77bcf86cd799439012'],
+      supportedModelFamilies: ['Latitude', 'ThinkPad'],
+      symptomKeys: ['display_damage'],
+      isSpecialist: false,
+    }).success,
+    true,
+  );
 });

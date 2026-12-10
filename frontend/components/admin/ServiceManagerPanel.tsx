@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import type { DeviceBrandDto } from '@servicedunia/contracts';
 import {
   adminCreateService,
   adminDeleteService,
@@ -13,6 +14,7 @@ import {
   type ContentStatus,
   type Service,
 } from '@/lib/api';
+import { adminListBrands } from '@/lib/operations-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
@@ -22,7 +24,13 @@ import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { buildServicePayload, EMPTY_SERVICE_FORM, ServiceFormPanel, type ServiceFormValues } from './ServiceFormPanel';
+import { ServiceFormPanel } from './ServiceFormPanel';
+import {
+  buildServicePayload,
+  EMPTY_SERVICE_FORM,
+  toServiceFormValues,
+  type ServiceFormValues,
+} from './serviceFormHelpers';
 
 export function ServiceManagerPanel() {
   const { token, admin } = useAdminAuth();
@@ -36,10 +44,10 @@ export function ServiceManagerPanel() {
 
   const { data, loading, error, reload } = useAsyncResource(
     async () => {
-      const [sRes, cRes] = await Promise.all([adminGetServices(token || ''), adminGetCategories(token || '')]);
-      return { services: sRes.data, categories: cRes.data };
+      const [sRes, cRes, bRes] = await Promise.all([adminGetServices(token || ''), adminGetCategories(token || ''), adminListBrands(token || '')]);
+      return { services: sRes.data, categories: cRes.data, brands: bRes.data };
     },
-    { services: [] as Service[], categories: [] as Category[] },
+    { services: [] as Service[], categories: [] as Category[], brands: [] as DeviceBrandDto[] },
     [token],
     Boolean(token),
   );
@@ -98,8 +106,7 @@ export function ServiceManagerPanel() {
         return (
           <div className="flex justify-end gap-2">
             <Button variant="secondary" size="sm" disabled={!canEdit} onClick={() => {
-              const catId = typeof s.category === 'object' ? s.category._id : s.category;
-              setForm({ title: s.title, categoryId: catId, shortDescription: s.shortDescription || '', description: s.description || '', price: s.price || '', seoTitle: s.seoTitle || '', seoDescription: s.seoDescription || '', city: s.location?.city || 'Macherla', state: s.location?.state || 'Andhra Pradesh', isPopular: s.isPopular, status, imageUrl: s.image?.secure_url || '', imagePublicId: s.image?.public_id || '', faqItems: s.faqItems || [] });
+              setForm(toServiceFormValues(s, status));
               setEditId(s._id);
               setShowForm(true);
             }}>Edit</Button>
@@ -124,7 +131,7 @@ export function ServiceManagerPanel() {
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
       {!showForm && <SearchFilterBar query={searchTerm} onQueryChange={setSearchTerm} placeholder="Search services..." searchLabel="Search services" />}
       {showForm && token && (
-        <ServiceFormPanel token={token} isSuperAdmin={isSuperAdmin} editId={editId} categories={data.categories} form={form} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm} saving={busy} onUploadError={(msg) => setNotice({ tone: 'error', message: msg })} />
+        <ServiceFormPanel token={token} isSuperAdmin={isSuperAdmin} editId={editId} categories={data.categories} brands={data.brands} form={form} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm} saving={busy} onUploadError={(msg) => setNotice({ tone: 'error', message: msg })} />
       )}
       {loading ? <StateBanner tone="loading" message="Loading services..." /> : <DataTable caption="Services catalog" columns={columns} rows={filtered} rowKey={(s) => s._id} emptyMessage="No services found." />}
 

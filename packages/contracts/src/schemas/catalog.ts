@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { CONTENT_STATUS, SEO_LIMITS, type ContentStatus } from '../enums.js';
+import {
+  CONTENT_STATUS,
+  DEVICE_TYPES,
+  SEO_LIMITS,
+  type ContentStatus,
+  type DeviceType,
+} from '../enums.js';
 import {
   faqItemSchema,
   locationSchema,
@@ -12,10 +18,13 @@ import {
   type SeoDto,
 } from './common.js';
 
+const DEVICE_TYPE_VALUES = Object.values(DEVICE_TYPES) as [DeviceType, ...DeviceType[]];
+
 export const createCategorySchema = z.object({
   name: z.string().trim().min(1, 'Category name is required').max(100),
   description: z.string().trim().max(500).optional(),
   icon: z.string().trim().max(30).optional(),
+  deviceTypes: z.array(z.enum(DEVICE_TYPE_VALUES)).max(12).optional(),
   seo: seoSchema.optional(),
   status: z.enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED]).optional(),
 });
@@ -31,12 +40,21 @@ export interface CategoryDto {
   slug: string;
   description: string;
   icon: string;
+  deviceTypes?: DeviceType[];
   status: ContentStatus;
   isActive?: boolean;
   isArchived?: boolean;
   seo?: SeoDto;
   faqItems?: FaqItemDto[];
   reviewSummary?: ReviewSummaryDto;
+}
+
+export interface ServiceBrandSummaryDto {
+  _id: string;
+  name: string;
+  slug: string;
+  deviceTypes?: DeviceType[];
+  publicStatus?: ContentStatus;
 }
 
 const servicePayloadSchema = z.object({
@@ -58,6 +76,11 @@ const servicePayloadSchema = z.object({
       secure_url: z.string().url('Invalid image URL'),
     })
     .optional(),
+  deviceTypes: z.array(z.enum(DEVICE_TYPE_VALUES)).max(12).optional(),
+  supportedBrands: z.array(objectIdSchema).max(40).optional(),
+  supportedModelFamilies: z.array(z.string().trim().min(1).max(60)).max(60).optional(),
+  symptomKeys: z.array(z.string().trim().min(1).max(80)).max(30).optional(),
+  isSpecialist: z.boolean().optional(),
   status: z.enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED]).optional(),
   isPopular: z.boolean().optional(),
 });
@@ -82,6 +105,11 @@ export interface ServiceDto {
   image: { public_id: string; secure_url: string };
   price: string;
   isPopular: boolean;
+  deviceTypes?: DeviceType[];
+  supportedBrands?: Array<ServiceBrandSummaryDto | string>;
+  supportedModelFamilies?: string[];
+  symptomKeys?: string[];
+  isSpecialist?: boolean;
   status: ContentStatus;
   isActive?: boolean;
   isArchived?: boolean;

@@ -1,8 +1,9 @@
 const Category = require('../models/category.model');
+const DeviceBrand = require('../models/deviceBrand.model');
 const Service = require('../models/service.model');
 const slugify = require('slugify');
 const imageService = require('./image.service');
-const { CONTENT_STATUS } = require('../constants');
+const { CONTENT_STATUS, DEVICE_TYPES } = require('../constants');
 const {
   assertCanTransitionStatus,
   assertCanUpdateContent,
@@ -11,6 +12,55 @@ const {
 } = require('./publication.guard');
 
 const OBJECT_ID_RE = /^[0-9a-fA-F]{24}$/;
+const VALID_DEVICE_TYPES = new Set(Object.values(DEVICE_TYPES));
+const PUBLIC_POPULATE = [
+  { path: 'category', select: 'name slug icon status' },
+  {
+    path: 'supportedBrands',
+    select: 'name slug deviceTypes modelFamilies publicStatus',
+    match: { publicStatus: CONTENT_STATUS.PUBLISHED },
+  },
+];
+const ADMIN_POPULATE = [
+  { path: 'category', select: 'name slug icon status' },
+  { path: 'supportedBrands', select: 'name slug deviceTypes publicStatus' },
+];
+
+function dedupeTrimmed(values = [], caseInsensitive = false) {
+  const seen = new Set();
+  const out = [];
+  for (const raw of values) {
+    const val = String(raw || '').trim();
+    if (!val) continue;
+    const key = caseInsensitive ? val.toLowerCase() : val;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(val);
+  }
+  return out;
+}
+
+async function normalizeServiceCompatibility(payload) {
+  if (Array.isArray(payload.deviceTypes)) {
+    payload.deviceTypes = [...new Set(payload.deviceTypes.filter((dt) => VALID_DEVICE_TYPES.has(dt)))];
+  }
+  if (Array.isArray(payload.supportedModelFamilies)) {
+    payload.supportedModelFamilies = dedupeTrimmed(payload.supportedModelFamilies, true);
+  }
+  if (Array.isArray(payload.symptomKeys)) {
+    payload.symptomKeys = dedupeTrimmed(payload.symptomKeys, true);
+  }
+  if (Array.isArray(payload.supportedBrands)) {
+    const uniqueBrandIds = dedupeTrimmed(payload.supportedBrands);
+    if (uniqueBrandIds.length > 0) {
+      const matched = await DeviceBrand.find({ _id: { $in: uniqueBrandIds } }).select('_id');
+      if (matched.length !== uniqueBrandIds.length) {
+        throw Object.assign(new Error('Invalid brand reference in supportedBrands'), { status: 400 });
+      }
+    }
+    payload.supportedBrands = uniqueBrandIds;
+  }
+}
 
 const listPublic = async (query = {}) => {
   const hasSearch = typeof query.q === 'string' && query.q.trim().length > 0;
@@ -42,7 +92,7 @@ const listPublic = async (query = {}) => {
     filter.$or = [{ title: pattern }, { shortDescription: pattern }];
   }
 
-  return await Service.find(filter).populate('category', 'name slug icon status').select('-__v');
+  return await Service.find(filter).populate(PUBLIC_POPULATE).select('-__v');
 };
 
 const listAdmin = async (query = {}) => {
@@ -56,7 +106,7 @@ const listAdmin = async (query = {}) => {
     filter.status = query.status;
   }
 
-  return await Service.find(filter).populate('category', 'name slug status').sort({ createdAt: -1 });
+  return await Service.find(filter).populate(ADMIN_POPULATE).sort({ createdAt: -1 });
 };
 
 const getBySlug = async (slug) => {
@@ -64,7 +114,7 @@ const getBySlug = async (slug) => {
     slug,
     status: CONTENT_STATUS.PUBLISHED,
     isDeleted: false,
-  }).populate('category', 'name slug icon status');
+  }).populate(PUBLIC_POPULATE);
   if (!service || !service.category || service.category.status !== CONTENT_STATUS.PUBLISHED) {
     throw Object.assign(new Error('Service not found'), { status: 404 });
   }
@@ -72,7 +122,7 @@ const getBySlug = async (slug) => {
 };
 
 const getById = async (id) => {
-  const service = await Service.findById(id).populate('category', 'name slug icon status');
+  const service = await Service.findById(id).populate(ADMIN_POPULATE);
   if (!service) throw Object.assign(new Error('Service not found'), { status: 404 });
   return service;
 };
@@ -83,6 +133,7 @@ const create = async (data, adminId, actor) => {
 
   if (payload.categoryId && !payload.category) payload.category = payload.categoryId;
   delete payload.categoryId;
+  await normalizeServiceCompatibility(payload);
 
   const slug = slugify(payload.title, { lower: true, strict: true });
   const existing = await Service.findOne({ slug });
@@ -99,6 +150,7 @@ const update = async (id, data, actor) => {
   const payload = stripLegacyFlags(data);
   if (payload.categoryId && !payload.category) payload.category = payload.categoryId;
   delete payload.categoryId;
+  await normalizeServiceCompatibility(payload);
 
   if (payload.title && payload.title !== service.title) {
     payload.slug = slugify(payload.title, { lower: true, strict: true });
@@ -116,7 +168,7 @@ const update = async (id, data, actor) => {
 
   Object.assign(service, payload);
   await service.save();
-  await service.populate('category', 'name slug icon status');
+  await service.populate(ADMIN_POPULATE);
   return service;
 };
 
@@ -126,7 +178,7 @@ const updateStatus = async (id, status, actor) => {
   if (!service) throw Object.assign(new Error('Service not found'), { status: 404 });
   service.status = nextStatus;
   await service.save();
-  await service.populate('category', 'name slug icon status');
+  await service.populate(ADMIN_POPULATE);
   return service;
 };
 
