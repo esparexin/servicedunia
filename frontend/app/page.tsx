@@ -1,12 +1,14 @@
 import Link from 'next/link';
-import { BUSINESS_SETTINGS } from '@servicedunia/contracts';
-import { getCategories, getServices } from '@/lib/api';
+import { resolveBusinessSettings } from '@servicedunia/contracts';
+import { getCategories, getPublicSettings, getServices } from '@/lib/api';
 import { HeroBanner } from '@/components/public/HeroBanner';
 import { ServiceCardGrid } from '@/components/public/ServiceCardGrid';
 import { WhyChooseUs } from '@/components/public/WhyChooseUs';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
 
 export default async function HomePage() {
+  const settings = await getPublicSettings();
+  const biz = resolveBusinessSettings(settings);
   let services: Awaited<ReturnType<typeof getServices>>['data'] = [];
   let categoriesCount = 0;
 
@@ -15,21 +17,21 @@ export default async function HomePage() {
     categoriesCount = catRes.data.length;
     services = svcRes.data;
   } catch {
-    // Public API unavailable during static build; sections render resilient fallbacks
+    // Public API unavailable during static build
   }
 
   return (
     <>
-      <HeroBanner />
+      <HeroBanner settings={settings} />
 
       <section className="section-pad bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center section-heading">
             <h2 className="font-extrabold mb-2 text-blue-900">
-              Our Services in {BUSINESS_SETTINGS.address.city}
+              Our Services in {biz.address.city}
             </h2>
             <p className="text-slate-600 max-w-xl mx-auto text-sm sm:text-base">
-              Professional laptop, desktop, CCTV, software, and data recovery support across {BUSINESS_SETTINGS.address.district}.
+              Laptop repair, desktop repair, chip-level service, data recovery, and IT support across {biz.address.district}.
             </p>
           </div>
 
@@ -46,9 +48,9 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <WhyChooseUs />
+      <WhyChooseUs settings={settings} />
 
-      <DiagnosisCtaBanner />
+      <DiagnosisCtaBanner settings={settings} />
     </>
   );
 }

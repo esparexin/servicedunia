@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { buildWhatsAppUrl } from '@servicedunia/contracts';
+import { resolveBusinessSettings } from '@servicedunia/contracts';
+import type { SiteSettings } from '@/lib/api';
 import { ModalDialog } from '@/components/ui/ModalDialog';
 
 const POPUP_STORAGE_KEY = 'sd_diagnosis_popup_last_shown';
@@ -10,8 +11,9 @@ const SCROLL_THRESHOLD = 0.4;
 const COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
 /** Timed and scroll-triggered Free Diagnosis WhatsApp modal using native top-layer `<dialog>`. */
-export default function DiagnosisPopup() {
+export default function DiagnosisPopup({ settings }: { settings?: SiteSettings }) {
   const [isVisible, setIsVisible] = useState(false);
+  const biz = resolveBusinessSettings(settings);
 
   useEffect(() => {
     const path = window.location.pathname.toLowerCase();
@@ -57,24 +59,21 @@ export default function DiagnosisPopup() {
     <ModalDialog
       open={isVisible}
       onClose={closePopup}
-      title="Free Laptop & CCTV Diagnosis"
+      title="Free Device Diagnosis"
       maxWidthClass="max-w-[380px]"
     >
       <p className="text-slate-600 text-sm font-medium mb-4">
-        Get expert inspection with zero hidden charges in Palnadu &amp; Macherla.
+        Get a transparent inspection quote with no hidden charges in {biz.address.city} &amp; {biz.address.district}.
       </p>
 
       <ul className="space-y-2.5 mb-6">
         {[
-          'Chip-Level Laptop Repair',
-          'CCTV Installation & Service',
-          'Fast Service in Palnadu & Macherla',
+          'Chip-Level Laptop & Desktop Repair',
+          'Data Recovery & IT Support',
+          `Serving ${biz.address.city} & ${biz.address.district}`,
         ].map((item) => (
           <li key={item} className="flex items-center gap-2 text-slate-800 text-sm font-semibold">
-            <span
-              aria-hidden="true"
-              className="flex-shrink-0 w-5 h-5 bg-orange-50 text-orange-600 rounded-full flex items-center justify-center text-xs"
-            >
+            <span aria-hidden="true" className="flex-shrink-0 w-5 h-5 bg-orange-50 text-orange-700 rounded-full flex items-center justify-center text-xs">
               ✓
             </span>
             {item}
@@ -84,14 +83,13 @@ export default function DiagnosisPopup() {
 
       <div className="space-y-3">
         <a
-          href={buildWhatsAppUrl()}
+          href={biz.whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-center gap-2 w-full bg-[#16A34A] hover:bg-[#15803D] text-white py-3.5 rounded-xl font-bold text-base shadow-sm transition-colors"
+          className="flex items-center justify-center gap-2 w-full bg-[#128C7E] hover:bg-[#0F766E] text-white py-3.5 rounded-xl font-bold text-base shadow-sm transition-colors"
         >
-          Chat on WhatsApp for Free Diagnosis
+          WhatsApp Free Diagnosis
         </a>
-
         <button
           type="button"
           onClick={closePopup}

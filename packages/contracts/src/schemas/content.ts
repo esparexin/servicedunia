@@ -89,6 +89,25 @@ export interface SiteSettingsDto {
   headerLogo?: string;
   footerLogo?: string;
   favicon?: string;
+  brandName?: string;
+  phoneDisplay?: string;
+  whatsappNumber?: string;
+  whatsappDiagnosisMessage?: string;
+  email?: string;
+  streetAddress?: string;
+  city?: string;
+  district?: string;
+  state?: string;
+  stateCode?: string;
+  postalCode?: string;
+  openingHoursLabel?: string;
+  googleMapsUrl?: string;
+  googleMapsEmbedUrl?: string;
+  googleBusinessProfileUrl?: string;
+  gtmId?: string;
+  ga4MeasurementId?: string;
+  gscVerification?: string;
+  bingVerification?: string;
   updatedAt?: string;
 }
 

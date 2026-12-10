@@ -1,62 +1,78 @@
-import { BUSINESS_SETTINGS, buildWhatsAppUrl } from '@servicedunia/contracts';
+import type { Metadata } from 'next';
+import { resolveBusinessSettings } from '@servicedunia/contracts';
+import { getPublicSettings } from '@/lib/api';
+import { BreadcrumbNav, SectionCard } from '@/components/ui/Card';
 
-export default function ContactPage() {
-    const whatsappDiagnosisUrl = buildWhatsAppUrl();
+export const metadata: Metadata = {
+  title: 'Contact Us',
+  description: 'Contact ServiceDunia in Macherla, Palnadu on WhatsApp or phone for free device diagnosis and directions.',
+};
 
-    const contactItems = [
-        { icon: '📍', title: 'Location', lines: [`${BUSINESS_SETTINGS.address.city}, ${BUSINESS_SETTINGS.address.district} District`, `${BUSINESS_SETTINGS.address.state} - ${BUSINESS_SETTINGS.address.postalCode}`] },
-        { icon: '📞', title: 'Phone / WhatsApp', lines: [BUSINESS_SETTINGS.phoneDisplay], link: BUSINESS_SETTINGS.phoneHref },
-        { icon: '✉️', title: 'Email', lines: [BUSINESS_SETTINGS.email], link: `mailto:${BUSINESS_SETTINGS.email}` },
-        { icon: '🕐', title: 'Working Hours', lines: [BUSINESS_SETTINGS.openingHours.label, 'Sunday: Closed'] },
-    ];
+export default async function ContactPage() {
+  const settings = await getPublicSettings();
+  const biz = resolveBusinessSettings(settings);
 
-    return (
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 section-pad lg:text-[17px]">
-            <div className="text-center mb-6 sm:mb-8">
-                <h1 className="font-extrabold mb-1.5 text-blue-900">
-                    Contact <span className="text-gradient">Us</span>
-                </h1>
-                <p className="text-gray-600 text-base lg:text-lg font-medium">
-                    Message us on WhatsApp for a free diagnosis or call our {BUSINESS_SETTINGS.address.city} support desk.
-                </p>
+  const contactItems = [
+    { icon: '📍', title: 'Address', lines: [`${biz.address.street}, ${biz.address.city}`, `${biz.address.district}, ${biz.address.state} - ${biz.address.postalCode}`] },
+    { icon: '📞', title: 'Phone / WhatsApp', lines: [biz.phoneDisplay], link: biz.phoneHref },
+    { icon: '✉️', title: 'Email', lines: [biz.email], link: `mailto:${biz.email}` },
+    { icon: '🕐', title: 'Opening Hours', lines: [biz.openingHours.label, 'Sunday: Closed'] },
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 section-pad space-y-6">
+      <BreadcrumbNav items={[{ label: 'Home', href: '/' }, { label: 'Contact Us' }]} />
+
+      <div className="text-center space-y-2">
+        <h1 className="font-extrabold text-blue-900">Contact <span className="text-gradient">Us</span></h1>
+        <p className="text-slate-600 text-base font-medium">
+          Message us on WhatsApp for a free diagnosis or call our {biz.address.city} service desk.
+        </p>
+      </div>
+
+      <div className="flex flex-col sm:flex-row gap-3">
+        <a href={biz.whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex-1 bg-[#128C7E] hover:bg-[#0F766E] text-white py-3.5 px-6 rounded-xl font-bold text-center transition-colors shadow-sm text-base">
+          WhatsApp Free Diagnosis
+        </a>
+        <a href={biz.phoneHref} className="flex-1 gradient-accent text-white py-3.5 px-6 rounded-xl font-bold text-center hover:shadow-md transition-all text-base">
+          Call {biz.phoneDisplay}
+        </a>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {contactItems.map((item) => (
+          <SectionCard key={item.title} className="flex gap-3">
+            <span aria-hidden="true" className="text-2xl flex-shrink-0">{item.icon}</span>
+            <div>
+              <h2 className="font-bold text-blue-900 text-base mb-1">{item.title}</h2>
+              {item.lines.map((line) =>
+                item.link ? (
+                  <a key={line} href={item.link} className="block text-orange-700 hover:text-orange-800 font-semibold text-base">{line}</a>
+                ) : (
+                  <p key={line} className="text-slate-600 text-sm font-medium">{line}</p>
+                ),
+              )}
             </div>
+          </SectionCard>
+        ))}
+      </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 mb-6">
-                <a
-                    href={whatsappDiagnosisUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 bg-[#25D366] hover:bg-[#128C7E] text-white py-3.5 rounded-xl font-bold text-center transition-all shadow-sm text-base hover:shadow-md"
-                >
-                    WhatsApp Free Diagnosis
-                </a>
-                <a
-                    href={BUSINESS_SETTINGS.phoneHref}
-                    className="flex-1 gradient-accent text-white py-3.5 rounded-xl font-bold text-center hover:shadow-md transition-all text-base"
-                >
-                    Call Now
-                </a>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {contactItems.map((c) => (
-                    <div key={c.title} className="bg-white border border-blue-100 shadow-sm rounded-2xl p-5 flex gap-3">
-                        <span className="text-2xl flex-shrink-0">{c.icon}</span>
-                        <div>
-                            <h2 className="font-bold text-blue-900 text-base lg:text-lg mb-0.5">{c.title}</h2>
-                            {c.lines.map((line) =>
-                                c.link ? (
-                                    <a key={line} href={c.link} className="block text-orange-600 hover:text-orange-700 font-medium transition-colors text-base">
-                                        {line}
-                                    </a>
-                                ) : (
-                                    <p key={line} className="text-gray-600 text-sm lg:text-base font-medium">{line}</p>
-                                )
-                            )}
-                        </div>
-                    </div>
-                ))}
-            </div>
+      <SectionCard className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-bold text-blue-900 text-lg">Find Us in {biz.address.city}</h2>
+            <p className="text-sm text-slate-600">{biz.address.street}, {biz.address.city}, {biz.address.district}, {biz.address.state}</p>
+          </div>
+          <a href={biz.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="bg-blue-50 text-blue-900 hover:bg-blue-100 border border-blue-200 px-4 py-2.5 rounded-xl text-sm font-bold transition-colors">
+            Open in Google Maps →
+          </a>
         </div>
-    );
+        {biz.googleMapsEmbedUrl && (
+          <div className="rounded-xl overflow-hidden border border-slate-200 aspect-video">
+            <iframe title={`${biz.brandName} Google Maps location`} src={biz.googleMapsEmbedUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="w-full h-full border-0" />
+          </div>
+        )}
+      </SectionCard>
+    </div>
+  );
 }

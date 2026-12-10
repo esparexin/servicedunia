@@ -30,8 +30,8 @@ export default function PublicShell({ children, settings, jsonLd }: PublicShellP
         </main>
         <Footer settings={settings} />
       </div>
-      <WhatsAppButton />
-      <DiagnosisPopup />
+      <WhatsAppButton settings={settings} />
+      <DiagnosisPopup settings={settings} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
     </>
   );

@@ -1,5 +1,5 @@
-import type { ServiceDto } from '@servicedunia/contracts';
-import { buildWhatsAppUrl } from '@servicedunia/contracts';
+import type { ServiceDto, SiteSettingsDto } from '@servicedunia/contracts';
+import { buildWhatsAppUrl, resolveBusinessSettings } from '@servicedunia/contracts';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
 import { resolveAssetUrl } from '@/lib/api';
@@ -15,10 +15,13 @@ const STEPS = [
 export function ServiceDetailView({
   service,
   categorySlug,
+  settings,
 }: {
   service: ServiceDto;
   categorySlug: string;
+  settings?: SiteSettingsDto;
 }) {
+  const biz = resolveBusinessSettings(settings);
   const cat = typeof service.category === 'object' ? service.category : null;
   const imageSrc = service.image?.secure_url ? resolveAssetUrl(service.image.secure_url) : '/logo.png';
 
@@ -47,7 +50,7 @@ export function ServiceDetailView({
               {service.price || 'Free Diagnosis'}
             </span>
             <a
-              href={buildWhatsAppUrl(`Hi ServiceDunia, I need assistance with ${service.title}.`)}
+              href={buildWhatsAppUrl(`Hi ${biz.brandName}, I need assistance with ${service.title}.`, biz.whatsappNumber)}
               target="_blank"
               rel="noopener noreferrer"
               className="gradient-accent text-white px-6 py-3 rounded-xl font-bold hover:shadow-xl transition-all text-sm sm:text-base inline-flex items-center"
@@ -103,10 +106,11 @@ export function ServiceDetailView({
       )}
 
       <DiagnosisCtaBanner
+        settings={settings}
         contained
         title="Ready to Get Your Device Fixed?"
         subtitle="Chat on WhatsApp or call us for a free diagnosis and transparent quote."
-        whatsappMessage={`Hi ServiceDunia, I would like a free diagnosis for ${service.title}.`}
+        whatsappMessage={`Hi ${biz.brandName}, I would like a free diagnosis for ${service.title}.`}
       />
     </div>
   );

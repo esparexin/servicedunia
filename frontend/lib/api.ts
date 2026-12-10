@@ -68,6 +68,14 @@ export const getServiceBySlug = (slug: string) => apiFetch<ApiSuccess<Service>>(
 export const getBlogs = () => apiFetch<ApiSuccess<Blog[]>>(API_ENDPOINTS.PUBLIC.BLOGS);
 export const getBlogBySlug = (slug: string) => apiFetch<ApiSuccess<Blog>>(API_ENDPOINTS.PUBLIC.BLOG_BY_SLUG(slug));
 export const getLogos = () => apiFetch<ApiSuccess<SiteSettings>>(API_ENDPOINTS.PUBLIC.SETTINGS_LOGO);
+export const getPublicAbout = () => apiFetch<ApiSuccess<AboutData | null>>(API_ENDPOINTS.PUBLIC.ABOUT);
+export async function getPublicSettings(): Promise<SiteSettings> {
+  try {
+    return (await getLogos()).data || {};
+  } catch {
+    return {};
+  }
+}
 
 // Admin API
 export const adminLogin = (email: string, password: string) =>

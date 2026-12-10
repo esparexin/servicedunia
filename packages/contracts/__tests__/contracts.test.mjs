@@ -17,6 +17,15 @@ test('WhatsApp builder and business settings return canonical values', () => {
   const url = esmContracts.buildWhatsAppUrl('Free diagnosis please');
   assert.match(url, /^https:\/\/wa\.me\/919876543210\?text=Free%20diagnosis%20please$/);
   assert.equal(esmContracts.BUSINESS_SETTINGS.domain, 'https://servicedunia.com');
+  assert.equal(esmContracts.API_ENDPOINTS.PUBLIC.ABOUT, '/public/about');
+
+  const resolved = esmContracts.resolveBusinessSettings({
+    phoneDisplay: '+91 90000 11111',
+    whatsappNumber: '919000011111',
+    city: 'Macherla',
+  });
+  assert.equal(resolved.phoneHref, 'tel:+919000011111');
+  assert.match(resolved.whatsappUrl, /^https:\/\/wa\.me\/919000011111\?/);
 });
 
 test('shared Zod schemas validate valid payloads and reject invalid inputs', () => {

@@ -9,6 +9,7 @@ export const HTTP_METHODS = {
 export const API_ENDPOINTS = {
   PUBLIC: {
     HEALTH: '/public/health',
+    ABOUT: '/public/about',
     CATEGORIES: '/public/categories',
     CATEGORY_BY_SLUG: (slug: string) => `/public/categories/${slug}`,
     SERVICES: '/public/services',

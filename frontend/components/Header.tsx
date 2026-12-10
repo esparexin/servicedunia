@@ -4,22 +4,22 @@ import { useEffect, useId, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { BUSINESS_SETTINGS, buildWhatsAppUrl } from '@servicedunia/contracts';
+import { resolveBusinessSettings } from '@servicedunia/contracts';
 import { resolveAssetUrl, type SiteSettings } from '@/lib/api';
 
 const NAV_LINKS = [
   { label: 'Home', href: '/' },
   { label: 'Services', href: '/services' },
-  { label: 'Blog', href: '/blog' },
-  { label: 'Contact', href: '/contact' },
+  { label: 'About Us', href: '/about' },
+  { label: 'Contact Us', href: '/contact' },
 ];
 
 export default function Header({ settings }: { settings?: SiteSettings }) {
   const [isOpen, setIsOpen] = useState(false);
   const mobileMenuId = useId();
   const pathname = usePathname() || '/';
+  const biz = resolveBusinessSettings(settings);
   const logoUrl = settings?.headerLogo ? resolveAssetUrl(settings.headerLogo) : '/logo.png';
-  const whatsappUrl = buildWhatsAppUrl();
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
 
   useEffect(() => {
@@ -35,9 +35,9 @@ export default function Header({ settings }: { settings?: SiteSettings }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between min-h-16 sm:min-h-18 gap-3">
         <Link href="/" className="flex items-center gap-2 flex-shrink-0">
           {logoUrl === '/logo.png' ? (
-            <Image src="/logo.png" alt="ServiceDunia Logo" width={200} height={56} className="h-10 sm:h-12 w-auto" priority />
+            <Image src="/logo.png" alt={`${biz.brandName} Logo`} width={200} height={56} className="h-10 sm:h-12 w-auto" priority />
           ) : (
-            <img src={logoUrl} alt="ServiceDunia Logo" className="h-10 sm:h-12 w-auto" />
+            <img src={logoUrl} alt={`${biz.brandName} Logo`} className="h-10 sm:h-12 w-auto" />
           )}
         </Link>
 
@@ -60,16 +60,16 @@ export default function Header({ settings }: { settings?: SiteSettings }) {
         </nav>
 
         <div className="hidden md:flex items-center gap-3">
-          <a href={BUSINESS_SETTINGS.phoneHref} className="text-sm font-semibold text-orange-700 bg-orange-50 border border-orange-200 px-4 py-2.5 rounded-lg hover:bg-orange-100 transition-colors">
-            {BUSINESS_SETTINGS.phoneDisplay}
+          <a href={biz.phoneHref} className="text-sm font-semibold text-orange-700 bg-orange-50 border border-orange-200 px-4 py-2.5 rounded-lg hover:bg-orange-100 transition-colors">
+            {biz.phoneDisplay}
           </a>
-          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="gradient-brand px-5 py-2.5 rounded-lg text-sm font-bold hover:opacity-95 transition-opacity">
+          <a href={biz.whatsappUrl} target="_blank" rel="noopener noreferrer" className="gradient-brand px-5 py-2.5 rounded-lg text-sm font-bold hover:opacity-95 transition-opacity">
             Free Diagnosis
           </a>
         </div>
 
         <div className="md:hidden flex items-center gap-2">
-          <a href={BUSINESS_SETTINGS.phoneHref} className="flex items-center text-orange-700 font-bold text-sm px-3 py-2 rounded-lg bg-orange-50 border border-orange-200 min-h-[44px]" aria-label="Call ServiceDunia">
+          <a href={biz.phoneHref} className="flex items-center text-orange-700 font-bold text-sm px-3 py-2 rounded-lg bg-orange-50 border border-orange-200 min-h-[44px]" aria-label={`Call ${biz.brandName}`}>
             Call
           </a>
           <button
@@ -107,7 +107,7 @@ export default function Header({ settings }: { settings?: SiteSettings }) {
               );
             })}
           </div>
-          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" onClick={() => setIsOpen(false)} className="block gradient-accent text-white text-center py-3.5 rounded-xl font-bold text-base">
+          <a href={biz.whatsappUrl} target="_blank" rel="noopener noreferrer" onClick={() => setIsOpen(false)} className="block gradient-accent text-white text-center py-3.5 rounded-xl font-bold text-base">
             WhatsApp Free Diagnosis
           </a>
         </nav>

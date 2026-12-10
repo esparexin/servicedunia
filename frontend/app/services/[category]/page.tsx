@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BUSINESS_SETTINGS } from '@servicedunia/contracts';
-import { getCategories, getCategoryBySlug, getServices } from '@/lib/api';
+import { getCategories, getCategoryBySlug, getPublicSettings, getServices } from '@/lib/api';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { ServiceCardGrid } from '@/components/public/ServiceCardGrid';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
@@ -33,6 +33,7 @@ export async function generateStaticParams() {
 
 export default async function CategoryPage({ params }: Props) {
   const { category } = await params;
+  const settings = await getPublicSettings();
   let cat: Awaited<ReturnType<typeof getCategoryBySlug>>['data'] | null = null;
   let services: Awaited<ReturnType<typeof getServices>>['data'] = [];
 
@@ -74,7 +75,7 @@ export default async function CategoryPage({ params }: Props) {
 
       <ServiceCardGrid services={services} fallbackCategorySlug={category} />
 
-      <DiagnosisCtaBanner contained />
+      <DiagnosisCtaBanner settings={settings} contained />
     </div>
   );
 }

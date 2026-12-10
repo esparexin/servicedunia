@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BUSINESS_SETTINGS } from '@servicedunia/contracts';
-import { getServiceBySlug, getServices } from '@/lib/api';
+import { getPublicSettings, getServiceBySlug, getServices } from '@/lib/api';
 import { ServiceDetailView } from '@/components/public/ServiceDetailView';
 
 type Props = { params: Promise<{ category: string; slug: string }> };
@@ -34,6 +34,7 @@ export async function generateStaticParams() {
 
 export default async function ServiceDetailPage({ params }: Props) {
   const { category, slug } = await params;
+  const settings = await getPublicSettings();
   let service: Awaited<ReturnType<typeof getServiceBySlug>>['data'] | null = null;
 
   try {
@@ -76,7 +77,7 @@ export default async function ServiceDetailPage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }} />
-      <ServiceDetailView service={service} categorySlug={category} />
+      <ServiceDetailView service={service} categorySlug={category} settings={settings} />
     </>
   );
 }

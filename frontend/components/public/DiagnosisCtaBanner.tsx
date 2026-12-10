@@ -1,23 +1,29 @@
-import { BUSINESS_SETTINGS, buildWhatsAppUrl } from '@servicedunia/contracts';
+import { buildWhatsAppUrl, resolveBusinessSettings } from '@servicedunia/contracts';
+import type { SiteSettings } from '@/lib/api';
 
 export function DiagnosisCtaBanner({
+  settings,
   title = 'Ready to Fix Your Device?',
   subtitle = 'Message us on WhatsApp or call us directly for a free diagnosis.',
   whatsappMessage,
   contained = false,
 }: {
+  settings?: SiteSettings;
   title?: string;
   subtitle?: string;
   whatsappMessage?: string;
   contained?: boolean;
 }) {
+  const biz = resolveBusinessSettings(settings);
+  const waHref = whatsappMessage ? buildWhatsAppUrl(whatsappMessage, biz.whatsappNumber) : biz.whatsappUrl;
+
   const inner = (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
       <h2 className="font-extrabold text-white mb-2">{title}</h2>
       <p className="text-white/95 text-sm sm:text-base mb-5 font-medium">{subtitle}</p>
       <div className="flex flex-col sm:flex-row gap-3 justify-center">
         <a
-          href={buildWhatsAppUrl(whatsappMessage)}
+          href={waHref}
           target="_blank"
           rel="noopener noreferrer"
           className="bg-white text-orange-700 px-7 py-3.5 rounded-xl font-bold text-base hover:shadow-lg transition-all inline-flex items-center justify-center"
@@ -25,10 +31,10 @@ export function DiagnosisCtaBanner({
           WhatsApp Free Diagnosis
         </a>
         <a
-          href={BUSINESS_SETTINGS.phoneHref}
+          href={biz.phoneHref}
           className="border-2 border-white text-white px-7 py-3.5 rounded-xl font-bold text-base hover:bg-white/10 transition-colors flex items-center justify-center gap-2"
         >
-          Call {BUSINESS_SETTINGS.phoneDisplay}
+          Call {biz.phoneDisplay}
         </a>
       </div>
     </div>

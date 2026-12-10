@@ -7,6 +7,11 @@ exports.getAbout = asyncHandler(async (req, res) => {
     return sendSuccess(res, about);
 });
 
+exports.getPublicAbout = asyncHandler(async (req, res) => {
+    const about = await aboutService.getPublicAbout();
+    return sendSuccess(res, about);
+});
+
 exports.updateAbout = asyncHandler(async (req, res) => {
     const about = await aboutService.updateAbout(req.body);
     return sendSuccess(res, about);
