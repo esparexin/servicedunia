@@ -3,6 +3,7 @@ import {
   APPROVAL_DECISIONS,
   APPROVAL_STATUS,
   DEVICE_TYPES,
+  FULFILLMENT_MODES,
   JOB_SHEET_STATUS,
   NOTIFICATION_CHANNELS,
   NOTIFICATION_DELIVERY_STATUS,
@@ -11,6 +12,7 @@ import {
   type ApprovalStatus,
   type AuthorizationMethod,
   type DeviceType,
+  type FulfillmentMode,
   type JobSheetStatus,
   type NotificationChannel,
   type NotificationDeliveryStatus,
@@ -52,10 +54,15 @@ export const createDeviceSchema = z.object({
   deviceType: z.enum([
     DEVICE_TYPES.LAPTOP,
     DEVICE_TYPES.DESKTOP,
+    DEVICE_TYPES.MACBOOK,
     DEVICE_TYPES.MOTHERBOARD,
     DEVICE_TYPES.STORAGE,
     DEVICE_TYPES.MONITOR,
     DEVICE_TYPES.PRINTER,
+    DEVICE_TYPES.SCANNER,
+    DEVICE_TYPES.NETWORKING,
+    DEVICE_TYPES.CCTV,
+    DEVICE_TYPES.MOBILE_PHONE,
     DEVICE_TYPES.OTHER,
   ]),
   brand: z.string().trim().min(1, 'Brand is required').max(80),
@@ -69,6 +76,13 @@ export type CreateDeviceInput = z.infer<typeof createDeviceSchema>;
 export const createJobSheetSchema = z.object({
   customerId: objectIdSchema,
   deviceId: objectIdSchema,
+  fulfillmentMode: z
+    .enum([
+      FULFILLMENT_MODES.WALK_IN,
+      FULFILLMENT_MODES.DOORSTEP,
+      FULFILLMENT_MODES.PICKUP_DELIVERY,
+    ])
+    .optional(),
   reportedProblem: z.string().trim().min(3, 'Reported problem is required').max(2000),
   physicalCondition: z.string().trim().max(1000).optional(),
   receivedAccessories: z.string().trim().max(1000).optional(),
@@ -178,6 +192,7 @@ export interface PublicJobSheetDto {
   jobNumber: string;
   customerName: string;
   device: Pick<DeviceDto, 'deviceType' | 'brand' | 'model' | 'serialOrImei'>;
+  fulfillmentMode?: FulfillmentMode;
   reportedProblem: string;
   physicalCondition?: string;
   receivedAccessories?: string;

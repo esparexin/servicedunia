@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { DEVICE_TYPES, type AdminJobSheetDto, type CustomerDto, type DeviceDto, type DeviceType } from '@servicedunia/contracts';
+import { DEVICE_TYPES, FULFILLMENT_MODES, type AdminJobSheetDto, type CustomerDto, type DeviceDto, type DeviceType, type FulfillmentMode } from '@servicedunia/contracts';
 import { adminCreateCustomer, adminCreateDevice, adminCreateJobSheet, adminListDevices, adminSearchCustomers } from '@/lib/operations-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
@@ -24,7 +24,7 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
   const [devForm, setDevForm] = useState<{ deviceType: DeviceType; brand: string; model: string; serialOrImei: string }>({
     deviceType: 'LAPTOP', brand: '', model: '', serialOrImei: '',
   });
-  const [jobForm, setJobForm] = useState({ reportedProblem: '', physicalCondition: '', receivedAccessories: '', staffNotes: '' });
+  const [jobForm, setJobForm] = useState<{ fulfillmentMode: FulfillmentMode; reportedProblem: string; physicalCondition: string; receivedAccessories: string; staffNotes: string }>({ fulfillmentMode: 'WALK_IN', reportedProblem: '', physicalCondition: '', receivedAccessories: '', staffNotes: '' });
   const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
   const debouncedQuery = useDebouncedValue(customerQuery.trim(), 250);
 
@@ -133,9 +133,12 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
           </div>
 
           <form onSubmit={submitJobSheet} className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
-            <div className="col-span-full"><FormTextarea label="Reported Problem" required rows={2} value={jobForm.reportedProblem} onChange={(e) => setJobForm((f) => ({ ...f, reportedProblem: e.target.value }))} /></div>
+            <FormSelect label="Service Mode" value={jobForm.fulfillmentMode} onChange={(e) => setJobForm((f) => ({ ...f, fulfillmentMode: e.target.value as FulfillmentMode }))}>
+              {Object.values(FULFILLMENT_MODES).map((m) => <option key={m} value={m}>{m.replace(/_/g, ' ')}</option>)}
+            </FormSelect>
             <FormInput label="Physical Condition" placeholder="e.g. Minor hinge scratch" value={jobForm.physicalCondition} onChange={(e) => setJobForm((f) => ({ ...f, physicalCondition: e.target.value }))} />
             <FormInput label="Received Accessories" placeholder="e.g. Charger, Laptop Bag" value={jobForm.receivedAccessories} onChange={(e) => setJobForm((f) => ({ ...f, receivedAccessories: e.target.value }))} />
+            <div className="col-span-full"><FormTextarea label="Reported Problem" required rows={2} value={jobForm.reportedProblem} onChange={(e) => setJobForm((f) => ({ ...f, reportedProblem: e.target.value }))} /></div>
             <div className="col-span-full"><FormTextarea label="Internal Staff Notes (Never Customer-Visible)" rows={2} value={jobForm.staffNotes} onChange={(e) => setJobForm((f) => ({ ...f, staffNotes: e.target.value }))} /></div>
             <div className="col-span-full"><Button type="submit" variant="accent" loading={busy} disabled={!selectedDeviceId}>Create Job Sheet</Button></div>
           </form>

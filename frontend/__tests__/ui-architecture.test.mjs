@@ -56,9 +56,8 @@ test('admin workspace avoids alert/confirm dialogs and raw localStorage token re
   }
 });
 
-test('DiagnosisPopup uses native ModalDialog and Header provides skip-link & ARIA attributes', () => {
-  const popup = readFrontend('components/DiagnosisPopup.tsx');
-  assert.ok(popup.includes('ModalDialog'), 'DiagnosisPopup must use native ModalDialog');
+test('PublicShell omits auto-popup and Header provides skip-link & ARIA attributes', () => {
+  assert.ok(!fs.existsSync(path.join(FRONTEND_ROOT, 'components/DiagnosisPopup.tsx')), 'DiagnosisPopup must remain retired');
 
   const header = readFrontend('components/Header.tsx');
   assert.ok(header.includes('skip-link'), 'Header must provide a keyboard skip link');
@@ -67,6 +66,7 @@ test('DiagnosisPopup uses native ModalDialog and Header provides skip-link & ARI
   assert.ok(header.includes('aria-current'), 'Header links must mark current page with aria-current');
 
   const shell = readFrontend('components/layout/PublicShell.tsx');
+  assert.ok(!shell.includes('DiagnosisPopup'), 'PublicShell must not mount intrusive auto-popup');
   assert.ok(shell.includes('id="main-content"'), 'PublicShell main landmark must expose #main-content target');
 });
 

@@ -1,4 +1,4 @@
-const { APPROVAL_STATUS } = require('../constants');
+const { APPROVAL_STATUS, FULFILLMENT_MODES } = require('../constants');
 
 function toPublicPaymentDto(tx) {
   const obj = typeof tx.toObject === 'function' ? tx.toObject() : tx;
@@ -33,6 +33,7 @@ function toPublicJobSheetDto(doc, payments = []) {
       model: obj.device?.model || '',
       serialOrImei: obj.device?.serialOrImei || '',
     },
+    fulfillmentMode: obj.fulfillmentMode || FULFILLMENT_MODES.WALK_IN,
     reportedProblem: obj.reportedProblem,
     physicalCondition: obj.physicalCondition || '',
     receivedAccessories: obj.receivedAccessories || '',

@@ -51,7 +51,7 @@ const uploadLogo = async (type, fileBuffer) => {
     throw Object.assign(new Error('No file uploaded'), { status: 400 });
   }
 
-  const result = await imageService.uploadFromBuffer(fileBuffer, 'servicedunia/settings');
+  const result = await imageService.uploadFromBuffer(fileBuffer, 'servicedunia/branding');
 
   let settings = await Setting.findOne();
   if (!settings) settings = new Setting();

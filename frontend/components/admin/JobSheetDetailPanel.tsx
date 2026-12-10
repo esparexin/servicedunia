@@ -23,6 +23,7 @@ export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
   const { token, admin } = useAdminAuth();
   const [freshLink, setFreshLink] = useState('');
   const [confirmReissue, setConfirmReissue] = useState(false);
+  const [activeTab, setActiveTab] = useState<'all' | 'estimate' | 'billing' | 'delivery' | 'history'>('all');
   const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
 
   const { data: jobSheet, loading, error, reload } = useAsyncResource(
@@ -49,10 +50,10 @@ export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 no-print">
         <div>
-          <Link href="/admin/job-sheets" className="text-xs font-bold text-blue-700 hover:underline">← Back to Job Sheets</Link>
-          <h1 className="text-2xl font-extrabold text-blue-900 mt-1">{jobSheet.jobNumber}</h1>
+          <Link href="/admin/job-sheets" className="text-xs font-semibold text-[var(--brand-primary)] hover:underline">Back to Job Sheets</Link>
+          <h1 className="text-2xl font-extrabold text-slate-900 mt-1">{jobSheet.jobNumber}</h1>
           {typeof jobSheet.parentJobSheet === 'object' && jobSheet.parentJobSheet?.jobNumber && (
-            <Link href={`/admin/job-sheets/${jobSheet.parentJobSheet._id}`} className="text-xs font-semibold text-orange-700 hover:underline">
+            <Link href={`/admin/job-sheets/${jobSheet.parentJobSheet._id}`} className="text-xs font-semibold text-[var(--brand-green)] hover:underline">
               Repeat / Warranty link to {jobSheet.parentJobSheet.jobNumber}
             </Link>
           )}
@@ -64,17 +65,42 @@ export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
         </div>
       </div>
 
+      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3 no-print" role="tablist" aria-label="Job sheet workspace sections">
+        {([
+          ['all', 'All & Print'],
+          ['estimate', 'Estimate & Approval'],
+          ['billing', 'Billing & Expenses'],
+          ['delivery', 'Warranty & Delivery'],
+          ['history', 'Lifecycle'],
+        ] as const).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === key}
+            onClick={() => setActiveTab(key)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+              activeTab === key ? 'bg-[var(--brand-primary)] text-white border-[var(--brand-primary)]' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
       {freshLink && <StateBanner tone="info" message={`New Customer Job Sheet URL: ${freshLink}`} onDismiss={() => setFreshLink('')} />}
 
-      <JobSheetPrintView jobSheet={jobSheet} onPrint={() => window.print()} />
-      <BillReceiptPrintView jobSheet={jobSheet} />
+      <div className={activeTab === 'all' ? 'space-y-6' : 'hidden print:block space-y-6'}>
+        <JobSheetPrintView jobSheet={jobSheet} onPrint={() => window.print()} />
+        <BillReceiptPrintView jobSheet={jobSheet} />
+      </div>
 
-      {token && <EstimateEditorPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
-      {token && <JobExpensesPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
-      {token && <BillingPaymentsPanel token={token} adminRole={admin?.role} jobSheet={jobSheet} onUpdated={reload} />}
-      {token && <WarrantyDeliveryPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
-      {token && <LifecycleHistoryPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
+      {token && (activeTab === 'all' || activeTab === 'estimate') && <EstimateEditorPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
+      {token && (activeTab === 'all' || activeTab === 'billing') && <JobExpensesPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
+      {token && (activeTab === 'all' || activeTab === 'billing') && <BillingPaymentsPanel token={token} adminRole={admin?.role} jobSheet={jobSheet} onUpdated={reload} />}
+      {token && (activeTab === 'all' || activeTab === 'delivery') && <WarrantyDeliveryPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
+      {token && (activeTab === 'all' || activeTab === 'history') && <LifecycleHistoryPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
 
       {(jobSheet.staffNotes || jobSheet.internalNotes) && (
         <SectionCard className="bg-amber-50/40 border-amber-200 no-print space-y-2">

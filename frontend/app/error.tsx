@@ -16,22 +16,23 @@ export default function Error({
 
     return (
         <div className="min-h-[70vh] flex items-center justify-center section-pad px-4">
-            <div className="text-center max-w-lg mx-auto bg-white border border-blue-100 shadow-sm rounded-3xl p-8 sm:p-12">
-                <div className="text-8xl sm:text-9xl mb-6">⚠️</div>
-                <h1 className="text-3xl sm:text-4xl font-extrabold text-blue-900 mb-4">Something went wrong!</h1>
-                <p className="text-gray-600 mb-8 text-[16px] leading-relaxed font-medium">
-                    An unexpected error occurred. We apologize for the inconvenience. Our team has been notified.
+            <div className="text-center max-w-lg mx-auto bg-white border border-slate-200 rounded-xl p-8 sm:p-10">
+                <p className="text-xs font-semibold uppercase tracking-wider text-red-700 mb-2">Error</p>
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">Something went wrong</h1>
+                <p className="text-slate-600 mb-7 text-base leading-relaxed">
+                    An unexpected error occurred. Please try again or return to the home page.
                 </p>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <div className="flex flex-col sm:flex-row gap-3 justify-center">
                     <button
+                        type="button"
                         onClick={() => reset()}
-                        className="gradient-accent text-white px-8 py-4 rounded-xl font-bold hover:shadow-lg transition-all text-[16px]"
+                        className="bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white px-7 py-3 rounded-lg font-semibold transition-colors text-base"
                     >
                         Try Again
                     </button>
                     <Link
                         href="/"
-                        className="bg-gray-100 text-blue-900 px-8 py-4 rounded-xl font-bold hover:bg-gray-200 transition-colors text-[16px]"
+                        className="bg-slate-100 text-slate-900 px-7 py-3 rounded-lg font-semibold hover:bg-slate-200 transition-colors text-base"
                     >
                         Go Home
                     </Link>

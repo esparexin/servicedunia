@@ -36,7 +36,7 @@ export default async function HomePage() {
       <section className="section-pad bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center section-heading">
-            <h2 className="font-extrabold mb-2 text-blue-900">Our Services in {biz.address.city}</h2>
+            <h2 className="font-extrabold mb-2 text-slate-900">Our Services in {biz.address.city}</h2>
             <p className="text-slate-600 max-w-xl mx-auto text-sm sm:text-base">
               Laptop repair, desktop repair, chip-level service, data recovery, and IT support across {biz.address.district}.
             </p>
@@ -47,7 +47,7 @@ export default async function HomePage() {
           <div className="text-center mt-7">
             <Link
               href="/services"
-              className="bg-blue-50 text-blue-900 px-7 py-3 rounded-2xl font-bold hover:bg-blue-100 transition-colors border border-blue-100 inline-block text-sm sm:text-base"
+              className="bg-[#EFF6FF] text-[var(--brand-primary)] px-6 py-3 rounded-lg font-semibold hover:bg-blue-100 transition-colors border border-blue-200 inline-block text-sm sm:text-base"
             >
               {categoriesCount > 0 ? `Explore All ${categoriesCount} Service Categories` : 'View All Repair Services'}
             </Link>

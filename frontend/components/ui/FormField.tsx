@@ -31,7 +31,7 @@ function FieldChrome({
     <div className="space-y-1.5">
       <label htmlFor={fieldId} className="block text-xs font-bold text-slate-800">
         {label}
-        {required && <span className="text-orange-600 ml-0.5" aria-hidden="true">*</span>}
+        {required && <span className="text-red-700 ml-0.5" aria-hidden="true">*</span>}
       </label>
       {hint && (
         <p id={`${fieldId}-hint`} className="text-xs text-slate-500">
@@ -69,7 +69,7 @@ export function FormInput({
         required={required}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={`${INPUT_BASE} ${error ? 'border-red-400' : 'border-slate-200 focus:border-blue-600'} ${className}`}
+        className={`${INPUT_BASE} ${error ? 'border-red-400' : 'border-slate-200 focus:border-[var(--brand-primary)]'} ${className}`}
         {...props}
       />
     </FieldChrome>
@@ -97,7 +97,7 @@ export function FormTextarea({
         required={required}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={`${INPUT_BASE} ${error ? 'border-red-400' : 'border-slate-200 focus:border-blue-600'} ${className}`}
+        className={`${INPUT_BASE} ${error ? 'border-red-400' : 'border-slate-200 focus:border-[var(--brand-primary)]'} ${className}`}
         {...props}
       />
     </FieldChrome>
@@ -126,7 +126,7 @@ export function FormSelect({
         required={required}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={`${INPUT_BASE} ${error ? 'border-red-400' : 'border-slate-200 focus:border-blue-600'} ${className}`}
+        className={`${INPUT_BASE} ${error ? 'border-red-400' : 'border-slate-200 focus:border-[var(--brand-primary)]'} ${className}`}
         {...props}
       >
         {children}

@@ -37,11 +37,10 @@ export default async function ServicesPage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           {categories.map((cat) => (
-            <Link key={cat._id} href={`/services/${cat.slug}`} className="card-glow group border border-blue-100 rounded-2xl p-5 sm:p-6 flex flex-col gap-2.5 hover:border-orange-200">
-              <div aria-hidden="true" className="text-3xl sm:text-4xl">{cat.icon || '🔧'}</div>
-              <h2 className="text-lg sm:text-xl font-bold text-blue-900 group-hover:text-orange-600 transition-colors leading-tight">{cat.name}</h2>
+            <Link key={cat._id} href={`/services/${cat.slug}`} className="card-glow group border border-slate-200 rounded-xl p-5 flex flex-col gap-2">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-[var(--brand-primary)] transition-colors leading-tight">{cat.name}</h2>
               <p className="text-slate-600 text-sm leading-relaxed line-clamp-2">{cat.description}</p>
-              <span className="text-orange-700 text-sm font-bold mt-auto">Explore Services →</span>
+              <span className="text-[var(--brand-primary)] text-sm font-semibold mt-auto group-hover:underline">Explore Services</span>
             </Link>
           ))}
         </div>

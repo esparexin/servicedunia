@@ -26,6 +26,12 @@ test('WhatsApp builder and business settings return canonical values', () => {
   });
   assert.equal(resolved.phoneHref, 'tel:+919000011111');
   assert.match(resolved.whatsappUrl, /^https:\/\/wa\.me\/919000011111\?/);
+
+  const brand = esmContracts.resolveBrandAssets({});
+  assert.ok(brand.headerLogo.includes('servicedunia/branding/'));
+  assert.equal(brand.fallbackLogo, '/logo.png');
+  assert.equal(esmContracts.BRAND_ASSETS.palette.primaryBlue, '#006BB6');
+  assert.equal(esmContracts.BRAND_ASSETS.palette.accessibleGreen, '#2E6F00');
 });
 
 test('shared Zod schemas validate valid payloads and reject invalid inputs', () => {
@@ -90,10 +96,28 @@ test('shared Zod schemas validate valid payloads and reject invalid inputs', () 
 
   const validDevice = esmContracts.createDeviceSchema.safeParse({
     customerId: '507f1f77bcf86cd799439011',
-    deviceType: 'LAPTOP',
-    brand: 'Lenovo',
+    deviceType: 'MACBOOK',
+    brand: 'Apple',
   });
   assert.equal(validDevice.success, true);
+  assert.equal(
+    esmContracts.createDeviceSchema.safeParse({
+      customerId: '507f1f77bcf86cd799439011',
+      deviceType: 'CCTV',
+      brand: 'Hikvision',
+    }).success,
+    true,
+  );
+  assert.equal(esmContracts.FULFILLMENT_MODES.DOORSTEP, 'DOORSTEP');
+  assert.equal(
+    esmContracts.createJobSheetSchema.safeParse({
+      customerId: '507f1f77bcf86cd799439011',
+      deviceId: '507f1f77bcf86cd799439012',
+      fulfillmentMode: 'PICKUP_DELIVERY',
+      reportedProblem: 'No display on boot',
+    }).success,
+    true,
+  );
   assert.equal(esmContracts.API_ENDPOINTS.PUBLIC.JOB_SHEET_BY_TOKEN('abc'), '/public/jobsheets/abc');
   assert.equal(esmContracts.DOCUMENT_PREFIXES.BILL, 'BILL');
   assert.equal(esmContracts.PAYMENT_METHODS.CASH, 'CASH');

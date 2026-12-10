@@ -63,14 +63,27 @@ export type AnalyticsEventName = (typeof ANALYTICS_EVENTS)[keyof typeof ANALYTIC
 export const DEVICE_TYPES = {
   LAPTOP: 'LAPTOP',
   DESKTOP: 'DESKTOP',
+  MACBOOK: 'MACBOOK',
   MOTHERBOARD: 'MOTHERBOARD',
   STORAGE: 'STORAGE',
   MONITOR: 'MONITOR',
   PRINTER: 'PRINTER',
+  SCANNER: 'SCANNER',
+  NETWORKING: 'NETWORKING',
+  CCTV: 'CCTV',
+  MOBILE_PHONE: 'MOBILE_PHONE',
   OTHER: 'OTHER',
 } as const;
 
 export type DeviceType = (typeof DEVICE_TYPES)[keyof typeof DEVICE_TYPES];
+
+export const FULFILLMENT_MODES = {
+  WALK_IN: 'WALK_IN',
+  DOORSTEP: 'DOORSTEP',
+  PICKUP_DELIVERY: 'PICKUP_DELIVERY',
+} as const;
+
+export type FulfillmentMode = (typeof FULFILLMENT_MODES)[keyof typeof FULFILLMENT_MODES];
 
 export const JOB_SHEET_STATUS = {
   RECEIVED: 'RECEIVED',

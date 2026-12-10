@@ -21,12 +21,12 @@ export function DiagnosisCtaBanner({
   const inner = (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
       <h2 className="font-extrabold text-white mb-2">{title}</h2>
-      <p className="text-white/95 text-sm sm:text-base mb-5 font-medium">{subtitle}</p>
+      <p className="text-blue-50 text-sm sm:text-base mb-5 font-medium">{subtitle}</p>
       <div className="flex flex-col sm:flex-row gap-3 justify-center">
-        <TrackedActionLink eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK} placement="cta_banner" targetType="whatsapp" href={waHref} target="_blank" rel="noopener noreferrer" className="bg-white text-orange-700 px-7 py-3.5 rounded-xl font-bold text-base hover:shadow-lg transition-all inline-flex items-center justify-center">
+        <TrackedActionLink eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK} placement="cta_banner" targetType="whatsapp" href={waHref} target="_blank" rel="noopener noreferrer" className="bg-white text-[var(--brand-green)] px-6 py-3 rounded-lg font-semibold text-base hover:bg-[#F4FAEB] transition-colors inline-flex items-center justify-center">
           WhatsApp Free Diagnosis
         </TrackedActionLink>
-        <TrackedActionLink eventName={ANALYTICS_EVENTS.PHONE_CALL_CLICK} placement="cta_banner" targetType="phone" href={biz.phoneHref} className="border-2 border-white text-white px-7 py-3.5 rounded-xl font-bold text-base hover:bg-white/10 transition-colors flex items-center justify-center gap-2">
+        <TrackedActionLink eventName={ANALYTICS_EVENTS.PHONE_CALL_CLICK} placement="cta_banner" targetType="phone" href={biz.phoneHref} className="border border-white text-white px-6 py-3 rounded-lg font-semibold text-base hover:bg-white/10 transition-colors flex items-center justify-center">
           Call {biz.phoneDisplay}
         </TrackedActionLink>
       </div>
@@ -34,8 +34,8 @@ export function DiagnosisCtaBanner({
   );
 
   if (contained) {
-    return <div className="p-6 sm:p-8 gradient-accent rounded-2xl shadow-md">{inner}</div>;
+    return <div className="p-6 sm:p-8 bg-[var(--brand-primary)] rounded-xl">{inner}</div>;
   }
 
-  return <section className="section-pad gradient-accent">{inner}</section>;
+  return <section className="section-pad bg-[var(--brand-primary)]">{inner}</section>;
 }

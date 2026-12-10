@@ -9,6 +9,7 @@ const adminRoutes = require('./routes/admin.routes');
 const { sendError } = require('./utils/response');
 
 const app = express();
+app.set('trust proxy', 1);
 
 // Security Middlewares
 app.use(helmet());

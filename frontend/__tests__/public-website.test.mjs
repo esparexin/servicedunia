@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { NAVIGATION_CONFIG } from '@servicedunia/contracts';
+
 const FRONTEND_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 
 function readFrontend(relPath) {
@@ -11,11 +13,17 @@ function readFrontend(relPath) {
 
 test('Header navigation strictly exposes Home, Services, Blogs, About Us, and Contact Us', () => {
   const header = readFrontend('components/Header.tsx');
-  assert.ok(header.includes("label: 'Home', href: '/'"));
-  assert.ok(header.includes("label: 'Services', href: '/services'"));
-  assert.ok(header.includes("label: 'Blogs', href: '/blog'"));
-  assert.ok(header.includes("label: 'About Us', href: '/about'"));
-  assert.ok(header.includes("label: 'Contact Us', href: '/contact'"));
+  assert.ok(header.includes('NAVIGATION_CONFIG.mainNav'), 'Header must consume centralized NAVIGATION_CONFIG.mainNav');
+  assert.deepEqual(
+    NAVIGATION_CONFIG.mainNav.map((item) => ({ label: item.label, href: item.href })),
+    [
+      { label: 'Home', href: '/' },
+      { label: 'Services', href: '/services' },
+      { label: 'Blogs', href: '/blog' },
+      { label: 'About Us', href: '/about' },
+      { label: 'Contact Us', href: '/contact' },
+    ],
+  );
   assert.ok(!header.includes('/book'), 'Header must not expose retired booking link');
 });
 

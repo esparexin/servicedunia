@@ -42,7 +42,8 @@ test('response factories format consistent success and error envelopes', () => {
   assert.equal(errRes.body.error, 'Bad request');
 });
 
-test('express app exports router middleware stack', () => {
+test('express app exports router middleware stack and enables trust proxy', () => {
   assert.equal(typeof app, 'function');
   assert.ok(app._router || app.router);
+  assert.equal(app.get('trust proxy'), 1);
 });
