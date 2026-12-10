@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ANALYTICS_EVENTS, NAVIGATION_CONFIG, resolveBrandAssets, resolveBusinessSettings } from '@servicedunia/contracts';
@@ -10,6 +10,8 @@ import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
 export default function Header({ settings }: { settings?: SiteSettings }) {
   const [openPath, setOpenPath] = useState<string | null>(null);
   const mobileMenuId = useId();
+  const headerBarRef = useRef<HTMLDivElement>(null);
+  const mobileMenuRef = useRef<HTMLElement>(null);
   const pathname = usePathname() || '/';
   const isOpen = openPath === pathname;
   const biz = resolveBusinessSettings(settings);
@@ -24,18 +26,26 @@ export default function Header({ settings }: { settings?: SiteSettings }) {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => e.key === 'Escape' && setOpenPath(null);
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (!headerBarRef.current?.contains(target) && !mobileMenuRef.current?.contains(target)) {
+        setOpenPath(null);
+      }
+    };
     window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
     };
   }, [isOpen]);
 
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-slate-200">
       <a href="#main-content" className="skip-link">Skip to main content</a>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between min-h-16 gap-3">
-        <Link href="/" className="flex items-center flex-shrink-0 min-w-0">
+      <div ref={headerBarRef} className="relative z-40 bg-white max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between min-h-16 gap-3">
+        <Link href="/" onClick={() => setOpenPath(null)} className="flex items-center flex-shrink-0 min-w-0">
           <img
             src={imgSrc}
             alt={`${biz.brandName} Logo`}
@@ -93,7 +103,18 @@ export default function Header({ settings }: { settings?: SiteSettings }) {
       </div>
 
       {isOpen && (
-        <nav id={mobileMenuId} aria-label="Mobile navigation" className="md:hidden bg-white border-t border-slate-200 px-4 py-3 space-y-1 max-h-[calc(100dvh-4rem)] overflow-y-auto">
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setOpenPath(null)}
+            className="fixed inset-0 top-16 z-30 bg-slate-900/25 md:hidden"
+          />
+          <nav
+            ref={mobileMenuRef}
+            id={mobileMenuId}
+            aria-label="Mobile navigation"
+            className="relative z-40 md:hidden bg-white border-t border-slate-200 px-4 py-3 space-y-1 max-h-[calc(100dvh-4rem)] overflow-y-auto"
+          >
           {NAVIGATION_CONFIG.mainNav.map((link) => {
             const active = isActive(link.href);
             return (
@@ -113,7 +134,8 @@ export default function Header({ settings }: { settings?: SiteSettings }) {
           <TrackedActionLink eventName={ANALYTICS_EVENTS.PHONE_CALL_CLICK} placement="header_mobile" targetType="phone" href={biz.phoneHref} onClick={() => setOpenPath(null)} className="block text-center mt-3 py-2.5 px-4 rounded-lg text-sm font-semibold text-white bg-[var(--brand-primary)]">
             Call {biz.phoneDisplay}
           </TrackedActionLink>
-        </nav>
+          </nav>
+        </>
       )}
     </header>
   );

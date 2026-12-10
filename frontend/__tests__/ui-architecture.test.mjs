@@ -64,6 +64,7 @@ test('PublicShell omits auto-popup and Header provides skip-link & ARIA attribut
   assert.ok(header.includes('aria-expanded'), 'Header mobile button must declare aria-expanded');
   assert.ok(header.includes('aria-controls'), 'Header mobile button must declare aria-controls');
   assert.ok(header.includes('aria-current'), 'Header links must mark current page with aria-current');
+  assert.ok(header.includes('pointerdown'), 'Header mobile menu must close on outside pointerdown/backdrop click');
 
   const shell = readFrontend('components/layout/PublicShell.tsx');
   assert.ok(!shell.includes('DiagnosisPopup'), 'PublicShell must not mount intrusive auto-popup');
