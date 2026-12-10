@@ -102,6 +102,9 @@ export function PublicJobSheetView({
             </div>
             <div className="flex flex-wrap gap-2">
               <StatusBadge tone="info">{jobSheet.lifecycleStatus.replace(/_/g, ' ')}</StatusBadge>
+              {jobSheet.fulfillmentMode && (
+                <StatusBadge tone="neutral">{jobSheet.fulfillmentMode.replace(/_/g, ' ')}</StatusBadge>
+              )}
               <StatusBadge tone={approval?.status === 'APPROVED' ? 'success' : approval?.status === 'REJECTED' ? 'danger' : 'warning'}>
                 Approval: {approval?.status || 'NOT_REQUESTED'}
               </StatusBadge>

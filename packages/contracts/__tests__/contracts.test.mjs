@@ -96,10 +96,28 @@ test('shared Zod schemas validate valid payloads and reject invalid inputs', () 
 
   const validDevice = esmContracts.createDeviceSchema.safeParse({
     customerId: '507f1f77bcf86cd799439011',
-    deviceType: 'LAPTOP',
-    brand: 'Lenovo',
+    deviceType: 'MACBOOK',
+    brand: 'Apple',
   });
   assert.equal(validDevice.success, true);
+  assert.equal(
+    esmContracts.createDeviceSchema.safeParse({
+      customerId: '507f1f77bcf86cd799439011',
+      deviceType: 'CCTV',
+      brand: 'Hikvision',
+    }).success,
+    true,
+  );
+  assert.equal(esmContracts.FULFILLMENT_MODES.DOORSTEP, 'DOORSTEP');
+  assert.equal(
+    esmContracts.createJobSheetSchema.safeParse({
+      customerId: '507f1f77bcf86cd799439011',
+      deviceId: '507f1f77bcf86cd799439012',
+      fulfillmentMode: 'PICKUP_DELIVERY',
+      reportedProblem: 'No display on boot',
+    }).success,
+    true,
+  );
   assert.equal(esmContracts.API_ENDPOINTS.PUBLIC.JOB_SHEET_BY_TOKEN('abc'), '/public/jobsheets/abc');
   assert.equal(esmContracts.DOCUMENT_PREFIXES.BILL, 'BILL');
   assert.equal(esmContracts.PAYMENT_METHODS.CASH, 'CASH');

@@ -24,6 +24,9 @@ export function JobSheetPrintView({
         <div className="text-right">
           <p className="text-sm font-black text-slate-900">{jobSheet.jobNumber}</p>
           <p className="text-xs text-slate-600">Received: {new Date(jobSheet.receivedAt).toLocaleString('en-IN')}</p>
+          {jobSheet.fulfillmentMode && (
+            <p className="text-xs font-semibold text-slate-700">Mode: {jobSheet.fulfillmentMode.replace(/_/g, ' ')}</p>
+          )}
           {onPrint && (
             <Button variant="secondary" size="sm" className="mt-2 no-print" onClick={onPrint}>
               Print Job Sheet

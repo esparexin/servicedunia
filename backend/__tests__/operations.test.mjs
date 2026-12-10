@@ -107,11 +107,12 @@ test('jobSheetService hashes viewToken at rest and strips internal notes in toPu
 
   try {
     const created = await jobSheetService.createJobSheet(
-      { customerId: 'cust1', deviceId: 'dev1', reportedProblem: 'No display', staffNotes: 'Internal bench note' },
+      { customerId: 'cust1', deviceId: 'dev1', fulfillmentMode: 'DOORSTEP', reportedProblem: 'No display', staffNotes: 'Internal bench note' },
       'admin1',
     );
 
     assert.equal(created.jobSheet.jobNumber, 'JS-0001');
+    assert.equal(storedPayload.fulfillmentMode, 'DOORSTEP');
     assert.ok(created.customerAccessUrl.includes('/jobsheet/'));
     assert.equal(storedPayload.access.tokenHash, hashToken(created.rawViewToken));
     assert.notEqual(storedPayload.access.tokenHash, created.rawViewToken);
@@ -130,6 +131,7 @@ test('jobSheetService hashes viewToken at rest and strips internal notes in toPu
     assert.equal('expenses' in publicDto, false);
     assert.equal('access' in publicDto, false);
     assert.equal(publicDto.customerName, 'Kiran');
+    assert.equal(publicDto.fulfillmentMode, 'DOORSTEP');
   } finally {
     Customer.findById = origCustFind;
     Device.findById = origDevFind;

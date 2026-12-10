@@ -15,10 +15,12 @@ test('AdminShell exposes Job Sheets and Customers inside existing Admin navigati
   assert.ok(shell.includes("href: '/admin/customers'"));
 });
 
-test('JobSheetIntakePanel requires customer search-first selection and email confirmation', () => {
+test('JobSheetIntakePanel requires customer search-first selection, fulfillment mode, and email confirmation', () => {
   const intake = readFrontend('components/admin/JobSheetIntakePanel.tsx');
   assert.ok(intake.includes('adminSearchCustomers'));
   assert.ok(intake.includes('emailConfirmedWithCustomer'));
+  assert.ok(intake.includes('FULFILLMENT_MODES'));
+  assert.ok(intake.includes('DEVICE_TYPES'));
 
   const printView = readFrontend('components/documents/JobSheetPrintView.tsx');
   assert.ok(!printView.includes('internalNotes'));

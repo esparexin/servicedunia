@@ -4,7 +4,7 @@ const JobSheet = require('../models/jobSheet.model');
 const PaymentTransaction = require('../models/paymentTransaction.model');
 const RepairApprovalRequest = require('../models/repairApprovalRequest.model');
 const { getOperationsConfig } = require('../config/operations');
-const { JOB_SHEET_STATUS, APPROVAL_STATUS } = require('../constants');
+const { JOB_SHEET_STATUS, APPROVAL_STATUS, FULFILLMENT_MODES } = require('../constants');
 const { nextDocumentNumber } = require('./sequence.service');
 const { toPublicJobSheetDto } = require('./jobSheetDto');
 const { generateSecureToken, hashToken } = require('../utils/tokens');
@@ -71,6 +71,7 @@ async function createJobSheet(data, adminId) {
     parentJobSheet: data.parentJobSheetId || null,
     customer: customer._id,
     device: device._id,
+    fulfillmentMode: data.fulfillmentMode || FULFILLMENT_MODES.WALK_IN,
     reportedProblem: data.reportedProblem,
     physicalCondition: data.physicalCondition || '',
     receivedAccessories: data.receivedAccessories || '',

@@ -4,6 +4,7 @@ const {
   APPROVAL_STATUS,
   AUTHORIZATION_METHODS,
   BILL_STATUS,
+  FULFILLMENT_MODES,
   JOB_SHEET_STATUS,
   NOTIFICATION_CHANNELS,
 } = require('../constants');
@@ -94,6 +95,7 @@ const jobSheetSchema = new mongoose.Schema(
     parentJobSheet: { type: mongoose.Schema.Types.ObjectId, ref: 'JobSheet', default: null, index: true },
     customer: { type: mongoose.Schema.Types.ObjectId, ref: 'Customer', required: true, index: true },
     device: { type: mongoose.Schema.Types.ObjectId, ref: 'Device', required: true, index: true },
+    fulfillmentMode: { type: String, enum: Object.values(FULFILLMENT_MODES), default: FULFILLMENT_MODES.WALK_IN },
     reportedProblem: { type: String, required: true, trim: true },
     physicalCondition: { type: String, trim: true, default: '' },
     receivedAccessories: { type: String, trim: true, default: '' },
