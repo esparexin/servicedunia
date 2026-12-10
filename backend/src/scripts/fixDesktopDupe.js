@@ -1,12 +1,12 @@
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '../../.env') });
-const mongoose = require('mongoose');
+const { connectDB, disconnectDB } = require('../config/db');
 const Category = require('../models/category.model');
 const Service = require('../models/service.model');
 
 const fixDesktopDupe = async () => {
     try {
-        await mongoose.connect(process.env.MONGODB_URI);
+        await connectDB();
         const oldCat = await Category.findOne({ slug: 'desktop-services' });
         const newCat = await Category.findOne({ slug: 'desktop-repair' });
 
@@ -20,9 +20,11 @@ const fixDesktopDupe = async () => {
         } else {
             console.log('Categories not found');
         }
+        await disconnectDB();
         process.exit(0);
     } catch (e) {
         console.error(e);
+        await disconnectDB();
         process.exit(1);
     }
 };

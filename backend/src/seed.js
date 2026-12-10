@@ -1,32 +1,35 @@
 require('dotenv').config();
-const mongoose = require('mongoose');
 const Category = require('./models/category.model');
 const Service = require('./models/service.model');
 const Admin = require('./models/admin.model');
-const bcrypt = require('bcryptjs');
+const { ROLES } = require('./constants');
+const { connectDB, disconnectDB } = require('./config/db');
 const slugify = require('slugify');
 
 const seedData = async () => {
     try {
-        await mongoose.connect(process.env.MONGODB_URI, { dbName: 'servicedunia' });
+        const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+        const adminPassword = process.env.ADMIN_PASSWORD || '';
+        if (!adminEmail || !adminPassword) {
+            throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD must be set in environment before running seed.');
+        }
+
+        await connectDB();
         console.log('✅ Connected to MongoDB for seeding');
 
-        // 1. Clear existing data
+        // 1. Clear existing catalog data (Admin preserved)
         await Category.deleteMany({});
         await Service.deleteMany({});
-        // We keep Admin to avoid losing login, but ensure default exists
 
-        const defaultAdminEmail = 'admin@servicedunia.com';
-        let admin = await Admin.findOne({ email: defaultAdminEmail });
+        let admin = await Admin.findOne({ email: adminEmail });
         if (!admin) {
-            const hashedPassword = await bcrypt.hash('Admin@1234', 10);
+            // Pass plain password so adminSchema.pre('save') hashes it once.
             admin = await Admin.create({
-                name: 'ServiceDunia Admin',
-                email: defaultAdminEmail,
-                password: hashedPassword,
-                role: 'SUPER_ADMIN'
+                email: adminEmail,
+                password: adminPassword,
+                role: ROLES.SUPER_ADMIN
             });
-            console.log('✅ Default Admin created');
+            console.log('✅ Initial SUPER_ADMIN created');
         }
 
         // 2. Create Clean Categories
@@ -109,9 +112,11 @@ const seedData = async () => {
         }
 
         console.log(`✅ Seeded ${servicesData.length} services`);
+        await disconnectDB();
         process.exit(0);
     } catch (error) {
         console.error('❌ Seeding error:', error);
+        await disconnectDB();
         process.exit(1);
     }
 };

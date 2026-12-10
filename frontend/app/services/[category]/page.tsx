@@ -33,14 +33,11 @@ export default async function CategoryPage({ params }: Props) {
     let services: Awaited<ReturnType<typeof getServices>>['data'] = [];
 
     try {
-        const [catRes] = await Promise.all([
-            getCategoryBySlug(category),
-            getCategories(),
-        ]);
+        const catRes = await getCategoryBySlug(category);
         cat = catRes.data;
         const svcsRes = await getServices(`category=${cat._id}`);
         services = svcsRes.data;
-    } catch (_) { }
+    } catch { }
 
     if (!cat) {
         return (
@@ -97,9 +94,9 @@ export default async function CategoryPage({ params }: Props) {
             )}
 
             <div className="text-center mt-8">
-                <Link href="/book" className="gradient-accent px-7 py-3.5 rounded-xl font-bold text-base hover:shadow-lg transition-all text-white inline-block">
-                    Book a Service Now
-                </Link>
+                <a href="https://wa.me/919876543210?text=Hi%20ServiceDunia%2C%20I%20would%20like%20a%20free%20diagnosis" target="_blank" rel="noopener noreferrer" className="gradient-accent px-7 py-3.5 rounded-xl font-bold text-base hover:shadow-lg transition-all text-white inline-block">
+                    WhatsApp Free Diagnosis
+                </a>
             </div>
         </div>
     );

@@ -1,7 +1,9 @@
+import { buildWhatsAppUrl } from '@servicedunia/contracts';
+
 export default function WhatsAppButton() {
     return (
         <a
-            href="https://wa.me/919876543210?text=Hi%2C%20I%20need%20help%20with%20my%20device"
+            href={buildWhatsAppUrl()}
             target="_blank"
             rel="noopener noreferrer"
             className="fixed bottom-6 right-6 z-50 bg-[#25D366] text-white p-4 rounded-full shadow-lg hover:shadow-xl hover:bg-[#128C7E] transition-all transform hover:-translate-y-1 flex items-center justify-center group"

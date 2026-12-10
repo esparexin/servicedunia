@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { buildWhatsAppUrl } from '@servicedunia/contracts';
 
 const POPUP_STORAGE_KEY = 'sd_diagnosis_popup_last_shown';
 const SHOW_DELAY_MS = 15000; // 15 seconds
@@ -71,7 +72,7 @@ export default function DiagnosisPopup() {
 
     if (hasClosed || !isVisible) return null;
 
-    const whatsappLink = "https://wa.me/919876543210?text=Hi%20Servicedunia,%20I%20want%20to%20book%20a%20free%20diagnosis";
+    const whatsappLink = buildWhatsAppUrl();
 
     return (
         <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-4">

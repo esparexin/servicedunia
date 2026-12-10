@@ -1,6 +1,6 @@
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '../../.env') });
-const mongoose = require('mongoose');
+const { connectDB, disconnectDB } = require('../config/db');
 const Category = require('../models/category.model');
 const Service = require('../models/service.model');
 
@@ -69,7 +69,7 @@ const servicesToAdd = [
 
 const seedNewServices = async () => {
     try {
-        await mongoose.connect(process.env.MONGODB_URI);
+        await connectDB();
         console.log('Seeding new services...');
 
         const slugify = require('slugify');
@@ -104,9 +104,11 @@ const seedNewServices = async () => {
         }
 
         console.log('Finished seeding services!');
+        await disconnectDB();
         process.exit(0);
     } catch (e) {
         console.error(e);
+        await disconnectDB();
         process.exit(1);
     }
 };

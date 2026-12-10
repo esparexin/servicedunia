@@ -1,6 +1,6 @@
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '../../.env') });
-const mongoose = require('mongoose');
+const { connectDB, disconnectDB } = require('../config/db');
 const Category = require('../models/category.model');
 const slugify = require('slugify');
 
@@ -29,7 +29,7 @@ const categories = [
 
 const seedCategories = async () => {
     try {
-        await mongoose.connect(process.env.MONGODB_URI);
+        await connectDB();
         console.log('Connected to MongoDB');
 
         for (const cat of categories) {
@@ -43,9 +43,11 @@ const seedCategories = async () => {
         }
 
         console.log('Seeding complete!');
+        await disconnectDB();
         process.exit(0);
     } catch (error) {
         console.error('Seeding failed:', error);
+        await disconnectDB();
         process.exit(1);
     }
 };

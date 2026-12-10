@@ -1,12 +1,12 @@
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '../../.env') });
-const mongoose = require('mongoose');
+const { connectDB, disconnectDB } = require('../config/db');
 const Category = require('../models/category.model');
 const Service = require('../models/service.model');
 
 const migrate = async () => {
     try {
-        await mongoose.connect(process.env.MONGODB_URI);
+        await connectDB();
         console.log('Connected to MongoDB');
 
         // 1. Ensure our 4 target categories exist and get their IDs
@@ -48,9 +48,11 @@ const migrate = async () => {
         }
 
         console.log('Migration and Cleanup complete!');
+        await disconnectDB();
         process.exit(0);
     } catch (error) {
         console.error('Migration failed:', error);
+        await disconnectDB();
         process.exit(1);
     }
 };

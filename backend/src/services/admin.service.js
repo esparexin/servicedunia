@@ -1,5 +1,4 @@
 const Admin = require('../models/admin.model');
-const bcrypt = require('bcryptjs');
 
 /**
  * List all admins (restricted to SUPER_ADMIN)

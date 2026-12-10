@@ -1,12 +1,12 @@
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '../../.env') });
-const mongoose = require('mongoose');
+const { connectDB, disconnectDB } = require('../config/db');
 const Category = require('../models/category.model');
 const Service = require('../models/service.model');
 
 const auditData = async () => {
     try {
-        await mongoose.connect(process.env.MONGODB_URI);
+        await connectDB();
         console.log('--- CATEGORIES AUDIT ---');
         const categories = await Category.find().lean();
         const services = await Service.find({ isDeleted: false }).populate('category').lean();
@@ -34,9 +34,11 @@ const auditData = async () => {
             console.log('No orphan services found.');
         }
 
+        await disconnectDB();
         process.exit(0);
     } catch (error) {
         console.error('Audit failed:', error);
+        await disconnectDB();
         process.exit(1);
     }
 };

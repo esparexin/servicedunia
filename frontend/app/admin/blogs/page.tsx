@@ -50,8 +50,8 @@ export default function AdminBlogPage() {
             if (res.success && res.data.url) {
                 setForm(f => ({ ...f, image: res.data.url }));
             }
-        } catch (err: any) {
-            alert(err.message || 'File upload failed');
+        } catch (err: unknown) {
+            alert(err instanceof Error ? err.message : 'File upload failed');
         } finally {
             setUploading(false);
         }

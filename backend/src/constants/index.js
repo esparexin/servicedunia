@@ -1,27 +1,17 @@
-/**
- * Global System Constants
- */
-
-const ROLES = {
-    SUPER_ADMIN: 'SUPER_ADMIN',
-    ADMIN: 'ADMIN'
-};
-
-const BOOKING_STATUS = {
-    PENDING: 'pending',
-    ASSIGNED: 'assigned',
-    CONTACTED: 'contacted',
-    IN_PROGRESS: 'in_progress',
-    COMPLETED: 'completed',
-    CANCELLED: 'cancelled'
-};
-
-const SOURCES = {
-    WEBSITE: 'website'
-};
+const {
+  ROLES,
+  BOOKING_STATUS,
+  ABOUT_STATUS,
+  SOURCES,
+  LOGO_TYPES,
+  SEO_LIMITS,
+} = require('@servicedunia/contracts');
 
 module.exports = {
-    ROLES,
-    BOOKING_STATUS,
-    SOURCES
+  ROLES,
+  BOOKING_STATUS,
+  ABOUT_STATUS,
+  SOURCES,
+  LOGO_TYPES,
+  SEO_LIMITS,
 };

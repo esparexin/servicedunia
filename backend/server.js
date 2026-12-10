@@ -1,24 +1,26 @@
-const app = require('./src/app');
-const mongoose = require('mongoose');
 require('dotenv').config();
+const app = require('./src/app');
+const { connectDB, registerShutdownHandlers } = require('./src/config/db');
 
-const PORT = process.env.PORT || 5000;
+const PORT = Number(process.env.PORT) || 5000;
 
-// Connect to MongoDB
-mongoose.connect(process.env.MONGODB_URI, { dbName: 'servicedunia' })
-    .then(() => {
-        console.log('✅ MongoDB Connected');
-        app.listen(PORT, () => {
-            console.log(`✅ Server running on port ${PORT}`);
-        });
-    })
-    .catch(err => {
-        console.error('❌ Database connection error:', err);
-        process.exit(1);
+async function startServer() {
+  try {
+    await connectDB();
+    console.log('✅ MongoDB Connected');
+    const server = app.listen(PORT, () => {
+      console.log(`✅ Server running on port ${PORT}`);
     });
-
-// Handle unhandled Promise rejections
-process.on('unhandledRejection', (err) => {
-    console.log(`❌ Unhandled Rejection: ${err.message}`);
+    registerShutdownHandlers(server);
+  } catch (err) {
+    console.error('❌ Database connection error:', err.message);
     process.exit(1);
+  }
+}
+
+process.on('unhandledRejection', (err) => {
+  console.error(`❌ Unhandled Rejection: ${err && err.message ? err.message : err}`);
+  process.exit(1);
 });
+
+startServer();

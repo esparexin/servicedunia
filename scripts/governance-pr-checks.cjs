@@ -150,11 +150,11 @@ function evaluateReviews({
 
 function checkLockfileSync(modifiedFiles, createdFiles, failures) {
   const all = new Set([...modifiedFiles, ...createdFiles]);
-  for (const pkgPath of ['package.json', 'frontend/package.json', 'backend/package.json']) {
-    const lockPath = pkgPath.replace('package.json', 'package-lock.json');
-    if (all.has(pkgPath) && !all.has(lockPath)) {
-      failures.push(`Changes were made to \`${pkgPath}\`, without updating \`${lockPath}\`.`);
-    }
+  const touchedPkg = ['package.json', 'frontend/package.json', 'backend/package.json', 'packages/contracts/package.json'].some((p) =>
+    all.has(p),
+  );
+  if (touchedPkg && !all.has('package-lock.json')) {
+    failures.push('Workspace `package.json` changed without updating root `package-lock.json`.');
   }
 }
 

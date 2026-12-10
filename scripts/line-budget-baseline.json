@@ -1,6 +1,4 @@
 {
-  "backend/src/scripts/migrateSeoFields.js": 251,
-  "backend/src/scripts/seedMacherlaSeoContent.js": 362,
   "frontend/app/admin/about/page.tsx": 167,
   "frontend/app/admin/blogs/page.tsx": 243,
   "frontend/app/admin/categories/page.tsx": 148,
@@ -8,9 +6,7 @@
   "frontend/app/admin/layout.tsx": 190,
   "frontend/app/admin/services/page.tsx": 226,
   "frontend/app/admin/users/page.tsx": 155,
-  "frontend/app/book/page.tsx": 135,
-  "frontend/app/contact/page.tsx": 152,
   "frontend/app/page.tsx": 192,
   "frontend/app/services/[category]/[slug]/page.tsx": 211,
-  "frontend/app/services/[category]/page.tsx": 106
+  "frontend/app/services/[category]/page.tsx": 103
 }

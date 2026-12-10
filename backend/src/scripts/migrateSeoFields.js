@@ -1,5 +1,5 @@
 require('dotenv').config();
-const mongoose = require('mongoose');
+const { connectDB, disconnectDB } = require('../config/db');
 const slugify = require('slugify');
 
 const Service = require('../models/service.model');
@@ -214,11 +214,7 @@ const migrateCategories = async () => {
 };
 
 const run = async () => {
-    if (!process.env.MONGODB_URI) {
-        throw new Error('MONGODB_URI is missing. Add it to backend/.env before running this script.');
-    }
-
-    await mongoose.connect(process.env.MONGODB_URI, { dbName: 'servicedunia' });
+    await connectDB();
 
     const [services, blogs, categories] = await Promise.all([
         migrateServices(),
@@ -239,7 +235,7 @@ if (require.main === module) {
             process.exitCode = 1;
         })
         .finally(async () => {
-            await mongoose.disconnect();
+            await disconnectDB();
         });
 }
 

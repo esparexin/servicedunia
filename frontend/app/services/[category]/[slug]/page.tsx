@@ -107,9 +107,9 @@ export default async function ServiceDetailPage({ params }: Props) {
                         <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-5">{service.shortDescription}</p>
                         <div className="flex flex-wrap items-center gap-3">
                             <span className="text-2xl font-black text-blue-900">{service.price}</span>
-                            <Link href="/book" className="gradient-accent text-white px-6 py-3 rounded-xl font-bold hover:shadow-xl transition-all text-sm sm:text-base">
-                                Book This Service
-                            </Link>
+                            <a href="https://wa.me/919876543210?text=Hi%20ServiceDunia%2C%20I%20would%20like%20a%20free%20diagnosis" target="_blank" rel="noopener noreferrer" className="gradient-accent text-white px-6 py-3 rounded-xl font-bold hover:shadow-xl transition-all text-sm sm:text-base">
+                                WhatsApp Free Diagnosis
+                            </a>
                         </div>
                     </div>
                     <div className="relative group h-[200px] sm:h-[280px] md:h-auto order-1 md:order-2">
@@ -194,9 +194,9 @@ export default async function ServiceDetailPage({ params }: Props) {
                     <h2 className="font-extrabold mb-2 text-white">Ready to Get Your Device Fixed?</h2>
                     <p className="text-white/90 font-medium mb-5 text-sm sm:text-base">Book now or call us for a free consultation.</p>
                     <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                        <Link href="/book" className="bg-white text-orange-600 px-7 py-3.5 rounded-xl font-bold hover:shadow-lg transition-all text-sm sm:text-base">
-                            Book Service Now
-                        </Link>
+                        <a href="https://wa.me/919876543210?text=Hi%20ServiceDunia%2C%20I%20would%20like%20a%20free%20diagnosis" target="_blank" rel="noopener noreferrer" className="bg-white text-orange-600 px-7 py-3.5 rounded-xl font-bold hover:shadow-lg transition-all text-sm sm:text-base">
+                            WhatsApp Free Diagnosis
+                        </a>
                         <a href="tel:+919876543210" className="border-2 border-white text-white px-7 py-3.5 rounded-xl font-bold hover:bg-white/10 transition-colors text-sm sm:text-base flex items-center justify-center gap-2">
                             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                                 <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>

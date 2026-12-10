@@ -1,0 +1,107 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const mongoose = require('mongoose');
+const { getDbConfig, connectDB, getDbReadiness } = require('../src/config/db.js');
+const { getHealth } = require('../src/controllers/health.controller.js');
+const { normalizeSeoFields } = require('../src/models/shared/seo.schema.js');
+const settingService = require('../src/services/setting.service.js');
+
+test('getDbConfig validates MONGODB_URI and sets pool/database defaults', () => {
+  const prev = { ...process.env };
+  try {
+    delete process.env.MONGODB_URI;
+    assert.throws(() => getDbConfig(), /MONGODB_URI must be configured/);
+
+    process.env.MONGODB_URI = 'http://invalid-uri';
+    assert.throws(() => getDbConfig(), /MONGODB_URI must be configured/);
+
+    process.env.MONGODB_URI = 'mongodb://localhost:27017/servicedunia';
+    delete process.env.MONGODB_DB_NAME;
+    delete process.env.MONGODB_MAX_POOL_SIZE;
+    const cfg = getDbConfig();
+    assert.equal(cfg.dbName, 'servicedunia');
+    assert.equal(cfg.maxPoolSize, 10);
+  } finally {
+    process.env = prev;
+  }
+});
+
+test('connectDB reuses existing connected mongoose instance without creating duplicate pools', async () => {
+  const desc = Object.getOwnPropertyDescriptor(mongoose.connection, 'readyState');
+  const origConnect = mongoose.connect;
+  let connectCalls = 0;
+  mongoose.connect = async () => {
+    connectCalls += 1;
+    return { connection: mongoose.connection };
+  };
+  Object.defineProperty(mongoose.connection, 'readyState', { configurable: true, get: () => 1 });
+  try {
+    const conn = await connectDB();
+    assert.equal(conn, mongoose.connection);
+    assert.equal(connectCalls, 0);
+  } finally {
+    mongoose.connect = origConnect;
+    if (desc) Object.defineProperty(mongoose.connection, 'readyState', desc);
+  }
+});
+
+test('public health endpoint reports readiness without exposing sensitive DB details', () => {
+  const desc = Object.getOwnPropertyDescriptor(mongoose.connection, 'readyState');
+  const makeRes = () => {
+    const res = { statusCode: 0, body: null };
+    res.status = (c) => ((res.statusCode = c), res);
+    res.json = (p) => ((res.body = p), res);
+    return res;
+  };
+  try {
+    Object.defineProperty(mongoose.connection, 'readyState', { configurable: true, get: () => 0 });
+    const degradedRes = makeRes();
+    getHealth({}, degradedRes);
+    assert.equal(degradedRes.statusCode, 503);
+    assert.equal(degradedRes.body.data.status, 'degraded');
+    assert.equal(degradedRes.body.data.ready, false);
+
+    Object.defineProperty(mongoose.connection, 'readyState', { configurable: true, get: () => 1 });
+    const okRes = makeRes();
+    getHealth({}, okRes);
+    assert.equal(okRes.statusCode, 200);
+    assert.equal(okRes.body.data.status, 'ok');
+    assert.equal(okRes.body.data.ready, true);
+
+    const serialized = JSON.stringify(okRes.body);
+    assert.equal(serialized.includes('mongodb'), false);
+    assert.equal(serialized.includes('servicedunia'), false);
+    assert.equal(getDbReadiness().ready, true);
+  } finally {
+    if (desc) Object.defineProperty(mongoose.connection, 'readyState', desc);
+  }
+});
+
+test('shared normalizeSeoFields trims, enforces 70/160 bounds, and deduplicates keywords', () => {
+  const doc = {
+    slug: 'laptop-repair',
+    isModified: (field) => field === 'slug',
+    seo: { keywords: [' Macherla ', 'macherla', 'Palnadu'] },
+  };
+  normalizeSeoFields(doc, {
+    titleFallback: 'A'.repeat(90),
+    descriptionFallback: 'B'.repeat(200),
+    canonicalPath: '/services/laptop/laptop-repair',
+    syncLegacy: true,
+  });
+  assert.equal(doc.seo.metaTitle.length, 70);
+  assert.equal(doc.seo.metaDescription.length, 160);
+  assert.equal(doc.seoTitle.length, 70);
+  assert.equal(doc.seoDescription.length, 160);
+  assert.deepEqual(doc.seo.keywords, ['macherla', 'palnadu']);
+  assert.equal(doc.seo.canonicalUrl, '/services/laptop/laptop-repair');
+});
+
+test('settingService rejects invalid logo types before touching Cloudinary or DB', async () => {
+  await assert.rejects(() => settingService.uploadLogo('invalidLogo', Buffer.from('abc')), {
+    message: 'Invalid logo type',
+  });
+});
