@@ -41,3 +41,10 @@ test('Public About Us and Contact Us routes exist without customer login/booking
   assert.ok(nextConfig.includes("source: '/book'"));
   assert.ok(nextConfig.includes("destination: '/contact'"));
 });
+
+test('Footer renders a clean three-column link layout in mobile view', () => {
+  const footer = readFrontend('components/Footer.tsx');
+  assert.ok(footer.includes('grid-cols-3'), 'Footer must use a 3-column grid on mobile');
+  assert.ok(footer.includes('NAVIGATION_CONFIG.footerServices'));
+  assert.ok(footer.includes('NAVIGATION_CONFIG.footerCompany'));
+});
