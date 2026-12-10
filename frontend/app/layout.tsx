@@ -54,7 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const jsonLd = buildLocalBusinessJsonLd(settings);
 
   return (
-    <html lang="en" className={`${inter.variable} ${plusJakarta.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${plusJakarta.variable}`}>
       <head>
         <link rel="icon" href={settings.favicon ? resolveAssetUrl(settings.favicon) : brand.favicon} />
       </head>
