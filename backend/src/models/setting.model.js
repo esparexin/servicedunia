@@ -1,4 +1,21 @@
 const mongoose = require('mongoose');
+const { CONTENT_STATUS } = require('../constants');
+
+const serviceAreaSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    slug: { type: String, required: true, trim: true, lowercase: true },
+    district: { type: String, default: '', trim: true },
+    state: { type: String, default: '', trim: true },
+    status: {
+      type: String,
+      enum: Object.values(CONTENT_STATUS),
+      default: CONTENT_STATUS.DRAFT,
+    },
+    isPrimary: { type: Boolean, default: false },
+  },
+  { _id: false },
+);
 
 const settingSchema = new mongoose.Schema({
   headerLogo: { type: String, default: '' },
@@ -19,6 +36,7 @@ const settingSchema = new mongoose.Schema({
   googleMapsUrl: { type: String, default: '', trim: true },
   googleMapsEmbedUrl: { type: String, default: '', trim: true },
   googleBusinessProfileUrl: { type: String, default: '', trim: true },
+  serviceAreas: { type: [serviceAreaSchema], default: [] },
   gtmId: { type: String, default: '', trim: true },
   ga4MeasurementId: { type: String, default: '', trim: true },
   gscVerification: { type: String, default: '', trim: true },

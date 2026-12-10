@@ -47,7 +47,7 @@ async function getDeskBootstrap() {
   const [configDoc, brands, settings] = await Promise.all([
     ensureDeskDefaults(),
     listBrands({ scope: 'desk' }),
-    settingService.getSettings(),
+    settingService.getPublicSettings(),
   ]);
   const ops = getOperationsConfig();
   const biz = resolveBusinessSettings(settings);
@@ -82,6 +82,12 @@ async function getDeskBootstrap() {
       email: biz.email,
       city: biz.address.city,
       district: biz.address.district,
+      serviceAreas: (settings.serviceAreas || []).map(({ name, district, state, isPrimary }) => ({
+        name,
+        district,
+        state,
+        isPrimary,
+      })),
     },
   };
 }

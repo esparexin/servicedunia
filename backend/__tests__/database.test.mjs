@@ -7,6 +7,7 @@ const mongoose = require('mongoose');
 const { getDbConfig, connectDB, getDbReadiness } = require('../src/config/db.js');
 const { getHealth } = require('../src/controllers/health.controller.js');
 const { normalizeSeoFields } = require('../src/models/shared/seo.schema.js');
+const Setting = require('../src/models/setting.model.js');
 const settingService = require('../src/services/setting.service.js');
 
 test('getDbConfig validates MONGODB_URI and sets pool/database defaults', () => {
@@ -104,4 +105,30 @@ test('settingService rejects invalid logo types before touching Cloudinary or DB
   await assert.rejects(() => settingService.uploadLogo('invalidLogo', Buffer.from('abc')), {
     message: 'Invalid logo type',
   });
+});
+
+test('settingService separates public PUBLISHED service areas from DRAFT/ARCHIVED candidates and deduplicates', async () => {
+  const origFindOne = Setting.findOne;
+  Setting.findOne = async () => ({
+    city: 'Macherla',
+    district: 'Palnadu',
+    serviceAreas: settingService.normalizeServiceAreas([
+      { name: 'Macherla', district: 'Palnadu', state: 'Andhra Pradesh', status: 'PUBLISHED', isPrimary: true },
+      { name: 'macherla', district: 'Palnadu', state: 'Andhra Pradesh', status: 'DRAFT', isPrimary: false },
+      { name: 'Gurazala', district: 'Palnadu', state: 'Andhra Pradesh', status: 'DRAFT', isPrimary: false },
+      { name: 'Piduguralla', district: 'Palnadu', state: 'Andhra Pradesh', status: 'ARCHIVED', isPrimary: false },
+    ]),
+  });
+
+  try {
+    const adminSettings = await settingService.getSettings();
+    const publicSettings = await settingService.getPublicSettings();
+    assert.equal(adminSettings.serviceAreas.length, 3);
+    assert.deepEqual(
+      publicSettings.serviceAreas.map((a) => a.name),
+      ['Macherla'],
+    );
+  } finally {
+    Setting.findOne = origFindOne;
+  }
 });

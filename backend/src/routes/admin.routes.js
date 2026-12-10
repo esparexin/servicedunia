@@ -164,7 +164,8 @@ router.put('/job-sheets/:id/warranty', validate(saveWarrantySchema), lifecycleCo
 router.post('/job-sheets/:id/deliver', validate(deliverJobSheetSchema), lifecycleController.deliverJobSheet);
 router.post('/job-sheets/:id/repeat', validate(createRepeatJobSheetSchema), lifecycleController.createRepeatJobSheet);
 
-// Settings - SUPER_ADMIN ONLY
+// Settings - Admin read, SUPER_ADMIN mutate
+router.get('/settings', settingController.getSettings);
 router.put('/settings', authorize(ROLES.SUPER_ADMIN), validate(updateSiteSettingsSchema), settingController.updateSettings);
 router.post(
   '/settings/upload/:type',

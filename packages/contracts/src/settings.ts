@@ -1,3 +1,4 @@
+import { CONTENT_STATUS } from './enums.js';
 import type { SiteSettingsDto } from './schemas/content.js';
 
 export const BUSINESS_SETTINGS = {
@@ -28,7 +29,7 @@ export const BUSINESS_SETTINGS = {
     opens: '09:00',
     closes: '19:00',
   },
-  serviceAreas: ['Macherla', 'Narasaraopet', 'Sattenapalle', 'Vinukonda', 'Gurazala', 'Palnadu'] as const,
+  serviceAreas: ['Macherla', 'Palnadu'] as const,
 } as const;
 
 export const BRAND_ASSETS = {
@@ -88,6 +89,18 @@ export function resolveBusinessSettings(siteSettings?: SiteSettingsDto | null) {
   const phoneDigits = phoneDisplay.replace(/[^\d+]/g, '');
   const whatsappNumber = siteSettings?.whatsappNumber || BUSINESS_SETTINGS.whatsappNumber;
   const whatsappDiagnosisMessage = siteSettings?.whatsappDiagnosisMessage || BUSINESS_SETTINGS.whatsappDiagnosisMessage;
+  const city = siteSettings?.city || BUSINESS_SETTINGS.address.city;
+  const district = siteSettings?.district || BUSINESS_SETTINGS.address.district;
+  const publishedAreas = Array.isArray(siteSettings?.serviceAreas)
+    ? siteSettings.serviceAreas
+        .filter((area) => area.status === CONTENT_STATUS.PUBLISHED)
+        .map((area) => area.name.trim())
+        .filter(Boolean)
+    : [];
+  const serviceAreas =
+    publishedAreas.length > 0
+      ? Array.from(new Set([...publishedAreas, district].filter(Boolean)))
+      : Array.from(new Set([city, district].filter(Boolean)));
 
   return {
     brandName: siteSettings?.brandName || BUSINESS_SETTINGS.brandName,
@@ -100,8 +113,8 @@ export function resolveBusinessSettings(siteSettings?: SiteSettingsDto | null) {
     email: siteSettings?.email || BUSINESS_SETTINGS.email,
     address: {
       street: siteSettings?.streetAddress || BUSINESS_SETTINGS.address.street,
-      city: siteSettings?.city || BUSINESS_SETTINGS.address.city,
-      district: siteSettings?.district || BUSINESS_SETTINGS.address.district,
+      city,
+      district,
       state: siteSettings?.state || BUSINESS_SETTINGS.address.state,
       stateCode: siteSettings?.stateCode || BUSINESS_SETTINGS.address.stateCode,
       postalCode: siteSettings?.postalCode || BUSINESS_SETTINGS.address.postalCode,
@@ -117,7 +130,7 @@ export function resolveBusinessSettings(siteSettings?: SiteSettingsDto | null) {
     googleMapsUrl: siteSettings?.googleMapsUrl || BUSINESS_SETTINGS.googleMapsUrl,
     googleMapsEmbedUrl: siteSettings?.googleMapsEmbedUrl || '',
     googleBusinessProfileUrl: siteSettings?.googleBusinessProfileUrl || '',
-    serviceAreas: BUSINESS_SETTINGS.serviceAreas,
+    serviceAreas,
   };
 }
 

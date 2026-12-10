@@ -6,6 +6,8 @@ const Category = require('../models/category.model');
 const Service = require('../models/service.model');
 const Blog = require('../models/blog.model');
 const DeviceBrand = require('../models/deviceBrand.model');
+const Setting = require('../models/setting.model');
+const { DEFAULT_SERVICE_AREAS } = require('../services/setting.service');
 const { mapSeedBrandsForInsert } = require('../services/deskConfigDefaults');
 const { SERVICEDUNIA_CATEGORIES } = require('./data/serviceduniaCategoriesData');
 const { REPAIR_SERVICES_SEED } = require('./data/serviceduniaRepairServicesData');
@@ -48,7 +50,7 @@ async function ensureInitialSuperAdmin({ adminModel = Admin, env = process.env }
 async function seedLaunchCatalogue({
   dryRun = false,
   env = process.env,
-  models = { Admin, Category, Service, Blog, DeviceBrand },
+  models = { Admin, Category, Service, Blog, DeviceBrand, Setting },
   connect = connectDB,
   disconnect = disconnectDB,
 } = {}) {
@@ -56,6 +58,7 @@ async function seedLaunchCatalogue({
   const defaultBrands = mapSeedBrandsForInsert();
   const summary = {
     adminBootstrapped: false,
+    settingsInitialized: false,
     brandsCreated: 0,
     brandsSkipped: 0,
     categoriesCreated: 0,
@@ -71,6 +74,7 @@ async function seedLaunchCatalogue({
     return {
       ...summary,
       brandsPrepared: defaultBrands.length,
+      serviceAreasPrepared: DEFAULT_SERVICE_AREAS.length,
       categoriesPrepared: categories.length,
       servicesPrepared: services.length,
       blogsPrepared: blogs.length,
@@ -83,6 +87,13 @@ async function seedLaunchCatalogue({
       adminModel: models.Admin,
       env,
     });
+    if (models.Setting) {
+      const existingSetting = await models.Setting.findOne();
+      if (!existingSetting) {
+        await models.Setting.create({ serviceAreas: DEFAULT_SERVICE_AREAS });
+        summary.settingsInitialized = true;
+      }
+    }
     const brandIdBySlug = new Map();
     if (models.DeviceBrand) {
       for (const brandData of defaultBrands) {

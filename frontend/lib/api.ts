@@ -134,6 +134,7 @@ export const adminUploadFile = (token: string, file: File, endpoint: string) => 
   formData.append('image', file);
   return apiFetch<ApiSuccess<{ url: string; public_id?: string }>>(endpoint, { method: 'POST', headers: adminHeaders(token), body: formData });
 };
+export const adminGetSettings = (token: string) => adminJson<SiteSettings>('GET', API_ENDPOINTS.ADMIN.SETTINGS, token);
 export const adminUpdateSettings = (token: string, data: UpdateSiteSettingsInput) => adminJson<SiteSettings>('PUT', API_ENDPOINTS.ADMIN.SETTINGS, token, data);
 export const adminUploadLogo = (token: string, type: string, file: File) => adminUploadFile(token, file, API_ENDPOINTS.ADMIN.SETTINGS_UPLOAD(type));
 export const adminGetAbout = (token: string) => adminJson<AboutData>('GET', API_ENDPOINTS.ADMIN.ABOUT, token);

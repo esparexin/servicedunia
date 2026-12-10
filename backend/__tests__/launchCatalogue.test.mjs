@@ -81,6 +81,16 @@ test('seedLaunchCatalogue executes idempotently without deletes or overwriting e
 
   const models = {
     Admin: makeStore('email'),
+    Setting: {
+      rows: [],
+      findOne: async function () {
+        return this.rows[0] || null;
+      },
+      create: async function (doc) {
+        this.rows.push(doc);
+        return doc;
+      },
+    },
     DeviceBrand: makeStore('slug'),
     Category: makeStore('slug'),
     Service: makeStore('slug'),
@@ -97,6 +107,7 @@ test('seedLaunchCatalogue executes idempotently without deletes or overwriting e
   });
 
   assert.equal(firstRun.adminBootstrapped, true);
+  assert.equal(firstRun.settingsInitialized, true);
   assert.equal(models.Admin.rows[0].role, ROLES.SUPER_ADMIN);
   assert.ok(firstRun.categoriesCreated >= 12);
   assert.equal(firstRun.categoriesSkipped, 0);
@@ -115,6 +126,7 @@ test('seedLaunchCatalogue executes idempotently without deletes or overwriting e
   });
 
   assert.equal(secondRun.adminBootstrapped, false);
+  assert.equal(secondRun.settingsInitialized, false);
   assert.equal(secondRun.categoriesCreated, 0);
   assert.equal(secondRun.servicesCreated, 0);
   assert.equal(secondRun.blogsCreated, 0);

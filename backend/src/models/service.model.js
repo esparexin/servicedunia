@@ -13,8 +13,8 @@ const {
 
 const locationSchema = new mongoose.Schema(
   {
-    city: { type: String, trim: true, default: 'Macherla' },
-    state: { type: String, trim: true, default: 'Andhra Pradesh' },
+    city: { type: String, trim: true },
+    state: { type: String, trim: true },
     pincode: { type: String, trim: true },
     geo: {
       lat: { type: Number },
@@ -82,8 +82,6 @@ serviceSchema.pre('validate', async function (next) {
     });
 
     if (!this.location) this.location = {};
-    if (!this.location.city) this.location.city = 'Macherla';
-    if (!this.location.state) this.location.state = 'Andhra Pradesh';
 
     if (this.status === CONTENT_STATUS.PUBLISHED && (!this.seo.metaTitle || !this.seo.metaDescription)) {
       return next(new Error('Published services must include metaTitle and metaDescription'));

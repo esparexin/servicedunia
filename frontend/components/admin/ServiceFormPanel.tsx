@@ -50,8 +50,8 @@ export function ServiceFormPanel({
           </FormSelect>
           <FormInput label="Price (Optional)" placeholder="e.g. ₹500 – ₹2,000" value={form.price} onChange={(e) => onChange((f) => ({ ...f, price: e.target.value }))} />
           <div className="grid grid-cols-2 gap-3">
-            <FormInput label="City" value={form.city} onChange={(e) => onChange((f) => ({ ...f, city: e.target.value }))} />
-            <FormInput label="State" value={form.state} onChange={(e) => onChange((f) => ({ ...f, state: e.target.value }))} />
+            <FormInput label="City Override (optional)" placeholder="Business Settings default" value={form.city} onChange={(e) => onChange((f) => ({ ...f, city: e.target.value }))} />
+            <FormInput label="State Override (optional)" placeholder="Business Settings default" value={form.state} onChange={(e) => onChange((f) => ({ ...f, state: e.target.value }))} />
           </div>
           <label className="flex items-center gap-3 bg-[#F4FAEB] p-3 rounded-lg border border-[#D9EFC2] cursor-pointer text-sm font-semibold text-[#2E6F00]">
             <input type="checkbox" checked={form.isPopular} onChange={(e) => onChange((f) => ({ ...f, isPopular: e.target.checked }))} className="w-4 h-4 rounded border-slate-300" />

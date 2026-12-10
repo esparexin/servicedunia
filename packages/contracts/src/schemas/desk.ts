@@ -110,5 +110,6 @@ export interface DeskBootstrapDto {
     email: string;
     city: string;
     district: string;
+    serviceAreas?: Array<{ name: string; district: string; state: string; isPrimary?: boolean }>;
   };
 }

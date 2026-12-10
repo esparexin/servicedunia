@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { adminUploadLogo, getLogos, resolveAssetUrl, type SiteSettings } from '@/lib/api';
+import { adminGetSettings, adminUploadLogo, resolveAssetUrl, type SiteSettings } from '@/lib/api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { BusinessSettingsForm } from '@/components/admin/BusinessSettingsForm';
@@ -21,10 +21,10 @@ export default function AdminSettingsPage() {
   const [notice, setNotice] = useState<{ tone: 'success' | 'error'; message: string } | null>(null);
 
   const { data: settings, loading, error, reload } = useAsyncResource(
-    () => getLogos().then((res) => res.data),
+    () => adminGetSettings(token || '').then((res) => res.data),
     {} as SiteSettings,
-    [],
-    true,
+    [token],
+    Boolean(token),
   );
 
   const handleUpload = async (event: React.ChangeEvent<HTMLInputElement>, type: string) => {

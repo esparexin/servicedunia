@@ -86,6 +86,16 @@ test('shared Zod schemas validate valid payloads and reject invalid inputs', () 
   assert.equal(validatedAnalytics.gscVerification, 'gsc-token');
   assert.equal(validatedAnalytics.bingVerification, 'bing-token');
 
+  const resolvedLocation = esmContracts.resolveBusinessSettings({
+    city: 'Macherla',
+    district: 'Palnadu',
+    serviceAreas: [
+      { name: 'Macherla', district: 'Palnadu', state: 'Andhra Pradesh', status: 'PUBLISHED', isPrimary: true },
+      { name: 'Nagarjuna Sagar', district: 'Palnadu / Nalgonda', state: '', status: 'DRAFT', isPrimary: false },
+    ],
+  });
+  assert.deepEqual(resolvedLocation.serviceAreas, ['Macherla', 'Palnadu']);
+
   const unconfirmedCust = esmContracts.createCustomerSchema.safeParse({
     name: 'Ramesh',
     phone: '9876543210',

@@ -32,7 +32,7 @@ router.get('/blog', blogController.getPublicBlogs);
 router.get('/blog/:slug', blogController.getBlogBySlug);
 
 // Settings & Published Brands
-router.get('/settings/logo', settingController.getSettings);
+router.get('/settings/logo', settingController.getPublicSettings);
 router.get('/brands', deskConfigController.listPublicBrands);
 
 // Secure Customer Job Sheet & Option A Email Link Confirmation
