@@ -1,0 +1,80 @@
+name: CI Quality Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pre-flight:
+    name: Line Budget, Hygiene & Secret Gates
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Gate 1 - Tiered Line Budget & Ratchet
+        run: bash scripts/check-line-budget.sh
+
+      - name: Gate 2 - Repository Hygiene & Governance Tests
+        run: bash scripts/hygiene-audit.sh
+
+  verify:
+    name: Lint, Type-Check, Test & Build Gates
+    runs-on: ubuntu-latest
+    needs: pre-flight
+    env:
+      NEXT_PUBLIC_API_URL: http://localhost:5000/api
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          npm ci --ignore-scripts
+          npm --prefix backend ci --ignore-scripts
+          npm --prefix frontend ci --ignore-scripts
+
+      - name: Gate 3 - Backend Lint, Type-Check & Tests
+        run: |
+          npm --prefix backend run lint
+          npm --prefix backend run type-check
+          npm --prefix backend run test
+
+      - name: Gate 4 - Frontend Lint Ratchet, Type-Check & Tests
+        run: |
+          node scripts/check-frontend-lint.mjs
+          npm --prefix frontend run type-check
+          npm --prefix frontend run test
+
+      - name: Gate 5 - Frontend Production Build
+        run: npm --prefix frontend run build
+
+      - name: Gate 6 - Clean Working Tree Check
+        run: |
+          DIRTY="$(git status --porcelain -- ':!frontend/public/sitemap*.xml' ':!frontend/public/robots.txt')"
+          if [ -n "$DIRTY" ]; then
+            echo "::error::Working tree became dirty after CI checks"
+            echo "$DIRTY"
+            exit 1
+          fi
