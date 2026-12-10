@@ -11,20 +11,26 @@ const { evaluatePrGovernance } = require('../governance-pr-checks.cjs');
 
 function body(overrides = {}) {
   const f = {
-    scope: 'Establish governance foundation',
+    scope: 'Harden booking service validation',
     classification: 'GOVERNANCE FOUNDATION',
     impact: 'NONE',
-    before: 'No automated governance gates existed.',
-    after: 'Line-budget ratchet, hygiene, CI, and DangerJS gates enforced.',
+    before: 'Legacy behavior lacked regression checks.',
+    after: 'Hardened governance and regression checks enforced.',
     evidence: 'AGENTS.md, ARCHITECTURE.md, REQUIREMENTS.md.',
+    reused: 'Reused @servicedunia/contracts schemas and bookingService helpers.',
+    consumers: 'backend/src/controllers/booking.controller.js and backend/__tests__/.',
+    coverage: 'backend/__tests__/booking.test.mjs',
+    skills: 'None applicable (backend-only test/service update; audited AGENTS.md).',
+    uiStandards: 'N/A — backend-only change',
+    uiMethod: 'N/A — backend-only change',
     checksRun: 'npm run line-budget, npm run hygiene, npm run test, npm run build',
     mockedVsReal: 'Mocked DangerJS unit tests + real bash ratchet fixture tests.',
-    implApproval: 'Explicit owner scope approval recorded for SD-01.',
-    reqApproval: 'N/A — governance foundation only (Impact: NONE)',
+    implApproval: 'Explicit owner scope approval recorded.',
+    reqApproval: 'N/A — parity/governance change only (Impact: NONE)',
     finalAcceptance: 'Pending (AWAITING OWNER ACCEPTANCE)',
     mergeAuth: 'Pending explicit owner authorization',
     deployAuth: 'Pending explicit owner authorization',
-    risks: 'Requires branch protection rules activation on GitHub.',
+    risks: 'Requires GitHub branch protection checks to remain enabled.',
     ...overrides,
   };
   return [
@@ -33,18 +39,22 @@ function body(overrides = {}) {
     '## Business Behavior Impact', `- **Impact**: ${f.impact}`,
     '## Before-and-After Behavior', `- **Before**: ${f.before}`, `- **After**: ${f.after}`,
     '## Business Requirement Evidence', `- **Evidence**: ${f.evidence}`,
+    '## Architecture, Reuse & Consumer Impact',
+    `- **Canonical Code Reused**: ${f.reused}`, `- **Affected Consumers**: ${f.consumers}`,
+    `- **Regression Coverage**: ${f.coverage}`, `- **Applicable Skills Used**: ${f.skills}`,
+    '## UI/UX & Accessibility Evidence',
+    `- **Standards & States Checked**: ${f.uiStandards}`, `- **Visual & Browser Verification**: ${f.uiMethod}`,
     '## Verification Results', `- **Checks Run**: ${f.checksRun}`, `- **Mocked vs Real Integration Testing**: ${f.mockedVsReal}`,
     '## Approval & Authorization References',
-    `- **Owner Implementation Approval**: ${f.implApproval}`,
-    `- **Business Requirement Approval**: ${f.reqApproval}`,
-    `- **Final Owner Acceptance**: ${f.finalAcceptance}`,
-    `- **Merge Authorization**: ${f.mergeAuth}`,
+    `- **Owner Implementation Approval**: ${f.implApproval}`, `- **Business Requirement Approval**: ${f.reqApproval}`,
+    `- **Final Owner Acceptance**: ${f.finalAcceptance}`, `- **Merge Authorization**: ${f.mergeAuth}`,
     `- **Deployment Authorization**: ${f.deployAuth}`,
     '## Remaining Risks & Limitations', `- **Risks / Limitations**: ${f.risks}`,
   ].join('\n');
 }
 
 const basePr = (over = {}) => ({
+  title: 'chore(governance): harden CI and PR governance',
   body: body(),
   additions: 20,
   deletions: 5,
@@ -58,29 +68,35 @@ const baseGit = (over = {}) => ({
   createdFiles: [],
   deletedFiles: [],
   baselineIncreased: false,
+  baselineNonEmpty: false,
   ...over,
 });
 
-test('positive: contributor PR with owner approval passes', () => {
-  const res = evaluatePrGovernance({
+test('positive: contributor PR with owner approval and single-maintainer owner PR pass', () => {
+  const contrib = evaluatePrGovernance({
     pr: basePr(),
     git: baseGit(),
     reviews: [{ state: 'APPROVED', commitId: 'abc1234', userLogin: 'esparexin', isBot: false }],
   });
-  assert.deepEqual(res.failures, []);
-});
+  assert.deepEqual(contrib.failures, []);
 
-test('positive: single-maintainer owner PR avoids self-approval deadlock', () => {
-  const res = evaluatePrGovernance({
+  const owner = evaluatePrGovernance({
     pr: basePr({ userLogin: 'esparexin' }),
     git: baseGit(),
     reviews: [],
   });
-  assert.deepEqual(res.failures, []);
-  assert.ok(res.messages.some((m) => m.includes('Single-maintainer mode')));
+  assert.deepEqual(owner.failures, []);
+  assert.ok(owner.messages.some((m) => m.includes('Single-maintainer mode')));
 });
 
-test('negative: rejects missing impact, stale approval, and self-approval', () => {
+test('negative: rejects non-conventional title, missing impact, stale approval, and self-approval', () => {
+  const badTitle = evaluatePrGovernance({
+    pr: basePr({ title: 'Update stuff', userLogin: 'esparexin' }),
+    git: baseGit({ modifiedFiles: ['README.md'] }),
+    reviews: [],
+  });
+  assert.ok(badTitle.failures.some((f) => f.includes('Conventional Commits')));
+
   const missingImpact = evaluatePrGovernance({
     pr: basePr({ body: body({ impact: '' }) }),
     git: baseGit({ modifiedFiles: ['README.md'] }),
@@ -103,58 +119,65 @@ test('negative: rejects missing impact, stale approval, and self-approval', () =
   assert.ok(selfApprove.failures.some((f) => f.includes('Self-approval')));
 });
 
-test('negative: rejects governance deletion, baseline growth, lockfile drift, and missing tests', () => {
-  const res = evaluatePrGovernance({
+test('negative: enforces contracts protection, UI/UX evidence, baseline lock, and lockfile sync', () => {
+  const contractsNoTest = evaluatePrGovernance({
+    pr: basePr({ userLogin: 'esparexin', body: body({ reused: 'N/A', consumers: 'N/A' }) }),
+    git: baseGit({ modifiedFiles: ['packages/contracts/src/enums.ts'] }),
+    reviews: [],
+  });
+  assert.ok(contractsNoTest.failures.some((f) => f.includes('packages/contracts/src/')));
+  assert.ok(contractsNoTest.failures.some((f) => f.includes('Canonical Code Reused')));
+  assert.ok(contractsNoTest.failures.some((f) => f.includes('Affected Consumers')));
+
+  const uiMissingEvidence = evaluatePrGovernance({
+    pr: basePr({ userLogin: 'esparexin' }),
+    git: baseGit({ modifiedFiles: ['frontend/components/Header.tsx', 'frontend/__tests__/ui-architecture.test.mjs'] }),
+    reviews: [],
+  });
+  assert.ok(uiMissingEvidence.failures.some((f) => f.includes('Applicable Skills Used')));
+  assert.ok(uiMissingEvidence.failures.some((f) => f.includes('Standards & States Checked')));
+  assert.ok(uiMissingEvidence.failures.some((f) => f.includes('Visual & Browser Verification')));
+
+  const uiWithEvidence = evaluatePrGovernance({
+    pr: basePr({
+      userLogin: 'esparexin',
+      body: body({
+        skills: 'modern-web-guidance, a11y-debugging',
+        uiStandards: 'Mobile 375x812 no overflow, navigation ARIA, loading/error states, dialog focus trap.',
+        uiMethod: 'Verified via frontend/__tests__/ui-architecture.test.mjs and manual desktop/mobile check.',
+      }),
+    }),
+    git: baseGit({ modifiedFiles: ['frontend/components/Header.tsx', 'frontend/__tests__/ui-architecture.test.mjs'] }),
+    reviews: [],
+  });
+  assert.deepEqual(uiWithEvidence.failures, []);
+
+  const govRes = evaluatePrGovernance({
     pr: basePr({ body: body({ checksRun: '' }) }),
     git: baseGit({
       modifiedFiles: ['frontend/package.json', 'scripts/line-budget-baseline.json', 'backend/src/app.js'],
       deletedFiles: ['AGENTS.md'],
-      baselineIncreased: true,
+      baselineNonEmpty: true,
     }),
     reviews: [{ state: 'APPROVED', commitId: 'abc1234', userLogin: 'esparexin', isBot: false }],
   });
-  assert.ok(res.failures.some((f) => f.includes('Unauthorized deletion of protected governance file')));
-  assert.ok(res.failures.some((f) => f.includes('line-budget-baseline.json')));
-  assert.ok(res.failures.some((f) => f.includes('package-lock.json')));
-  assert.ok(res.failures.some((f) => f.includes('without corresponding test coverage')));
-
-  const scriptsOnly = evaluatePrGovernance({
-    pr: basePr({ userLogin: 'esparexin' }),
-    git: baseGit({ modifiedFiles: ['backend/package.json', 'backend/__tests__/launchCatalogue.test.mjs'], lockfileRelevantPackageChange: false }),
-    reviews: [],
-  });
-  assert.deepEqual(scriptsOnly.failures, []);
+  assert.ok(govRes.failures.some((f) => f.includes('Unauthorized deletion')));
+  assert.ok(govRes.failures.some((f) => f.includes('Permanent Zero-Baseline Lock')));
+  assert.ok(govRes.failures.some((f) => f.includes('package-lock.json')));
+  assert.ok(govRes.failures.some((f) => f.includes('backend/__tests__/')));
 });
 
-test('Dangerfile TypeScript entrypoint compiles and emits blocking fail() violations', async (t) => {
-  let ts;
-  try {
-    ts = require('typescript');
-  } catch {
-    t.skip('typescript package not installed');
-    return;
-  }
+async function runDangerfileWithMock(mockGit, mockPr = { title: 'fix(ui): test', body: body(), additions: 10, deletions: 1, user: { login: 'esparexin' }, head: { sha: 'abc1234' } }) {
+  const ts = require('typescript');
   const src = fs.readFileSync(path.join(REPO_ROOT, 'dangerfile.ts'), 'utf8');
   const js = ts.transpileModule(src, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
   }).outputText;
-  const emitted = { fail: [] };
+  const emitted = { fail: [], warn: [] };
   const mockDanger = {
-    danger: {
-      git: {
-        modified_files: ['backend/src/app.js'],
-        created_files: [],
-        deleted_files: [],
-        head: 'abc1234',
-        JSONDiffForFile: async () => ({}),
-      },
-      github: {
-        pr: { body: 'short', additions: 10, deletions: 1, user: { login: 'contributor' }, head: { sha: 'abc1234' } },
-        reviews: [],
-      },
-    },
+    danger: { git: mockGit, github: { pr: mockPr, reviews: [] } },
     fail: (txt) => emitted.fail.push(txt),
-    warn: () => {},
+    warn: (txt) => emitted.warn.push(txt),
     message: () => {},
   };
   const mod = { exports: {} };
@@ -163,51 +186,46 @@ test('Dangerfile TypeScript entrypoint compiles and emits blocking fail() violat
     (id) => (id === 'danger' ? mockDanger : id.startsWith('.') ? require(path.resolve(REPO_ROOT, id)) : require(id)),
     mod,
   );
-  await new Promise((r) => setTimeout(r, 25));
-  assert.ok(emitted.fail.length > 0);
-});
+  await new Promise((r) => setTimeout(r, 30));
+  return emitted;
+}
 
-test('Dangerfile allows scripts-only package.json change and rejects dependency change without package-lock.json', async (t) => {
-  let ts;
+test('Dangerfile blocks eslint-disable additions, compressed code lines, and non-lockfile pkg drift', async (t) => {
   try {
-    ts = require('typescript');
+    require('typescript');
   } catch {
     t.skip('typescript package not installed');
     return;
   }
-  const src = fs.readFileSync(path.join(REPO_ROOT, 'dangerfile.ts'), 'utf8');
-  const js = ts.transpileModule(src, {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
-  }).outputText;
 
-  const runWithPkgDiff = async (pkgDiff) => {
-    const fails = [];
-    const mockDanger = {
-      danger: {
-        git: {
-          modified_files: ['backend/package.json', 'backend/__tests__/launchCatalogue.test.mjs'],
-          created_files: [],
-          deleted_files: [],
-          head: 'abc1234',
-          JSONDiffForFile: async () => pkgDiff,
-        },
-        github: { pr: { body: body(), additions: 10, deletions: 2, user: { login: 'esparexin' }, head: { sha: 'abc1234' } }, reviews: [] },
-      },
-      fail: (txt) => fails.push(txt),
-      warn: () => {},
-      message: () => {},
-    };
-    const mod = { exports: {} };
-    vm.runInThisContext(`(function(exports, require, module) {\n${js}\n})`, { filename: 'dangerfile.lock.ts' })(
-      mod.exports,
-      (id) => (id === 'danger' ? mockDanger : id.startsWith('.') ? require(path.resolve(REPO_ROOT, id)) : require(id)),
-      mod,
-    );
-    await new Promise((r) => setTimeout(r, 25));
-    return fails;
-  };
+  const bypassRes = await runDangerfileWithMock({
+    modified_files: ['backend/src/app.js', 'backend/__tests__/smoke.test.mjs'],
+    created_files: [],
+    deleted_files: [],
+    head: 'abc1234',
+    JSONDiffForFile: async () => ({}),
+    diffForFile: async (file) =>
+      file === 'backend/src/app.js' ? { added: '+// eslint-disable-next-line no-unused-vars\n+const x = 1;' } : { added: '' },
+  });
+  assert.ok(bypassRes.fail.some((f) => f.includes('eslint-disable')));
 
-  assert.deepEqual(await runWithPkgDiff({ scripts: { before: {}, after: {} } }), []);
-  const depFails = await runWithPkgDiff({ dependencies: { before: {}, after: {} } });
-  assert.ok(depFails.some((f) => f.includes('package-lock.json')));
+  const scriptsOnly = await runDangerfileWithMock({
+    modified_files: ['backend/package.json', 'backend/__tests__/launchCatalogue.test.mjs'],
+    created_files: [],
+    deleted_files: [],
+    head: 'abc1234',
+    JSONDiffForFile: async () => ({ scripts: { before: {}, after: {} } }),
+    diffForFile: async () => ({ added: '' }),
+  });
+  assert.deepEqual(scriptsOnly.fail, []);
+
+  const depDrift = await runDangerfileWithMock({
+    modified_files: ['backend/package.json', 'backend/__tests__/launchCatalogue.test.mjs'],
+    created_files: [],
+    deleted_files: [],
+    head: 'abc1234',
+    JSONDiffForFile: async () => ({ dependencies: { before: {}, after: {} } }),
+    diffForFile: async () => ({ added: '' }),
+  });
+  assert.ok(depDrift.fail.some((f) => f.includes('package-lock.json')));
 });

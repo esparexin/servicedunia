@@ -9,9 +9,23 @@ const rootDir = path.resolve(__dirname, '..');
 const frontendDir = path.join(rootDir, 'frontend');
 const baselinePath = path.join(rootDir, 'scripts', 'frontend-lint-baseline.json');
 
-const baseline = fs.existsSync(baselinePath)
-  ? JSON.parse(fs.readFileSync(baselinePath, 'utf-8'))
-  : {};
+if (!fs.existsSync(baselinePath)) {
+  console.error(`❌ Missing required frontend lint zero-baseline lock file: ${baselinePath}`);
+  process.exit(1);
+}
+
+let baseline;
+try {
+  baseline = JSON.parse(fs.readFileSync(baselinePath, 'utf-8'));
+} catch (err) {
+  console.error(`❌ Malformed JSON in ${baselinePath}: ${err?.message || err}`);
+  process.exit(1);
+}
+
+if (!baseline || typeof baseline !== 'object' || Array.isArray(baseline) || Object.keys(baseline).length > 0) {
+  console.error('❌ Frontend ESLint Zero-Baseline Lock violated: scripts/frontend-lint-baseline.json must remain `{}`.');
+  process.exit(1);
+}
 
 let rawJson = '';
 try {
@@ -39,32 +53,12 @@ for (const fileResult of results) {
   }
 }
 
-const violations = [];
-const stale = [];
-
-for (const [relPath, count] of currentErrors.entries()) {
-  const allowed = baseline[relPath];
-  if (typeof allowed !== 'number') {
-    violations.push(`${relPath}: ${count} unbaselined ESLint error(s)`);
-  } else if (count > allowed) {
-    violations.push(`${relPath}: ${count} > ${allowed} baselined ESLint error(s)`);
+if (currentErrors.size > 0) {
+  console.error('❌ Frontend ESLint Zero-Baseline Lock failed:');
+  for (const [relPath, count] of currentErrors.entries()) {
+    console.error(`  - ${relPath}: ${count} ESLint error(s)`);
   }
-}
-
-for (const [relPath, allowed] of Object.entries(baseline)) {
-  const actual = currentErrors.get(relPath) || 0;
-  if (actual === 0) {
-    stale.push(`${relPath}: 0 errors remaining (remove ${allowed} from baseline)`);
-  }
-}
-
-if (violations.length > 0 || stale.length > 0) {
-  console.error('❌ Frontend ESLint ratchet check failed:');
-  for (const v of violations) console.error(`  - ${v}`);
-  for (const s of stale) console.error(`  - [STALE] ${s}`);
   process.exit(1);
 }
 
-console.log(
-  `✅ Frontend ESLint ratchet passed (${currentErrors.size} legacy files within baseline, 0 new errors).`,
-);
+console.log('✅ Frontend ESLint Zero-Baseline Lock passed (0 errors across all frontend files).');

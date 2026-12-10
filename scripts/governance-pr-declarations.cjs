@@ -60,7 +60,69 @@ function isNotApplicableValue(value) {
   return /^(?:n\/a|na|none|-)(?:\b|[\s\u2014\u2013-]|$)/i.test(String(value || '').trim());
 }
 
-function validatePrDeclarations(body, failures) {
+const UI_DIMENSION_PATTERNS = [
+  /mobile|375|responsive|overflow|viewport/i,
+  /\bnav(?:igation)?\b|header|footer|menu/i,
+  /loading|error|empty\s+state|state/i,
+  /form|dialog|modal|input/i,
+  /focus|keyboard|a11y|wcag|aria|contrast|tab/i,
+];
+
+const UI_METHOD_RE = /test|playwright|browser|chrome|devtools|screenshot|manual|375x812|mobile|desktop|tablet/i;
+
+function validateChangeEvidence(sections, scope, failures) {
+  const { touchesRuntimeLayers, touchesFrontendUi } = scope || {};
+  if (!touchesRuntimeLayers && !touchesFrontendUi) return;
+
+  const archText = sections.get('architecture, reuse & consumer impact') || '';
+  const reusedVal = extractField(archText, 'Canonical Code Reused');
+  const consumersVal = extractField(archText, 'Affected Consumers');
+  const coverageVal = extractField(archText, 'Regression Coverage');
+  const skillsVal = extractField(archText, 'Applicable Skills Used');
+
+  if (touchesRuntimeLayers) {
+    for (const [label, val] of [
+      ['Canonical Code Reused', reusedVal],
+      ['Affected Consumers', consumersVal],
+      ['Regression Coverage', coverageVal],
+    ]) {
+      if (!hasMeaningfulText(val) || isNotApplicableValue(val)) {
+        failures.push(
+          `Missing \`${label}\` under \`## Architecture, Reuse & Consumer Impact\` for frontend/backend/contracts changes.`,
+        );
+      }
+    }
+    if (!hasMeaningfulText(skillsVal) || (touchesFrontendUi && isNotApplicableValue(skillsVal))) {
+      failures.push(
+        'Missing `Applicable Skills Used` under `## Architecture, Reuse & Consumer Impact` (cite applicable AGENTS.md skills or note backend/contracts applicability).',
+      );
+    }
+  }
+
+  if (touchesFrontendUi) {
+    const uiText = sections.get('ui/ux & accessibility evidence') || '';
+    const standardsVal = extractField(uiText, 'Standards & States Checked');
+    const methodVal = extractField(uiText, 'Visual & Browser Verification');
+
+    if (!hasMeaningfulText(standardsVal) || isNotApplicableValue(standardsVal)) {
+      failures.push(
+        'UI changes require `Standards & States Checked` under `## UI/UX & Accessibility Evidence` (mobile/overflow, navigation, loading/error states, forms/dialogs, keyboard focus).',
+      );
+    } else if (UI_DIMENSION_PATTERNS.filter((rx) => rx.test(standardsVal)).length < 2) {
+      failures.push(
+        '`Standards & States Checked` must explicitly cover applicable UI/UX & WCAG 2.2 AA dimensions (mobile layout/overflow, navigation, loading/error states, forms/dialogs, keyboard focus).',
+      );
+    }
+
+    if (!hasMeaningfulText(methodVal) || isNotApplicableValue(methodVal) || !UI_METHOD_RE.test(methodVal)) {
+      failures.push(
+        'UI changes require reproducible `Visual & Browser Verification` (existing browser tests, screenshots, or manual viewport/keyboard checks).',
+      );
+    }
+  }
+}
+
+function validatePrDeclarations(body, failures, changeScope = {}) {
   const cleanBody = stripHtmlComments(body).trim();
   if (cleanBody.length < 20) {
     failures.push('PR description is missing or too short (< 20 non-comment characters). Complete `.github/PULL_REQUEST_TEMPLATE.md`.');
@@ -102,6 +164,8 @@ function validatePrDeclarations(body, failures) {
   } else if (impact && impact !== 'NONE' && isNotApplicableValue(evidenceVal)) {
     failures.push(`Business requirement evidence cannot be N/A when Business Behavior Impact is \`${impact}\`.`);
   }
+
+  validateChangeEvidence(sections, changeScope, failures);
 
   const verifyText = sections.get('verification results') || '';
   if (!hasMeaningfulText(extractField(verifyText, 'Checks Run'))) {
