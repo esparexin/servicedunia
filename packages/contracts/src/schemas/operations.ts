@@ -17,6 +17,13 @@ import {
   type NotificationTemplateKey,
 } from '../enums.js';
 import { objectIdSchema } from './common.js';
+import type {
+  BillDto,
+  JobExpenseDto,
+  PaymentSummaryDto,
+  PaymentTransactionDto,
+  WarrantyDto,
+} from './billing.js';
 
 const PHONE_RE = /^\+?[0-9\s-]{8,18}$/;
 
@@ -182,6 +189,11 @@ export interface PublicJobSheetDto {
   deliveredAt?: string;
   returnedWithoutRepairAt?: string;
   closedAt?: string;
+  bill?: BillDto | null;
+  paymentSummary?: PaymentSummaryDto;
+  payments?: PaymentTransactionDto[];
+  warranty?: WarrantyDto | null;
+  parentJobNumber?: string;
 }
 
 export interface AdminJobSheetDto extends Omit<PublicJobSheetDto, 'customerName'> {
@@ -194,6 +206,8 @@ export interface AdminJobSheetDto extends Omit<PublicJobSheetDto, 'customerName'
   estimates: EstimateVersionDto[];
   approvalHistory?: ApprovalSnapshotDto[];
   notifications?: NotificationLogDto[];
+  expenses?: JobExpenseDto[];
+  parentJobSheet?: string | { _id: string; jobNumber: string };
   customerAccessUrl?: string;
   accessIssuedAt?: string;
   accessExpiresAt?: string;

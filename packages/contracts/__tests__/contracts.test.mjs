@@ -82,4 +82,19 @@ test('shared Zod schemas validate valid payloads and reject invalid inputs', () 
   });
   assert.equal(validDevice.success, true);
   assert.equal(esmContracts.API_ENDPOINTS.PUBLIC.JOB_SHEET_BY_TOKEN('abc'), '/public/jobsheets/abc');
+  assert.equal(esmContracts.DOCUMENT_PREFIXES.BILL, 'BILL');
+  assert.equal(esmContracts.PAYMENT_METHODS.CASH, 'CASH');
+  assert.equal(esmContracts.PAYMENT_METHODS.UPI, 'UPI');
+  assert.equal(
+    esmContracts.recordPaymentSchema.safeParse({ method: 'CARD', paymentType: 'FULL', amount: 500 }).success,
+    false,
+  );
+  assert.equal(
+    esmContracts.recordPaymentSchema.safeParse({ method: 'UPI', paymentType: 'FULL', amount: 500 }).success,
+    true,
+  );
+  assert.equal(
+    esmContracts.reversePaymentSchema.safeParse({ reason: 'ok' }).success,
+    false,
+  );
 });

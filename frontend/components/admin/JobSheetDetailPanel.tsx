@@ -12,11 +12,14 @@ import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { JobSheetPrintView } from '@/components/documents/JobSheetPrintView';
+import { BillReceiptPrintView } from '@/components/documents/BillReceiptPrintView';
 import { EstimateEditorPanel } from '@/components/admin/EstimateEditorPanel';
 import { LifecycleHistoryPanel } from '@/components/admin/LifecycleHistoryPanel';
+import { JobExpensesPanel } from '@/components/admin/JobExpensesPanel';
+import { BillingPaymentsPanel } from '@/components/admin/BillingPaymentsPanel';
 
 export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
-  const { token } = useAdminAuth();
+  const { token, admin } = useAdminAuth();
   const [freshLink, setFreshLink] = useState('');
   const [confirmReissue, setConfirmReissue] = useState(false);
   const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
@@ -59,8 +62,11 @@ export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
       {freshLink && <StateBanner tone="info" message={`New Customer Job Sheet URL: ${freshLink}`} onDismiss={() => setFreshLink('')} />}
 
       <JobSheetPrintView jobSheet={jobSheet} onPrint={() => window.print()} />
+      <BillReceiptPrintView jobSheet={jobSheet} />
 
       {token && <EstimateEditorPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
+      {token && <JobExpensesPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
+      {token && <BillingPaymentsPanel token={token} adminRole={admin?.role} jobSheet={jobSheet} onUpdated={reload} />}
       {token && <LifecycleHistoryPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
 
       {(jobSheet.staffNotes || jobSheet.internalNotes) && (

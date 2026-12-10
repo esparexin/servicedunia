@@ -1,4 +1,4 @@
-const { BUSINESS_SETTINGS, NOTIFICATION_TEMPLATES } = require('@servicedunia/contracts');
+const { BUSINESS_SETTINGS, DOCUMENT_PREFIXES, NOTIFICATION_TEMPLATES } = require('@servicedunia/contracts');
 
 function positiveInt(raw, fallback) {
   const parsed = Number(raw);
@@ -8,7 +8,9 @@ function positiveInt(raw, fallback) {
 function getOperationsConfig() {
   return {
     publicOrigin: (process.env.PUBLIC_APP_ORIGIN || BUSINESS_SETTINGS.domain).replace(/\/+$/, ''),
-    jobSheetPrefix: (process.env.JOB_SHEET_NUMBER_PREFIX || 'SD-JS').trim().toUpperCase(),
+    jobSheetPrefix: (process.env.JOB_SHEET_NUMBER_PREFIX || DOCUMENT_PREFIXES.JOB_SHEET).trim().toUpperCase(),
+    billPrefix: (process.env.BILL_NUMBER_PREFIX || DOCUMENT_PREFIXES.BILL).trim().toUpperCase(),
+    receiptPrefix: (process.env.RECEIPT_NUMBER_PREFIX || DOCUMENT_PREFIXES.RECEIPT).trim().toUpperCase(),
     approvalRequestTtlHours: positiveInt(process.env.APPROVAL_REQUEST_TTL_HOURS, 72),
     postClosureAccessDays: positiveInt(process.env.JOB_SHEET_POST_CLOSE_DAYS, 90),
     whatsappEnabled: process.env.WHATSAPP_NOTIFICATIONS_ENABLED === 'true',

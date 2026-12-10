@@ -49,4 +49,19 @@ test('/jobsheet/[token] is isolated from analytics, indexing, caching, and navig
   const detail = readFrontend('components/admin/JobSheetDetailPanel.tsx');
   assert.ok(detail.includes('EstimateEditorPanel'));
   assert.ok(detail.includes('LifecycleHistoryPanel'));
+  assert.ok(detail.includes('JobExpensesPanel'));
+  assert.ok(detail.includes('BillingPaymentsPanel'));
+  assert.ok(detail.includes('BillReceiptPrintView'));
+});
+
+test('customer Job Sheet financials and printable documents never expose private purchase expenses', () => {
+  const billPrint = readFrontend('components/documents/BillReceiptPrintView.tsx');
+  assert.ok(!billPrint.includes('actualPurchaseCost'));
+  assert.ok(!billPrint.includes('expenses'));
+
+  const publicFin = readFrontend('components/public/PublicJobSheetFinancials.tsx');
+  assert.ok(!publicFin.includes('actualPurchaseCost'));
+  assert.ok(!publicFin.includes('expenses'));
+  assert.ok(publicFin.includes('nonGstNotice'));
+  assert.ok(publicFin.includes('refundableCredit'));
 });

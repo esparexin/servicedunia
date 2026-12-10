@@ -13,6 +13,7 @@ import { SectionCard } from '@/components/ui/Card';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ApprovalConfirmDialog } from './ApprovalConfirmDialog';
+import { PublicJobSheetFinancials } from './PublicJobSheetFinancials';
 
 export function PublicJobSheetView({
   viewToken,
@@ -147,6 +148,8 @@ export function PublicJobSheetView({
             )}
           </SectionCard>
         )}
+
+        <PublicJobSheetFinancials jobSheet={jobSheet} />
 
         <footer className="text-center text-xs text-slate-600 pt-2">
           Questions? Call {BUSINESS_SETTINGS.brandName} at{' '}

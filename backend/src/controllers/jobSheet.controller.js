@@ -1,6 +1,7 @@
 const jobSheetService = require('../services/jobSheet.service');
 const approvalService = require('../services/approval.service');
 const notificationService = require('../services/notification.service');
+const PaymentTransaction = require('../models/paymentTransaction.model');
 const { NOTIFICATION_TEMPLATES } = require('../constants');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
@@ -12,14 +13,16 @@ exports.listJobSheets = asyncHandler(async (req, res) => {
 
 exports.getJobSheet = asyncHandler(async (req, res) => {
   const jobSheet = await jobSheetService.getAdminJobSheetById(req.params.id);
-  const [approvalHistory, notifications] = await Promise.all([
+  const [approvalHistory, notifications, payments] = await Promise.all([
     approvalService.listApprovalHistory(jobSheet._id),
     notificationService.listJobSheetNotifications(jobSheet._id),
+    PaymentTransaction.find({ jobSheet: jobSheet._id }).sort({ recordedAt: -1 }),
   ]);
   return sendSuccess(res, {
     ...jobSheet.toObject(),
     approvalHistory,
     notifications,
+    payments,
   });
 });
 

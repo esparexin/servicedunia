@@ -14,6 +14,7 @@ const deviceController = require('../controllers/device.controller');
 const jobSheetController = require('../controllers/jobSheet.controller');
 const approvalController = require('../controllers/approval.controller');
 const lifecycleController = require('../controllers/lifecycle.controller');
+const billingController = require('../controllers/billing.controller');
 
 const { protect, authorize } = require('../middlewares/auth.middleware');
 const { ROLES } = require('../constants');
@@ -41,6 +42,13 @@ const {
   updateJobSheetLifecycleSchema,
   returnDeviceSchema,
 } = require('../validations/operations.validation');
+const {
+  addJobExpenseSchema,
+  finalizeBillSchema,
+  recordPaymentSchema,
+  reversePaymentSchema,
+  refundCreditSchema,
+} = require('../validations/billing.validation');
 
 // Auth
 router.post('/login', loginLimiter, validate(loginSchema), adminController.login);
@@ -108,6 +116,22 @@ router.post('/job-sheets/:id/resend-approval', approvalController.resendApproval
 router.patch('/job-sheets/:id/lifecycle', validate(updateJobSheetLifecycleSchema), lifecycleController.updateLifecycle);
 router.post('/job-sheets/:id/return-device', validate(returnDeviceSchema), lifecycleController.returnDevice);
 router.post('/job-sheets/:id/notifications/:logId/retry', lifecycleController.retryNotification);
+router.post('/job-sheets/:id/expenses', validate(addJobExpenseSchema), billingController.addExpense);
+router.delete('/job-sheets/:id/expenses/:expenseId', billingController.removeExpense);
+router.post('/job-sheets/:id/bill', validate(finalizeBillSchema), billingController.finalizeBill);
+router.post('/job-sheets/:id/payments', validate(recordPaymentSchema), billingController.recordPayment);
+router.post(
+  '/job-sheets/:id/payments/:paymentId/reverse',
+  authorize(ROLES.SUPER_ADMIN),
+  validate(reversePaymentSchema),
+  billingController.reversePayment,
+);
+router.post(
+  '/job-sheets/:id/credit-refund',
+  authorize(ROLES.SUPER_ADMIN),
+  validate(refundCreditSchema),
+  billingController.refundCredit,
+);
 
 // Settings - SUPER_ADMIN ONLY
 router.put('/settings', authorize(ROLES.SUPER_ADMIN), validate(updateSiteSettingsSchema), settingController.updateSettings);

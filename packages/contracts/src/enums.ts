@@ -141,3 +141,42 @@ export const NOTIFICATION_TEMPLATES = {
 } as const;
 
 export type NotificationTemplateKey = (typeof NOTIFICATION_TEMPLATES)[keyof typeof NOTIFICATION_TEMPLATES];
+
+export const DOCUMENT_PREFIXES = {
+  JOB_SHEET: 'JS',
+  BILL: 'BILL',
+  RECEIPT: 'RCPT',
+} as const;
+
+export type DocumentPrefix = (typeof DOCUMENT_PREFIXES)[keyof typeof DOCUMENT_PREFIXES];
+
+export const PAYMENT_METHODS = {
+  CASH: 'CASH',
+  UPI: 'UPI',
+} as const;
+
+export type PaymentMethod = (typeof PAYMENT_METHODS)[keyof typeof PAYMENT_METHODS];
+
+export const PAYMENT_TYPES = {
+  ADVANCE: 'ADVANCE',
+  PARTIAL: 'PARTIAL',
+  FULL: 'FULL',
+  CREDIT_REFUND: 'CREDIT_REFUND',
+  REVERSAL: 'REVERSAL',
+} as const;
+
+export type PaymentType = (typeof PAYMENT_TYPES)[keyof typeof PAYMENT_TYPES];
+
+export const PAYMENT_RECORD_STATUS = {
+  RECORDED: 'RECORDED',
+  REVERSED: 'REVERSED',
+} as const;
+
+export type PaymentRecordStatus = (typeof PAYMENT_RECORD_STATUS)[keyof typeof PAYMENT_RECORD_STATUS];
+
+export const BILL_STATUS = {
+  FINALIZED: 'FINALIZED',
+  PAID: 'PAID',
+} as const;
+
+export type BillStatus = (typeof BILL_STATUS)[keyof typeof BILL_STATUS];

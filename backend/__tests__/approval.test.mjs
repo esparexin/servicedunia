@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const JobSheet = require('../src/models/jobSheet.model.js');
+const PaymentTransaction = require('../src/models/paymentTransaction.model.js');
 const RepairApprovalRequest = require('../src/models/repairApprovalRequest.model.js');
 const approvalService = require('../src/services/approval.service.js');
 const { hashToken } = require('../src/utils/tokens.js');
@@ -66,6 +67,8 @@ test('createApprovalRequest generates distinct decision-bound token hashes and k
   const origJsFindOne = JobSheet.findOne;
   const origReqUpdate = RepairApprovalRequest.updateMany;
   const origReqCreate = RepairApprovalRequest.create;
+  const origPayFind = PaymentTransaction.find;
+  PaymentTransaction.find = () => ({ sort: async () => [] });
 
   let createdReq = null;
   const doc = {
@@ -118,6 +121,7 @@ test('createApprovalRequest generates distinct decision-bound token hashes and k
     JobSheet.findOne = origJsFindOne;
     RepairApprovalRequest.updateMany = origReqUpdate;
     RepairApprovalRequest.create = origReqCreate;
+    PaymentTransaction.find = origPayFind;
   }
 });
 
@@ -125,6 +129,8 @@ test('confirmApprovalDecision binds query to approveTokenHash vs rejectTokenHash
   const origJsFindOne = JobSheet.findOne;
   const origReqFindUpdate = RepairApprovalRequest.findOneAndUpdate;
   const origJsFindUpdate = JobSheet.findOneAndUpdate;
+  const origPayFind = PaymentTransaction.find;
+  PaymentTransaction.find = () => ({ sort: async () => [] });
 
   const queries = [];
   const doc = {
@@ -180,6 +186,7 @@ test('confirmApprovalDecision binds query to approveTokenHash vs rejectTokenHash
     JobSheet.findOne = origJsFindOne;
     RepairApprovalRequest.findOneAndUpdate = origReqFindUpdate;
     JobSheet.findOneAndUpdate = origJsFindUpdate;
+    PaymentTransaction.find = origPayFind;
   }
 });
 

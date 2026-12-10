@@ -56,5 +56,15 @@ export const API_ENDPOINTS = {
     JOB_SHEET_RETURN: (id: string) => `/admin/job-sheets/${id}/return-device`,
     JOB_SHEET_RETRY_NOTIFICATION: (id: string, logId: string) =>
       `/admin/job-sheets/${id}/notifications/${logId}/retry`,
+    JOB_SHEET_EXPENSES: (id: string) => `/admin/job-sheets/${id}/expenses`,
+    JOB_SHEET_EXPENSE_BY_ID: (id: string, expenseId: string) => `/admin/job-sheets/${id}/expenses/${expenseId}`,
+    JOB_SHEET_BILL: (id: string) => `/admin/job-sheets/${id}/bill`,
+    JOB_SHEET_PAYMENTS: (id: string) => `/admin/job-sheets/${id}/payments`,
+    JOB_SHEET_PAYMENT_REVERSE: (id: string, paymentId: string) =>
+      `/admin/job-sheets/${id}/payments/${paymentId}/reverse`,
+    JOB_SHEET_CREDIT_REFUND: (id: string) => `/admin/job-sheets/${id}/credit-refund`,
+    JOB_SHEET_WARRANTY: (id: string) => `/admin/job-sheets/${id}/warranty`,
+    JOB_SHEET_DELIVER: (id: string) => `/admin/job-sheets/${id}/deliver`,
+    JOB_SHEET_REPEAT: (id: string) => `/admin/job-sheets/${id}/repeat`,
   },
 } as const;

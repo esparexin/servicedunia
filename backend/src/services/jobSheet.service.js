@@ -1,10 +1,11 @@
-const crypto = require('node:crypto');
 const Customer = require('../models/customer.model');
 const Device = require('../models/device.model');
 const JobSheet = require('../models/jobSheet.model');
+const PaymentTransaction = require('../models/paymentTransaction.model');
 const RepairApprovalRequest = require('../models/repairApprovalRequest.model');
 const { getOperationsConfig } = require('../config/operations');
 const { JOB_SHEET_STATUS, APPROVAL_STATUS } = require('../constants');
+const { nextDocumentNumber } = require('./sequence.service');
 const { generateSecureToken, hashToken } = require('../utils/tokens');
 
 function buildCustomerAccessUrl(rawToken) {
@@ -14,19 +15,26 @@ function buildCustomerAccessUrl(rawToken) {
 
 async function generateUniqueJobNumber() {
   const { jobSheetPrefix } = getOperationsConfig();
-  const now = new Date();
-  const ym = `${String(now.getFullYear()).slice(-2)}${String(now.getMonth() + 1).padStart(2, '0')}`;
-
-  for (let i = 0; i < 6; i += 1) {
-    const suffix = crypto.randomInt(1000, 9999);
-    const candidate = `${jobSheetPrefix}-${ym}-${suffix}`;
-    const exists = await JobSheet.exists({ jobNumber: candidate });
-    if (!exists) return candidate;
-  }
-  return `${jobSheetPrefix}-${ym}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+  return await nextDocumentNumber('JOB_SHEET', jobSheetPrefix);
 }
 
-function toPublicJobSheetDto(doc) {
+function toPublicPaymentDto(tx) {
+  const obj = typeof tx.toObject === 'function' ? tx.toObject() : tx;
+  return {
+    _id: String(obj._id),
+    receiptNumber: obj.receiptNumber,
+    kind: obj.kind,
+    method: obj.method,
+    amount: obj.amount,
+    signedAmount: obj.signedAmount,
+    status: obj.status,
+    referenceNumber: obj.referenceNumber || '',
+    notes: obj.notes || '',
+    recordedAt: obj.recordedAt,
+  };
+}
+
+function toPublicJobSheetDto(doc, payments = []) {
   const obj = typeof doc.toObject === 'function' ? doc.toObject() : doc;
   const currentEstimate =
     Array.isArray(obj.estimates) && obj.currentEstimateVersion > 0
@@ -35,6 +43,7 @@ function toPublicJobSheetDto(doc) {
 
   return {
     jobNumber: obj.jobNumber,
+    parentJobNumber: obj.parentJobSheet?.jobNumber || undefined,
     customerName: obj.customer?.name || 'Valued Customer',
     device: {
       deviceType: obj.device?.deviceType || 'OTHER',
@@ -53,6 +62,29 @@ function toPublicJobSheetDto(doc) {
     deliveredAt: obj.deliveredAt || undefined,
     returnedWithoutRepairAt: obj.returnedWithoutRepairAt || undefined,
     closedAt: obj.closedAt || undefined,
+    bill: obj.bill
+      ? {
+          billNumber: obj.bill.billNumber,
+          nonGstNotice: obj.bill.nonGstNotice,
+          status: obj.bill.status,
+          estimateVersion: obj.bill.estimateVersion,
+          lineItems: obj.bill.lineItems || [],
+          subtotal: obj.bill.subtotal,
+          discountAmount: obj.bill.discountAmount || 0,
+          totalAmount: obj.bill.totalAmount,
+          notes: obj.bill.notes || '',
+          finalizedAt: obj.bill.finalizedAt,
+        }
+      : null,
+    paymentSummary: obj.paymentSummary || {
+      totalPaid: 0,
+      totalAdvance: 0,
+      totalRefunded: 0,
+      balanceDue: 0,
+      refundableCredit: 0,
+    },
+    payments: Array.isArray(payments) ? payments.map(toPublicPaymentDto) : [],
+    warranty: obj.warranty?.applicable ? obj.warranty : null,
   };
 }
 
@@ -78,10 +110,13 @@ async function listJobSheets(query = {}) {
 
 async function getAdminJobSheetById(id) {
   const jobSheet = await JobSheet.findById(id)
-    .select('+staffNotes +internalNotes')
+    .select('+staffNotes +internalNotes +expenses')
     .populate('customer', 'name phone email contactRevision emailConfirmedAt createdAt')
     .populate('device', 'deviceType brand model serialOrImei notes createdAt');
   if (!jobSheet) throw Object.assign(new Error('Job Sheet not found'), { status: 404 });
+  if (jobSheet.parentJobSheet && typeof jobSheet.populate === 'function') {
+    await jobSheet.populate('parentJobSheet', 'jobNumber');
+  }
   return jobSheet;
 }
 
@@ -174,6 +209,9 @@ async function resolveActiveJobSheetByViewToken(rawViewToken) {
   if (!jobSheet) {
     throw Object.assign(new Error('Job Sheet link is invalid'), { status: 404 });
   }
+  if (jobSheet.parentJobSheet && typeof jobSheet.populate === 'function') {
+    await jobSheet.populate('parentJobSheet', 'jobNumber');
+  }
   if (
     jobSheet.access?.revokedAt ||
     (matchedViaApprovalView && matchedViaApprovalView.accessTokenVersion !== (jobSheet.access?.tokenVersion || 1))
@@ -188,7 +226,8 @@ async function resolveActiveJobSheetByViewToken(rawViewToken) {
 
 async function getPublicJobSheetByToken(rawViewToken) {
   const jobSheet = await resolveActiveJobSheetByViewToken(rawViewToken);
-  const dto = toPublicJobSheetDto(jobSheet);
+  const payments = await PaymentTransaction.find({ jobSheet: jobSheet._id }).sort({ recordedAt: -1 });
+  const dto = toPublicJobSheetDto(jobSheet, payments);
   if (
     dto.latestApproval?.status === APPROVAL_STATUS.PENDING &&
     dto.latestApproval?.expiresAt &&

@@ -6,6 +6,7 @@ const require = createRequire(import.meta.url);
 const Customer = require('../src/models/customer.model.js');
 const Device = require('../src/models/device.model.js');
 const JobSheet = require('../src/models/jobSheet.model.js');
+const Sequence = require('../src/models/sequence.model.js');
 const RepairApprovalRequest = require('../src/models/repairApprovalRequest.model.js');
 const customerService = require('../src/services/customer.service.js');
 const jobSheetService = require('../src/services/jobSheet.service.js');
@@ -79,14 +80,14 @@ test('customerService.updateCustomer revokes active Job Sheet tokens and superse
 test('jobSheetService hashes viewToken at rest and strips internal notes in toPublicJobSheetDto', async () => {
   const origCustFind = Customer.findById;
   const origDevFind = Device.findById;
-  const origJsExists = JobSheet.exists;
+  const origSeqUpdate = Sequence.findOneAndUpdate;
   const origJsCreate = JobSheet.create;
   const origJsFindById = JobSheet.findById;
 
   let storedPayload = null;
   Customer.findById = async () => ({ _id: 'cust1', contactRevision: 1 });
   Device.findById = async () => ({ _id: 'dev1', customer: 'cust1' });
-  JobSheet.exists = async () => null;
+  Sequence.findOneAndUpdate = async () => ({ key: 'JOB_SHEET', value: 1 });
   JobSheet.create = async (payload) => {
     storedPayload = payload;
     return { _id: 'js1', ...payload };
@@ -110,6 +111,7 @@ test('jobSheetService hashes viewToken at rest and strips internal notes in toPu
       'admin1',
     );
 
+    assert.equal(created.jobSheet.jobNumber, 'JS-0001');
     assert.ok(created.customerAccessUrl.includes('/jobsheet/'));
     assert.equal(storedPayload.access.tokenHash, hashToken(created.rawViewToken));
     assert.notEqual(storedPayload.access.tokenHash, created.rawViewToken);
@@ -118,18 +120,20 @@ test('jobSheetService hashes viewToken at rest and strips internal notes in toPu
     const publicDto = jobSheetService.toPublicJobSheetDto({
       ...storedPayload,
       internalNotes: 'Cost 500 only',
+      expenses: [{ partDescription: 'Panel', quantity: 1, actualPurchaseCost: 1500 }],
       customer: { name: 'Kiran', phone: '9876543210', email: 'kiran@example.com' },
       device: { deviceType: 'LAPTOP', brand: 'Dell', model: 'Latitude', serialOrImei: 'SN123' },
     });
 
     assert.equal('internalNotes' in publicDto, false);
     assert.equal('staffNotes' in publicDto, false);
+    assert.equal('expenses' in publicDto, false);
     assert.equal('access' in publicDto, false);
     assert.equal(publicDto.customerName, 'Kiran');
   } finally {
     Customer.findById = origCustFind;
     Device.findById = origDevFind;
-    JobSheet.exists = origJsExists;
+    Sequence.findOneAndUpdate = origSeqUpdate;
     JobSheet.create = origJsCreate;
     JobSheet.findById = origJsFindById;
   }

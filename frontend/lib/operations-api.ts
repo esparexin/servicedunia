@@ -32,6 +32,8 @@ async function opFetch<T>(path: string, options?: RequestInit): Promise<T> {
 
 const authHeader = (token: string): HeadersInit => ({ Authorization: `Bearer ${token}` });
 
+export { opFetch, authHeader };
+
 // Customers
 export const adminSearchCustomers = (token: string, q = '') =>
   opFetch<ApiSuccess<CustomerDto[]>>(
