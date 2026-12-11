@@ -5,10 +5,9 @@ import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
 import { FaqSection } from '@/components/public/FaqSection';
+import { ServiceProcessTimeline } from '@/components/public/ServiceProcessTimeline';
 import { ServiceSpecsSection } from '@/components/public/ServiceSpecsSection';
 import { resolveAssetUrl } from '@/lib/api';
-
-const STEPS = ['Diagnosis', 'Quote & Approval', 'Repair', 'Testing', 'Delivery'];
 
 export function ServiceDetailView({
   service,
@@ -82,17 +81,7 @@ export function ServiceDetailView({
 
       <ServiceSpecsSection service={service} categorySlug={categorySlug} />
 
-      <section className="border-t border-[var(--brand-border)] pt-6">
-        <h2 className="text-lg font-bold mb-4 text-[var(--brand-text)]">Our Service Process</h2>
-        <ol className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-          {STEPS.map((label, i) => (
-            <li key={label} className="space-y-1">
-              <span className="text-xs font-bold text-[var(--brand-primary)] block">0{i + 1}</span>
-              <span className="text-sm font-semibold text-[var(--brand-text)] block">{label}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <ServiceProcessTimeline />
 
       <FaqSection items={service.faqItems} />
 

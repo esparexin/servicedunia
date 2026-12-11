@@ -84,6 +84,7 @@ test('LaptopCatalogueView and ServiceDetailView support mobile-first service and
 
   assert.ok(detailView.includes('WhatsApp Free Diagnosis'));
   assert.ok(detailView.includes('PHONE_CALL_CLICK'));
+  assert.ok(detailView.includes('ServiceProcessTimeline'));
   assert.ok(!detailView.includes('/logo.png'), 'ServiceDetailView must not use logo.png as a service photograph');
   assert.ok(specsView.includes('Common Symptoms Covered'));
   assert.ok(specsView.includes('What Our Technician Checks'));
