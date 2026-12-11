@@ -25,6 +25,11 @@ exports.listPublicBrands = asyncHandler(async (req, res) => {
   return sendSuccess(res, brands);
 });
 
+exports.getPublicBrandBySlug = asyncHandler(async (req, res) => {
+  const brand = await deskConfigService.getPublicBrandBySlug(req.params.slug);
+  return sendSuccess(res, brand);
+});
+
 exports.createBrand = asyncHandler(async (req, res) => {
   const brand = await deskConfigService.createBrand(req.body, req.admin);
   return sendSuccess(res, brand, 201);

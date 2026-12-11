@@ -57,7 +57,7 @@ export function ServiceSpecsSection({
                 {brands.map((b) => (
                   <Link
                     key={b._id}
-                    href={`/services/${categorySlug}?brand=${b.slug}`}
+                    href={`/brands/${b.slug}`}
                     className="min-h-[44px] inline-flex items-center px-3 py-1.5 rounded-lg border border-[var(--brand-border)] bg-white text-xs sm:text-sm font-medium text-[var(--brand-primary)] hover:border-[var(--brand-primary)]"
                   >
                     {b.name}

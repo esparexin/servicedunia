@@ -67,7 +67,12 @@ export default function Footer({ settings }: { settings?: SiteSettings }) {
 
         <div className="border-t border-slate-200 mt-6 pt-4 flex flex-col sm:flex-row items-center justify-between gap-1.5 text-xs text-slate-600 text-center sm:text-left">
           <p>© {year} {biz.brandName}. All rights reserved.</p>
-          <p>{biz.address.city}, {biz.address.district}, {biz.address.state}</p>
+          <p>
+            <Link href="/locations/macherla" className="hover:text-[var(--brand-primary)] hover:underline font-medium">
+              {biz.address.city}
+            </Link>
+            , {biz.address.district}, {biz.address.state}
+          </p>
         </div>
       </div>
     </footer>

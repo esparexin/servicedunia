@@ -45,6 +45,14 @@ async function listBrands({ scope = 'desk', deviceType } = {}) {
   return await DeviceBrand.find(filter).sort({ sortOrder: 1, name: 1 });
 }
 
+async function getPublicBrandBySlug(slug) {
+  await ensureDeskDefaults();
+  const cleanSlug = String(slug || '').trim().toLowerCase();
+  const brand = await DeviceBrand.findOne({ slug: cleanSlug, publicStatus: CONTENT_STATUS.PUBLISHED });
+  if (!brand) throw Object.assign(new Error('Brand not found'), { status: 404 });
+  return brand;
+}
+
 async function listAdminBrandsPaginated(query = {}) {
   await ensureDeskDefaults();
   const filter = {};
@@ -212,6 +220,7 @@ async function updateBrandPublicStatus(id, publicStatus, actor) {
 module.exports = {
   ensureDeskDefaults,
   listBrands,
+  getPublicBrandBySlug,
   listAdminBrandsPaginated,
   getDeskBootstrap,
   updateDeskConfig,

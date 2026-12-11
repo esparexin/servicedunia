@@ -104,6 +104,7 @@ export const getCategories = () => apiFetch<ApiSuccess<Category[]>>(API_ENDPOINT
 export const getCategoryBySlug = (slug: string) => apiFetch<ApiSuccess<Category>>(API_ENDPOINTS.PUBLIC.CATEGORY_BY_SLUG(slug));
 export const getPublicBrands = (deviceType?: string) =>
   apiFetch<ApiSuccess<Brand[]>>(`${API_ENDPOINTS.PUBLIC.BRANDS}${deviceType ? `?deviceType=${encodeURIComponent(deviceType)}` : ''}`);
+export const getPublicBrandBySlug = (slug: string) => apiFetch<ApiSuccess<Brand>>(API_ENDPOINTS.PUBLIC.BRAND_BY_SLUG(slug));
 export const getServices = (params?: string) => apiFetch<ApiSuccess<Service[]>>(`${API_ENDPOINTS.PUBLIC.SERVICES}${params ? `?${params}` : ''}`);
 export const getServiceBySlug = (slug: string) => apiFetch<ApiSuccess<Service>>(API_ENDPOINTS.PUBLIC.SERVICE_BY_SLUG(slug));
 export const getBlogs = (params?: string) => apiFetch<ApiSuccess<Blog[]>>(`${API_ENDPOINTS.PUBLIC.BLOGS}${params ? `?${params}` : ''}`);

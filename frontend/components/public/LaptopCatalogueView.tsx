@@ -67,7 +67,12 @@ export function LaptopCatalogueView({
 
           {selectedBrand && (
             <div className="p-4 sm:p-5 rounded-xl bg-white border border-[var(--brand-border)] space-y-3">
-              <h3 className="font-bold text-[var(--brand-text)]">{selectedBrand.name} Laptop Repairs in Macherla</h3>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-bold text-[var(--brand-text)]">{selectedBrand.name} Laptop Repairs in Macherla</h3>
+                <Link href={`/brands/${selectedBrand.slug}`} className="text-xs sm:text-sm font-semibold text-[var(--brand-primary)] hover:underline">
+                  View all {selectedBrand.name} services →
+                </Link>
+              </div>
               {brandFamilies.length > 0 && (
                 <p className="text-xs sm:text-sm text-[var(--brand-muted)]">
                   Supported families: {brandFamilies.join(', ')} (other {selectedBrand.name} models are inspected by serial number at intake).

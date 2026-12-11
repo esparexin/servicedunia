@@ -18,6 +18,7 @@ export const API_ENDPOINTS = {
     BLOG_BY_SLUG: (slug: string) => `/public/blog/${slug}`,
     SETTINGS_LOGO: '/public/settings/logo',
     BRANDS: '/public/brands',
+    BRAND_BY_SLUG: (slug: string) => `/public/brands/${slug}`,
     JOB_SHEET_BY_TOKEN: (token: string) => `/public/jobsheets/${token}`,
     JOB_SHEET_APPROVAL_CONFIRM: (token: string) => `/public/jobsheets/${token}/approval/confirm`,
   },
