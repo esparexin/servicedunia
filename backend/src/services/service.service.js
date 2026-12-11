@@ -113,7 +113,13 @@ const listPublic = async (query = {}) => {
   if (hasSearch) {
     const escaped = query.q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const pattern = new RegExp(escaped, 'i');
-    filter.$or = [{ title: pattern }, { shortDescription: pattern }];
+    filter.$or = [
+      { title: pattern },
+      { shortDescription: pattern },
+      { 'seo.keywords': pattern },
+      { supportedModelFamilies: pattern },
+      { symptomKeys: pattern },
+    ];
   }
 
   return await Service.find(filter).populate(PUBLIC_POPULATE).select('-__v');

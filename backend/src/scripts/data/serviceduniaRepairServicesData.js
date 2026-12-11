@@ -8,10 +8,11 @@ const REPAIR_SERVICES_SEED = [
     categorySlug: 'macbook-repair',
     deviceTypes: [DEVICE_TYPES.MACBOOK],
     brandSlugs: ['apple'],
-    symptomKeys: ['no_power', 'not_charging', 'display_damage', 'keyboard_fault'],
+    supportedModelFamilies: ['MacBook Air', 'MacBook Pro'],
+    symptomKeys: ['no_power', 'not_charging', 'display_damage', 'keyboard_fault', 'battery_drain', 'liquid_damage'],
     shortDescription: 'MacBook diagnostics for USB-C charging, Retina screen, battery, and logic board issues.',
     description:
-      'ServiceDunia handles Apple MacBook Air and MacBook Pro inspections in Macherla, covering Type-C power faults, battery swelling, trackpad/keyboard failures, liquid spill remediation, and macOS recovery.',
+      'ServiceDunia handles Apple MacBook Air and MacBook Pro inspections in Macherla, covering Type-C power faults, battery swelling, trackpad and keyboard failures, liquid spill remediation, and macOS recovery for Intel and Apple Silicon units.',
     price: 'Free Diagnosis',
     isPopular: true,
     status: CONTENT_STATUS.DRAFT,
@@ -19,8 +20,14 @@ const REPAIR_SERVICES_SEED = [
     seo: {
       metaTitle: 'MacBook Air & Pro Repair in Macherla | ServiceDunia',
       metaDescription: 'Independent MacBook display, battery, keyboard, Type-C port, and logic board diagnostics in Macherla, Palnadu.',
-      keywords: ['macbook repair macherla', 'macbook battery screen palnadu'],
+      keywords: ['macbook repair macherla', 'macbook battery screen palnadu', 'macbook air pro service', 'apple laptop repair'],
     },
+    faqItems: [
+      {
+        question: 'Can both Intel and M-series MacBooks be diagnosed locally?',
+        answer: 'Yes. We inspect both Intel and Apple Silicon MacBook Air and MacBook Pro units in Macherla and provide an itemized estimate before paid work.',
+      },
+    ],
   },
   {
     title: 'Desktop PC Repair, SMPS & SSD/RAM Upgrade',
@@ -28,10 +35,11 @@ const REPAIR_SERVICES_SEED = [
     categorySlug: 'desktop-repair',
     deviceTypes: [DEVICE_TYPES.DESKTOP],
     brandSlugs: ['dell', 'hp', 'lenovo', 'asus', 'acer'],
-    symptomKeys: ['no_power', 'slow_performance', 'boot_failure'],
+    supportedModelFamilies: ['OptiPlex', 'Inspiron Desktop', 'ProDesk', 'All-in-One', 'ThinkCentre'],
+    symptomKeys: ['no_power', 'no_display', 'slow_performance', 'boot_failure', 'frequent_restart'],
     shortDescription: 'Troubleshooting for no-boot PCs, SMPS faults, motherboard issues, and NVMe SSD/RAM speed upgrades.',
     description:
-      'Complete bench testing for office, billing, and home desktops in Macherla and surrounding towns. Includes power supply inspection, thermal maintenance, OS installation, and NVMe/SATA SSD upgrades.',
+      'Complete bench testing for office, billing, and home desktops in Macherla and surrounding towns. Includes power supply inspection, thermal maintenance, OS installation, and NVMe or SATA SSD and RAM upgrades.',
     price: 'Free Diagnosis',
     isPopular: true,
     status: CONTENT_STATUS.DRAFT,
@@ -39,8 +47,14 @@ const REPAIR_SERVICES_SEED = [
     seo: {
       metaTitle: 'Desktop Repair & SSD Upgrade Macherla | ServiceDunia',
       metaDescription: 'Fast desktop PC troubleshooting, power supply change, and RAM/SSD speed upgrades in Macherla, Palnadu.',
-      keywords: ['desktop repair macherla', 'computer ssd upgrade palnadu'],
+      keywords: ['desktop repair macherla', 'computer ssd upgrade palnadu', 'pc repair macherla', 'smps motherboard repair'],
     },
+    faqItems: [
+      {
+        question: 'Can you speed up slow billing or office desktop computers?',
+        answer: 'Yes. We test drive health and motherboard slots to recommend compatible SATA or NVMe SSD and RAM upgrades without losing authorized files.',
+      },
+    ],
   },
   {
     title: 'Printer & Document Scanner Servicing in Macherla',
@@ -77,8 +91,14 @@ const REPAIR_SERVICES_SEED = [
     seo: {
       metaTitle: 'HDD & SSD Data Recovery in Macherla | ServiceDunia',
       metaDescription: 'Safe logical data recovery and backup from laptop HDDs, SSDs, and external drives in Macherla, Palnadu.',
-      keywords: ['data recovery macherla', 'hard disk file recovery palnadu'],
+      keywords: ['data recovery macherla', 'hard disk file recovery palnadu', 'ssd data recovery', 'deleted partition recovery'],
     },
+    faqItems: [
+      {
+        question: 'Is recovery guaranteed if an SSD or clicking hard drive fails?',
+        answer: 'No recovery can be guaranteed before inspection. SSD TRIM and mechanical drive wear limit recovery, so we evaluate drive health first and handle customer folders privately.',
+      },
+    ],
   },
   {
     title: 'Mobile Phone Screen, Battery & Charging Repair',
