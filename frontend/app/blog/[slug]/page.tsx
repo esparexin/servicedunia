@@ -1,11 +1,14 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getBlogBySlug, getBlogs, getPublicSettings, resolveAssetUrl } from '@/lib/api';
+import { resolveBusinessSettings } from '@servicedunia/contracts';
+import { getBlogBySlug, getBlogs, getPublicSettings, getServices, resolveAssetUrl } from '@/lib/api';
 import { buildArticleJsonLd, buildBreadcrumbJsonLd, buildFaqJsonLd, buildPageMetadata } from '@/lib/seo';
+import { matchRelatedServices } from '@/lib/relatedServices';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
 import { FaqSection } from '@/components/public/FaqSection';
+import { RelatedServicesSection } from '@/components/public/RelatedServicesSection';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -39,12 +42,16 @@ export async function generateStaticParams() {
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
-  const settings = await getPublicSettings();
-  let blog: Awaited<ReturnType<typeof getBlogBySlug>>['data'] | null = null;
-  try { blog = (await getBlogBySlug(slug)).data; } catch { notFound(); }
+  const [settings, blogRes, servicesRes] = await Promise.all([
+    getPublicSettings(),
+    getBlogBySlug(slug).catch(() => null),
+    getServices().catch(() => ({ data: [] })),
+  ]);
+  const blog = blogRes?.data || null;
   const isPublished = blog && (blog.status ? blog.status === 'PUBLISHED' : blog.isPublished !== false);
   if (!blog || !isPublished) notFound();
-
+  const relatedServices = matchRelatedServices(servicesRes.data || [], blog);
+  const biz = resolveBusinessSettings(settings);
   const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Knowledge Base & Blog', href: '/blog' }, { label: blog.title, href: `/blog/${slug}` }];
 
   return (
@@ -69,6 +76,7 @@ export default async function BlogPostPage({ params }: Props) {
         </header>
         <div className="prose prose-slate max-w-none text-slate-800 leading-relaxed whitespace-pre-wrap text-base">{blog.content}</div>
         <FaqSection items={blog.faqItems} />
+        <RelatedServicesSection services={relatedServices} city={biz.address.city} />
       </article>
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm border-t border-[var(--brand-border)] pt-4 max-w-3xl">
         <Link href="/services" className="font-semibold text-[var(--brand-primary)] hover:underline">
