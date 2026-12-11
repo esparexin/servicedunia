@@ -38,7 +38,8 @@ const DUPLICATE_ENUM_RE =
   /\b(?:const|export\s+const)\s+(ROLES|CONTENT_STATUS|ABOUT_STATUS|JOB_SHEET_STATUS|APPROVAL_STATUS|PAYMENT_METHODS|PAYMENT_TYPES|DEVICE_TYPES|FULFILLMENT_MODES|API_ENDPOINTS)\s*=\s*\{/;
 const DIRECT_ZOD_RE = /(?:require\(\s*['"]zod['"]\s*\)|from\s+['"]zod['"])/;
 const DB_CONNECT_RE = /(?:mongoose\.connect|mongoose\.createConnection|new\s+MongoClient)\s*\(/;
-const HARDCODED_BIZ_RE = /(?:https:\/\/wa\.me\/|9876543210|\+91\s*98765\s*43210|support@servicedunia\.com)/;
+const HARDCODED_BIZ_RE =
+  /(?:https:\/\/wa\.me\/|9876543210|\+91\s*98765\s*43210|9030787819|\+91[\s-]*90307\s*87819|support@servicedunia\.com)/;
 const DUMMY_DATA_RE = /(?:lorem\s+ipsum|TODO_REPLACE|REPLACE_ME|CHANGEME|DUMMY_SECRET|fake-jwt-secret)/i;
 const DESTRUCTIVE_SEED_RE = /\.(?:deleteMany|dropCollection|dropDatabase)\s*\(/;
 

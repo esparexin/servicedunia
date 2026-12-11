@@ -17,7 +17,7 @@ export function HeroBanner({ settings }: { settings?: SiteSettings }) {
         <p className="text-[var(--brand-muted)] text-base sm:text-lg max-w-xl mx-auto mb-6">
           Free diagnosis, transparent quotes, data recovery, and dependable IT support.
         </p>
-        <div className="flex flex-col sm:flex-row gap-3 justify-center mb-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-center gap-3 mb-5">
           <TrackedActionLink
             eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK}
             placement="hero"
@@ -29,15 +29,7 @@ export function HeroBanner({ settings }: { settings?: SiteSettings }) {
           >
             WhatsApp Free Diagnosis
           </TrackedActionLink>
-          <TrackedActionLink
-            eventName={ANALYTICS_EVENTS.PHONE_CALL_CLICK}
-            placement="hero"
-            targetType="phone"
-            href={biz.phoneHref}
-            className="inline-flex items-center justify-center border border-[var(--brand-primary)] text-[var(--brand-primary)] bg-white px-6 py-3 rounded-lg font-semibold text-base hover:bg-[var(--brand-primary-light)] transition-colors"
-          >
-            Call {biz.phoneDisplay}
-          </TrackedActionLink>
+          <span className="hidden sm:inline text-xs sm:text-sm font-medium text-[var(--brand-muted)]">Quick response</span>
         </div>
         <p className="text-xs sm:text-sm text-[var(--brand-muted)]">
           Serving {biz.serviceAreas.join(' · ')}

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { BlogDto, ServiceDto, SiteSettingsDto } from '@servicedunia/contracts';
-import { ANALYTICS_EVENTS, buildWhatsAppUrl, resolveBusinessSettings } from '@servicedunia/contracts';
+import { ANALYTICS_EVENTS, resolveBusinessSettings } from '@servicedunia/contracts';
 import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
@@ -51,22 +51,14 @@ export function ServiceDetailView({
               eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK}
               placement="service_detail_hero"
               targetType="whatsapp"
-              href={buildWhatsAppUrl(`Hi ${biz.brandName}, I need assistance with ${service.title}.`, biz.whatsappNumber)}
+              href={biz.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="min-h-[44px] w-full sm:w-auto bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white px-5 py-2.5 rounded-lg font-semibold transition-colors text-sm sm:text-base inline-flex items-center justify-center"
             >
               WhatsApp Free Diagnosis
             </TrackedActionLink>
-            <TrackedActionLink
-              eventName={ANALYTICS_EVENTS.PHONE_CALL_CLICK}
-              placement="service_detail_hero"
-              targetType="phone"
-              href={biz.phoneHref}
-              className="min-h-[44px] w-full sm:w-auto border border-[var(--brand-primary)] text-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)] px-5 py-2.5 rounded-lg font-semibold text-sm sm:text-base inline-flex items-center justify-center"
-            >
-              Call {biz.phoneDisplay}
-            </TrackedActionLink>
+            <span className="hidden sm:inline text-xs sm:text-sm font-medium text-[var(--brand-muted)]">Quick response</span>
           </div>
         </div>
 
@@ -129,8 +121,7 @@ export function ServiceDetailView({
         settings={settings}
         contained
         title="Ready to Get Your Device Fixed?"
-        subtitle="Chat on WhatsApp or call us for a free diagnosis and transparent quote."
-        whatsappMessage={`Hi ${biz.brandName}, I would like a free diagnosis for ${service.title}.`}
+        subtitle="Chat on WhatsApp for a free diagnosis and transparent quote before repair."
       />
     </div>
   );

@@ -3,9 +3,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ANALYTICS_EVENTS, NAVIGATION_CONFIG, resolveBrandAssets, resolveBusinessSettings } from '@servicedunia/contracts';
+import { NAVIGATION_CONFIG, resolveBrandAssets, resolveBusinessSettings } from '@servicedunia/contracts';
 import { resolveAssetUrl, type SiteSettings } from '@/lib/api';
-import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
 
 export default function Header({ settings }: { settings?: SiteSettings }) {
   const [openPath, setOpenPath] = useState<string | null>(null);
@@ -76,18 +75,6 @@ export default function Header({ settings }: { settings?: SiteSettings }) {
           })}
         </nav>
 
-        <div className="hidden md:flex items-center">
-          <TrackedActionLink
-            eventName={ANALYTICS_EVENTS.PHONE_CALL_CLICK}
-            placement="header_desktop"
-            targetType="phone"
-            href={biz.phoneHref}
-            className="text-sm font-semibold text-[var(--brand-primary)] hover:underline px-2 py-2 whitespace-nowrap"
-          >
-            {biz.phoneDisplay}
-          </TrackedActionLink>
-        </div>
-
         <button
           type="button"
           onClick={() => setOpenPath(isOpen ? null : pathname)}
@@ -131,9 +118,6 @@ export default function Header({ settings }: { settings?: SiteSettings }) {
               </Link>
             );
           })}
-          <TrackedActionLink eventName={ANALYTICS_EVENTS.PHONE_CALL_CLICK} placement="header_mobile" targetType="phone" href={biz.phoneHref} onClick={() => setOpenPath(null)} className="block text-center mt-3 py-2.5 px-4 rounded-lg text-sm font-semibold text-white bg-[var(--brand-primary)]">
-            Call {biz.phoneDisplay}
-          </TrackedActionLink>
           </nav>
         </>
       )}

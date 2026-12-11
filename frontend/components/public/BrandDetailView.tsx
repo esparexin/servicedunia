@@ -108,7 +108,6 @@ export function BrandDetailView({
         settings={settings}
         title={`Need ${brand.name} Service in ${biz.address.city}?`}
         subtitle="Share your device model and symptom on WhatsApp for a free initial diagnosis before paid work."
-        whatsappMessage={`Hi ${biz.brandName}, I need assistance with my ${brand.name} device in ${biz.address.city}.`}
         contained
       />
     </div>

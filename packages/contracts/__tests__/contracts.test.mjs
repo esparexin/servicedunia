@@ -15,7 +15,7 @@ test('CJS and ESM builds expose identical canonical enums and endpoints', () => 
 
 test('WhatsApp builder and business settings return canonical values', () => {
   const url = esmContracts.buildWhatsAppUrl('Free diagnosis please');
-  assert.match(url, /^https:\/\/wa\.me\/919876543210\?text=Free%20diagnosis%20please$/);
+  assert.match(url, /^https:\/\/wa\.me\/919030787819\?text=Free%20diagnosis%20please$/);
   assert.equal(esmContracts.BUSINESS_SETTINGS.domain, 'https://servicedunia.com');
   assert.equal(esmContracts.API_ENDPOINTS.PUBLIC.ABOUT, '/public/about');
 

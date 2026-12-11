@@ -34,13 +34,11 @@ export default async function ContactPage() {
         </p>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-3 max-w-xl">
-        <TrackedActionLink eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK} placement="contact_page" targetType="whatsapp" href={biz.whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex-1 bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white py-3 px-6 rounded-lg font-semibold text-center transition-colors text-base">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3 max-w-xl">
+        <TrackedActionLink eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK} placement="contact_page" targetType="whatsapp" href={biz.whatsappUrl} target="_blank" rel="noopener noreferrer" className="bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white py-3 px-6 rounded-lg font-semibold text-center transition-colors text-base">
           WhatsApp Free Diagnosis
         </TrackedActionLink>
-        <TrackedActionLink eventName={ANALYTICS_EVENTS.PHONE_CALL_CLICK} placement="contact_page" targetType="phone" href={biz.phoneHref} className="flex-1 bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white py-3 px-6 rounded-lg font-semibold text-center transition-colors text-base">
-          Call {biz.phoneDisplay}
-        </TrackedActionLink>
+        <span className="hidden sm:inline text-xs sm:text-sm font-medium text-[var(--brand-muted)]">Quick response</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 border-y border-[var(--brand-border)] py-6">

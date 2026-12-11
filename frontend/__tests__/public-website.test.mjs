@@ -83,9 +83,17 @@ test('LaptopCatalogueView and ServiceDetailView support mobile-first service and
   assert.ok(catalogueLib.includes("b.slug !== 'apple'"), 'Laptop brand browser must keep Apple under MacBook Repair');
 
   assert.ok(detailView.includes('WhatsApp Free Diagnosis'));
-  assert.ok(detailView.includes('PHONE_CALL_CLICK'));
+  assert.ok(!detailView.includes('PHONE_CALL_CLICK'), 'Public service detail must omit phone call CTAs');
   assert.ok(detailView.includes('ServiceProcessTimeline'));
   assert.ok(!detailView.includes('/logo.png'), 'ServiceDetailView must not use logo.png as a service photograph');
+
+  const ctaBanner = readFrontend('components/public/DiagnosisCtaBanner.tsx');
+  const floatingWa = readFrontend('components/WhatsAppButton.tsx');
+  assert.ok(ctaBanner.includes('sd-desktop-cta') && ctaBanner.includes('hidden sm:block'), 'DiagnosisCtaBanner must hide on mobile');
+  assert.ok(ctaBanner.includes('Quick response') && !ctaBanner.includes('PHONE_CALL_CLICK'));
+  assert.ok(ctaBanner.includes('biz.whatsappUrl') && floatingWa.includes('biz.whatsappUrl'), 'Desktop and mobile WhatsApp CTAs must share centralized biz.whatsappUrl');
+  assert.ok(!readFrontend('components/Header.tsx').includes('PHONE_CALL_CLICK'), 'Header must not expose phone call CTA');
+  assert.ok(!readFrontend('components/public/HeroBanner.tsx').includes('PHONE_CALL_CLICK'), 'HeroBanner must not expose phone call CTA');
   assert.ok(specsView.includes('Common Symptoms Covered'));
   assert.ok(specsView.includes('What Our Technician Checks'));
   assert.ok(specsView.includes('Supported Brands, Models &amp; Parts Limits'));
