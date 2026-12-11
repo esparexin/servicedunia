@@ -23,6 +23,7 @@ const {
   BILL_STATUS,
   NON_GST_NOTICE,
   PAGINATION_DEFAULTS,
+  PUBLICATION_ENTITY_TYPES,
 } = require('@servicedunia/contracts');
 
 module.exports = {
@@ -50,4 +51,5 @@ module.exports = {
   BILL_STATUS,
   NON_GST_NOTICE,
   PAGINATION_DEFAULTS,
+  PUBLICATION_ENTITY_TYPES,
 };

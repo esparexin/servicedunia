@@ -2,9 +2,10 @@ const { resolveBusinessSettings } = require('@servicedunia/contracts');
 const DeviceBrand = require('../models/deviceBrand.model');
 const DeskConfig = require('../models/deskConfig.model');
 const { getOperationsConfig } = require('../config/operations');
-const { CONTENT_STATUS, DEVICE_TYPES } = require('../constants');
+const { CONTENT_STATUS, DEVICE_TYPES, PUBLICATION_ENTITY_TYPES } = require('../constants');
 const settingService = require('./setting.service');
 const { escapeRegex, paginateModel } = require('../utils/pagination');
+const { recordPublicationAudit } = require('./publication.service');
 const { assertCanTransitionStatus, resolveCreateStatus } = require('./publication.guard');
 const {
   DEFAULT_COMMON_PROBLEM_PRESETS,
@@ -193,8 +194,18 @@ async function updateBrand(id, payload, actor) {
 async function updateBrandPublicStatus(id, publicStatus, actor) {
   const brand = await DeviceBrand.findById(id);
   if (!brand) throw Object.assign(new Error('Brand not found'), { status: 404 });
+  const prevStatus = brand.publicStatus;
   brand.publicStatus = assertCanTransitionStatus(publicStatus, actor);
   await brand.save();
+  await recordPublicationAudit({
+    entityType: PUBLICATION_ENTITY_TYPES.BRAND,
+    entityId: brand._id,
+    entitySlug: brand.slug,
+    entityTitle: brand.name,
+    previousStatus: prevStatus,
+    nextStatus: brand.publicStatus,
+    actor,
+  });
   return brand;
 }
 

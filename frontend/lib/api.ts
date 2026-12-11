@@ -6,6 +6,7 @@ import {
   type AdminUserDto,
   type ApiSuccess,
   type BlogDto,
+  type BulkPublicationResultDto,
   type CategoryDto,
   type ContentStatus,
   type ContentType,
@@ -16,6 +17,7 @@ import {
   type HistoricalBookingsListDto,
   type PaginatedList,
   type PaginationMeta,
+  type PublicationAuditLogDto,
   type Role,
   type ServiceDto,
   type SiteSettingsDto,
@@ -139,6 +141,8 @@ export const adminGetCategories = (token: string, params?: AdminListParams) =>
 export const adminCreateCategory = (token: string, data: Partial<Category>) => adminJson<Category>('POST', API_ENDPOINTS.ADMIN.CATEGORIES, token, data);
 export const adminUpdateCategory = (token: string, id: string, data: Partial<Category>) => adminJson<Category>('PUT', API_ENDPOINTS.ADMIN.CATEGORY_BY_ID(id), token, data);
 export const adminUpdateCategoryStatus = (token: string, id: string, status: ContentStatus) => adminJson<Category>('PATCH', API_ENDPOINTS.ADMIN.CATEGORY_STATUS(id), token, { status });
+export const adminBulkUpdateCategoriesStatus = (token: string, ids: string[], status: ContentStatus) =>
+  adminJson<BulkPublicationResultDto>('PATCH', API_ENDPOINTS.ADMIN.CATEGORIES_BULK_STATUS, token, { ids, status });
 export const adminDeleteCategory = (token: string, id: string) => adminJson<{ message: string }>('DELETE', API_ENDPOINTS.ADMIN.CATEGORY_BY_ID(id), token);
 
 export const adminGetServices = (token: string, params?: AdminListParams) =>
@@ -149,6 +153,8 @@ export const adminUpdateService = (token: string, id: string, data: Partial<Serv
   adminJson<Service>('PUT', API_ENDPOINTS.ADMIN.SERVICE_BY_ID(id), token, data);
 export const adminUpdateServiceStatus = (token: string, id: string, status: ContentStatus) =>
   adminJson<Service>('PATCH', API_ENDPOINTS.ADMIN.SERVICE_STATUS(id), token, { status });
+export const adminBulkUpdateServicesStatus = (token: string, ids: string[], status: ContentStatus) =>
+  adminJson<BulkPublicationResultDto>('PATCH', API_ENDPOINTS.ADMIN.SERVICES_BULK_STATUS, token, { ids, status });
 export const adminToggleServicePopular = (token: string, id: string) => adminJson<Service>('PATCH', API_ENDPOINTS.ADMIN.SERVICE_TOGGLE_POPULAR(id), token);
 export const adminDeleteService = (token: string, id: string) => adminJson<{ message: string }>('DELETE', API_ENDPOINTS.ADMIN.SERVICE_BY_ID(id), token);
 
@@ -159,6 +165,10 @@ export const adminCreateBlog = (token: string, data: Partial<Blog>) => adminJson
 export const adminUpdateBlog = (token: string, id: string, data: Partial<Blog>) => adminJson<Blog>('PUT', API_ENDPOINTS.ADMIN.BLOG_BY_ID(id), token, data);
 export const adminUpdateBlogStatus = (token: string, id: string, status: ContentStatus) =>
   adminJson<Blog>('PATCH', API_ENDPOINTS.ADMIN.BLOG_STATUS(id), token, { status });
+export const adminBulkUpdateBlogsStatus = (token: string, ids: string[], status: ContentStatus) =>
+  adminJson<BulkPublicationResultDto>('PATCH', API_ENDPOINTS.ADMIN.BLOGS_BULK_STATUS, token, { ids, status });
+export const adminGetPublicationAudit = (token: string, params?: AdminListParams) =>
+  adminJson<PaginatedList<PublicationAuditLogDto>>('GET', `${API_ENDPOINTS.ADMIN.PUBLICATION_AUDIT}${buildListQueryString(params)}`, token);
 export const adminDeleteBlog = (token: string, id: string) => adminJson<{ message: string }>('DELETE', API_ENDPOINTS.ADMIN.BLOG_BY_ID(id), token);
 
 export const adminUploadFile = (token: string, file: File, endpoint: string) => {

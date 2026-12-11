@@ -202,3 +202,14 @@ export const PAGINATION_DEFAULTS = {
   MAX_LIMIT: 100,
   PAGE_SIZE_OPTIONS: [10, 20, 50, 100] as const,
 } as const;
+
+export const PUBLICATION_ENTITY_TYPES = {
+  SERVICE: 'SERVICE',
+  CATEGORY: 'CATEGORY',
+  BLOG: 'BLOG',
+  BRAND: 'BRAND',
+  ABOUT: 'ABOUT',
+} as const;
+
+export type PublicationEntityType =
+  (typeof PUBLICATION_ENTITY_TYPES)[keyof typeof PUBLICATION_ENTITY_TYPES];

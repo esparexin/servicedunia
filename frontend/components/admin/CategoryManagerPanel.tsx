@@ -1,7 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import type { ContentStatus } from '@servicedunia/contracts';
 import {
+  adminBulkUpdateCategoriesStatus,
   adminCreateCategory,
   adminDeleteCategory,
   adminGetCategories,
@@ -12,16 +14,17 @@ import {
 } from '@/lib/api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
+import { useBulkSelection } from '@/hooks/useBulkSelection';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { Button } from '@/components/ui/Button';
-import { SectionCard } from '@/components/ui/Card';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { PaginationBar } from '@/components/ui/PaginationBar';
-import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { StateBanner } from '@/components/ui/StateBanner';
-import { StatusBadge } from '@/components/ui/StatusBadge';
+import { formatBulkPublicationNotice } from './BulkPublicationBar';
 import { CategoryFormCard, type CategoryFormState } from './CategoryFormCard';
+import { CategoryItemCard } from './CategoryItemCard';
+import { PublicationToolbar } from './PublicationToolbar';
 
 export function CategoryManagerPanel() {
   const { token, admin } = useAdminAuth();
@@ -32,8 +35,9 @@ export function CategoryManagerPanel() {
   const [editId, setEditId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<Category | null>(null);
-  const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
+  const { busy, notice, setNotice, clearNotice, runMutation } = useMutationFeedback();
   const pq = usePaginatedQuery({ initialFilters: { status: 'all' } });
+  const sel = useBulkSelection();
 
   const { data, loading, error, reload } = useAsyncResource(
     () => adminGetCategories(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, status: pq.filters.status }).then((res) => res.data),
@@ -66,6 +70,17 @@ export function CategoryManagerPanel() {
     if (deleted) { setPendingDelete(null); reload(); }
   };
 
+  const handleBulk = async (status: ContentStatus) => {
+    if (!token || sel.selectedIds.length === 0) return;
+    const res = await runMutation(() => adminBulkUpdateCategoriesStatus(token, sel.selectedIds, status));
+    if (res?.data) {
+      setNotice({ tone: res.data.failed.length > 0 ? 'error' : 'success', message: formatBulkPublicationNotice(res.data) });
+      sel.clearSelection();
+      reload();
+    }
+  };
+  const pageIds = categories.map((c) => c._id);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -80,51 +95,47 @@ export function CategoryManagerPanel() {
 
       {error && <StateBanner tone="error" message={error} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
-      {!showForm && <SearchFilterBar query={pq.query} onQueryChange={pq.setQuery} placeholder="Search categories..." searchLabel="Search categories" />}
+      {!showForm && token && (
+        <PublicationToolbar
+          token={token}
+          entityType="CATEGORY"
+          isSuperAdmin={isSuperAdmin}
+          pq={pq}
+          sel={sel}
+          statusKey="status"
+          searchPlaceholder="Search categories..."
+          searchLabel="Search categories"
+          pageIds={pageIds}
+          busy={busy}
+          onBulkUpdate={handleBulk}
+        />
+      )}
 
       {showForm && (
-        <CategoryFormCard
-          editId={editId}
-          isSuperAdmin={isSuperAdmin}
-          form={form}
-          busy={busy}
-          onChange={setForm}
-          onSubmit={handleSubmit}
-          onCancel={resetForm}
-        />
+        <CategoryFormCard editId={editId} isSuperAdmin={isSuperAdmin} form={form} busy={busy} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm} />
       )}
 
       {loading ? <StateBanner tone="loading" message="Loading categories..." /> : categories.length === 0 ? <StateBanner tone="empty" message="No categories found." /> : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {categories.map((cat) => {
-            const status = cat.status || (cat.isArchived ? 'ARCHIVED' : cat.isActive === false ? 'DRAFT' : 'PUBLISHED');
-            const canEdit = isSuperAdmin || status === 'DRAFT';
-            return (
-              <SectionCard key={cat._id} className="flex flex-col gap-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="font-extrabold text-blue-900">{cat.name}</p>
-                    <div className="flex flex-wrap gap-1.5 mt-1">
-                      <StatusBadge tone={status === 'PUBLISHED' ? 'success' : status === 'ARCHIVED' ? 'warning' : 'neutral'}>{status}</StatusBadge>
-                    </div>
-                  </div>
-                  {isSuperAdmin && (
-                    <Button size="sm" variant="ghost" onClick={() => runMutation(() => adminUpdateCategoryStatus(token || '', cat._id, status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED'), 'Status updated.').then((ok) => ok && reload())}>
-                      {status === 'PUBLISHED' ? 'Unpublish' : 'Publish'}
-                    </Button>
-                  )}
-                </div>
-                <p className="text-slate-600 text-sm line-clamp-2 min-h-[40px]">{cat.description || 'No description provided.'}</p>
-                <div className="flex gap-2 pt-3 border-t border-slate-100 mt-auto">
-                  <Button variant="secondary" size="sm" className="flex-1" disabled={!canEdit} onClick={() => { setEditId(cat._id); setForm({ name: cat.name, description: cat.description, icon: cat.icon || '', status, navVisible: cat.navVisible !== false }); setShowForm(true); }}>Edit</Button>
-                  <Button variant="danger" size="sm" className="flex-1" disabled={!canEdit} onClick={() => setPendingDelete(cat)}>Delete</Button>
-                </div>
-              </SectionCard>
-            );
-          })}
+          {categories.map((cat) => (
+            <CategoryItemCard
+              key={cat._id}
+              category={cat}
+              isSuperAdmin={isSuperAdmin}
+              selected={sel.isSelected(cat._id)}
+              onToggleSelect={() => sel.toggleId(cat._id)}
+              onToggleStatus={(next) => runMutation(() => adminUpdateCategoryStatus(token || '', cat._id, next), 'Status updated.').then((ok) => ok && reload())}
+              onEdit={(status) => {
+                setEditId(cat._id);
+                setForm({ name: cat.name, description: cat.description, icon: cat.icon || '', status, navVisible: cat.navVisible !== false });
+                setShowForm(true);
+              }}
+              onDelete={() => setPendingDelete(cat)}
+            />
+          ))}
         </div>
       )}
-      {!loading && <PaginationBar {...data.pagination} onPageChange={pq.setPage} onLimitChange={pq.setLimit} itemLabel="categories" />}
+      {!loading && <PaginationBar {...data.pagination} onPageChange={(p) => { sel.clearSelection(); pq.setPage(p); }} onLimitChange={(l) => { sel.clearSelection(); pq.setLimit(l); }} itemLabel="categories" />}
 
       <ConfirmDialog open={Boolean(pendingDelete)} title="Delete Category" message={`Delete category "${pendingDelete?.name || ''}"?`} confirmLabel="Delete" loading={busy} onConfirm={confirmDelete} onCancel={() => setPendingDelete(null)} />
     </div>

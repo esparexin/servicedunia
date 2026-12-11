@@ -2,6 +2,7 @@ import {
   API_ENDPOINTS,
   type AdminJobSheetDto,
   type ApiSuccess,
+  type BulkPublicationResultDto,
   type ConfirmApprovalDecisionInput,
   type ContentStatus,
   type CreateCustomerInput,
@@ -196,4 +197,11 @@ export const adminUpdateBrandPublicStatus = (token: string, id: string, publicSt
     method: 'PATCH',
     headers: authHeader(token),
     body: JSON.stringify({ publicStatus }),
+  });
+
+export const adminBulkUpdateBrandsStatus = (token: string, ids: string[], status: ContentStatus) =>
+  opFetch<ApiSuccess<BulkPublicationResultDto>>(API_ENDPOINTS.ADMIN.BRANDS_BULK_STATUS, {
+    method: 'PATCH',
+    headers: authHeader(token),
+    body: JSON.stringify({ ids, status }),
   });

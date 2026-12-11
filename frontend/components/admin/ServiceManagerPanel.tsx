@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import type { CommonProblemPresetDto, DeviceBrandDto } from '@servicedunia/contracts';
+import type { CommonProblemPresetDto, ContentStatus, DeviceBrandDto } from '@servicedunia/contracts';
 import {
+  adminBulkUpdateServicesStatus,
   adminCreateService,
   adminDeleteService,
   adminGetCategories,
@@ -18,12 +19,14 @@ import {
 import { adminGetDeskBootstrap } from '@/lib/operations-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
+import { useBulkSelection } from '@/hooks/useBulkSelection';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
-import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { StateBanner } from '@/components/ui/StateBanner';
+import { formatBulkPublicationNotice } from './BulkPublicationBar';
+import { PublicationToolbar } from './PublicationToolbar';
 import { ServiceFormPanel } from './ServiceFormPanel';
 import { ServiceTableSection } from './ServiceTableSection';
 import {
@@ -42,6 +45,7 @@ export function ServiceManagerPanel() {
   const [pendingDelete, setPendingDelete] = useState<Service | null>(null);
   const { busy, notice, setNotice, clearNotice, runMutation } = useMutationFeedback();
   const pq = usePaginatedQuery({ initialFilters: { status: 'all' } });
+  const sel = useBulkSelection();
 
   const { data, loading, error, reload } = useAsyncResource(
     async () => {
@@ -73,6 +77,17 @@ export function ServiceManagerPanel() {
     if (saved) { resetForm(); reload(); }
   };
 
+  const handleBulk = async (status: ContentStatus) => {
+    if (!token || sel.selectedIds.length === 0) return;
+    const res = await runMutation(() => adminBulkUpdateServicesStatus(token, sel.selectedIds, status));
+    if (res?.data) {
+      setNotice({ tone: res.data.failed.length > 0 ? 'error' : 'success', message: formatBulkPublicationNotice(res.data) });
+      sel.clearSelection();
+      reload();
+    }
+  };
+  const pageIds = data.services.map((s) => s._id);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -85,7 +100,21 @@ export function ServiceManagerPanel() {
 
       {error && <StateBanner tone="error" message={error} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
-      {!showForm && <SearchFilterBar query={pq.query} onQueryChange={pq.setQuery} placeholder="Search services..." searchLabel="Search services" />}
+      {!showForm && token && (
+        <PublicationToolbar
+          token={token}
+          entityType="SERVICE"
+          isSuperAdmin={isSuperAdmin}
+          pq={pq}
+          sel={sel}
+          statusKey="status"
+          searchPlaceholder="Search services..."
+          searchLabel="Search services"
+          pageIds={pageIds}
+          busy={busy}
+          onBulkUpdate={handleBulk}
+        />
+      )}
       {showForm && token && (
         <ServiceFormPanel token={token} isSuperAdmin={isSuperAdmin} editId={editId} categories={data.categories} brands={data.brands} symptomPresets={data.symptomPresets} form={form} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm} saving={busy} onUploadError={(msg) => setNotice({ tone: 'error', message: msg })} />
       )}
@@ -94,8 +123,10 @@ export function ServiceManagerPanel() {
           services={data.services}
           pagination={data.pagination}
           isSuperAdmin={isSuperAdmin}
-          onPageChange={pq.setPage}
-          onLimitChange={pq.setLimit}
+          isSelected={sel.isSelected}
+          onToggleSelect={sel.toggleId}
+          onPageChange={(p) => { sel.clearSelection(); pq.setPage(p); }}
+          onLimitChange={(l) => { sel.clearSelection(); pq.setLimit(l); }}
           onToggleStatus={(s, next) => runMutation(() => adminUpdateServiceStatus(token || '', s._id, next), 'Publication status updated.').then((ok) => ok && reload())}
           onTogglePopular={(s) => runMutation(() => adminToggleServicePopular(token || '', s._id), 'Popularity updated.').then((ok) => ok && reload())}
           onEdit={(s, status) => { setForm(toServiceFormValues(s, status)); setEditId(s._id); setShowForm(true); }}

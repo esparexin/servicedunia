@@ -1,7 +1,8 @@
 const slugify = require('slugify');
 const Blog = require('../models/blog.model');
-const { CONTENT_STATUS, CONTENT_TYPES } = require('../constants');
+const { CONTENT_STATUS, CONTENT_TYPES, PUBLICATION_ENTITY_TYPES } = require('../constants');
 const { escapeRegex, paginateModel } = require('../utils/pagination');
+const { recordPublicationAudit } = require('./publication.service');
 const {
   assertCanTransitionStatus,
   assertCanUpdateContent,
@@ -95,8 +96,18 @@ const updateBlogStatus = async (id, status, actor) => {
   const nextStatus = assertCanTransitionStatus(status, actor);
   const blog = await Blog.findById(id);
   if (!blog) throw Object.assign(new Error('Blog post not found'), { status: 404 });
+  const prevStatus = blog.status;
   blog.status = nextStatus;
   await blog.save();
+  await recordPublicationAudit({
+    entityType: PUBLICATION_ENTITY_TYPES.BLOG,
+    entityId: blog._id,
+    entitySlug: blog.slug,
+    entityTitle: blog.title,
+    previousStatus: prevStatus,
+    nextStatus,
+    actor,
+  });
   return blog;
 };
 

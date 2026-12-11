@@ -6,6 +6,7 @@ const {
   updateAboutSchema,
   updateAboutStatusSchema,
   updatePublicationStatusSchema,
+  bulkPublicationStatusSchema,
   updateSiteSettingsSchema,
 } = require('@servicedunia/contracts');
 
@@ -17,5 +18,6 @@ module.exports = {
   updateAboutSchema,
   updateAboutStatusSchema,
   updatePublicationStatusSchema,
+  bulkPublicationStatusSchema,
   updateSiteSettingsSchema,
 };

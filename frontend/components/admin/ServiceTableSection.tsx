@@ -9,6 +9,8 @@ export function ServiceTableSection({
   services,
   pagination,
   isSuperAdmin,
+  isSelected,
+  onToggleSelect,
   onPageChange,
   onLimitChange,
   onToggleStatus,
@@ -19,6 +21,8 @@ export function ServiceTableSection({
   services: ServiceDto[];
   pagination: PaginationMeta;
   isSuperAdmin: boolean;
+  isSelected: (id: string) => boolean;
+  onToggleSelect: (id: string) => void;
   onPageChange: (page: number) => void;
   onLimitChange: (limit: number) => void;
   onToggleStatus: (service: ServiceDto, next: ContentStatus) => void;
@@ -27,6 +31,17 @@ export function ServiceTableSection({
   onDelete: (service: ServiceDto) => void;
 }) {
   const columns: Array<TableColumn<ServiceDto>> = [
+    ...(isSuperAdmin
+      ? [
+          {
+            key: 'select',
+            header: 'Select',
+            render: (s: ServiceDto) => (
+              <input type="checkbox" aria-label={`Select ${s.title}`} checked={isSelected(s._id)} onChange={() => onToggleSelect(s._id)} />
+            ),
+          },
+        ]
+      : []),
     {
       key: 'title',
       header: 'Service Details',

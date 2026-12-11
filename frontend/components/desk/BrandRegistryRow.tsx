@@ -16,6 +16,8 @@ export function BrandRegistryRow({
   brand,
   isSuperAdmin,
   busy,
+  selected,
+  onToggleSelect,
   onToggleDesk,
   onChangePublic,
   onSaveFamilies,
@@ -23,6 +25,8 @@ export function BrandRegistryRow({
   brand: DeviceBrandDto;
   isSuperAdmin: boolean;
   busy: boolean;
+  selected?: boolean;
+  onToggleSelect?: () => void;
   onToggleDesk: (b: DeviceBrandDto) => void;
   onChangePublic: (b: DeviceBrandDto, status: ContentStatus) => void;
   onSaveFamilies: (b: DeviceBrandDto, modelFamilies: DeviceBrandModelFamilyDto[]) => Promise<void>;
@@ -48,12 +52,17 @@ export function BrandRegistryRow({
   return (
     <div className="p-3.5 space-y-2 text-sm">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <p className="font-semibold text-[var(--brand-text)]">{brand.name}</p>
-          <p className="text-xs text-[var(--brand-muted)]">{brand.deviceTypes.join(', ')}</p>
-          {brand.modelFamilies && brand.modelFamilies.length > 0 && (
-            <p className="text-xs text-slate-600 mt-0.5">Families: {brand.modelFamilies.map((mf) => mf.name).join(', ')}</p>
+        <div className="flex items-start gap-2.5">
+          {isSuperAdmin && onToggleSelect && (
+            <input type="checkbox" aria-label={`Select ${brand.name}`} checked={Boolean(selected)} onChange={onToggleSelect} className="mt-1" />
           )}
+          <div>
+            <p className="font-semibold text-[var(--brand-text)]">{brand.name}</p>
+            <p className="text-xs text-[var(--brand-muted)]">{brand.deviceTypes.join(', ')}</p>
+            {brand.modelFamilies && brand.modelFamilies.length > 0 && (
+              <p className="text-xs text-slate-600 mt-0.5">Families: {brand.modelFamilies.map((mf) => mf.name).join(', ')}</p>
+            )}
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {isSuperAdmin && <Button size="sm" variant="ghost" disabled={busy} onClick={openEditor}>{editing ? 'Close' : 'Models'}</Button>}
