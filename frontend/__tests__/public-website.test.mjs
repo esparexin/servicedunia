@@ -37,6 +37,11 @@ test('Header and footer navigation hide Blog menu while preserving /blog routes 
 test('Public About Us and Contact Us routes exist without customer login/booking routes', () => {
   assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/about/page.tsx')));
   assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/contact/page.tsx')));
+  assert.ok(readFrontend('app/about/page.tsx').includes('buildFaqJsonLd'));
+  assert.ok(readFrontend('app/contact/page.tsx').includes('buildFaqJsonLd'));
+  assert.ok(readFrontend('components/public/AboutView.tsx').includes('ServiceProcessTimeline'));
+  assert.ok(readFrontend('components/public/ContactView.tsx').includes('Quick response'));
+  assert.ok(!readFrontend('components/public/ContactView.tsx').includes('PHONE_CALL_CLICK'));
   assert.ok(!fs.existsSync(path.join(FRONTEND_ROOT, 'app/book/page.tsx')));
   assert.ok(!fs.existsSync(path.join(FRONTEND_ROOT, 'app/login/page.tsx')));
   assert.ok(!fs.existsSync(path.join(FRONTEND_ROOT, 'app/register/page.tsx')));
