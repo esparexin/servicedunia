@@ -6,6 +6,8 @@ import { BreadcrumbNav } from '@/components/ui/Card';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
+export const revalidate = 300;
+
 export const metadata: Metadata = buildPageMetadata({
   title: 'About ServiceDunia — Laptop & Computer Repair in Macherla',
   description: 'Learn about ServiceDunia in Macherla, Palnadu — laptop repair, desktop service, MacBook repair, and data recovery.',
@@ -43,7 +45,7 @@ export default async function AboutPage() {
         <div className="space-y-3">
           <h2 className="text-xl font-bold text-[var(--brand-text)]">Our Story &amp; Local Focus</h2>
           <p className="text-[var(--brand-muted)] text-sm sm:text-base leading-relaxed">
-            {about?.description || `${biz.brandName} provides honest, component-level laptop repair, desktop service, data recovery, and practical IT support in ${biz.address.city}, ${biz.address.district}.`}
+            {about?.description || `${biz.brandName} is an independent computer repair workshop in ${biz.address.city}, ${biz.address.district}, providing diagnostics and service for laptops, desktops, MacBooks, and data storage devices.`}
           </p>
         </div>
         {about?.image ? (
