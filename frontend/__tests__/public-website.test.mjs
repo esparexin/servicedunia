@@ -62,6 +62,11 @@ test('Public pages use centralized CSS design tokens and omit redundant StatusBa
   assert.ok(why.includes('var(--brand-border)'));
   assert.ok(why.includes('grid-cols-2'), 'WhyChooseUs must use a 2-column grid on mobile');
   assert.ok(!archive.includes('StatusBadge'), 'Public blog archive should use clean plain text instead of pill badges');
+
+  const homePage = readFrontend('app/page.tsx');
+  const categoryGrid = readFrontend('components/public/CategoryCardGrid.tsx');
+  assert.ok(homePage.includes('CategoryCardGrid') && !homePage.includes('ServiceCardGrid'));
+  assert.ok(categoryGrid.includes('grid-cols-2 lg:grid-cols-4'), 'Category grid must show 2x2 cards on mobile and 4 columns on desktop');
 });
 
 test('LaptopCatalogueView and ServiceDetailView support mobile-first service and brand journeys', () => {

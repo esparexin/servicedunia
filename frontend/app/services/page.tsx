@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { resolveBusinessSettings } from '@servicedunia/contracts';
 import { getCategories, getPublicSettings } from '@/lib/api';
 import { buildBreadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
 import { BreadcrumbNav } from '@/components/ui/Card';
+import { CategoryCardGrid } from '@/components/public/CategoryCardGrid';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
+
+export const revalidate = 300;
 
 export const metadata: Metadata = buildPageMetadata({
   title: 'All Repair Services — Macherla, Palnadu',
@@ -32,19 +34,7 @@ export default async function ServicesPage() {
           Laptop repair, MacBook repair, desktop servicing, and data recovery in {biz.address.city}, {biz.address.district}.
         </p>
       </div>
-      {categories.length === 0 ? (
-        <p className="text-center text-[var(--brand-muted)] py-8 text-sm">No service categories published yet.</p>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-          {categories.map((cat) => (
-            <Link key={cat._id} href={`/services/${cat.slug}`} className="card-glow group border border-[var(--brand-border)] rounded-xl p-5 flex flex-col gap-2">
-              <h2 className="text-lg sm:text-xl font-bold text-[var(--brand-text)] group-hover:text-[var(--brand-primary)] transition-colors leading-tight">{cat.name}</h2>
-              <p className="text-[var(--brand-muted)] text-sm leading-relaxed line-clamp-2">{cat.description}</p>
-              <span className="text-[var(--brand-primary)] text-sm font-semibold mt-auto pt-1 group-hover:underline">Explore services →</span>
-            </Link>
-          ))}
-        </div>
-      )}
+      <CategoryCardGrid categories={categories} headingLevel="h2" />
       <DiagnosisCtaBanner settings={settings} contained />
     </div>
   );
