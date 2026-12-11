@@ -15,7 +15,7 @@ const STEPPER_CLASSES = [
 /** Responsive step-by-step service workflow infographic (vertical timeline on mobile, 5-stage flow on desktop). */
 export function ServiceProcessTimeline() {
   return (
-    <section aria-labelledby="service-process-heading" className="border-t border-[var(--brand-border)] pt-6">
+    <section aria-labelledby="service-process-heading" className="bg-white border border-[var(--brand-border)] rounded-xl p-5 sm:p-6">
       <h2 id="service-process-heading" className="text-lg font-bold mb-5 text-[var(--brand-text)]">
         Our Service Process
       </h2>
