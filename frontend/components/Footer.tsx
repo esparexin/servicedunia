@@ -21,7 +21,7 @@ export default function Footer({ settings }: { settings?: SiteSettings }) {
               className="h-8 sm:h-9 w-auto object-contain mb-2.5"
             />
             <p className="text-slate-600 text-xs sm:text-sm leading-relaxed max-w-sm">
-              Laptop, MacBook, desktop, printer, networking, CCTV, mobile repair &amp; IT support in {biz.address.city}, {biz.address.district}.
+              Laptop, MacBook, desktop repair, data recovery &amp; IT support in {biz.address.city}, {biz.address.district}.
             </p>
           </div>
 

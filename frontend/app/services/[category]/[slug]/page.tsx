@@ -17,12 +17,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { category, slug } = await params;
   try {
     const svc = (await getServiceBySlug(slug)).data;
+    const isHidden = svc.status ? svc.status !== 'PUBLISHED' : (svc.isActive === false || svc.isArchived === true);
     return buildPageMetadata({
       title: svc.seoTitle || svc.seo?.metaTitle || svc.title,
       description: svc.seoDescription || svc.seo?.metaDescription || svc.shortDescription || svc.title,
       path: `/services/${category}/${slug}`,
       canonicalUrl: svc.seo?.canonicalUrl,
       ogImage: svc.image?.secure_url,
+      noIndex: isHidden,
     });
   } catch {
     return buildPageMetadata({ title: 'Service Not Found', description: 'Service not found.', path: `/services/${category}/${slug}`, noIndex: true });

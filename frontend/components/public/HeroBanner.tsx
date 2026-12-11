@@ -9,7 +9,7 @@ export function HeroBanner({ settings }: { settings?: SiteSettings }) {
     <section className="section-pad bg-gradient-to-b from-[var(--brand-primary-light)] to-white border-b border-[var(--brand-border)]">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
         <h1 className="font-extrabold text-[var(--brand-text)] mb-3">
-          Laptop, Desktop &amp; Chip-Level Repair in{' '}
+          Laptop, MacBook &amp; Desktop Repair in{' '}
           <span className="text-[var(--brand-primary)]">
             {biz.address.city}, {biz.address.district}
           </span>

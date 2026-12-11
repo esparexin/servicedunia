@@ -42,12 +42,15 @@ test('canonical sitemap.ts and robots.ts use public endpoints, include /about, a
   assert.ok(nextConfig.includes('no-store'));
 });
 
-test('centralized seo.ts provides LocalBusiness, Service, Article, BreadcrumbList, and accurate FAQPage builders', () => {
+test('centralized seo.ts provides Organization, WebSite, LocalBusiness, Service, BlogPosting, BreadcrumbList, and accurate FAQPage builders', () => {
   const seoSrc = readFrontend('lib/seo.ts');
   assert.ok(seoSrc.includes('buildPageMetadata'));
+  assert.ok(seoSrc.includes('buildOrganizationJsonLd'));
+  assert.ok(seoSrc.includes('buildWebSiteJsonLd'));
   assert.ok(seoSrc.includes('buildLocalBusinessJsonLd'));
   assert.ok(seoSrc.includes('buildServiceJsonLd'));
   assert.ok(seoSrc.includes('buildArticleJsonLd'));
+  assert.ok(seoSrc.includes('BlogPosting'));
   assert.ok(seoSrc.includes('buildBreadcrumbJsonLd'));
   assert.ok(seoSrc.includes('buildFaqJsonLd'));
   assert.ok(seoSrc.includes('resolveBrandAssets'), 'SEO builders should consume centralized BRAND_ASSETS');

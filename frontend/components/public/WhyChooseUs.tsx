@@ -6,7 +6,7 @@ export function WhyChooseUs({ settings }: { settings?: SiteSettings }) {
   const highlights = [
     { title: 'Free Diagnosis', desc: 'Complete device inspection before any repair approval.' },
     { title: 'Transparent Quotes', desc: 'Clear upfront pricing with zero hidden charges.' },
-    { title: 'Chip-Level Expertise', desc: 'Laptop, desktop motherboard, data recovery & IT support.' },
+    { title: 'Component-Level Care', desc: 'Laptop, MacBook, desktop repair, data recovery & IT support.' },
     { title: 'Quality-Tested Parts', desc: 'Reliable components with thorough post-repair checks.' },
     { title: 'Data Privacy', desc: 'Your files and personal data stay strictly private.' },
     { title: `Local in ${biz.address.city}`, desc: `Serving ${biz.address.city} and ${biz.address.district} district.` },

@@ -3,7 +3,7 @@ import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { BUSINESS_SETTINGS, resolveAnalyticsConfig, resolveBrandAssets } from '@servicedunia/contracts';
 import { getPublicSettings, resolveAssetUrl } from '@/lib/api';
-import { buildLocalBusinessJsonLd } from '@/lib/seo';
+import { buildLocalBusinessJsonLd, buildOrganizationJsonLd, buildWebSiteJsonLd } from '@/lib/seo';
 import PublicShell from '@/components/layout/PublicShell';
 
 const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-sans' });
@@ -50,7 +50,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const settings = await getPublicSettings();
   const brand = resolveBrandAssets(settings);
-  const jsonLd = buildLocalBusinessJsonLd(settings);
+  const jsonLd = [
+    buildOrganizationJsonLd(settings),
+    buildLocalBusinessJsonLd(settings),
+    buildWebSiteJsonLd(settings),
+  ];
 
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${plusJakarta.variable}`}>
