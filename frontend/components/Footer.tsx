@@ -50,9 +50,9 @@ export default function Footer({ settings }: { settings?: SiteSettings }) {
 
             <div className="min-w-0">
               <h3 className="font-semibold text-slate-900 mb-2 text-xs sm:text-sm">Contact</h3>
-              <ul className="space-y-1.5 text-[11px] sm:text-xs text-slate-600 leading-snug">
+              <ul className="space-y-1.5 text-[11px] sm:text-xs text-slate-600 leading-snug break-words">
                 <li>{biz.address.street}, {biz.address.city}, {biz.address.district}, {biz.address.stateCode} {biz.address.postalCode}</li>
-                <li><a href={biz.phoneHref} className="hover:text-[var(--brand-primary)] font-semibold">{biz.phoneDisplay}</a></li>
+                <li><a href={biz.whatsappUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--brand-primary)] font-semibold">{biz.phoneDisplay}</a></li>
                 <li><a href={`mailto:${biz.email}`} className="hover:text-[var(--brand-primary)] break-all">{biz.email}</a></li>
                 <li>{biz.openingHours.label}</li>
                 <li>

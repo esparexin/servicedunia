@@ -55,12 +55,12 @@ export default async function BlogPostPage({ params }: Props) {
   const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Knowledge Base & Blog', href: '/blog' }, { label: blog.title, href: `/blog/${slug}` }];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 section-pad space-y-8">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 section-pad space-y-6 sm:space-y-8">
       <JsonLdScript data={[buildArticleJsonLd(blog, settings), buildBreadcrumbJsonLd(breadcrumbs), buildFaqJsonLd(blog.faqItems)]} />
       <BreadcrumbNav items={breadcrumbs} />
-      <article className="max-w-3xl space-y-6">
-        <header className="space-y-3">
-          <p className="text-sm text-[var(--brand-muted)]">
+      <article className="bg-white border border-[var(--brand-border)] rounded-2xl p-5 sm:p-7 space-y-5">
+        <header className="space-y-3 border-b border-[var(--brand-border)] pb-4">
+          <p className="text-xs sm:text-sm text-[var(--brand-muted)]">
             {new Date(blog.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
             {blog.updatedAt && blog.updatedAt !== blog.createdAt && ` · Updated ${new Date(blog.updatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`}
             {` · By ${blog.author}`}
@@ -72,13 +72,13 @@ export default async function BlogPostPage({ params }: Props) {
             </p>
           )}
           {blog.image && <img src={resolveAssetUrl(blog.image)} alt={blog.title} className="w-full max-h-96 object-cover rounded-xl" />}
-          {blog.excerpt && <p className="text-slate-700 text-base sm:text-lg border-l-4 border-[var(--brand-green)] pl-4 font-medium">{blog.excerpt}</p>}
+          {blog.excerpt && <p className="text-slate-700 text-sm sm:text-base border-l-4 border-[var(--brand-green)] pl-4 font-medium">{blog.excerpt}</p>}
         </header>
-        <div className="prose prose-slate max-w-none text-slate-800 leading-relaxed whitespace-pre-wrap text-base">{blog.content}</div>
-        <FaqSection items={blog.faqItems} />
-        <RelatedServicesSection services={relatedServices} city={biz.address.city} />
+        <div className="prose prose-slate max-w-none text-slate-800 leading-relaxed whitespace-pre-wrap text-sm sm:text-base">{blog.content}</div>
       </article>
-      <div className="flex flex-wrap items-center justify-between gap-3 text-sm border-t border-[var(--brand-border)] pt-4 max-w-3xl">
+      <FaqSection items={blog.faqItems} />
+      <RelatedServicesSection services={relatedServices} city={biz.address.city} />
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm pt-2">
         <Link href="/services" className="font-semibold text-[var(--brand-primary)] hover:underline">
           Explore Repair &amp; IT Services →
         </Link>

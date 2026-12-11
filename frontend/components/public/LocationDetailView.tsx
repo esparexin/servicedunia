@@ -1,8 +1,12 @@
 import Link from 'next/link';
-import { resolveBusinessSettings, type ServiceAreaDto } from '@servicedunia/contracts';
+import { ANALYTICS_EVENTS, resolveBusinessSettings, type FaqItemDto, type ServiceAreaDto } from '@servicedunia/contracts';
 import type { Blog, Brand, Category, Service, SiteSettings } from '@/lib/api';
+import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
 import { BreadcrumbNav } from '@/components/ui/Card';
+import { CategoryCardGrid } from '@/components/public/CategoryCardGrid';
 import { ServiceCardGrid } from '@/components/public/ServiceCardGrid';
+import { ServiceProcessTimeline } from '@/components/public/ServiceProcessTimeline';
+import { FaqSection } from '@/components/public/FaqSection';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
 
 export function LocationDetailView({
@@ -11,6 +15,7 @@ export function LocationDetailView({
   services,
   brands,
   blogs,
+  faqs,
   settings,
   breadcrumbs,
 }: {
@@ -19,6 +24,7 @@ export function LocationDetailView({
   services: Service[];
   brands: Brand[];
   blogs: Blog[];
+  faqs: FaqItemDto[];
   settings: SiteSettings;
   breadcrumbs: Array<{ label: string; href: string }>;
 }) {
@@ -26,80 +32,87 @@ export function LocationDetailView({
   const popularServices = (services.some((s) => s.isPopular) ? services.filter((s) => s.isPopular) : services).slice(0, 6);
 
   return (
-    <div className="section-pad max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+    <div className="section-pad max-w-6xl mx-auto px-4 sm:px-6 space-y-6 sm:space-y-8">
       <BreadcrumbNav items={breadcrumbs} />
 
-      <header className="space-y-3 border-b border-[var(--brand-border)] pb-6">
-        <h1 className="font-extrabold text-[var(--brand-text)]">
-          Laptop, MacBook, Desktop Repair &amp; Data Recovery in {area.name}
-        </h1>
-        <p className="text-sm sm:text-base text-[var(--brand-muted)] max-w-3xl">
-          {biz.brandName} provides honest bench diagnostics, hardware repairs, SSD/RAM upgrades, and logical data recovery from our {area.name} workshop in {area.district || biz.address.district}, {area.state || biz.address.state}.
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs sm:text-sm bg-white border border-[var(--brand-border)] rounded-xl p-4">
-          <div>
+      <section className="bg-white border border-[var(--brand-border)] rounded-2xl p-5 sm:p-7 space-y-5">
+        <div className="space-y-2.5">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--brand-green)]">
+            {area.district || biz.address.district}, {area.state || biz.address.state}
+          </p>
+          <h1 className="font-extrabold text-[var(--brand-text)]">
+            Laptop, MacBook, Desktop Repair &amp; Data Recovery in {area.name}
+          </h1>
+          <p className="text-sm sm:text-base text-[var(--brand-muted)] max-w-3xl leading-relaxed">
+            {biz.brandName} provides honest bench diagnostics, hardware repairs, SSD/RAM upgrades, and logical data recovery at our {area.name} workshop.
+          </p>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+          <TrackedActionLink
+            eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK}
+            placement="location_hero"
+            targetType="whatsapp"
+            href={biz.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[44px] w-full sm:w-auto bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white px-5 py-2.5 rounded-lg font-semibold transition-colors text-sm sm:text-base inline-flex items-center justify-center"
+          >
+            WhatsApp Free Diagnosis
+          </TrackedActionLink>
+          <span className="hidden sm:inline text-xs sm:text-sm font-medium text-[var(--brand-muted)]">Quick response</span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm bg-[var(--brand-bg)] border border-[var(--brand-border)] rounded-xl p-4">
+          <div className="min-w-0">
             <p className="font-semibold text-[var(--brand-text)]">Workshop Address</p>
-            <p className="text-[var(--brand-muted)]">
+            <p className="text-[var(--brand-muted)] mt-0.5">
               {biz.address.street}, {area.name}, {biz.address.district}, {biz.address.stateCode} {biz.address.postalCode}
             </p>
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="font-semibold text-[var(--brand-text)]">Working Hours</p>
-            <p className="text-[var(--brand-muted)]">{biz.openingHours.label}</p>
+            <p className="text-[var(--brand-muted)] mt-0.5">{biz.openingHours.label}</p>
           </div>
-          <div>
-            <p className="font-semibold text-[var(--brand-text)]">Phone &amp; Directions</p>
-            <p className="space-x-3">
-              <a href={biz.phoneHref} className="font-semibold text-[var(--brand-primary)] hover:underline">{biz.phoneDisplay}</a>
+          <div className="min-w-0 space-y-0.5">
+            <p className="font-semibold text-[var(--brand-text)]">WhatsApp &amp; Directions</p>
+            <p className="flex flex-wrap gap-x-3 gap-y-1 mt-0.5">
+              <a href={biz.whatsappUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--brand-primary)] hover:underline">
+                {biz.phoneDisplay}
+              </a>
               <a href={biz.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--brand-primary)] hover:underline">
                 Google Maps →
               </a>
             </p>
           </div>
         </div>
-      </header>
+      </section>
 
       {categories.length > 0 && (
         <section aria-labelledby="location-categories-heading" className="space-y-4">
-          <h2 id="location-categories-heading" className="font-bold text-[var(--brand-text)]">
-            Repair Divisions in {area.name}
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {categories.map((cat) => (
-              <Link
-                key={cat._id}
-                href={`/services/${cat.slug}`}
-                className="p-4 rounded-xl bg-white border border-[var(--brand-border)] hover:border-[var(--brand-primary)] transition-colors space-y-1.5"
-              >
-                <h3 className="text-base font-bold text-[var(--brand-text)]">{cat.name}</h3>
-                <p className="text-xs sm:text-sm text-[var(--brand-muted)] line-clamp-2">{cat.description}</p>
-                <span className="inline-block text-xs font-semibold text-[var(--brand-primary)]">Explore services →</span>
-              </Link>
-            ))}
-          </div>
+          <h2 id="location-categories-heading" className="font-bold text-[var(--brand-text)]">Repair Divisions in {area.name}</h2>
+          <CategoryCardGrid categories={categories} headingLevel="h3" />
         </section>
       )}
 
       {popularServices.length > 0 && (
         <section aria-labelledby="location-services-heading" className="space-y-4">
-          <h2 id="location-services-heading" className="font-bold text-[var(--brand-text)]">
-            Popular Services in {area.name}
-          </h2>
+          <h2 id="location-services-heading" className="font-bold text-[var(--brand-text)]">Popular Services in {area.name}</h2>
           <ServiceCardGrid services={popularServices} />
         </section>
       )}
 
+      <ServiceProcessTimeline />
+
       {brands.length > 0 && (
-        <section aria-labelledby="location-brands-heading" className="space-y-3 border-t border-[var(--brand-border)] pt-6">
-          <h2 id="location-brands-heading" className="font-bold text-[var(--brand-text)]">
-            Brands Supported at Our {area.name} Desk
-          </h2>
+        <section aria-labelledby="location-brands-heading" className="bg-white border border-[var(--brand-border)] rounded-xl p-5 sm:p-6 space-y-3">
+          <h2 id="location-brands-heading" className="font-bold text-[var(--brand-text)]">Brands Supported at Our {area.name} Desk</h2>
           <div className="flex flex-wrap gap-2">
             {brands.map((b) => (
               <Link
                 key={b._id}
                 href={`/brands/${b.slug}`}
-                className="min-h-[44px] inline-flex items-center px-3 py-1.5 rounded-lg bg-white border border-[var(--brand-border)] text-xs sm:text-sm font-medium text-[var(--brand-primary)] hover:border-[var(--brand-primary)]"
+                className="min-h-[44px] inline-flex items-center px-3.5 py-1.5 rounded-lg bg-[var(--brand-bg)] border border-[var(--brand-border)] text-xs sm:text-sm font-semibold text-[var(--brand-primary)] hover:border-[var(--brand-primary)]"
               >
                 {b.name}
               </Link>
@@ -109,21 +122,24 @@ export function LocationDetailView({
       )}
 
       {blogs.length > 0 && (
-        <section aria-labelledby="location-guides-heading" className="space-y-2.5 border-t border-[var(--brand-border)] pt-6">
-          <h2 id="location-guides-heading" className="text-lg font-bold text-[var(--brand-text)]">
-            Local Troubleshooting &amp; Care Guides
-          </h2>
-          <ul className="space-y-1.5 text-sm">
+        <section aria-labelledby="location-guides-heading" className="bg-white border border-[var(--brand-border)] rounded-xl p-5 sm:p-6 space-y-3">
+          <h2 id="location-guides-heading" className="text-lg font-bold text-[var(--brand-text)]">Local Troubleshooting &amp; Care Guides</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
             {blogs.slice(0, 4).map((blog) => (
-              <li key={blog._id}>
-                <Link href={`/blog/${blog.slug}`} className="font-semibold text-[var(--brand-primary)] hover:underline">
-                  {blog.title} →
-                </Link>
-              </li>
+              <Link
+                key={blog._id}
+                href={`/blog/${blog.slug}`}
+                className="min-h-[44px] flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-[var(--brand-bg)] border border-[var(--brand-border)] hover:border-[var(--brand-primary)] font-semibold text-[var(--brand-primary)]"
+              >
+                <span>{blog.title}</span>
+                <span aria-hidden="true">→</span>
+              </Link>
             ))}
-          </ul>
+          </div>
         </section>
       )}
+
+      <FaqSection items={faqs} />
 
       <DiagnosisCtaBanner settings={settings} contained />
     </div>

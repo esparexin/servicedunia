@@ -41,6 +41,8 @@ test('Public About Us and Contact Us routes exist without customer login/booking
   assert.ok(readFrontend('app/contact/page.tsx').includes('buildFaqJsonLd'));
   assert.ok(readFrontend('components/public/AboutView.tsx').includes('ServiceProcessTimeline'));
   assert.ok(readFrontend('components/public/ContactView.tsx').includes('Quick response'));
+  assert.ok(readFrontend('components/public/LocationDetailView.tsx').includes('CategoryCardGrid'));
+  assert.ok(readFrontend('components/public/BrandDetailView.tsx').includes('ServiceProcessTimeline'));
   assert.ok(!readFrontend('components/public/ContactView.tsx').includes('PHONE_CALL_CLICK'));
   assert.ok(!fs.existsSync(path.join(FRONTEND_ROOT, 'app/book/page.tsx')));
   assert.ok(!fs.existsSync(path.join(FRONTEND_ROOT, 'app/login/page.tsx')));
