@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SEO_LIMITS } from '../enums.js';
+import { PAGINATION_DEFAULTS, SEO_LIMITS } from '../enums.js';
 import { isPermittedCanonicalUrl } from '../settings.js';
 
 export const objectIdSchema = z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid ID');
@@ -60,9 +60,19 @@ export const reviewSummarySchema = z
   .optional();
 
 export const paginationQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(10),
+  page: z.coerce.number().int().min(1).default(PAGINATION_DEFAULTS.DEFAULT_PAGE),
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(PAGINATION_DEFAULTS.MAX_LIMIT)
+    .default(PAGINATION_DEFAULTS.DEFAULT_LIMIT),
+  q: z.string().trim().max(120).optional(),
+  sortBy: z.string().trim().max(40).optional(),
+  sortOrder: z.enum(['asc', 'desc']).default('desc'),
 });
+
+export type PaginationQueryInput = z.infer<typeof paginationQuerySchema>;
 
 export type SeoDto = z.infer<typeof seoSchema>;
 export type LocationDto = NonNullable<z.infer<typeof locationSchema>>;

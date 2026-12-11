@@ -9,16 +9,23 @@ import {
   type DeviceBrandModelFamilyDto,
   type DeviceType,
 } from '@servicedunia/contracts';
+import { EMPTY_PAGINATION } from '@/lib/api';
 import {
+  adminBulkUpdateBrandsStatus,
   adminCreateBrand,
   adminListBrands,
   adminUpdateBrand,
   adminUpdateBrandPublicStatus,
 } from '@/lib/operations-api';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
+import { useBulkSelection } from '@/hooks/useBulkSelection';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
+import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
+import { formatBulkPublicationNotice } from '@/components/admin/BulkPublicationBar';
+import { PublicationToolbar } from '@/components/admin/PublicationToolbar';
 import { Button } from '@/components/ui/Button';
 import { FormInput } from '@/components/ui/FormField';
+import { PaginationBar } from '@/components/ui/PaginationBar';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { BrandRegistryRow } from './BrandRegistryRow';
 
@@ -36,14 +43,17 @@ export function BrandManagerSection({
   const [name, setName] = useState('');
   const [familiesText, setFamiliesText] = useState('');
   const [types, setTypes] = useState<DeviceType[]>([DEVICE_TYPES.LAPTOP]);
-  const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
+  const { busy, notice, setNotice, clearNotice, runMutation } = useMutationFeedback();
+  const pq = usePaginatedQuery({ initialFilters: { publicStatus: 'all' }, initialSortBy: 'sortOrder', initialSortOrder: 'asc' });
+  const sel = useBulkSelection();
 
-  const { data: brands, loading, reload } = useAsyncResource<DeviceBrandDto[]>(
-    () => adminListBrands(token).then((res) => res.data),
-    [],
-    [token],
+  const { data, loading, reload } = useAsyncResource(
+    () => adminListBrands(token, { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, publicStatus: pq.filters.publicStatus, sortBy: pq.sortBy, sortOrder: pq.sortOrder }).then((res) => res.data),
+    { items: [] as DeviceBrandDto[], pagination: EMPTY_PAGINATION },
+    [token, pq.page, pq.limit, pq.debouncedQuery, pq.filters.publicStatus, pq.sortBy, pq.sortOrder],
     Boolean(token),
   );
+  const brands = data.items;
 
   const toggleType = (dt: DeviceType) =>
     setTypes((prev) => (prev.includes(dt) ? prev.filter((t) => t !== dt) : [...prev, dt]));
@@ -74,6 +84,17 @@ export function BrandManagerSection({
     if (res) { reload(); onChanged(); }
   };
 
+  const handleBulk = async (status: ContentStatus) => {
+    const res = await runMutation(() => adminBulkUpdateBrandsStatus(token, sel.selectedIds, status));
+    if (res?.data) {
+      setNotice({ tone: res.data.failed.length > 0 ? 'error' : 'success', message: formatBulkPublicationNotice(res.data) });
+      sel.clearSelection();
+      reload();
+      onChanged();
+    }
+  };
+  const pageIds = brands.map((b) => b._id);
+
   return (
     <section className="space-y-4 border-t border-[var(--brand-border)] pt-6">
       <div>
@@ -100,13 +121,27 @@ export function BrandManagerSection({
         </form>
       )}
 
-      {loading ? <StateBanner tone="loading" message="Loading brand registry..." /> : (
+      <PublicationToolbar
+        token={token}
+        entityType="BRAND"
+        isSuperAdmin={isSuperAdmin}
+        pq={pq}
+        sel={sel}
+        statusKey="publicStatus"
+        searchPlaceholder="Search brands or model families..."
+        searchLabel="Search device brands"
+        pageIds={pageIds}
+        busy={busy}
+        onBulkUpdate={handleBulk}
+      />
+      {loading ? <StateBanner tone="loading" message="Loading brand registry..." /> : brands.length === 0 ? <StateBanner tone="empty" message="No matching brands found." /> : (
         <div className="divide-y divide-[var(--brand-border)] bg-white border border-[var(--brand-border)] rounded-xl">
           {brands.map((b) => (
-            <BrandRegistryRow key={b._id} brand={b} isSuperAdmin={isSuperAdmin} busy={busy} onToggleDesk={toggleDesk} onChangePublic={changePublic} onSaveFamilies={saveFamilies} />
+            <BrandRegistryRow key={b._id} brand={b} isSuperAdmin={isSuperAdmin} busy={busy} selected={sel.isSelected(b._id)} onToggleSelect={() => sel.toggleId(b._id)} onToggleDesk={toggleDesk} onChangePublic={changePublic} onSaveFamilies={saveFamilies} />
           ))}
         </div>
       )}
+      {!loading && <PaginationBar {...data.pagination} onPageChange={(p) => { sel.clearSelection(); pq.setPage(p); }} onLimitChange={(l) => { sel.clearSelection(); pq.setLimit(l); }} itemLabel="brands" />}
     </section>
   );
 }

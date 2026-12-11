@@ -71,6 +71,42 @@ export function buildPageMetadata(input: PageSeoInput): Metadata {
   };
 }
 
+export function buildOrganizationJsonLd(settings?: SiteSettingsDto | null) {
+  const biz = resolveBusinessSettings(settings);
+  const brand = resolveBrandAssets(settings);
+  const logo = resolveAbsoluteUrl(settings?.headerLogo, brand.headerLogo, biz.domain);
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': `${biz.domain}/#organization`,
+    name: biz.brandName,
+    url: biz.domain,
+    logo: { '@type': 'ImageObject', url: logo },
+    contactPoint: {
+      '@type': 'ContactPoint',
+      telephone: biz.phoneDisplay,
+      email: biz.email,
+      contactType: 'customer service',
+      areaServed: biz.serviceAreas,
+    },
+    ...(biz.googleBusinessProfileUrl ? { sameAs: [biz.googleBusinessProfileUrl] } : {}),
+  };
+}
+
+export function buildWebSiteJsonLd(settings?: SiteSettingsDto | null) {
+  const biz = resolveBusinessSettings(settings);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${biz.domain}/#website`,
+    url: biz.domain,
+    name: biz.brandName,
+    inLanguage: 'en-IN',
+    publisher: { '@id': `${biz.domain}/#organization` },
+  };
+}
+
 export function buildLocalBusinessJsonLd(settings?: SiteSettingsDto | null) {
   const biz = resolveBusinessSettings(settings);
   const brand = resolveBrandAssets(settings);
@@ -79,7 +115,8 @@ export function buildLocalBusinessJsonLd(settings?: SiteSettingsDto | null) {
   return {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
-    '@id': biz.domain,
+    '@id': `${biz.domain}/#localbusiness`,
+    parentOrganization: { '@id': `${biz.domain}/#organization` },
     name: biz.brandName,
     url: biz.domain,
     image: logo,
@@ -160,6 +197,7 @@ export function buildServiceJsonLd(service: ServiceDto, categorySlug: string, se
     url,
     provider: {
       '@type': 'LocalBusiness',
+      '@id': `${biz.domain}/#localbusiness`,
       name: biz.brandName,
       telephone: biz.phoneDisplay,
       address: {
@@ -187,15 +225,17 @@ export function buildArticleJsonLd(blog: BlogDto, settings?: SiteSettingsDto | n
 
   return {
     '@context': 'https://schema.org',
-    '@type': 'Article',
+    '@type': blog.contentType === 'blog' ? 'BlogPosting' : 'Article',
     headline: blog.title,
     description: blog.seoDescription || blog.excerpt || blog.title,
     url,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     datePublished: blog.createdAt,
     dateModified: blog.updatedAt || blog.createdAt,
     author: { '@type': 'Person', name: blog.author || `${biz.brandName} Team` },
     publisher: {
       '@type': 'Organization',
+      '@id': `${biz.domain}/#organization`,
       name: biz.brandName,
       url: biz.domain,
       logo: { '@type': 'ImageObject', url: resolveAbsoluteUrl(settings?.headerLogo, brand.headerLogo, biz.domain) },
@@ -205,35 +245,4 @@ export function buildArticleJsonLd(blog: BlogDto, settings?: SiteSettingsDto | n
   };
 }
 
-export function matchRelatedGuides(
-  blogs: BlogDto[],
-  service: ServiceDto,
-  categorySlug: string,
-  limit = 3,
-): BlogDto[] {
-  const tokens = new Set<string>();
-  const addToken = (val?: string) => {
-    const clean = (val || '').trim().toLowerCase().replace(/[_\s]+/g, '-');
-    if (clean) tokens.add(clean);
-  };
-  addToken(categorySlug);
-  for (const dt of service.deviceTypes || []) addToken(`${dt.toLowerCase()}-repair`), addToken(dt);
-  for (const sym of service.symptomKeys || []) addToken(sym);
-  for (const b of service.supportedBrands || []) {
-    if (typeof b === 'object') addToken(b.slug || b.name);
-  }
-
-  return blogs
-    .filter((b) => !b.status || b.status === 'PUBLISHED')
-    .map((blog) => {
-      const score = (blog.tags || []).reduce((acc, tag) => {
-        const norm = tag.trim().toLowerCase().replace(/[_\s]+/g, '-');
-        return acc + (tokens.has(norm) ? 1 : 0);
-      }, 0);
-      return { blog, score };
-    })
-    .filter((entry) => entry.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map((entry) => entry.blog);
-}
+export { matchRelatedGuides } from './relatedServices';

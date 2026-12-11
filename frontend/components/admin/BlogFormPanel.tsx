@@ -1,6 +1,6 @@
 'use client';
 
-import type { ContentStatus, ContentType } from '@/lib/api';
+import type { Blog, ContentStatus, ContentType } from '@/lib/api';
 import type { FaqItemDto } from '@servicedunia/contracts';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
@@ -37,6 +37,23 @@ export const EMPTY_BLOG_FORM: BlogFormValues = {
   tagsText: '',
   faqItems: [],
 };
+
+export function toBlogFormValues(b: Blog, status: ContentStatus): BlogFormValues {
+  return {
+    title: b.title,
+    content: b.content,
+    excerpt: b.excerpt || '',
+    seoTitle: b.seoTitle || '',
+    seoDescription: b.seoDescription || '',
+    author: b.author || 'ServiceDunia Team',
+    image: b.image || '',
+    contentType: b.contentType || 'blog',
+    navVisible: b.navVisible !== false,
+    status,
+    tagsText: (b.tags || []).join(', '),
+    faqItems: b.faqItems || [],
+  };
+}
 
 export function BlogFormPanel({
   token,

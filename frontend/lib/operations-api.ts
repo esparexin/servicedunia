@@ -1,7 +1,9 @@
 import {
   API_ENDPOINTS,
+  PAGINATION_DEFAULTS,
   type AdminJobSheetDto,
   type ApiSuccess,
+  type BulkPublicationResultDto,
   type ConfirmApprovalDecisionInput,
   type ContentStatus,
   type CreateCustomerInput,
@@ -12,12 +14,14 @@ import {
   type DeskBootstrapDto,
   type DeviceBrandDto,
   type DeviceDto,
+  type PaginatedList,
   type PublicJobSheetDto,
   type UpdateCustomerInput,
   type UpdateDeskConfigInput,
   type UpdateDeviceBrandInput,
   type UpdateEstimateInput,
 } from '@servicedunia/contracts';
+import { buildListQueryString, type AdminListParams } from './api';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
@@ -44,11 +48,13 @@ const authHeader = (token: string): HeadersInit => ({ Authorization: `Bearer ${t
 export { opFetch, authHeader };
 
 // Customers
-export const adminSearchCustomers = (token: string, q = '') =>
-  opFetch<ApiSuccess<CustomerDto[]>>(
-    `${API_ENDPOINTS.ADMIN.CUSTOMERS}${q ? `?q=${encodeURIComponent(q)}` : ''}`,
+export const adminSearchCustomers = (token: string, params?: string | AdminListParams) => {
+  const opts = typeof params === 'string' ? { q: params } : params;
+  return opFetch<ApiSuccess<PaginatedList<CustomerDto>>>(
+    `${API_ENDPOINTS.ADMIN.CUSTOMERS}${buildListQueryString(opts)}`,
     { headers: authHeader(token) },
   );
+};
 
 export const adminCreateCustomer = (token: string, body: CreateCustomerInput) =>
   opFetch<ApiSuccess<CustomerDto>>(API_ENDPOINTS.ADMIN.CUSTOMERS, {
@@ -71,6 +77,12 @@ export const adminListDevices = (token: string, customerId?: string) =>
     { headers: authHeader(token) },
   );
 
+export const adminListDevicesPaginated = (token: string, params?: AdminListParams) =>
+  opFetch<ApiSuccess<PaginatedList<DeviceDto>>>(
+    `${API_ENDPOINTS.ADMIN.DEVICES}${buildListQueryString({ page: PAGINATION_DEFAULTS.DEFAULT_PAGE, limit: PAGINATION_DEFAULTS.DEFAULT_LIMIT, ...params })}`,
+    { headers: authHeader(token) },
+  );
+
 export const adminCreateDevice = (token: string, body: CreateDeviceInput) =>
   opFetch<ApiSuccess<DeviceDto>>(API_ENDPOINTS.ADMIN.DEVICES, {
     method: 'POST',
@@ -79,13 +91,10 @@ export const adminCreateDevice = (token: string, body: CreateDeviceInput) =>
   });
 
 // Job Sheets
-export const adminListJobSheets = (token: string, q = '', status = '') => {
-  const qs = new URLSearchParams();
-  if (q) qs.set('q', q);
-  if (status && status !== 'all') qs.set('status', status);
-  const query = qs.toString();
-  return opFetch<ApiSuccess<AdminJobSheetDto[]>>(
-    `${API_ENDPOINTS.ADMIN.JOB_SHEETS}${query ? `?${query}` : ''}`,
+export const adminListJobSheets = (token: string, params?: AdminListParams | string, legacyStatus = '') => {
+  const opts: AdminListParams = typeof params === 'string' ? { q: params, status: legacyStatus } : params || {};
+  return opFetch<ApiSuccess<PaginatedList<AdminJobSheetDto>>>(
+    `${API_ENDPOINTS.ADMIN.JOB_SHEETS}${buildListQueryString(opts)}`,
     { headers: authHeader(token) },
   );
 };
@@ -170,10 +179,11 @@ export const adminUpdateDeskConfig = (token: string, body: UpdateDeskConfigInput
     body: JSON.stringify(body),
   });
 
-export const adminListBrands = (token: string) =>
-  opFetch<ApiSuccess<DeviceBrandDto[]>>(API_ENDPOINTS.ADMIN.BRANDS, {
-    headers: authHeader(token),
-  });
+export const adminListBrands = (token: string, params?: AdminListParams) =>
+  opFetch<ApiSuccess<PaginatedList<DeviceBrandDto>>>(
+    `${API_ENDPOINTS.ADMIN.BRANDS}${buildListQueryString(params)}`,
+    { headers: authHeader(token) },
+  );
 
 export const adminCreateBrand = (token: string, body: CreateDeviceBrandInput) =>
   opFetch<ApiSuccess<DeviceBrandDto>>(API_ENDPOINTS.ADMIN.BRANDS, {
@@ -194,4 +204,11 @@ export const adminUpdateBrandPublicStatus = (token: string, id: string, publicSt
     method: 'PATCH',
     headers: authHeader(token),
     body: JSON.stringify({ publicStatus }),
+  });
+
+export const adminBulkUpdateBrandsStatus = (token: string, ids: string[], status: ContentStatus) =>
+  opFetch<ApiSuccess<BulkPublicationResultDto>>(API_ENDPOINTS.ADMIN.BRANDS_BULK_STATUS, {
+    method: 'PATCH',
+    headers: authHeader(token),
+    body: JSON.stringify({ ids, status }),
   });

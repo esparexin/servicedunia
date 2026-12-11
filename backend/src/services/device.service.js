@@ -1,5 +1,7 @@
 const Device = require('../models/device.model');
 const Customer = require('../models/customer.model');
+const { DEVICE_TYPES } = require('../constants');
+const { escapeRegex, paginateModel } = require('../utils/pagination');
 
 async function listDevices(customerId) {
   const filter = {};
@@ -7,6 +9,26 @@ async function listDevices(customerId) {
     filter.customer = customerId;
   }
   return await Device.find(filter).populate('customer', 'name phone email').sort({ createdAt: -1 });
+}
+
+async function listDevicesPaginated(query = {}) {
+  const filter = {};
+  if (typeof query.customerId === 'string' && /^[0-9a-fA-F]{24}$/.test(query.customerId)) {
+    filter.customer = query.customerId;
+  }
+  if (typeof query.deviceType === 'string' && Object.values(DEVICE_TYPES).includes(query.deviceType)) {
+    filter.deviceType = query.deviceType;
+  }
+  if (typeof query.q === 'string' && query.q.trim()) {
+    const rx = new RegExp(escapeRegex(query.q.trim()), 'i');
+    filter.$or = [{ brand: rx }, { model: rx }, { serialOrImei: rx }];
+  }
+  return await paginateModel(Device, {
+    filter,
+    query,
+    populate: { path: 'customer', select: 'name phone email' },
+    allowedSortFields: ['createdAt', 'brand', 'deviceType'],
+  });
 }
 
 async function createDevice(data) {
@@ -36,5 +58,6 @@ async function createDevice(data) {
 
 module.exports = {
   listDevices,
+  listDevicesPaginated,
   createDevice,
 };

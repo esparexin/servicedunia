@@ -2,26 +2,31 @@
 
 import { useState } from 'react';
 import {
+  adminBulkUpdateBlogsStatus,
   adminCreateBlog,
   adminDeleteBlog,
   adminGetBlogPreview,
   adminGetBlogs,
   adminUpdateBlog,
   adminUpdateBlogStatus,
-  resolveAssetUrl,
+  EMPTY_PAGINATION,
   type Blog,
   type ContentStatus,
 } from '@/lib/api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
+import { useBulkSelection } from '@/hooks/useBulkSelection';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
+import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { Button } from '@/components/ui/Button';
-import { SectionCard } from '@/components/ui/Card';
 import { ConfirmDialog, ModalDialog } from '@/components/ui/ModalDialog';
-import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
+import { PaginationBar } from '@/components/ui/PaginationBar';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { BlogFormPanel, EMPTY_BLOG_FORM, type BlogFormValues } from './BlogFormPanel';
+import { BlogFormPanel, EMPTY_BLOG_FORM, toBlogFormValues, type BlogFormValues } from './BlogFormPanel';
+import { BlogItemCard } from './BlogItemCard';
+import { formatBulkPublicationNotice } from './BulkPublicationBar';
+import { PublicationToolbar } from './PublicationToolbar';
 
 export function BlogManagerPanel() {
   const { token, admin } = useAdminAuth();
@@ -29,17 +34,19 @@ export function BlogManagerPanel() {
   const [form, setForm] = useState<BlogFormValues>(EMPTY_BLOG_FORM);
   const [editId, setEditId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
   const [pendingDelete, setPendingDelete] = useState<Blog | null>(null);
   const [previewPost, setPreviewPost] = useState<Blog | null>(null);
   const { busy, notice, setNotice, clearNotice, runMutation } = useMutationFeedback();
+  const pq = usePaginatedQuery({ initialFilters: { status: 'all' } });
+  const sel = useBulkSelection();
 
-  const { data: blogs, loading, error, reload } = useAsyncResource(
-    () => adminGetBlogs(token || '').then((res) => res.data),
-    [] as Blog[],
-    [token],
+  const { data, loading, error, reload } = useAsyncResource(
+    () => adminGetBlogs(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, status: pq.filters.status, sortBy: pq.sortBy, sortOrder: pq.sortOrder }).then((res) => res.data),
+    { items: [] as Blog[], pagination: EMPTY_PAGINATION },
+    [token, pq.page, pq.limit, pq.debouncedQuery, pq.filters.status, pq.sortBy, pq.sortOrder],
     Boolean(token),
   );
+  const blogs = data.items;
 
   const resetForm = () => { setForm(EMPTY_BLOG_FORM); setEditId(null); setShowForm(false); };
 
@@ -59,7 +66,16 @@ export function BlogManagerPanel() {
     if (res?.data) setPreviewPost(res.data);
   };
 
-  const filtered = blogs.filter((b) => b.title.toLowerCase().includes(searchTerm.toLowerCase()));
+  const handleBulk = async (status: ContentStatus) => {
+    if (!token || sel.selectedIds.length === 0) return;
+    const res = await runMutation(() => adminBulkUpdateBlogsStatus(token, sel.selectedIds, status));
+    if (res?.data) {
+      setNotice({ tone: res.data.failed.length > 0 ? 'error' : 'success', message: formatBulkPublicationNotice(res.data) });
+      sel.clearSelection();
+      reload();
+    }
+  };
+  const pageIds = blogs.map((b) => b._id);
 
   return (
     <div className="space-y-6">
@@ -75,42 +91,43 @@ export function BlogManagerPanel() {
 
       {error && <StateBanner tone="error" message={error} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
-      {!showForm && <SearchFilterBar query={searchTerm} onQueryChange={setSearchTerm} placeholder="Search content..." searchLabel="Search CMS content" />}
+      {!showForm && token && (
+        <PublicationToolbar
+          token={token}
+          entityType="BLOG"
+          isSuperAdmin={isSuperAdmin}
+          pq={pq}
+          sel={sel}
+          statusKey="status"
+          searchPlaceholder="Search content..."
+          searchLabel="Search CMS content"
+          pageIds={pageIds}
+          busy={busy}
+          onBulkUpdate={handleBulk}
+        />
+      )}
       {showForm && token && (
         <BlogFormPanel token={token} isSuperAdmin={isSuperAdmin} editId={editId} form={form} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm} saving={busy} onUploadError={(msg) => setNotice({ tone: 'error', message: msg })} />
       )}
 
-      {loading ? <StateBanner tone="loading" message="Loading content..." /> : filtered.length === 0 ? <StateBanner tone="empty" message="No content found." /> : (
+      {loading ? <StateBanner tone="loading" message="Loading content..." /> : blogs.length === 0 ? <StateBanner tone="empty" message="No content found." /> : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {filtered.map((b) => {
-            const effectiveStatus: ContentStatus = b.status || (b.isPublished ? 'PUBLISHED' : 'DRAFT');
-            const canEdit = isSuperAdmin || effectiveStatus === 'DRAFT';
-            return (
-              <SectionCard key={b._id} className="flex flex-col sm:flex-row gap-4">
-                {b.image && <img src={resolveAssetUrl(b.image)} alt={b.title} className="w-full sm:w-28 h-28 object-cover rounded-xl flex-shrink-0" />}
-                <div className="flex-1 min-w-0 flex flex-col">
-                  <div className="flex items-start justify-between gap-2 mb-1">
-                    <h2 className="font-extrabold text-blue-900 text-base line-clamp-1">{b.title}</h2>
-                    <StatusBadge tone={effectiveStatus === 'PUBLISHED' ? 'success' : effectiveStatus === 'ARCHIVED' ? 'warning' : 'neutral'}>{effectiveStatus}</StatusBadge>
-                  </div>
-                  <p className="text-[11px] font-bold uppercase text-slate-500 mb-1">{(b.contentType || 'blog').replace('_', ' ')}</p>
-                  <p className="text-slate-600 text-sm line-clamp-2 mb-3">{b.excerpt || b.content.replace(/<[^>]+>/g, '').slice(0, 100)}</p>
-                  <div className="flex flex-wrap gap-2 mt-auto">
-                    <Button variant="ghost" size="sm" onClick={() => openPreview(b._id)}>Preview</Button>
-                    <Button variant="secondary" size="sm" disabled={!canEdit} onClick={() => { setEditId(b._id); setForm({ title: b.title, content: b.content, excerpt: b.excerpt || '', seoTitle: b.seoTitle || '', seoDescription: b.seoDescription || '', author: b.author || 'ServiceDunia Team', image: b.image || '', contentType: b.contentType || 'blog', navVisible: b.navVisible !== false, status: effectiveStatus, tagsText: (b.tags || []).join(', '), faqItems: b.faqItems || [] }); setShowForm(true); }}>Edit</Button>
-                    {isSuperAdmin && (
-                      <Button variant="ghost" size="sm" onClick={() => runMutation(() => adminUpdateBlogStatus(token || '', b._id, effectiveStatus === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED'), 'Status updated.').then((ok) => ok && reload())}>
-                        {effectiveStatus === 'PUBLISHED' ? 'Unpublish' : 'Publish'}
-                      </Button>
-                    )}
-                    <Button variant="danger" size="sm" disabled={!canEdit} onClick={() => setPendingDelete(b)}>Delete</Button>
-                  </div>
-                </div>
-              </SectionCard>
-            );
-          })}
+          {blogs.map((b) => (
+            <BlogItemCard
+              key={b._id}
+              blog={b}
+              isSuperAdmin={isSuperAdmin}
+              selected={sel.isSelected(b._id)}
+              onToggleSelect={() => sel.toggleId(b._id)}
+              onPreview={() => openPreview(b._id)}
+              onToggleStatus={(next) => runMutation(() => adminUpdateBlogStatus(token || '', b._id, next), 'Status updated.').then((ok) => ok && reload())}
+              onEdit={(status) => { setEditId(b._id); setForm(toBlogFormValues(b, status)); setShowForm(true); }}
+              onDelete={() => setPendingDelete(b)}
+            />
+          ))}
         </div>
       )}
+      {!loading && <PaginationBar {...data.pagination} onPageChange={(p) => { sel.clearSelection(); pq.setPage(p); }} onLimitChange={(l) => { sel.clearSelection(); pq.setLimit(l); }} itemLabel="entries" />}
 
       <ModalDialog open={Boolean(previewPost)} onClose={() => setPreviewPost(null)} title={previewPost?.title || 'Preview'} maxWidthClass="max-w-2xl">
         {previewPost && (

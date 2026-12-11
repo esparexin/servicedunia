@@ -3,8 +3,8 @@ const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
 
 exports.searchCustomers = asyncHandler(async (req, res) => {
-  const customers = await customerService.searchCustomers(req.query.q);
-  return sendSuccess(res, customers);
+  const result = await customerService.listCustomersPaginated(req.query);
+  return sendSuccess(res, result);
 });
 
 exports.getCustomer = asyncHandler(async (req, res) => {

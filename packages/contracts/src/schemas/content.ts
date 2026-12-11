@@ -4,13 +4,15 @@ import {
   BOOKING_STATUS,
   CONTENT_STATUS,
   CONTENT_TYPES,
+  PUBLICATION_ENTITY_TYPES,
   SEO_LIMITS,
   type AboutStatus,
   type BookingStatus,
   type ContentStatus,
   type ContentType,
+  type PublicationEntityType,
 } from '../enums.js';
-import { faqItemSchema, seoSchema, type FaqItemDto, type ReviewSummaryDto, type SeoDto } from './common.js';
+import { faqItemSchema, objectIdSchema, seoSchema, type FaqItemDto, type ReviewSummaryDto, type SeoDto } from './common.js';
 import type { PaginationMeta } from '../responses.js';
 
 export const createBlogSchema = z.object({
@@ -75,8 +77,34 @@ export const updateAboutStatusSchema = z.object({
   status: z.enum([ABOUT_STATUS.DRAFT, ABOUT_STATUS.PUBLISHED]),
 });
 
+export const bulkPublicationStatusSchema = z.object({
+  ids: z.array(objectIdSchema).min(1, 'Select at least one record').max(100),
+  status: z.enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED]),
+});
+
 export type UpdatePublicationStatusInput = z.infer<typeof updatePublicationStatusSchema>;
 export type UpdateAboutStatusInput = z.infer<typeof updateAboutStatusSchema>;
+export type BulkPublicationStatusInput = z.infer<typeof bulkPublicationStatusSchema>;
+
+export interface BulkPublicationResultDto {
+  status: ContentStatus;
+  updatedCount: number;
+  unchangedCount: number;
+  failed: Array<{ id: string; reason: string }>;
+}
+
+export interface PublicationAuditLogDto {
+  _id: string;
+  entityType: PublicationEntityType;
+  entityId: string;
+  entitySlug?: string;
+  entityTitle?: string;
+  previousStatus: string;
+  nextStatus: string;
+  mode: 'SINGLE' | 'BULK';
+  actorEmail?: string;
+  createdAt: string;
+}
 
 export interface AboutDto {
   _id?: string;

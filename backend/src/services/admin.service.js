@@ -1,10 +1,25 @@
 const Admin = require('../models/admin.model');
+const { ROLES } = require('../constants');
+const { escapeRegex, paginateModel } = require('../utils/pagination');
 
 /**
- * List all admins (restricted to SUPER_ADMIN)
+ * List all admins paginated (restricted to SUPER_ADMIN)
  */
-const listAdmins = async () => {
-    return await Admin.find({}).sort({ createdAt: -1 });
+const listAdmins = async (query = {}) => {
+  const filter = {};
+  if (typeof query.role === 'string' && Object.values(ROLES).includes(query.role)) {
+    filter.role = query.role;
+  }
+  if (query.isActive === 'true') filter.isActive = true;
+  if (query.isActive === 'false') filter.isActive = false;
+  if (typeof query.q === 'string' && query.q.trim()) {
+    filter.email = new RegExp(escapeRegex(query.q.trim()), 'i');
+  }
+  return await paginateModel(Admin, {
+    filter,
+    query,
+    allowedSortFields: ['createdAt', 'email', 'role'],
+  });
 };
 
 /**

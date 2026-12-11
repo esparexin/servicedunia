@@ -4,6 +4,7 @@ import { useState } from 'react';
 import {
   BUSINESS_SETTINGS,
   CONTENT_STATUS,
+  PAGINATION_DEFAULTS,
   type ContentStatus,
   type ServiceAreaDto,
   type SiteSettingsDto,
@@ -11,6 +12,7 @@ import {
 } from '@servicedunia/contracts';
 import { Button } from '@/components/ui/Button';
 import { FormInput } from '@/components/ui/FormField';
+import { PaginationBar } from '@/components/ui/PaginationBar';
 
 export function buildSettingsFormState(initial: SiteSettingsDto): UpdateSiteSettingsInput {
   return {
@@ -47,6 +49,8 @@ export function ServiceCoverageFields({
   const [name, setName] = useState('');
   const [district, setDistrict] = useState('');
   const [state, setState] = useState('');
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState<number>(PAGINATION_DEFAULTS.DEFAULT_LIMIT);
 
   const addArea = () => {
     const clean = name.trim();
@@ -59,6 +63,9 @@ export function ServiceCoverageFields({
 
   const setStatus = (idx: number, status: ContentStatus) =>
     onChange(areas.map((a, i) => (i === idx ? { ...a, status } : a)));
+  const pages = Math.max(1, Math.ceil(areas.length / limit));
+  const safePage = Math.min(page, pages);
+  const visibleAreas = areas.slice((safePage - 1) * limit, safePage * limit).map((a, i) => ({ area: a, idx: (safePage - 1) * limit + i }));
 
   return (
     <div className="col-span-full border-t border-slate-200 pt-4 space-y-3">
@@ -67,7 +74,7 @@ export function ServiceCoverageFields({
         <p className="text-xs text-slate-600">Only PUBLISHED areas appear in public navigation, hero summary, and LocalBusiness schema.</p>
       </div>
       <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl bg-slate-50/50">
-        {areas.map((area, idx) => (
+        {visibleAreas.map(({ area, idx }) => (
           <div key={area.name} className="p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div>
               <span className="font-semibold text-slate-900">{area.name}</span>
@@ -84,6 +91,17 @@ export function ServiceCoverageFields({
           </div>
         ))}
       </div>
+      {areas.length > 0 && (
+        <PaginationBar
+          page={safePage}
+          pages={pages}
+          limit={limit}
+          total={areas.length}
+          onPageChange={setPage}
+          onLimitChange={(next) => { setLimit(next); setPage(1); }}
+          itemLabel="locations"
+        />
+      )}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
         <FormInput label="Add Candidate Town" placeholder="e.g. Gurazala" value={name} onChange={(e) => setName(e.target.value)} />
         <FormInput label="District" placeholder="e.g. Palnadu" value={district} onChange={(e) => setDistrict(e.target.value)} />

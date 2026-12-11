@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { resolveBusinessSettings } from '@servicedunia/contracts';
-import { getCategories, getPublicSettings, getServices } from '@/lib/api';
+import { getCategories, getPublicSettings } from '@/lib/api';
 import { buildPageMetadata } from '@/lib/seo';
 import { HeroBanner } from '@/components/public/HeroBanner';
-import { ServiceCardGrid } from '@/components/public/ServiceCardGrid';
+import { CategoryCardGrid } from '@/components/public/CategoryCardGrid';
 import { WhyChooseUs } from '@/components/public/WhyChooseUs';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
+
+export const revalidate = 300;
 
 export const metadata: Metadata = buildPageMetadata({
   title: 'ServiceDunia | Laptop, MacBook & Desktop Repair in Macherla, Palnadu',
@@ -18,13 +20,10 @@ export const metadata: Metadata = buildPageMetadata({
 export default async function HomePage() {
   const settings = await getPublicSettings();
   const biz = resolveBusinessSettings(settings);
-  let services: Awaited<ReturnType<typeof getServices>>['data'] = [];
-  let categoriesCount = 0;
+  let categories: Awaited<ReturnType<typeof getCategories>>['data'] = [];
 
   try {
-    const [catRes, svcRes] = await Promise.all([getCategories(), getServices('isPopular=true')]);
-    categoriesCount = catRes.data.filter((c) => c.navVisible !== false).length;
-    services = svcRes.data.filter((s) => s.navVisible !== false);
+    categories = (await getCategories()).data.filter((c) => c.navVisible !== false).slice(0, 4);
   } catch {
     // Public API unavailable during static build
   }
@@ -33,23 +32,23 @@ export default async function HomePage() {
     <>
       <HeroBanner settings={settings} />
 
-      <section className="section-pad bg-white">
+      <section aria-labelledby="home-categories-heading" className="section-pad bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center section-heading">
-            <h2 className="font-extrabold mb-2 text-slate-900">Our Services in {biz.address.city}</h2>
+            <h2 id="home-categories-heading" className="font-extrabold mb-2 text-slate-900">Our Services</h2>
             <p className="text-slate-600 max-w-xl mx-auto text-sm sm:text-base">
-              Laptop repair, MacBook repair, desktop servicing, and data recovery across {biz.address.district}.
+              Laptop repair, MacBook repair, desktop servicing, and data recovery in {biz.address.city}, {biz.address.district}.
             </p>
           </div>
 
-          <ServiceCardGrid services={services} />
+          <CategoryCardGrid categories={categories} headingLevel="h3" />
 
           <div className="text-center mt-7">
             <Link
               href="/services"
               className="text-[var(--brand-primary)] font-semibold hover:underline inline-flex items-center gap-1 text-sm sm:text-base py-2"
             >
-              {categoriesCount > 0 ? `Explore all ${categoriesCount} service categories →` : 'View all repair services →'}
+              View all repair services →
             </Link>
           </div>
         </div>

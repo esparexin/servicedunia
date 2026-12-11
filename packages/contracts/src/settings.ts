@@ -4,9 +4,9 @@ import type { SiteSettingsDto } from './schemas/content.js';
 export const BUSINESS_SETTINGS = {
   brandName: 'ServiceDunia',
   domain: 'https://servicedunia.com',
-  phoneDisplay: '+91 98765 43210',
-  phoneHref: 'tel:+919876543210',
-  whatsappNumber: '919876543210',
+  phoneDisplay: '+91 90307 87819',
+  phoneHref: 'tel:+919030787819',
+  whatsappNumber: '919030787819',
   whatsappDiagnosisMessage: 'Hi ServiceDunia, I would like a free device diagnosis.',
   email: 'support@servicedunia.com',
   address: {

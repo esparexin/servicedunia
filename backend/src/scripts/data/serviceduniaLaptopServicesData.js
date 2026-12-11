@@ -1,5 +1,6 @@
 const { CONTENT_STATUS, DEVICE_TYPES } = require('../../constants');
 const { LOCATION } = require('./serviceduniaCategoriesData');
+const { LAPTOP_FAQS } = require('./serviceduniaLaptopFaqsData');
 
 const CORE_LAPTOP_BRANDS = ['dell', 'hp', 'lenovo', 'asus', 'acer', 'msi', 'samsung', 'microsoft', 'lg'];
 const EXTENDED_LAPTOP_BRANDS = [
@@ -10,6 +11,8 @@ const EXTENDED_LAPTOP_BRANDS = [
   'xiaomi-redmi',
   'honor',
   'realme',
+  'razer',
+  'gigabyte',
 ];
 
 const UPGRADABLE_RAM_SSD_FAMILIES = [
@@ -41,6 +44,7 @@ const svc = ({ metaTitle, metaDescription, keywords, ...cfg }) => ({
   location: LOCATION,
   seo: { metaTitle, metaDescription, keywords },
   ...cfg,
+  faqItems: LAPTOP_FAQS[cfg.slug] || cfg.faqItems || [],
 });
 
 const LAPTOP_SERVICES_SEED = [

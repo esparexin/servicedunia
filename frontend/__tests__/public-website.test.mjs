@@ -37,6 +37,13 @@ test('Header and footer navigation hide Blog menu while preserving /blog routes 
 test('Public About Us and Contact Us routes exist without customer login/booking routes', () => {
   assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/about/page.tsx')));
   assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/contact/page.tsx')));
+  assert.ok(readFrontend('app/about/page.tsx').includes('buildFaqJsonLd'));
+  assert.ok(readFrontend('app/contact/page.tsx').includes('buildFaqJsonLd'));
+  assert.ok(readFrontend('components/public/AboutView.tsx').includes('ServiceProcessTimeline'));
+  assert.ok(readFrontend('components/public/ContactView.tsx').includes('Quick response'));
+  assert.ok(readFrontend('components/public/LocationDetailView.tsx').includes('CategoryCardGrid'));
+  assert.ok(readFrontend('components/public/BrandDetailView.tsx').includes('ServiceProcessTimeline'));
+  assert.ok(!readFrontend('components/public/ContactView.tsx').includes('PHONE_CALL_CLICK'));
   assert.ok(!fs.existsSync(path.join(FRONTEND_ROOT, 'app/book/page.tsx')));
   assert.ok(!fs.existsSync(path.join(FRONTEND_ROOT, 'app/login/page.tsx')));
   assert.ok(!fs.existsSync(path.join(FRONTEND_ROOT, 'app/register/page.tsx')));
@@ -62,6 +69,11 @@ test('Public pages use centralized CSS design tokens and omit redundant StatusBa
   assert.ok(why.includes('var(--brand-border)'));
   assert.ok(why.includes('grid-cols-2'), 'WhyChooseUs must use a 2-column grid on mobile');
   assert.ok(!archive.includes('StatusBadge'), 'Public blog archive should use clean plain text instead of pill badges');
+
+  const homePage = readFrontend('app/page.tsx');
+  const categoryGrid = readFrontend('components/public/CategoryCardGrid.tsx');
+  assert.ok(homePage.includes('CategoryCardGrid') && !homePage.includes('ServiceCardGrid'));
+  assert.ok(categoryGrid.includes('grid-cols-2 lg:grid-cols-4'), 'Category grid must show 2x2 cards on mobile and 4 columns on desktop');
 });
 
 test('LaptopCatalogueView and ServiceDetailView support mobile-first service and brand journeys', () => {
@@ -78,7 +90,17 @@ test('LaptopCatalogueView and ServiceDetailView support mobile-first service and
   assert.ok(catalogueLib.includes("b.slug !== 'apple'"), 'Laptop brand browser must keep Apple under MacBook Repair');
 
   assert.ok(detailView.includes('WhatsApp Free Diagnosis'));
-  assert.ok(detailView.includes('PHONE_CALL_CLICK'));
+  assert.ok(!detailView.includes('PHONE_CALL_CLICK'), 'Public service detail must omit phone call CTAs');
+  assert.ok(detailView.includes('ServiceProcessTimeline'));
+  assert.ok(!detailView.includes('/logo.png'), 'ServiceDetailView must not use logo.png as a service photograph');
+
+  const ctaBanner = readFrontend('components/public/DiagnosisCtaBanner.tsx');
+  const floatingWa = readFrontend('components/WhatsAppButton.tsx');
+  assert.ok(ctaBanner.includes('sd-desktop-cta') && ctaBanner.includes('hidden sm:block'), 'DiagnosisCtaBanner must hide on mobile');
+  assert.ok(ctaBanner.includes('Quick response') && !ctaBanner.includes('PHONE_CALL_CLICK'));
+  assert.ok(ctaBanner.includes('biz.whatsappUrl') && floatingWa.includes('biz.whatsappUrl'), 'Desktop and mobile WhatsApp CTAs must share centralized biz.whatsappUrl');
+  assert.ok(!readFrontend('components/Header.tsx').includes('PHONE_CALL_CLICK'), 'Header must not expose phone call CTA');
+  assert.ok(!readFrontend('components/public/HeroBanner.tsx').includes('PHONE_CALL_CLICK'), 'HeroBanner must not expose phone call CTA');
   assert.ok(specsView.includes('Common Symptoms Covered'));
   assert.ok(specsView.includes('What Our Technician Checks'));
   assert.ok(specsView.includes('Supported Brands, Models &amp; Parts Limits'));

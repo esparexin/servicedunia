@@ -13,9 +13,9 @@ exports.getBlogBySlug = asyncHandler(async (req, res) => {
   return sendSuccess(res, blog);
 });
 
-exports.getAdminBlogs = asyncHandler(async (_req, res) => {
-  const blogs = await blogService.getAdminBlogs();
-  return sendSuccess(res, blogs);
+exports.getAdminBlogs = asyncHandler(async (req, res) => {
+  const result = await blogService.getAdminBlogs(req.query);
+  return sendSuccess(res, result);
 });
 
 exports.getAdminBlogPreview = asyncHandler(async (req, res) => {

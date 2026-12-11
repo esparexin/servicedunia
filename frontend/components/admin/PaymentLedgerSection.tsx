@@ -6,6 +6,7 @@ import { adminRefundCredit, adminReversePayment } from '@/lib/billing-api';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { Button } from '@/components/ui/Button';
 import { FormInput } from '@/components/ui/FormField';
+import { PaginationBar } from '@/components/ui/PaginationBar';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 
@@ -30,6 +31,9 @@ export function PaymentLedgerSection({
 }) {
   const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
   const [actionReason, setActionReason] = useState('');
+  const [page, setPage] = useState(1);
+  const perPage = 10;
+  const visiblePayments = payments.length > perPage ? payments.slice((page - 1) * perPage, page * perPage) : payments;
 
   const handleReverse = async (paymentId: string) => {
     const res = await runMutation(
@@ -84,7 +88,7 @@ export function PaymentLedgerSection({
 
       {payments.length > 0 && (
         <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl text-xs">
-          {payments.map((tx) => (
+          {visiblePayments.map((tx) => (
             <div key={tx._id} className="px-3 py-2 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <strong className="text-slate-900">{tx.receiptNumber}</strong> · {tx.kind} · {tx.method}
@@ -103,6 +107,16 @@ export function PaymentLedgerSection({
             </div>
           ))}
         </div>
+      )}
+      {payments.length > perPage && (
+        <PaginationBar
+          page={page}
+          pages={Math.max(1, Math.ceil(payments.length / perPage))}
+          limit={perPage}
+          total={payments.length}
+          onPageChange={setPage}
+          itemLabel="transactions"
+        />
       )}
     </div>
   );

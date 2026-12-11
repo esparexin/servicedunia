@@ -41,7 +41,7 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
   const enabledModes = bootstrap?.config.enabledFulfillmentModes || Object.values(FULFILLMENT_MODES);
 
   const { data: matches } = useAsyncResource(
-    () => adminSearchCustomers(token || '', debouncedQuery).then((res) => res.data),
+    () => adminSearchCustomers(token || '', { q: debouncedQuery, limit: 20 }).then((res) => res.data.items),
     [] as CustomerDto[],
     [token, debouncedQuery],
     Boolean(token && !selectedCustomer),

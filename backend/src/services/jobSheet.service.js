@@ -8,6 +8,7 @@ const { JOB_SHEET_STATUS, APPROVAL_STATUS, FULFILLMENT_MODES } = require('../con
 const { nextDocumentNumber } = require('./sequence.service');
 const { toPublicJobSheetDto } = require('./jobSheetDto');
 const { generateSecureToken, hashToken } = require('../utils/tokens');
+const { escapeRegex, paginateModel } = require('../utils/pagination');
 
 function buildCustomerAccessUrl(rawToken) {
   const { publicOrigin } = getOperationsConfig();
@@ -28,15 +29,25 @@ async function listJobSheets(query = {}) {
     filter.customer = query.customerId;
   }
   if (typeof query.q === 'string' && query.q.trim()) {
-    const rx = new RegExp(query.q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-    filter.$or = [{ jobNumber: rx }, { reportedProblem: rx }];
+    const rx = new RegExp(escapeRegex(query.q.trim()), 'i');
+    const matchedCustomers = await Customer.find({ $or: [{ name: rx }, { phone: rx }] }).select('_id').limit(50);
+    const custIds = matchedCustomers.map((c) => c._id);
+    filter.$or = [
+      { jobNumber: rx },
+      { reportedProblem: rx },
+      ...(custIds.length > 0 ? [{ customer: { $in: custIds } }] : []),
+    ];
   }
 
-  return await JobSheet.find(filter)
-    .populate('customer', 'name phone email contactRevision')
-    .populate('device', 'deviceType brand model serialOrImei')
-    .sort({ createdAt: -1 })
-    .limit(100);
+  return await paginateModel(JobSheet, {
+    filter,
+    query,
+    populate: [
+      { path: 'customer', select: 'name phone email contactRevision' },
+      { path: 'device', select: 'deviceType brand model serialOrImei' },
+    ],
+    allowedSortFields: ['createdAt', 'receivedAt', 'jobNumber', 'lifecycleStatus'],
+  });
 }
 
 async function getAdminJobSheetById(id) {

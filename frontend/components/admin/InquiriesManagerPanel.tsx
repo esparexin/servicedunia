@@ -1,11 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { adminDeleteRequest, adminGetRequests, adminUpdateRequestStatus, type ServiceRequest } from '@/lib/api';
+import { adminDeleteRequest, adminGetRequests, adminUpdateRequestStatus, EMPTY_PAGINATION, type ServiceRequest } from '@/lib/api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
-import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
+import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { Button } from '@/components/ui/Button';
 import { DataTable, type TableColumn } from '@/components/ui/DataTable';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
@@ -26,22 +26,23 @@ const STATUS_TONES: Record<string, BadgeTone> = { pending: 'accent', assigned: '
 
 export function InquiriesManagerPanel() {
   const { token } = useAdminAuth();
-  const [filter, setFilter] = useState('all');
-  const [page, setPage] = useState(1);
-  const [searchTerm, setSearchTerm] = useState('');
   const [pendingDelete, setPendingDelete] = useState<ServiceRequest | null>(null);
   const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
-  const debouncedSearch = useDebouncedValue(searchTerm, 200).toLowerCase();
+  const pq = usePaginatedQuery({ initialFilters: { status: 'all' } });
 
   const { data, loading, error, reload } = useAsyncResource(
-    () => adminGetRequests(token || '', { status: filter, page, limit: 20 }).then((res) => res.data),
-    { bookings: [], pagination: { total: 0, page: 1, pages: 1, limit: 20 } },
-    [token, filter, page],
+    () =>
+      adminGetRequests(token || '', {
+        status: pq.filters.status,
+        q: pq.debouncedQuery,
+        page: pq.page,
+        limit: pq.limit,
+        sortBy: pq.sortBy,
+        sortOrder: pq.sortOrder,
+      }).then((res) => res.data),
+    { bookings: [] as ServiceRequest[], pagination: EMPTY_PAGINATION },
+    [token, pq.filters.status, pq.debouncedQuery, pq.page, pq.limit, pq.sortBy, pq.sortOrder],
     Boolean(token),
-  );
-
-  const filteredRows = (data.bookings || []).filter(
-    (r) => !debouncedSearch || r.customerName.toLowerCase().includes(debouncedSearch) || r.phone.includes(debouncedSearch),
   );
 
   const columns: Array<TableColumn<ServiceRequest>> = [
@@ -94,23 +95,27 @@ export function InquiriesManagerPanel() {
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
       <SearchFilterBar
-        query={searchTerm}
-        onQueryChange={setSearchTerm}
-        placeholder="Filter by customer name or phone..."
-        searchLabel="Filter historical inquiries"
+        query={pq.query}
+        onQueryChange={pq.setQuery}
+        placeholder="Search by customer name, phone, or message..."
+        searchLabel="Search historical inquiries"
         filters={STATUS_FILTERS}
-        activeFilter={filter}
-        onFilterChange={(next) => { setFilter(next); setPage(1); }}
+        activeFilter={pq.filters.status}
+        onFilterChange={(next) => pq.setFilter('status', next)}
+        sortOptions={[{ label: 'Newest', value: 'createdAt' }, { label: 'Customer', value: 'customerName' }, { label: 'Status', value: 'status' }]}
+        activeSort={pq.sortBy}
+        sortOrder={pq.sortOrder}
+        onSortChange={pq.setSort}
       />
 
       {loading ? <StateBanner tone="loading" message="Loading historical inquiries..." /> : (
         <DataTable
           caption="Historical inquiries table"
           columns={columns}
-          rows={filteredRows}
+          rows={data.bookings || []}
           rowKey={(r) => r._id}
           emptyMessage="No historical inquiries match this filter."
-          pagination={{ page: data.pagination.page, pages: data.pagination.pages, total: data.pagination.total, onPageChange: setPage }}
+          pagination={{ ...data.pagination, onPageChange: pq.setPage, onLimitChange: pq.setLimit, itemLabel: 'inquiries' }}
         />
       )}
 

@@ -23,42 +23,65 @@ export function ServiceSpecsSection({
     (service.slug.includes('data-transfer') || service.slug.includes('ram-ssd') || service.slug.includes('liquid'));
 
   return (
-    <div className="space-y-6 border-t border-[var(--brand-border)] pt-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div className="space-y-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
         {symptoms.length > 0 && (
-          <section aria-labelledby="symptoms-heading" className="space-y-2">
-            <h2 id="symptoms-heading" className="text-lg font-bold text-[var(--brand-text)]">Common Symptoms Covered</h2>
-            <ul className="list-disc pl-5 space-y-1 text-sm text-[var(--brand-muted)]">
+          <section
+            aria-labelledby="symptoms-heading"
+            className="bg-white border border-[var(--brand-border)] rounded-xl p-5 sm:p-6 space-y-3"
+          >
+            <h2 id="symptoms-heading" className="text-base sm:text-lg font-bold text-[var(--brand-text)]">
+              Common Symptoms Covered
+            </h2>
+            <ul className="space-y-2 text-sm text-[var(--brand-muted)]">
               {symptoms.map((key) => (
-                <li key={key}>{formatSymptomLabel(key)}</li>
+                <li key={key} className="flex items-start gap-2.5">
+                  <span className="font-bold text-[var(--brand-primary)] shrink-0" aria-hidden="true">•</span>
+                  <span>{formatSymptomLabel(key)}</span>
+                </li>
               ))}
             </ul>
           </section>
         )}
 
-        <section aria-labelledby="technician-checks-heading" className="space-y-2">
-          <h2 id="technician-checks-heading" className="text-lg font-bold text-[var(--brand-text)]">What Our Technician Checks</h2>
-          <ul className="list-disc pl-5 space-y-1 text-sm text-[var(--brand-muted)]">
+        <section
+          aria-labelledby="technician-checks-heading"
+          className={`bg-white border border-[var(--brand-border)] rounded-xl p-5 sm:p-6 space-y-3 ${
+            symptoms.length === 0 ? 'md:col-span-2' : ''
+          }`}
+        >
+          <h2 id="technician-checks-heading" className="text-base sm:text-lg font-bold text-[var(--brand-text)]">
+            What Our Technician Checks
+          </h2>
+          <ul className="space-y-2 text-sm text-[var(--brand-muted)]">
             {DEFAULT_TECHNICIAN_CHECKS.map((item) => (
-              <li key={item}>{item}</li>
+              <li key={item} className="flex items-start gap-2.5">
+                <span className="font-bold text-[var(--brand-green)] shrink-0" aria-hidden="true">✓</span>
+                <span>{item}</span>
+              </li>
             ))}
           </ul>
         </section>
       </div>
 
       {(brands.length > 0 || families.length > 0 || limitations.length > 0) && (
-        <section aria-labelledby="compatibility-heading" className="space-y-3 border-t border-[var(--brand-border)] pt-6">
-          <h2 id="compatibility-heading" className="text-lg font-bold text-[var(--brand-text)]">Supported Brands, Models &amp; Parts Limits</h2>
+        <section
+          aria-labelledby="compatibility-heading"
+          className="bg-white border border-[var(--brand-border)] rounded-xl p-5 sm:p-6 space-y-4"
+        >
+          <h2 id="compatibility-heading" className="text-base sm:text-lg font-bold text-[var(--brand-text)]">
+            Supported Brands, Models &amp; Parts Limits
+          </h2>
 
           {brands.length > 0 && (
-            <div className="space-y-1.5">
-              <p className="text-xs font-semibold text-[var(--brand-text)]">Supported Brands</p>
+            <div className="space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[var(--brand-muted)]">Supported Brands</p>
               <div className="flex flex-wrap gap-2">
                 {brands.map((b) => (
                   <Link
                     key={b._id}
-                    href={`/services/${categorySlug}?brand=${b.slug}`}
-                    className="min-h-[44px] inline-flex items-center px-3 py-1.5 rounded-lg border border-[var(--brand-border)] bg-white text-xs sm:text-sm font-medium text-[var(--brand-primary)] hover:border-[var(--brand-primary)]"
+                    href={`/brands/${b.slug}`}
+                    className="min-h-[44px] inline-flex items-center px-3.5 py-1.5 rounded-lg border border-[var(--brand-border)] bg-[var(--brand-bg)] text-xs sm:text-sm font-semibold text-[var(--brand-primary)] hover:border-[var(--brand-primary)]"
                   >
                     {b.name}
                   </Link>
@@ -73,14 +96,17 @@ export function ServiceSpecsSection({
             </p>
           )}
 
-          <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm text-[var(--brand-muted)]">
+          <ul className="space-y-1.5 text-xs sm:text-sm text-[var(--brand-muted)] border-t border-[var(--brand-border)] pt-3">
             {limitations.map((limit) => (
-              <li key={limit}>{limit}</li>
+              <li key={limit} className="flex items-start gap-2">
+                <span className="text-[var(--brand-muted)] shrink-0" aria-hidden="true">–</span>
+                <span>{limit}</span>
+              </li>
             ))}
           </ul>
 
           {showDataRecoveryLink && (
-            <p className="text-sm">
+            <p className="text-sm pt-1">
               Need help rescuing deleted files or unreadable drives?{' '}
               <Link href="/services/data-recovery" className="font-semibold text-[var(--brand-green)] hover:underline">
                 Visit Data Recovery in Macherla →

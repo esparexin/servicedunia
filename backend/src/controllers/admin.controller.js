@@ -24,8 +24,8 @@ const getProfile = asyncHandler(async (req, res) => {
  * User Management (Admin Accounts)
  */
 const listAdmins = asyncHandler(async (req, res) => {
-    const admins = await adminService.listAdmins();
-    return sendSuccess(res, admins);
+    const result = await adminService.listAdmins(req.query);
+    return sendSuccess(res, result);
 });
 
 const createAdmin = asyncHandler(async (req, res) => {

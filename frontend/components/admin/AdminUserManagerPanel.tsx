@@ -1,14 +1,18 @@
 'use client';
 
 import { useState } from 'react';
-import { adminCreateUser, adminDeleteUser, adminGetUsers, adminUpdateUser, type AdminUser, type Role } from '@/lib/api';
+import { adminCreateUser, adminDeleteUser, adminGetUsers, adminUpdateUser, EMPTY_PAGINATION, type AdminUser, type Role } from '@/lib/api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
+import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
 import { FormInput, FormSelect } from '@/components/ui/FormField';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
+import { PaginationBar } from '@/components/ui/PaginationBar';
+import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
+import { ADMIN_SORT_OPTIONS } from '@/components/admin/PublicationToolbar';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 
@@ -19,13 +23,15 @@ export function AdminUserManagerPanel() {
   const [showForm, setShowForm] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<AdminUser | null>(null);
   const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
+  const pq = usePaginatedQuery({ initialFilters: {} });
 
-  const { data: users, loading, error, errorStatus, reload } = useAsyncResource(
-    () => adminGetUsers(token || '').then((res) => res.data),
-    [] as AdminUser[],
-    [token],
+  const { data, loading, error, errorStatus, reload } = useAsyncResource(
+    () => adminGetUsers(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, sortBy: pq.sortBy, sortOrder: pq.sortOrder }).then((res) => res.data),
+    { items: [] as AdminUser[], pagination: EMPTY_PAGINATION },
+    [token, pq.page, pq.limit, pq.debouncedQuery, pq.sortBy, pq.sortOrder],
     Boolean(token),
   );
+  const users = data.items;
 
   const resetForm = () => {
     setForm({ email: '', password: '', role: 'ADMIN' });
@@ -70,6 +76,18 @@ export function AdminUserManagerPanel() {
 
       {error && <StateBanner tone="error" message={errorStatus === 403 ? 'Only SUPER_ADMIN can access user management.' : error} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
+      {!showForm && (
+        <SearchFilterBar
+          query={pq.query}
+          onQueryChange={pq.setQuery}
+          placeholder="Search admin users by email..."
+          searchLabel="Search admin users"
+          sortOptions={ADMIN_SORT_OPTIONS.USER}
+          activeSort={pq.sortBy}
+          sortOrder={pq.sortOrder}
+          onSortChange={pq.setSort}
+        />
+      )}
 
       {showForm && (
         <SectionCard>
@@ -111,6 +129,7 @@ export function AdminUserManagerPanel() {
           ))}
         </div>
       )}
+      {!loading && <PaginationBar {...data.pagination} onPageChange={pq.setPage} onLimitChange={pq.setLimit} itemLabel="users" />}
 
       <ConfirmDialog open={Boolean(pendingDelete)} title="Remove Admin Access" message={`Remove admin access for "${pendingDelete?.email || ''}"?`} confirmLabel="Remove" loading={busy} onConfirm={confirmDelete} onCancel={() => setPendingDelete(null)} />
     </div>

@@ -1,11 +1,11 @@
 const Category = require('../models/category.model');
-const DeskConfig = require('../models/deskConfig.model');
-const DeviceBrand = require('../models/deviceBrand.model');
 const Service = require('../models/service.model');
 const slugify = require('slugify');
 const imageService = require('./image.service');
-const { DEFAULT_COMMON_PROBLEM_PRESETS } = require('./deskConfigDefaults');
-const { CONTENT_STATUS, DEVICE_TYPES } = require('../constants');
+const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES } = require('../constants');
+const { escapeRegex, paginateModel } = require('../utils/pagination');
+const { recordPublicationAudit } = require('./publication.service');
+const { normalizeServiceCompatibility } = require('./serviceCompatibility');
 const {
   assertCanTransitionStatus,
   assertCanUpdateContent,
@@ -14,7 +14,6 @@ const {
 } = require('./publication.guard');
 
 const OBJECT_ID_RE = /^[0-9a-fA-F]{24}$/;
-const VALID_DEVICE_TYPES = new Set(Object.values(DEVICE_TYPES));
 const PUBLIC_POPULATE = [
   { path: 'category', select: 'name slug icon status' },
   {
@@ -27,61 +26,6 @@ const ADMIN_POPULATE = [
   { path: 'category', select: 'name slug icon status' },
   { path: 'supportedBrands', select: 'name slug deviceTypes publicStatus' },
 ];
-
-function dedupeTrimmed(values = [], caseInsensitive = false) {
-  const seen = new Set();
-  const out = [];
-  for (const raw of values) {
-    const val = String(raw || '').trim();
-    if (!val) continue;
-    const key = caseInsensitive ? val.toLowerCase() : val;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push(val);
-  }
-  return out;
-}
-
-async function validateSymptomKeys(rawKeys) {
-  const keys = dedupeTrimmed(rawKeys, true);
-  if (keys.length === 0) return [];
-  const config = await DeskConfig.findOne({ key: 'default' }).select('commonProblemPresets');
-  const presets = config?.commonProblemPresets?.length ? config.commonProblemPresets : DEFAULT_COMMON_PROBLEM_PRESETS;
-  const validKeyMap = new Map(presets.map((p) => [p.key.toLowerCase(), p.key]));
-  return keys.map((k) => {
-    const canonical = validKeyMap.get(k.toLowerCase());
-    if (!canonical) throw Object.assign(new Error(`Invalid symptom key in symptomKeys: ${k}`), { status: 400 });
-    return canonical;
-  });
-}
-
-async function normalizeServiceCompatibility(payload) {
-  if (Array.isArray(payload.deviceTypes)) {
-    payload.deviceTypes = [...new Set(payload.deviceTypes.filter((dt) => VALID_DEVICE_TYPES.has(dt)))];
-  }
-  if (Array.isArray(payload.supportedModelFamilies)) {
-    payload.supportedModelFamilies = dedupeTrimmed(payload.supportedModelFamilies, true);
-  }
-  if (Array.isArray(payload.symptomKeys)) {
-    payload.symptomKeys = await validateSymptomKeys(payload.symptomKeys);
-  }
-  if (Array.isArray(payload.supportedBrands)) {
-    const uniqueBrandIds = dedupeTrimmed(payload.supportedBrands);
-    if (uniqueBrandIds.length > 0) {
-      const matched = await DeviceBrand.find({ _id: { $in: uniqueBrandIds } }).select('_id modelFamilies');
-      if (matched.length !== uniqueBrandIds.length) {
-        throw Object.assign(new Error('Invalid brand reference in supportedBrands'), { status: 400 });
-      }
-      if (Array.isArray(payload.supportedModelFamilies) && payload.supportedModelFamilies.length > 0) {
-        const brandFamilies = new Set(matched.flatMap((b) => (b.modelFamilies || []).map((mf) => String(mf.name || '').trim().toLowerCase())));
-        if (brandFamilies.size > 0 && payload.supportedModelFamilies.some((fam) => !brandFamilies.has(fam.toLowerCase()))) {
-          throw Object.assign(new Error('Unknown model family in supportedModelFamilies'), { status: 400 });
-        }
-      }
-    }
-    payload.supportedBrands = uniqueBrandIds;
-  }
-}
 
 const listPublic = async (query = {}) => {
   const hasSearch = typeof query.q === 'string' && query.q.trim().length > 0;
@@ -111,9 +55,14 @@ const listPublic = async (query = {}) => {
   }
 
   if (hasSearch) {
-    const escaped = query.q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const pattern = new RegExp(escaped, 'i');
-    filter.$or = [{ title: pattern }, { shortDescription: pattern }];
+    const pattern = new RegExp(escapeRegex(query.q.trim()), 'i');
+    filter.$or = [
+      { title: pattern },
+      { shortDescription: pattern },
+      { 'seo.keywords': pattern },
+      { supportedModelFamilies: pattern },
+      { symptomKeys: pattern },
+    ];
   }
 
   return await Service.find(filter).populate(PUBLIC_POPULATE).select('-__v');
@@ -121,16 +70,20 @@ const listPublic = async (query = {}) => {
 
 const listAdmin = async (query = {}) => {
   const filter = { isDeleted: false };
-  if (typeof query.category === 'string' && OBJECT_ID_RE.test(query.category.trim())) {
-    filter.category = query.category.trim();
-  }
+  if (typeof query.category === 'string' && OBJECT_ID_RE.test(query.category.trim())) filter.category = query.category.trim();
   if (query.isPopular === 'true' || query.isPopular === true) filter.isPopular = true;
   if (query.isPopular === 'false' || query.isPopular === false) filter.isPopular = false;
-  if (typeof query.status === 'string' && Object.values(CONTENT_STATUS).includes(query.status)) {
-    filter.status = query.status;
+  if (typeof query.status === 'string' && Object.values(CONTENT_STATUS).includes(query.status)) filter.status = query.status;
+  if (typeof query.q === 'string' && query.q.trim()) {
+    const pattern = new RegExp(escapeRegex(query.q.trim()), 'i');
+    filter.$or = [{ title: pattern }, { shortDescription: pattern }, { slug: pattern }, { 'seo.keywords': pattern }];
   }
-
-  return await Service.find(filter).populate(ADMIN_POPULATE).sort({ createdAt: -1 });
+  return await paginateModel(Service, {
+    filter,
+    query,
+    populate: ADMIN_POPULATE,
+    allowedSortFields: ['createdAt', 'title', 'status', 'isPopular'],
+  });
 };
 
 const getBySlug = async (slug) => {
@@ -200,8 +153,18 @@ const updateStatus = async (id, status, actor) => {
   const nextStatus = assertCanTransitionStatus(status, actor);
   const service = await Service.findById(id);
   if (!service) throw Object.assign(new Error('Service not found'), { status: 404 });
+  const prevStatus = service.status;
   service.status = nextStatus;
   await service.save();
+  await recordPublicationAudit({
+    entityType: PUBLICATION_ENTITY_TYPES.SERVICE,
+    entityId: service._id,
+    entitySlug: service.slug,
+    entityTitle: service.title,
+    previousStatus: prevStatus,
+    nextStatus,
+    actor,
+  });
   await service.populate(ADMIN_POPULATE);
   return service;
 };

@@ -1,46 +1,64 @@
 const { CONTENT_STATUS, DEVICE_TYPES } = require('../../constants');
 const { LOCATION } = require('./serviceduniaCategoriesData');
+const { CATEGORY_FAQS } = require('./serviceduniaCategoryFaqsData');
 
 const REPAIR_SERVICES_SEED = [
   {
-    title: 'MacBook Air & Pro Logic Board, Display & Battery Service',
+    title: 'MacBook Logic Board & No-Power Diagnostics',
     slug: 'macbook-air-pro-repair-macherla',
     categorySlug: 'macbook-repair',
     deviceTypes: [DEVICE_TYPES.MACBOOK],
     brandSlugs: ['apple'],
-    symptomKeys: ['no_power', 'not_charging', 'display_damage', 'keyboard_fault'],
-    shortDescription: 'MacBook diagnostics for USB-C charging, Retina screen, battery, and logic board issues.',
+    supportedModelFamilies: ['MacBook Air', 'MacBook Pro'],
+    symptomKeys: ['no_power', 'not_charging', 'no_display', 'frequent_restart'],
+    isSpecialist: true,
+    shortDescription: 'Dead MacBook power-rail diagnostics, T2/M-series startup faults, and logic board evaluation.',
     description:
-      'ServiceDunia handles Apple MacBook Air and MacBook Pro inspections in Macherla, covering Type-C power faults, battery swelling, trackpad/keyboard failures, liquid spill remediation, and macOS recovery.',
+      'ServiceDunia inspects non-booting Intel and Apple Silicon MacBook Air and MacBook Pro units in Macherla for no-power faults, ' +
+      'shorted USB-C power rails, sleep-wake failures, and logic board remediation quotes before any paid repair.',
     price: 'Free Diagnosis',
     isPopular: true,
     status: CONTENT_STATUS.DRAFT,
     location: LOCATION,
     seo: {
       metaTitle: 'MacBook Air & Pro Repair in Macherla | ServiceDunia',
-      metaDescription: 'Independent MacBook display, battery, keyboard, Type-C port, and logic board diagnostics in Macherla, Palnadu.',
-      keywords: ['macbook repair macherla', 'macbook battery screen palnadu'],
+      metaDescription: 'Independent MacBook no-power, USB-C rail, and logic board diagnostics in Macherla, Palnadu.',
+      keywords: ['macbook repair macherla', 'macbook logic board palnadu', 'macbook air pro service', 'apple laptop repair'],
     },
+    faqItems: [
+      {
+        question: 'Can both Intel and M-series MacBooks be diagnosed locally?',
+        answer: 'Yes. We inspect both Intel and Apple Silicon MacBook Air and MacBook Pro units in Macherla and provide an itemized estimate before paid work.',
+      },
+    ],
   },
   {
-    title: 'Desktop PC Repair, SMPS & SSD/RAM Upgrade',
+    title: 'Desktop PC No-Power, SMPS & Diagnosis',
     slug: 'desktop-pc-repair-smps-upgrade-macherla',
     categorySlug: 'desktop-repair',
     deviceTypes: [DEVICE_TYPES.DESKTOP],
-    brandSlugs: ['dell', 'hp', 'lenovo', 'asus', 'acer'],
-    symptomKeys: ['no_power', 'slow_performance', 'boot_failure'],
-    shortDescription: 'Troubleshooting for no-boot PCs, SMPS faults, motherboard issues, and NVMe SSD/RAM speed upgrades.',
+    brandSlugs: ['dell', 'hp', 'lenovo', 'asus', 'acer', 'msi', 'gigabyte', 'asrock', 'intel', 'amd', 'apple'],
+    supportedModelFamilies: ['OptiPlex', 'Inspiron Desktop', 'ProDesk', 'All-in-One', 'ThinkCentre', 'iMac', 'Mac mini'],
+    symptomKeys: ['no_power', 'no_display', 'frequent_restart', 'boot_failure'],
+    shortDescription: 'Bench diagnosis for no-power desktops, SMPS PSU testing, and unexpected shutdown troubleshooting.',
     description:
-      'Complete bench testing for office, billing, and home desktops in Macherla and surrounding towns. Includes power supply inspection, thermal maintenance, OS installation, and NVMe/SATA SSD upgrades.',
+      'Complete bench testing for office, billing, and home desktops in Macherla and surrounding towns: ' +
+      'ATX SMPS power-supply load verification, front-panel switch and POST checks, and clear component replacement quotes.',
     price: 'Free Diagnosis',
     isPopular: true,
     status: CONTENT_STATUS.DRAFT,
     location: LOCATION,
     seo: {
-      metaTitle: 'Desktop Repair & SSD Upgrade Macherla | ServiceDunia',
-      metaDescription: 'Fast desktop PC troubleshooting, power supply change, and RAM/SSD speed upgrades in Macherla, Palnadu.',
-      keywords: ['desktop repair macherla', 'computer ssd upgrade palnadu'],
+      metaTitle: 'Desktop Repair & SMPS Diagnosis Macherla | ServiceDunia',
+      metaDescription: 'Fast desktop PC no-power troubleshooting, SMPS power supply testing, and fault diagnosis in Macherla, Palnadu.',
+      keywords: ['desktop repair macherla', 'pc smps power supply palnadu', 'desktop computer repair macherla'],
     },
+    faqItems: [
+      {
+        question: 'Can you test both branded office desktops and custom-assembled PCs?',
+        answer: 'Yes. We diagnose Dell, HP, Lenovo, Asus, Acer, iMac/Mac mini, and assembled Intel or AMD desktop towers in Macherla.',
+      },
+    ],
   },
   {
     title: 'Printer & Document Scanner Servicing in Macherla',
@@ -60,16 +78,16 @@ const REPAIR_SERVICES_SEED = [
     },
   },
   {
-    title: 'Hard Drive, SSD & Partition Data Recovery',
+    title: 'Internal HDD & SATA/NVMe SSD Data Recovery',
     slug: 'hard-drive-ssd-data-recovery-macherla',
     categorySlug: 'data-recovery',
     deviceTypes: [DEVICE_TYPES.STORAGE, DEVICE_TYPES.LAPTOP, DEVICE_TYPES.DESKTOP, DEVICE_TYPES.MACBOOK],
-    brandSlugs: ['western-digital-wd', 'seagate', 'sandisk', 'kingston', 'crucial', 'samsung'],
+    brandSlugs: ['western-digital-wd', 'seagate', 'sandisk', 'kingston', 'crucial', 'samsung', 'intel'],
     symptomKeys: ['data_loss', 'storage_not_detected'],
     isSpecialist: true,
-    shortDescription: 'Confidential logical file recovery assessment from deleted partitions, drives, and unbootable PCs.',
+    shortDescription: 'Confidential logical file recovery assessment from internal 2.5/3.5-inch HDDs and M.2 NVMe or SATA SSDs.',
     description:
-      'Stop writing new files if a drive stops mounting or asks to format. ServiceDunia clones readable sectors safely and recovers photos, Tally data, documents, and project files with strict privacy.',
+      'Stop writing new files if an internal drive stops mounting or asks to format. ServiceDunia clones readable sectors safely from desktop and laptop HDDs or NVMe/SATA SSDs and recovers photos, Tally data, documents, and project files with strict privacy.',
     price: 'Free Diagnosis',
     isPopular: true,
     status: CONTENT_STATUS.DRAFT,
@@ -77,8 +95,14 @@ const REPAIR_SERVICES_SEED = [
     seo: {
       metaTitle: 'HDD & SSD Data Recovery in Macherla | ServiceDunia',
       metaDescription: 'Safe logical data recovery and backup from laptop HDDs, SSDs, and external drives in Macherla, Palnadu.',
-      keywords: ['data recovery macherla', 'hard disk file recovery palnadu'],
+      keywords: ['data recovery macherla', 'hard disk file recovery palnadu', 'ssd data recovery', 'deleted partition recovery'],
     },
+    faqItems: [
+      {
+        question: 'Is recovery guaranteed if an SSD or clicking hard drive fails?',
+        answer: 'No recovery can be guaranteed before inspection. SSD TRIM and mechanical drive wear limit recovery, so we evaluate drive health first and handle customer folders privately.',
+      },
+    ],
   },
   {
     title: 'Mobile Phone Screen, Battery & Charging Repair',
@@ -99,4 +123,9 @@ const REPAIR_SERVICES_SEED = [
   },
 ];
 
-module.exports = { REPAIR_SERVICES_SEED };
+module.exports = {
+  REPAIR_SERVICES_SEED: REPAIR_SERVICES_SEED.map((item) => ({
+    ...item,
+    faqItems: CATEGORY_FAQS[item.slug] || item.faqItems || [],
+  })),
+};

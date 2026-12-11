@@ -21,10 +21,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   try {
-    const [catRes, svcRes, blogRes] = await Promise.all([
+    const [catRes, svcRes, blogRes, brandRes, settingsRes] = await Promise.all([
       fetch(`${API_BASE}${API_ENDPOINTS.PUBLIC.CATEGORIES}`, { next: { revalidate: 300 } }).then((r) => r.json()),
       fetch(`${API_BASE}${API_ENDPOINTS.PUBLIC.SERVICES}`, { next: { revalidate: 300 } }).then((r) => r.json()),
       fetch(`${API_BASE}${API_ENDPOINTS.PUBLIC.BLOGS}`, { next: { revalidate: 300 } }).then((r) => r.json()),
+      fetch(`${API_BASE}${API_ENDPOINTS.PUBLIC.BRANDS}`, { next: { revalidate: 300 } }).then((r) => r.json()),
+      fetch(`${API_BASE}${API_ENDPOINTS.PUBLIC.SETTINGS_LOGO}`, { next: { revalidate: 300 } }).then((r) => r.json()),
     ]);
 
     const categoryPages: MetadataRoute.Sitemap = (catRes.data || [])
@@ -57,7 +59,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.6,
       }));
 
-    return [...staticPages, ...categoryPages, ...servicePages, ...blogPages];
+    const brandPages: MetadataRoute.Sitemap = (brandRes.data || [])
+      .filter((b: { publicStatus?: string }) => b.publicStatus === CONTENT_STATUS.PUBLISHED)
+      .map((b: { slug: string; updatedAt?: string }) => ({
+        url: `${base}/brands/${b.slug}`,
+        lastModified: b.updatedAt ? new Date(b.updatedAt) : now,
+        changeFrequency: 'monthly',
+        priority: 0.6,
+      }));
+
+    const locationPages: MetadataRoute.Sitemap = (settingsRes.data?.serviceAreas || [])
+      .filter((a: { slug?: string; status?: string }) => a.slug && a.status === CONTENT_STATUS.PUBLISHED)
+      .map((a: { slug: string }) => ({
+        url: `${base}/locations/${a.slug}`,
+        lastModified: now,
+        changeFrequency: 'monthly',
+        priority: 0.8,
+      }));
+
+    return [...staticPages, ...locationPages, ...categoryPages, ...servicePages, ...brandPages, ...blogPages];
   } catch {
     return staticPages;
   }

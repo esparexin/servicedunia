@@ -26,10 +26,19 @@ test('canonical sitemap.ts and robots.ts use public endpoints, include /about, a
   assert.ok(sitemapSrc.includes('API_ENDPOINTS.PUBLIC.CATEGORIES'));
   assert.ok(sitemapSrc.includes('API_ENDPOINTS.PUBLIC.SERVICES'));
   assert.ok(sitemapSrc.includes('API_ENDPOINTS.PUBLIC.BLOGS'));
+  assert.ok(sitemapSrc.includes('API_ENDPOINTS.PUBLIC.BRANDS'));
+  assert.ok(sitemapSrc.includes('API_ENDPOINTS.PUBLIC.SETTINGS_LOGO'));
+  assert.ok(sitemapSrc.includes('/brands/'));
+  assert.ok(sitemapSrc.includes('/locations/'));
   assert.ok(sitemapSrc.includes('/about'));
   assert.ok(!sitemapSrc.includes('includeArchived=true'), 'Sitemap must include PUBLISHED content only');
   assert.ok(sitemapSrc.includes('CONTENT_STATUS.PUBLISHED'));
   assert.ok(sitemapSrc.includes('isPublishedItem(s.category)'));
+
+  const brandPageSrc = readFrontend('app/brands/[slug]/page.tsx');
+  assert.ok(brandPageSrc.includes('CONTENT_STATUS.PUBLISHED') && brandPageSrc.includes('noIndex: true'));
+  const locationPageSrc = readFrontend('app/locations/[slug]/page.tsx');
+  assert.ok(locationPageSrc.includes('CONTENT_STATUS.PUBLISHED') && locationPageSrc.includes('noIndex: true'));
 
   const robotsSrc = readFrontend('app/robots.ts');
   assert.ok(robotsSrc.includes("disallow: ['/admin/', '/desk/', '/api/', '/jobsheet/']"));
@@ -42,12 +51,15 @@ test('canonical sitemap.ts and robots.ts use public endpoints, include /about, a
   assert.ok(nextConfig.includes('no-store'));
 });
 
-test('centralized seo.ts provides LocalBusiness, Service, Article, BreadcrumbList, and accurate FAQPage builders', () => {
+test('centralized seo.ts provides Organization, WebSite, LocalBusiness, Service, BlogPosting, BreadcrumbList, and accurate FAQPage builders', () => {
   const seoSrc = readFrontend('lib/seo.ts');
   assert.ok(seoSrc.includes('buildPageMetadata'));
+  assert.ok(seoSrc.includes('buildOrganizationJsonLd'));
+  assert.ok(seoSrc.includes('buildWebSiteJsonLd'));
   assert.ok(seoSrc.includes('buildLocalBusinessJsonLd'));
   assert.ok(seoSrc.includes('buildServiceJsonLd'));
   assert.ok(seoSrc.includes('buildArticleJsonLd'));
+  assert.ok(seoSrc.includes('BlogPosting'));
   assert.ok(seoSrc.includes('buildBreadcrumbJsonLd'));
   assert.ok(seoSrc.includes('buildFaqJsonLd'));
   assert.ok(seoSrc.includes('resolveBrandAssets'), 'SEO builders should consume centralized BRAND_ASSETS');

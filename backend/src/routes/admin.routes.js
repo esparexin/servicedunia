@@ -16,6 +16,7 @@ const approvalController = require('../controllers/approval.controller');
 const lifecycleController = require('../controllers/lifecycle.controller');
 const billingController = require('../controllers/billing.controller');
 const deskConfigController = require('../controllers/deskConfig.controller');
+const publicationController = require('../controllers/publication.controller');
 
 const { protect, authorize } = require('../middlewares/auth.middleware');
 const { ROLES } = require('../constants');
@@ -34,6 +35,7 @@ const {
   updateAboutSchema,
   updateAboutStatusSchema,
   updatePublicationStatusSchema,
+  bulkPublicationStatusSchema,
   updateSiteSettingsSchema,
 } = require('../validations/content.validation');
 const {
@@ -84,6 +86,7 @@ router.delete('/users/:id', authorize(ROLES.SUPER_ADMIN), adminController.delete
 
 // Blogs
 router.get('/blog', blogController.getAdminBlogs);
+router.patch('/blog/bulk-status', authorize(ROLES.SUPER_ADMIN), validate(bulkPublicationStatusSchema), publicationController.bulkUpdateBlogs);
 router.get('/blog/:id/preview', blogController.getAdminBlogPreview);
 router.post('/blog', validate(createBlogSchema), blogController.createBlog);
 router.put('/blog/:id', validate(updateBlogSchema), blogController.updateBlog);
@@ -93,6 +96,7 @@ router.post('/blog/upload', upload.single('image'), verifyImageUpload, blogContr
 
 // Categories
 router.get('/categories', categoryController.getCategories);
+router.patch('/categories/bulk-status', authorize(ROLES.SUPER_ADMIN), validate(bulkPublicationStatusSchema), publicationController.bulkUpdateCategories);
 router.post('/categories', validate(createCategorySchema), categoryController.createCategory);
 router.put('/categories/:id', validate(updateCategorySchema), categoryController.updateCategory);
 router.patch('/categories/:id/status', authorize(ROLES.SUPER_ADMIN), validate(updatePublicationStatusSchema), categoryController.updateCategoryStatus);
@@ -100,11 +104,15 @@ router.delete('/categories/:id', categoryController.deleteCategory);
 
 // Services
 router.get('/services', serviceController.getAdminServices);
+router.patch('/services/bulk-status', authorize(ROLES.SUPER_ADMIN), validate(bulkPublicationStatusSchema), publicationController.bulkUpdateServices);
 router.post('/services', validate(createServiceSchema), serviceController.createService);
 router.put('/services/:id', validate(updateServiceSchema), serviceController.updateService);
 router.patch('/services/:id/status', authorize(ROLES.SUPER_ADMIN), validate(updatePublicationStatusSchema), serviceController.updateServiceStatus);
 router.patch('/services/:id/popular', authorize(ROLES.SUPER_ADMIN), serviceController.togglePopular);
 router.delete('/services/:id', serviceController.deleteService);
+
+// Publication Audit History (SUPER_ADMIN ONLY)
+router.get('/publication-audit', authorize(ROLES.SUPER_ADMIN), publicationController.listPublicationAudit);
 
 // Historical Bookings (Read/Status/Delete preserved for historical records)
 router.get('/bookings', bookingController.getBookings);
@@ -125,6 +133,7 @@ router.post('/devices', validate(createDeviceSchema), deviceController.createDev
 router.get('/desk/config', deskConfigController.getDeskBootstrap);
 router.put('/desk/config', authorize(ROLES.SUPER_ADMIN), validate(updateDeskConfigSchema), deskConfigController.updateDeskConfig);
 router.get('/brands', deskConfigController.listAdminBrands);
+router.patch('/brands/bulk-status', authorize(ROLES.SUPER_ADMIN), validate(bulkPublicationStatusSchema), publicationController.bulkUpdateBrands);
 router.post('/brands', authorize(ROLES.SUPER_ADMIN), validate(createDeviceBrandSchema), deskConfigController.createBrand);
 router.put('/brands/:id', authorize(ROLES.SUPER_ADMIN), validate(updateDeviceBrandSchema), deskConfigController.updateBrand);
 router.patch(

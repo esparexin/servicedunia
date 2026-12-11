@@ -13,11 +13,8 @@ exports.updateDeskConfig = asyncHandler(async (req, res) => {
 });
 
 exports.listAdminBrands = asyncHandler(async (req, res) => {
-  const brands = await deskConfigService.listBrands({
-    scope: 'admin',
-    deviceType: req.query.deviceType,
-  });
-  return sendSuccess(res, brands);
+  const result = await deskConfigService.listAdminBrandsPaginated(req.query);
+  return sendSuccess(res, result);
 });
 
 exports.listPublicBrands = asyncHandler(async (req, res) => {
@@ -26,6 +23,11 @@ exports.listPublicBrands = asyncHandler(async (req, res) => {
     deviceType: req.query.deviceType,
   });
   return sendSuccess(res, brands);
+});
+
+exports.getPublicBrandBySlug = asyncHandler(async (req, res) => {
+  const brand = await deskConfigService.getPublicBrandBySlug(req.params.slug);
+  return sendSuccess(res, brand);
 });
 
 exports.createBrand = asyncHandler(async (req, res) => {

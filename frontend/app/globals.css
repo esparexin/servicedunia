@@ -232,6 +232,13 @@ p, li {
   line-height: 1.6;
 }
 
+@media (max-width: 639px) {
+  :has(> .sd-desktop-cta:last-child) > :nth-last-child(2) {
+    margin-block-end: 0;
+    margin-bottom: 0;
+  }
+}
+
 @media print {
   aside, header, .no-print { display: none !important; }
   body { background: #FFFFFF; color: #000000; }

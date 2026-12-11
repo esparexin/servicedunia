@@ -37,6 +37,26 @@ test('deskConfigService.listBrands separates public PUBLISHED scope from deskEna
   }
 });
 
+test('deskConfigService.getPublicBrandBySlug only returns PUBLISHED brands and throws 404 otherwise', async () => {
+  const origConfigFindOne = DeskConfig.findOne;
+  const origCount = DeviceBrand.countDocuments;
+  const origFindOne = DeviceBrand.findOne;
+
+  DeskConfig.findOne = async () => ({ key: 'default' });
+  DeviceBrand.countDocuments = async () => 5;
+  DeviceBrand.findOne = async (filter) => (filter.slug === 'dell' ? { slug: 'dell', publicStatus: 'PUBLISHED' } : null);
+
+  try {
+    const ok = await deskConfigService.getPublicBrandBySlug('dell');
+    assert.equal(ok.slug, 'dell');
+    await assert.rejects(() => deskConfigService.getPublicBrandBySlug('canon'), { status: 404 });
+  } finally {
+    DeskConfig.findOne = origConfigFindOne;
+    DeviceBrand.countDocuments = origCount;
+    DeviceBrand.findOne = origFindOne;
+  }
+});
+
 test('deskConfigService enforces SUPER_ADMIN for public brand publication while keeping deskEnabled independent', async () => {
   const origFindOne = DeviceBrand.findOne;
   const origCreate = DeviceBrand.create;

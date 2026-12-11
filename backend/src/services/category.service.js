@@ -1,6 +1,8 @@
 const Category = require('../models/category.model');
 const slugify = require('slugify');
-const { CONTENT_STATUS } = require('../constants');
+const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES } = require('../constants');
+const { escapeRegex, paginateModel } = require('../utils/pagination');
+const { recordPublicationAudit } = require('./publication.service');
 const {
   assertCanTransitionStatus,
   assertCanUpdateContent,
@@ -14,6 +16,24 @@ const list = async (isAdmin = false, { navOnly = false } = {}) => {
     filter.navVisible = { $ne: false };
   }
   return await Category.find(filter).sort({ name: 1 });
+};
+
+const listAdminPaginated = async (query = {}) => {
+  const filter = {};
+  if (typeof query.status === 'string' && Object.values(CONTENT_STATUS).includes(query.status)) {
+    filter.status = query.status;
+  }
+  if (typeof query.q === 'string' && query.q.trim()) {
+    const pattern = new RegExp(escapeRegex(query.q.trim()), 'i');
+    filter.$or = [{ name: pattern }, { slug: pattern }, { description: pattern }];
+  }
+  return await paginateModel(Category, {
+    filter,
+    query,
+    allowedSortFields: ['name', 'createdAt', 'status'],
+    defaultSortField: 'name',
+    defaultSortOrder: 'asc',
+  });
 };
 
 const get = async (slug, isAdmin = false) => {
@@ -55,8 +75,18 @@ const updateStatus = async (id, status, actor) => {
   const nextStatus = assertCanTransitionStatus(status, actor);
   const category = await Category.findById(id);
   if (!category) throw Object.assign(new Error('Category not found'), { status: 404 });
+  const prevStatus = category.status;
   category.status = nextStatus;
   await category.save();
+  await recordPublicationAudit({
+    entityType: PUBLICATION_ENTITY_TYPES.CATEGORY,
+    entityId: category._id,
+    entitySlug: category.slug,
+    entityTitle: category.name,
+    previousStatus: prevStatus,
+    nextStatus,
+    actor,
+  });
   return category;
 };
 
@@ -69,6 +99,7 @@ const deleteCategory = async (id, actor) => {
 
 module.exports = {
   list,
+  listAdminPaginated,
   get,
   create,
   update,

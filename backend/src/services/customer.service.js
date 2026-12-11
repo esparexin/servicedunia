@@ -3,10 +3,7 @@ const JobSheet = require('../models/jobSheet.model');
 const RepairApprovalRequest = require('../models/repairApprovalRequest.model');
 const { APPROVAL_STATUS } = require('../constants');
 const { normalizePhoneDigits } = require('../utils/tokens');
-
-function escapeRegex(value) {
-  return String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
+const { escapeRegex, paginateModel } = require('../utils/pagination');
 
 async function searchCustomers(queryText = '') {
   const q = String(queryText || '').trim();
@@ -20,6 +17,23 @@ async function searchCustomers(queryText = '') {
     orConditions.push({ normalizedPhone: new RegExp(escapeRegex(digits)) });
   }
   return await Customer.find({ $or: orConditions }).sort({ createdAt: -1 }).limit(50);
+}
+
+async function listCustomersPaginated(query = {}) {
+  const q = typeof query.q === 'string' ? query.q.trim() : '';
+  const filter = {};
+  if (q) {
+    const rx = new RegExp(escapeRegex(q), 'i');
+    const digits = normalizePhoneDigits(q);
+    const orConditions = [{ name: rx }, { email: rx }, { phone: rx }];
+    if (digits.length >= 3) orConditions.push({ normalizedPhone: new RegExp(escapeRegex(digits)) });
+    filter.$or = orConditions;
+  }
+  return await paginateModel(Customer, {
+    filter,
+    query,
+    allowedSortFields: ['createdAt', 'name', 'email'],
+  });
 }
 
 async function getCustomerById(id) {
@@ -133,6 +147,7 @@ async function updateCustomer(id, data, adminId) {
 
 module.exports = {
   searchCustomers,
+  listCustomersPaginated,
   getCustomerById,
   createCustomer,
   updateCustomer,

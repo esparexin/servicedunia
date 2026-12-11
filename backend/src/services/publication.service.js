@@ -1,0 +1,102 @@
+const mongoose = require('mongoose');
+const PublicationAuditLog = require('../models/publicationAuditLog.model');
+const { PUBLICATION_ENTITY_TYPES } = require('../constants');
+const { assertCanTransitionStatus } = require('./publication.guard');
+const { paginateModel } = require('../utils/pagination');
+
+async function recordPublicationAudit({
+  entityType,
+  entityId,
+  entitySlug = '',
+  entityTitle = '',
+  previousStatus,
+  nextStatus,
+  mode = 'SINGLE',
+  actor,
+  auditModel = PublicationAuditLog,
+}) {
+  if (!entityId || !nextStatus || previousStatus === nextStatus) return null;
+  if (auditModel === PublicationAuditLog && mongoose.connection.readyState !== 1) {
+    return null;
+  }
+  return await auditModel.create({
+    entityType,
+    entityId,
+    entitySlug: String(entitySlug || ''),
+    entityTitle: String(entityTitle || ''),
+    previousStatus: String(previousStatus || 'DRAFT'),
+    nextStatus,
+    mode,
+    actorId: actor?._id || actor?.id || null,
+    actorEmail: actor?.email || '',
+  });
+}
+
+async function bulkUpdatePublicationStatus({
+  Model,
+  entityType,
+  ids = [],
+  status,
+  actor,
+  statusField = 'status',
+  titleField = 'title',
+  auditModel = PublicationAuditLog,
+}) {
+  const nextStatus = assertCanTransitionStatus(status, actor);
+  const uniqueIds = Array.from(new Set(ids.map((id) => String(id))));
+
+  let updatedCount = 0;
+  let unchangedCount = 0;
+  const failed = [];
+
+  for (const id of uniqueIds) {
+    try {
+      const doc = await Model.findById(id);
+      if (!doc) {
+        failed.push({ id, reason: 'Record not found' });
+        continue;
+      }
+      const prevStatus = doc[statusField];
+      if (prevStatus === nextStatus) {
+        unchangedCount += 1;
+        continue;
+      }
+      doc[statusField] = nextStatus;
+      await doc.save();
+      await recordPublicationAudit({
+        entityType,
+        entityId: doc._id,
+        entitySlug: doc.slug,
+        entityTitle: doc[titleField] || doc.name || doc.slug,
+        previousStatus: prevStatus,
+        nextStatus,
+        mode: 'BULK',
+        actor,
+        auditModel,
+      });
+      updatedCount += 1;
+    } catch (err) {
+      failed.push({ id, reason: err?.message || 'Update failed' });
+    }
+  }
+
+  return { status: nextStatus, updatedCount, unchangedCount, failed };
+}
+
+async function listPublicationAudit(query = {}) {
+  const filter = {};
+  if (typeof query.entityType === 'string' && Object.values(PUBLICATION_ENTITY_TYPES).includes(query.entityType)) {
+    filter.entityType = query.entityType;
+  }
+  return await paginateModel(PublicationAuditLog, {
+    filter,
+    query,
+    allowedSortFields: ['createdAt', 'entityType'],
+  });
+}
+
+module.exports = {
+  recordPublicationAudit,
+  bulkUpdatePublicationStatus,
+  listPublicationAudit,
+};
