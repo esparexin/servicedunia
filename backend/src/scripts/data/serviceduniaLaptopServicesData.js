@@ -10,6 +10,8 @@ const EXTENDED_LAPTOP_BRANDS = [
   'xiaomi-redmi',
   'honor',
   'realme',
+  'razer',
+  'gigabyte',
 ];
 
 const UPGRADABLE_RAM_SSD_FAMILIES = [

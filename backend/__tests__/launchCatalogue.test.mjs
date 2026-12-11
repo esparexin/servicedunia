@@ -182,3 +182,34 @@ test('laptop-repair seed catalogue preserves existing slugs, SSOT brands, model 
   const transferSvc = laptopServices.find((s) => s.slug === 'laptop-data-transfer-backup-recovery-macherla');
   assert.ok(transferSvc.description.includes('/services/data-recovery'), 'Expected Data Recovery cross-link in laptop transfer service');
 });
+
+test('expanded MacBook, Desktop, and Data Recovery catalogue uses unique slugs and SSOT metadata', () => {
+  const { services } = buildLaunchCatalogPayload();
+  const seenSlugs = new Set();
+  for (const svc of services) {
+    assert.ok(!seenSlugs.has(svc.slug), `Duplicate service slug: ${svc.slug}`);
+    seenSlugs.add(svc.slug);
+  }
+
+  assert.equal(services.filter((s) => s.categorySlug === 'macbook-repair').length, 7);
+  assert.equal(services.filter((s) => s.categorySlug === 'desktop-repair').length, 6);
+  assert.equal(services.filter((s) => s.categorySlug === 'data-recovery').length, 5);
+
+  const brandBySlug = new Map(DEFAULT_DEVICE_BRANDS.map((b) => [buildBrandSlug(b.name), b]));
+  const presetKeys = new Set(DEFAULT_COMMON_PROBLEM_PRESETS.map((p) => p.key));
+  const canonicalFamilies = new Set(
+    DEFAULT_DEVICE_BRANDS.flatMap((b) => (b.modelFamilies || []).map((mf) => mf.name.toLowerCase())),
+  );
+
+  for (const svc of services) {
+    for (const bs of svc.brandSlugs || []) {
+      assert.ok(brandBySlug.has(bs), `Unknown brandSlug ${bs} in ${svc.slug}`);
+    }
+    for (const sk of svc.symptomKeys || []) {
+      assert.ok(presetKeys.has(sk), `Unknown symptomKey ${sk} in ${svc.slug}`);
+    }
+    for (const famName of svc.supportedModelFamilies || []) {
+      assert.ok(canonicalFamilies.has(famName.toLowerCase()), `Unknown modelFamily ${famName} in ${svc.slug}`);
+    }
+  }
+});
