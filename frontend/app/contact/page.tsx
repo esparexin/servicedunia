@@ -35,7 +35,15 @@ export default async function ContactPage() {
       </div>
 
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 max-w-xl">
-        <TrackedActionLink eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK} placement="contact_page" targetType="whatsapp" href={biz.whatsappUrl} target="_blank" rel="noopener noreferrer" className="bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white py-3 px-6 rounded-lg font-semibold text-center transition-colors text-base">
+        <TrackedActionLink
+          eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK}
+          placement="contact_page"
+          targetType="whatsapp"
+          href={biz.whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white py-3 px-6 rounded-lg font-semibold text-center transition-colors text-base"
+        >
           WhatsApp Free Diagnosis
         </TrackedActionLink>
         <span className="hidden sm:inline text-xs sm:text-sm font-medium text-[var(--brand-muted)]">Quick response</span>
