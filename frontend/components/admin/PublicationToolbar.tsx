@@ -1,14 +1,59 @@
 'use client';
 
 import type { ContentStatus, PublicationEntityType } from '@servicedunia/contracts';
-import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
+import { SearchFilterBar, type FilterOption } from '@/components/ui/SearchFilterBar';
 import { BulkPublicationBar, PUBLICATION_STATUS_FILTERS } from './BulkPublicationBar';
+
+export const ADMIN_SORT_OPTIONS: Record<string, FilterOption[]> = {
+  SERVICE: [
+    { label: 'Newest', value: 'createdAt' },
+    { label: 'Title', value: 'title' },
+    { label: 'Status', value: 'status' },
+    { label: 'Popular', value: 'isPopular' },
+  ],
+  CATEGORY: [
+    { label: 'Name', value: 'name' },
+    { label: 'Newest', value: 'createdAt' },
+    { label: 'Status', value: 'status' },
+  ],
+  BLOG: [
+    { label: 'Newest', value: 'createdAt' },
+    { label: 'Title', value: 'title' },
+    { label: 'Status', value: 'status' },
+    { label: 'Type', value: 'contentType' },
+  ],
+  BRAND: [
+    { label: 'Display Order', value: 'sortOrder' },
+    { label: 'Name', value: 'name' },
+    { label: 'Status', value: 'publicStatus' },
+    { label: 'Newest', value: 'createdAt' },
+  ],
+  CUSTOMER: [
+    { label: 'Newest', value: 'createdAt' },
+    { label: 'Name', value: 'name' },
+    { label: 'Email', value: 'email' },
+  ],
+  JOB_SHEET: [
+    { label: 'Newest', value: 'createdAt' },
+    { label: 'Received', value: 'receivedAt' },
+    { label: 'Job No', value: 'jobNumber' },
+    { label: 'Stage', value: 'lifecycleStatus' },
+  ],
+  USER: [
+    { label: 'Newest', value: 'createdAt' },
+    { label: 'Email', value: 'email' },
+    { label: 'Role', value: 'role' },
+  ],
+};
 
 export interface ToolbarPaginationState<F extends Record<string, string>> {
   query: string;
   setQuery: (value: string) => void;
   filters: F;
   setFilter: <K extends keyof F>(key: K, value: F[K]) => void;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+  setSort?: (sortBy: string, sortOrder?: 'asc' | 'desc') => void;
 }
 
 export interface ToolbarSelectionState {
@@ -53,6 +98,10 @@ export function PublicationToolbar<F extends Record<string, string>>({
         filters={PUBLICATION_STATUS_FILTERS}
         activeFilter={pq.filters[statusKey]}
         onFilterChange={(v) => { sel.clearSelection(); pq.setFilter(statusKey, v as F[keyof F]); }}
+        sortOptions={pq.setSort ? ADMIN_SORT_OPTIONS[entityType] : undefined}
+        activeSort={pq.sortBy}
+        sortOrder={pq.sortOrder}
+        onSortChange={pq.setSort ? (sb, so) => { sel.clearSelection(); pq.setSort?.(sb, so); } : undefined}
       />
       <BulkPublicationBar
         token={token}

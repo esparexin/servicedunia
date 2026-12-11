@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { PublicationAuditLogDto, PublicationEntityType } from '@servicedunia/contracts';
+import { PAGINATION_DEFAULTS, type PublicationAuditLogDto, type PublicationEntityType } from '@servicedunia/contracts';
 import { adminGetPublicationAudit, EMPTY_PAGINATION } from '@/lib/api';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { ModalDialog } from '@/components/ui/ModalDialog';
@@ -21,10 +21,11 @@ export function PublicationAuditModal({
   entityType: PublicationEntityType;
 }) {
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState<number>(PAGINATION_DEFAULTS.DEFAULT_LIMIT);
   const { data, loading, error } = useAsyncResource(
-    () => adminGetPublicationAudit(token, { entityType, page, limit: 10 }).then((res) => res.data),
+    () => adminGetPublicationAudit(token, { entityType, page, limit }).then((res) => res.data),
     { items: [] as PublicationAuditLogDto[], pagination: EMPTY_PAGINATION },
-    [token, entityType, page, open],
+    [token, entityType, page, limit, open],
     Boolean(open && token),
   );
 
@@ -58,7 +59,12 @@ export function PublicationAuditModal({
           </div>
         )}
         {!loading && data.pagination.total > 0 && (
-          <PaginationBar {...data.pagination} onPageChange={setPage} itemLabel="events" />
+          <PaginationBar
+            {...data.pagination}
+            onPageChange={setPage}
+            onLimitChange={(next) => { setLimit(next); setPage(1); }}
+            itemLabel="events"
+          />
         )}
       </div>
     </ModalDialog>

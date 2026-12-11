@@ -36,13 +36,13 @@ export function CategoryManagerPanel() {
   const [showForm, setShowForm] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<Category | null>(null);
   const { busy, notice, setNotice, clearNotice, runMutation } = useMutationFeedback();
-  const pq = usePaginatedQuery({ initialFilters: { status: 'all' } });
+  const pq = usePaginatedQuery({ initialFilters: { status: 'all' }, initialSortBy: 'name', initialSortOrder: 'asc' });
   const sel = useBulkSelection();
 
   const { data, loading, error, reload } = useAsyncResource(
-    () => adminGetCategories(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, status: pq.filters.status }).then((res) => res.data),
+    () => adminGetCategories(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, status: pq.filters.status, sortBy: pq.sortBy, sortOrder: pq.sortOrder }).then((res) => res.data),
     { items: [] as Category[], pagination: EMPTY_PAGINATION },
-    [token, pq.page, pq.limit, pq.debouncedQuery, pq.filters.status],
+    [token, pq.page, pq.limit, pq.debouncedQuery, pq.filters.status, pq.sortBy, pq.sortOrder],
     Boolean(token),
   );
   const categories = data.items;

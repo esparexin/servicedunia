@@ -50,7 +50,7 @@ export function ServiceManagerPanel() {
   const { data, loading, error, reload } = useAsyncResource(
     async () => {
       const [sRes, cRes, dRes] = await Promise.all([
-        adminGetServices(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, status: pq.filters.status }),
+        adminGetServices(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, status: pq.filters.status, sortBy: pq.sortBy, sortOrder: pq.sortOrder }),
         adminGetCategories(token || '', { limit: 100 }),
         adminGetDeskBootstrap(token || ''),
       ]);
@@ -63,7 +63,7 @@ export function ServiceManagerPanel() {
       };
     },
     { services: [] as Service[], pagination: EMPTY_PAGINATION as PaginationMeta, categories: [] as Category[], brands: [] as DeviceBrandDto[], symptomPresets: [] as CommonProblemPresetDto[] },
-    [token, pq.page, pq.limit, pq.debouncedQuery, pq.filters.status],
+    [token, pq.page, pq.limit, pq.debouncedQuery, pq.filters.status, pq.sortBy, pq.sortOrder],
     Boolean(token),
   );
 

@@ -41,9 +41,9 @@ export function BlogManagerPanel() {
   const sel = useBulkSelection();
 
   const { data, loading, error, reload } = useAsyncResource(
-    () => adminGetBlogs(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, status: pq.filters.status }).then((res) => res.data),
+    () => adminGetBlogs(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, status: pq.filters.status, sortBy: pq.sortBy, sortOrder: pq.sortOrder }).then((res) => res.data),
     { items: [] as Blog[], pagination: EMPTY_PAGINATION },
-    [token, pq.page, pq.limit, pq.debouncedQuery, pq.filters.status],
+    [token, pq.page, pq.limit, pq.debouncedQuery, pq.filters.status, pq.sortBy, pq.sortOrder],
     Boolean(token),
   );
   const blogs = data.items;

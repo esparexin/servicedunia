@@ -37,9 +37,11 @@ export function InquiriesManagerPanel() {
         q: pq.debouncedQuery,
         page: pq.page,
         limit: pq.limit,
+        sortBy: pq.sortBy,
+        sortOrder: pq.sortOrder,
       }).then((res) => res.data),
     { bookings: [] as ServiceRequest[], pagination: EMPTY_PAGINATION },
-    [token, pq.filters.status, pq.debouncedQuery, pq.page, pq.limit],
+    [token, pq.filters.status, pq.debouncedQuery, pq.page, pq.limit, pq.sortBy, pq.sortOrder],
     Boolean(token),
   );
 
@@ -100,6 +102,10 @@ export function InquiriesManagerPanel() {
         filters={STATUS_FILTERS}
         activeFilter={pq.filters.status}
         onFilterChange={(next) => pq.setFilter('status', next)}
+        sortOptions={[{ label: 'Newest', value: 'createdAt' }, { label: 'Customer', value: 'customerName' }, { label: 'Status', value: 'status' }]}
+        activeSort={pq.sortBy}
+        sortOrder={pq.sortOrder}
+        onSortChange={pq.setSort}
       />
 
       {loading ? <StateBanner tone="loading" message="Loading historical inquiries..." /> : (

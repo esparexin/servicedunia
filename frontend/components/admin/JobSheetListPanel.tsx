@@ -11,6 +11,7 @@ import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { Button } from '@/components/ui/Button';
 import { DataTable, type TableColumn } from '@/components/ui/DataTable';
 import { SearchFilterBar, type FilterOption } from '@/components/ui/SearchFilterBar';
+import { ADMIN_SORT_OPTIONS } from '@/components/admin/PublicationToolbar';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { StickyActionBar } from '@/components/desk/StickyActionBar';
@@ -32,9 +33,9 @@ export function JobSheetListPanel() {
   const pq = usePaginatedQuery({ initialFilters: { status: 'all' } });
 
   const { data, loading, error, reload } = useAsyncResource(
-    () => adminListJobSheets(token || '', { q: pq.debouncedQuery, status: pq.filters.status, page: pq.page, limit: pq.limit }).then((res) => res.data),
+    () => adminListJobSheets(token || '', { q: pq.debouncedQuery, status: pq.filters.status, page: pq.page, limit: pq.limit, sortBy: pq.sortBy, sortOrder: pq.sortOrder }).then((res) => res.data),
     { items: [] as AdminJobSheetDto[], pagination: EMPTY_PAGINATION },
-    [token, pq.debouncedQuery, pq.filters.status, pq.page, pq.limit],
+    [token, pq.debouncedQuery, pq.filters.status, pq.page, pq.limit, pq.sortBy, pq.sortOrder],
     Boolean(token),
   );
   const rows = data.items;
@@ -115,9 +116,18 @@ export function JobSheetListPanel() {
       )}
 
       {error && <StateBanner tone="error" message={error} />}
-      <SearchFilterBar query={pq.query} onQueryChange={pq.setQuery} placeholder="Search Job Sheet ref, customer, or issue..." searchLabel="Search Job Sheets" filters={STATUS_FILTERS} activeFilter={pq.filters.status} onFilterChange={(next) => pq.setFilter('status', next)} />
+      <SearchFilterBar
+        query={pq.query} onQueryChange={pq.setQuery} placeholder="Search Job Sheet ref, customer, or issue..."
+        searchLabel="Search Job Sheets" filters={STATUS_FILTERS} activeFilter={pq.filters.status}
+        onFilterChange={(next) => pq.setFilter('status', next)} sortOptions={ADMIN_SORT_OPTIONS.JOB_SHEET}
+        activeSort={pq.sortBy} sortOrder={pq.sortOrder} onSortChange={pq.setSort}
+      />
       {loading ? <StateBanner tone="loading" message="Loading Job Sheets..." /> : (
-        <DataTable caption="Job Sheets list" columns={columns} rows={rows} rowKey={(j) => j._id} emptyMessage="No Job Sheets match your filters." pagination={{ ...data.pagination, onPageChange: pq.setPage, onLimitChange: pq.setLimit, itemLabel: 'job sheets' }} />
+        <DataTable
+          caption="Job Sheets list" columns={columns} rows={rows} rowKey={(j) => j._id}
+          emptyMessage="No Job Sheets match your filters."
+          pagination={{ ...data.pagination, onPageChange: pq.setPage, onLimitChange: pq.setLimit, itemLabel: 'job sheets' }}
+        />
       )}
 
       <StickyActionBar>

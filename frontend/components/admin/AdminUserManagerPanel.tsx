@@ -12,6 +12,7 @@ import { FormInput, FormSelect } from '@/components/ui/FormField';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { PaginationBar } from '@/components/ui/PaginationBar';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
+import { ADMIN_SORT_OPTIONS } from '@/components/admin/PublicationToolbar';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 
@@ -25,9 +26,9 @@ export function AdminUserManagerPanel() {
   const pq = usePaginatedQuery({ initialFilters: {} });
 
   const { data, loading, error, errorStatus, reload } = useAsyncResource(
-    () => adminGetUsers(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery }).then((res) => res.data),
+    () => adminGetUsers(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, sortBy: pq.sortBy, sortOrder: pq.sortOrder }).then((res) => res.data),
     { items: [] as AdminUser[], pagination: EMPTY_PAGINATION },
-    [token, pq.page, pq.limit, pq.debouncedQuery],
+    [token, pq.page, pq.limit, pq.debouncedQuery, pq.sortBy, pq.sortOrder],
     Boolean(token),
   );
   const users = data.items;
@@ -75,7 +76,18 @@ export function AdminUserManagerPanel() {
 
       {error && <StateBanner tone="error" message={errorStatus === 403 ? 'Only SUPER_ADMIN can access user management.' : error} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
-      {!showForm && <SearchFilterBar query={pq.query} onQueryChange={pq.setQuery} placeholder="Search admin users by email..." searchLabel="Search admin users" />}
+      {!showForm && (
+        <SearchFilterBar
+          query={pq.query}
+          onQueryChange={pq.setQuery}
+          placeholder="Search admin users by email..."
+          searchLabel="Search admin users"
+          sortOptions={ADMIN_SORT_OPTIONS.USER}
+          activeSort={pq.sortBy}
+          sortOrder={pq.sortOrder}
+          onSortChange={pq.setSort}
+        />
+      )}
 
       {showForm && (
         <SectionCard>

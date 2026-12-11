@@ -13,6 +13,7 @@ import { SectionCard } from '@/components/ui/Card';
 import { DataTable, type TableColumn } from '@/components/ui/DataTable';
 import { FormInput } from '@/components/ui/FormField';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
+import { ADMIN_SORT_OPTIONS } from '@/components/admin/PublicationToolbar';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { StickyActionBar } from '@/components/desk/StickyActionBar';
@@ -28,18 +29,14 @@ export function CustomerManagerPanel() {
   const pq = usePaginatedQuery({ initialFilters: {} });
 
   const { data, loading, error, reload } = useAsyncResource(
-    () => adminSearchCustomers(token || '', { q: pq.debouncedQuery, page: pq.page, limit: pq.limit }).then((res) => res.data),
+    () => adminSearchCustomers(token || '', { q: pq.debouncedQuery, page: pq.page, limit: pq.limit, sortBy: pq.sortBy, sortOrder: pq.sortOrder }).then((res) => res.data),
     { items: [] as CustomerDto[], pagination: EMPTY_PAGINATION },
-    [token, pq.debouncedQuery, pq.page, pq.limit],
+    [token, pq.debouncedQuery, pq.page, pq.limit, pq.sortBy, pq.sortOrder],
     Boolean(token),
   );
   const customers = data.items;
 
-  const resetForm = () => {
-    setForm(EMPTY_FORM);
-    setEditId(null);
-    setShowForm(false);
-  };
+  const resetForm = () => { setForm(EMPTY_FORM); setEditId(null); setShowForm(false); };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -122,7 +119,10 @@ export function CustomerManagerPanel() {
         </SectionCard>
       )}
 
-      <SearchFilterBar query={pq.query} onQueryChange={pq.setQuery} placeholder="Search customers by name, mobile, or email..." searchLabel="Search customers" />
+      <SearchFilterBar
+        query={pq.query} onQueryChange={pq.setQuery} placeholder="Search customers by name, mobile, or email..."
+        searchLabel="Search customers" sortOptions={ADMIN_SORT_OPTIONS.CUSTOMER} activeSort={pq.sortBy} sortOrder={pq.sortOrder} onSortChange={pq.setSort}
+      />
       {loading ? <StateBanner tone="loading" message="Searching customers..." /> : (
         <DataTable
           caption="Customer directory"

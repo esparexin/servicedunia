@@ -44,13 +44,13 @@ export function BrandManagerSection({
   const [familiesText, setFamiliesText] = useState('');
   const [types, setTypes] = useState<DeviceType[]>([DEVICE_TYPES.LAPTOP]);
   const { busy, notice, setNotice, clearNotice, runMutation } = useMutationFeedback();
-  const pq = usePaginatedQuery({ initialFilters: { publicStatus: 'all' } });
+  const pq = usePaginatedQuery({ initialFilters: { publicStatus: 'all' }, initialSortBy: 'sortOrder', initialSortOrder: 'asc' });
   const sel = useBulkSelection();
 
   const { data, loading, reload } = useAsyncResource(
-    () => adminListBrands(token, { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, publicStatus: pq.filters.publicStatus }).then((res) => res.data),
+    () => adminListBrands(token, { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, publicStatus: pq.filters.publicStatus, sortBy: pq.sortBy, sortOrder: pq.sortOrder }).then((res) => res.data),
     { items: [] as DeviceBrandDto[], pagination: EMPTY_PAGINATION },
-    [token, pq.page, pq.limit, pq.debouncedQuery, pq.filters.publicStatus],
+    [token, pq.page, pq.limit, pq.debouncedQuery, pq.filters.publicStatus, pq.sortBy, pq.sortOrder],
     Boolean(token),
   );
   const brands = data.items;
