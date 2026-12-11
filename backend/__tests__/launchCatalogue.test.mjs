@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { CONTENT_STATUS, CONTENT_TYPES, ROLES, SEO_LIMITS } = require('../src/constants');
+const { DEFAULT_COMMON_PROBLEM_PRESETS, DEFAULT_DEVICE_BRANDS, buildBrandSlug } = require('../src/services/deskConfigDefaults');
 const { buildLaunchCatalogPayload, seedLaunchCatalogue } = require('../src/scripts/seedLaunchCatalogue');
 
 test('launch catalogue strictly defaults every category and service to DRAFT without competitor leaks', () => {
@@ -137,4 +138,47 @@ test('seedLaunchCatalogue executes idempotently without deletes or overwriting e
   assert.equal(models.Category.rows[0].name, 'Owner Edited Category Title');
   assert.equal(models.Service.rows[0].status, CONTENT_STATUS.PUBLISHED);
   assert.equal(models.Blog.rows[0].status, CONTENT_STATUS.ARCHIVED);
+});
+
+test('laptop-repair seed catalogue preserves existing slugs, SSOT brands, model families, and symptoms', () => {
+  const { services } = buildLaunchCatalogPayload();
+  const laptopServices = services.filter((s) => s.categorySlug === 'laptop-repair');
+  assert.equal(laptopServices.length, 13, 'Expected 13 grouped Laptop Repair seed entries');
+
+  const preservedSlugs = [
+    'chip-level-laptop-motherboard-repair-macherla',
+    'laptop-screen-display-replacement-macherla',
+    'laptop-battery-charger-dc-jack-repair',
+    'laptop-keyboard-trackpad-hinge-repair',
+    'laptop-overheating-fan-liquid-spill-service',
+  ];
+  const slugSet = new Set(laptopServices.map((s) => s.slug));
+  for (const slug of preservedSlugs) {
+    assert.ok(slugSet.has(slug), `Preserved legacy slug missing: ${slug}`);
+  }
+
+  const brandBySlug = new Map(DEFAULT_DEVICE_BRANDS.map((b) => [buildBrandSlug(b.name), b]));
+  const presetKeys = new Set(DEFAULT_COMMON_PROBLEM_PRESETS.map((p) => p.key));
+
+  for (const svc of laptopServices) {
+    assert.ok(!svc.brandSlugs.includes('apple'), `Laptop service ${svc.slug} must keep Apple under MacBook Repair`);
+    const canonicalFamilies = new Set();
+    for (const bs of svc.brandSlugs) {
+      const brand = brandBySlug.get(bs);
+      assert.ok(brand, `Unknown brandSlug ${bs} in ${svc.slug}`);
+      for (const mf of brand.modelFamilies || []) canonicalFamilies.add(mf.name.toLowerCase());
+    }
+    for (const sk of svc.symptomKeys || []) {
+      assert.ok(presetKeys.has(sk), `Unknown symptomKey ${sk} in ${svc.slug}`);
+    }
+    for (const famName of svc.supportedModelFamilies || []) {
+      assert.ok(canonicalFamilies.has(famName.toLowerCase()), `Unknown modelFamily ${famName} in ${svc.slug}`);
+    }
+  }
+
+  const screenSvc = laptopServices.find((s) => s.slug === 'laptop-screen-display-replacement-macherla');
+  assert.equal(screenSvc.seo.metaTitle, 'Laptop Screen Replacement in Macherla | ServiceDunia');
+
+  const transferSvc = laptopServices.find((s) => s.slug === 'laptop-data-transfer-backup-recovery-macherla');
+  assert.ok(transferSvc.description.includes('/services/data-recovery'), 'Expected Data Recovery cross-link in laptop transfer service');
 });

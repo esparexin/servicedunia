@@ -7,6 +7,7 @@ const DeviceBrand = require('../src/models/deviceBrand.model.js');
 const DeskConfig = require('../src/models/deskConfig.model.js');
 const Setting = require('../src/models/setting.model.js');
 const deskConfigService = require('../src/services/deskConfig.service.js');
+const { DEFAULT_COMMON_PROBLEM_PRESETS, mapSeedBrandsForInsert } = require('../src/services/deskConfigDefaults.js');
 
 test('deskConfigService.listBrands separates public PUBLISHED scope from deskEnabled scope', async () => {
   const origConfigFindOne = DeskConfig.findOne;
@@ -131,4 +132,24 @@ test('deskConfigService.getDeskBootstrap aggregates backend config, prefixes, an
     DeviceBrand.find = origFind;
     Setting.findOne = origSettingFindOne;
   }
+});
+
+test('DEFAULT_DEVICE_BRANDS keeps Apple under MacBook Repair and covers candidate non-Apple laptop brands', () => {
+  const brands = mapSeedBrandsForInsert();
+  const bySlug = new Map(brands.map((b) => [b.slug, b]));
+  assert.ok(!bySlug.get('apple').deviceTypes.includes('LAPTOP'), 'Apple laptops belong under MacBook Repair');
+  const expectedLaptopBrands = [
+    'dell', 'hp', 'lenovo', 'asus', 'acer', 'msi', 'samsung',
+    'microsoft', 'lg', 'toshiba-dynabook', 'fujitsu', 'sony-vaio',
+    'xiaomi-redmi', 'honor', 'realme',
+  ];
+  for (const slug of expectedLaptopBrands) {
+    const brand = bySlug.get(slug);
+    assert.ok(brand, `Missing candidate laptop brand: ${slug}`);
+    assert.ok(brand.deviceTypes.includes('LAPTOP'), `${slug} must include LAPTOP deviceType`);
+    assert.equal(brand.publicStatus, 'DRAFT', `${slug} must default to DRAFT`);
+    assert.ok(brand.modelFamilies.length > 0, `${slug} should include canonical modelFamilies`);
+  }
+  const presetKeys = new Set(DEFAULT_COMMON_PROBLEM_PRESETS.map((p) => p.key));
+  assert.ok(presetKeys.has('audio_webcam_fault') && presetKeys.has('windows_software_issue'));
 });

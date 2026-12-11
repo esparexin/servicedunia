@@ -10,6 +10,7 @@ const Setting = require('../models/setting.model');
 const { DEFAULT_SERVICE_AREAS } = require('../services/setting.service');
 const { mapSeedBrandsForInsert } = require('../services/deskConfigDefaults');
 const { SERVICEDUNIA_CATEGORIES } = require('./data/serviceduniaCategoriesData');
+const { LAPTOP_SERVICES_SEED } = require('./data/serviceduniaLaptopServicesData');
 const { REPAIR_SERVICES_SEED } = require('./data/serviceduniaRepairServicesData');
 const { SUPPORT_SERVICES_SEED } = require('./data/serviceduniaSupportServicesData');
 const { SERVICEDUNIA_ARCHIVE_SEED } = require('./data/serviceduniaArchiveData');
@@ -20,7 +21,7 @@ function buildLaunchCatalogPayload() {
       ...item,
       status: CONTENT_STATUS.DRAFT,
     })),
-    services: [...REPAIR_SERVICES_SEED, ...SUPPORT_SERVICES_SEED].map((item) => ({
+    services: [...LAPTOP_SERVICES_SEED, ...REPAIR_SERVICES_SEED, ...SUPPORT_SERVICES_SEED].map((item) => ({
       ...item,
       status: CONTENT_STATUS.DRAFT,
     })),

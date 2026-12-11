@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import type { BlogDto, ServiceDto, SiteSettingsDto } from '@servicedunia/contracts';
-import { buildWhatsAppUrl, resolveBusinessSettings } from '@servicedunia/contracts';
+import { ANALYTICS_EVENTS, buildWhatsAppUrl, resolveBusinessSettings } from '@servicedunia/contracts';
+import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
 import { FaqSection } from '@/components/public/FaqSection';
+import { ServiceSpecsSection } from '@/components/public/ServiceSpecsSection';
 import { resolveAssetUrl } from '@/lib/api';
 
 const STEPS = ['Diagnosis', 'Quote & Approval', 'Repair', 'Testing', 'Delivery'];
@@ -39,16 +41,28 @@ export function ServiceDetailView({
           <p className="text-xs font-semibold text-[var(--brand-green)]">{cat?.name || 'IT Service'}</p>
           <h1 className="font-extrabold text-[var(--brand-text)] leading-tight">{service.title}</h1>
           <p className="text-[var(--brand-muted)] text-sm sm:text-base leading-relaxed">{service.shortDescription}</p>
-          <div className="flex flex-wrap items-center gap-4 pt-1">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 pt-1">
             <span className="text-xl font-bold text-[var(--brand-text)]">{service.price || 'Free Diagnosis'}</span>
-            <a
+            <TrackedActionLink
+              eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK}
+              placement="service_detail_hero"
+              targetType="whatsapp"
               href={buildWhatsAppUrl(`Hi ${biz.brandName}, I need assistance with ${service.title}.`, biz.whatsappNumber)}
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white px-6 py-3 rounded-lg font-semibold transition-colors text-sm sm:text-base inline-flex items-center"
+              className="min-h-[44px] bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white px-5 py-2.5 rounded-lg font-semibold transition-colors text-sm sm:text-base inline-flex items-center justify-center"
             >
               WhatsApp Free Diagnosis
-            </a>
+            </TrackedActionLink>
+            <TrackedActionLink
+              eventName={ANALYTICS_EVENTS.PHONE_CALL_CLICK}
+              placement="service_detail_hero"
+              targetType="phone"
+              href={biz.phoneHref}
+              className="min-h-[44px] border border-[var(--brand-primary)] text-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)] px-5 py-2.5 rounded-lg font-semibold text-sm sm:text-base inline-flex items-center justify-center"
+            >
+              Call {biz.phoneDisplay}
+            </TrackedActionLink>
           </div>
         </div>
 
@@ -63,6 +77,8 @@ export function ServiceDetailView({
           <p className="text-[var(--brand-muted)] leading-relaxed text-sm sm:text-base">{service.description}</p>
         </section>
       )}
+
+      <ServiceSpecsSection service={service} categorySlug={categorySlug} />
 
       <section className="border-t border-[var(--brand-border)] pt-6">
         <h2 className="text-lg font-bold mb-4 text-[var(--brand-text)]">Our Service Process</h2>

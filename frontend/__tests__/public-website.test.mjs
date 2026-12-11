@@ -63,3 +63,24 @@ test('Public pages use centralized CSS design tokens and omit redundant StatusBa
   assert.ok(why.includes('grid-cols-2'), 'WhyChooseUs must use a 2-column grid on mobile');
   assert.ok(!archive.includes('StatusBadge'), 'Public blog archive should use clean plain text instead of pill badges');
 });
+
+test('LaptopCatalogueView and ServiceDetailView support mobile-first service and brand journeys', () => {
+  const catView = readFrontend('components/public/LaptopCatalogueView.tsx');
+  const detailView = readFrontend('components/public/ServiceDetailView.tsx');
+  const specsView = readFrontend('components/public/ServiceSpecsSection.tsx');
+  const catalogueLib = readFrontend('lib/laptopCatalogue.ts');
+
+  assert.ok(catView.includes('Common Laptop Repairs'));
+  assert.ok(catView.includes('Browse by Brand'));
+  assert.ok(catView.includes('/services/laptop-repair?brand='));
+  assert.ok(catView.includes('min-h-[44px]') && catView.includes('grid-cols-1'));
+  assert.ok(catalogueLib.includes("id: 'gaming'"), 'Gaming & Workstation Laptops group must reuse overlapping laptop services');
+  assert.ok(catalogueLib.includes("b.slug !== 'apple'"), 'Laptop brand browser must keep Apple under MacBook Repair');
+
+  assert.ok(detailView.includes('WhatsApp Free Diagnosis'));
+  assert.ok(detailView.includes('PHONE_CALL_CLICK'));
+  assert.ok(specsView.includes('Common Symptoms Covered'));
+  assert.ok(specsView.includes('What Our Technician Checks'));
+  assert.ok(specsView.includes('Supported Brands, Models &amp; Parts Limits'));
+  assert.ok(specsView.includes('/services/data-recovery'));
+});
