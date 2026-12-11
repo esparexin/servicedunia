@@ -7,36 +7,41 @@ import {
   adminGetCategories,
   adminUpdateCategory,
   adminUpdateCategoryStatus,
+  EMPTY_PAGINATION,
   type Category,
-  type ContentStatus,
 } from '@/lib/api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
+import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
-import { FormInput, FormSelect } from '@/components/ui/FormField';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
+import { PaginationBar } from '@/components/ui/PaginationBar';
+import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { CategoryFormCard, type CategoryFormState } from './CategoryFormCard';
 
 export function CategoryManagerPanel() {
   const { token, admin } = useAdminAuth();
   const isSuperAdmin = admin?.role === 'SUPER_ADMIN';
-  const [form, setForm] = useState<{ name: string; description: string; icon: string; status: ContentStatus; navVisible: boolean }>({
+  const [form, setForm] = useState<CategoryFormState>({
     name: '', description: '', icon: '', status: 'DRAFT', navVisible: true,
   });
   const [editId, setEditId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<Category | null>(null);
   const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
+  const pq = usePaginatedQuery({ initialFilters: { status: 'all' } });
 
-  const { data: categories, loading, error, reload } = useAsyncResource(
-    () => adminGetCategories(token || '').then((res) => res.data),
-    [] as Category[],
-    [token],
+  const { data, loading, error, reload } = useAsyncResource(
+    () => adminGetCategories(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, status: pq.filters.status }).then((res) => res.data),
+    { items: [] as Category[], pagination: EMPTY_PAGINATION },
+    [token, pq.page, pq.limit, pq.debouncedQuery, pq.filters.status],
     Boolean(token),
   );
+  const categories = data.items;
 
   const resetForm = () => {
     setForm({ name: '', description: '', icon: '', status: 'DRAFT', navVisible: true });
@@ -75,35 +80,18 @@ export function CategoryManagerPanel() {
 
       {error && <StateBanner tone="error" message={error} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
+      {!showForm && <SearchFilterBar query={pq.query} onQueryChange={pq.setQuery} placeholder="Search categories..." searchLabel="Search categories" />}
 
       {showForm && (
-        <SectionCard>
-          <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <h2 className="col-span-full text-lg font-bold text-blue-900">{editId ? 'Edit Category' : 'Create Draft Category'}</h2>
-            <FormInput label="Category Name" required placeholder="e.g. Laptop Repair" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
-            <FormInput label="Icon (Optional)" placeholder="e.g. Laptop" value={form.icon} onChange={(e) => setForm((f) => ({ ...f, icon: e.target.value }))} />
-            <div className="col-span-full">
-              <FormInput label="Description" placeholder="Brief description of this category" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
-            </div>
-            {isSuperAdmin && (
-              <div className="col-span-full grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
-                <FormSelect label="Publication Status" value={form.status} onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as ContentStatus }))}>
-                  <option value="DRAFT">DRAFT - Hidden from public</option>
-                  <option value="PUBLISHED">PUBLISHED - Live in listings &amp; sitemap</option>
-                  <option value="ARCHIVED">ARCHIVED - Retired, Hidden from public</option>
-                </FormSelect>
-                <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 pb-2.5 cursor-pointer">
-                  <input type="checkbox" checked={form.navVisible} onChange={(e) => setForm((f) => ({ ...f, navVisible: e.target.checked }))} />
-                  <span>Show in public navigation menus</span>
-                </label>
-              </div>
-            )}
-            <div className="col-span-full flex gap-3">
-              <Button type="submit" loading={busy}>{editId ? 'Update Category' : 'Save Draft Category'}</Button>
-              <Button variant="ghost" onClick={resetForm}>Cancel</Button>
-            </div>
-          </form>
-        </SectionCard>
+        <CategoryFormCard
+          editId={editId}
+          isSuperAdmin={isSuperAdmin}
+          form={form}
+          busy={busy}
+          onChange={setForm}
+          onSubmit={handleSubmit}
+          onCancel={resetForm}
+        />
       )}
 
       {loading ? <StateBanner tone="loading" message="Loading categories..." /> : categories.length === 0 ? <StateBanner tone="empty" message="No categories found." /> : (
@@ -136,6 +124,7 @@ export function CategoryManagerPanel() {
           })}
         </div>
       )}
+      {!loading && <PaginationBar {...data.pagination} onPageChange={pq.setPage} onLimitChange={pq.setLimit} itemLabel="categories" />}
 
       <ConfirmDialog open={Boolean(pendingDelete)} title="Delete Category" message={`Delete category "${pendingDelete?.name || ''}"?`} confirmLabel="Delete" loading={busy} onConfirm={confirmDelete} onCancel={() => setPendingDelete(null)} />
     </div>

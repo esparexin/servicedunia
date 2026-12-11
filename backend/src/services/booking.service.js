@@ -1,33 +1,32 @@
 const Booking = require('../models/booking.model');
+const { BOOKING_STATUS } = require('../constants');
+const { escapeRegex, paginateModel } = require('../utils/pagination');
 
 /**
  * Get All Historical Bookings (Admin)
  */
 const list = async (query = {}) => {
-    const { page = 1, limit = 10, status, search } = query;
-    const skip = (page - 1) * limit;
+  const mongoQuery = {};
+  if (typeof query.status === 'string' && Object.values(BOOKING_STATUS).includes(query.status)) {
+    mongoQuery.status = query.status;
+  }
+  const searchText = typeof query.q === 'string' ? query.q.trim() : typeof query.search === 'string' ? query.search.trim() : '';
+  if (searchText) {
+    const pattern = new RegExp(escapeRegex(searchText), 'i');
+    mongoQuery.$or = [{ customerName: pattern }, { phone: pattern }, { message: pattern }];
+  }
 
-    const mongoQuery = {};
-    if (status) mongoQuery.status = status;
-    if (search) mongoQuery.phone = new RegExp(search, 'i');
+  const result = await paginateModel(Booking, {
+    filter: mongoQuery,
+    query,
+    populate: { path: 'service', select: 'title slug' },
+    allowedSortFields: ['createdAt', 'status', 'customerName'],
+  });
 
-    const bookings = await Booking.find(mongoQuery)
-        .populate('service', 'title slug')
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(Number(limit));
-
-    const total = await Booking.countDocuments(mongoQuery);
-
-    return {
-        bookings,
-        pagination: {
-            page: Number(page),
-            limit: Number(limit),
-            total,
-            pages: Math.ceil(total / Number(limit))
-        }
-    };
+  return {
+    bookings: result.items,
+    pagination: result.pagination,
+  };
 };
 
 /**

@@ -10,21 +10,22 @@ import {
   adminToggleServicePopular,
   adminUpdateService,
   adminUpdateServiceStatus,
+  EMPTY_PAGINATION,
   type Category,
-  type ContentStatus,
+  type PaginationMeta,
   type Service,
 } from '@/lib/api';
-import { adminGetDeskBootstrap, adminListBrands } from '@/lib/operations-api';
+import { adminGetDeskBootstrap } from '@/lib/operations-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
+import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { Button } from '@/components/ui/Button';
-import { DataTable, type TableColumn } from '@/components/ui/DataTable';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { StateBanner } from '@/components/ui/StateBanner';
-import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ServiceFormPanel } from './ServiceFormPanel';
+import { ServiceTableSection } from './ServiceTableSection';
 import {
   buildServicePayload,
   EMPTY_SERVICE_FORM,
@@ -38,19 +39,27 @@ export function ServiceManagerPanel() {
   const [form, setForm] = useState<ServiceFormValues>(EMPTY_SERVICE_FORM);
   const [editId, setEditId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
   const [pendingDelete, setPendingDelete] = useState<Service | null>(null);
   const { busy, notice, setNotice, clearNotice, runMutation } = useMutationFeedback();
+  const pq = usePaginatedQuery({ initialFilters: { status: 'all' } });
 
   const { data, loading, error, reload } = useAsyncResource(
     async () => {
-      const [sRes, cRes, bRes, dRes] = await Promise.all([
-        adminGetServices(token || ''), adminGetCategories(token || ''), adminListBrands(token || ''), adminGetDeskBootstrap(token || ''),
+      const [sRes, cRes, dRes] = await Promise.all([
+        adminGetServices(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, status: pq.filters.status }),
+        adminGetCategories(token || '', { limit: 100 }),
+        adminGetDeskBootstrap(token || ''),
       ]);
-      return { services: sRes.data, categories: cRes.data, brands: bRes.data, symptomPresets: dRes.data.config.commonProblemPresets || [] };
+      return {
+        services: sRes.data.items,
+        pagination: sRes.data.pagination,
+        categories: cRes.data.items,
+        brands: dRes.data.brands,
+        symptomPresets: dRes.data.config.commonProblemPresets || [],
+      };
     },
-    { services: [] as Service[], categories: [] as Category[], brands: [] as DeviceBrandDto[], symptomPresets: [] as CommonProblemPresetDto[] },
-    [token],
+    { services: [] as Service[], pagination: EMPTY_PAGINATION as PaginationMeta, categories: [] as Category[], brands: [] as DeviceBrandDto[], symptomPresets: [] as CommonProblemPresetDto[] },
+    [token, pq.page, pq.limit, pq.debouncedQuery, pq.filters.status],
     Boolean(token),
   );
 
@@ -64,61 +73,6 @@ export function ServiceManagerPanel() {
     if (saved) { resetForm(); reload(); }
   };
 
-  const filtered = data.services.filter((s) => s.title.toLowerCase().includes(searchTerm.toLowerCase()));
-
-  const columns: Array<TableColumn<Service>> = [
-    {
-      key: 'title',
-      header: 'Service Details',
-      render: (s) => {
-        const cat = typeof s.category === 'object' ? s.category : null;
-        return <div><p className="font-bold text-blue-900">{s.title}</p><p className="text-xs text-slate-500">{cat?.name || 'Uncategorized'}</p></div>;
-      },
-    },
-    {
-      key: 'flags',
-      header: 'Status & Visibility',
-      render: (s) => {
-        const status: ContentStatus = s.status || (s.isArchived ? 'ARCHIVED' : s.isActive === false ? 'DRAFT' : 'PUBLISHED');
-        return (
-          <div className="flex flex-wrap gap-2">
-            <StatusBadge tone={status === 'PUBLISHED' ? 'success' : status === 'ARCHIVED' ? 'warning' : 'neutral'}>{status}</StatusBadge>
-            {isSuperAdmin && (
-              <>
-                <Button size="sm" variant="ghost" onClick={() => runMutation(() => adminUpdateServiceStatus(token || '', s._id, status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED'), 'Publication status updated.').then((ok) => ok && reload())}>
-                  {status === 'PUBLISHED' ? 'Unpublish' : 'Publish'}
-                </Button>
-                <Button size="sm" variant="ghost" onClick={() => runMutation(() => adminToggleServicePopular(token || '', s._id), 'Popularity updated.').then((ok) => ok && reload())}>
-                  {s.isPopular ? 'Popular' : 'Set Popular'}
-                </Button>
-              </>
-            )}
-          </div>
-        );
-      },
-    },
-    { key: 'price', header: 'Price', render: (s) => <span className="text-slate-700 font-medium">{s.price || 'Not set'}</span> },
-    {
-      key: 'actions',
-      header: 'Actions',
-      align: 'right',
-      render: (s) => {
-        const status: ContentStatus = s.status || (s.isArchived ? 'ARCHIVED' : s.isActive === false ? 'DRAFT' : 'PUBLISHED');
-        const canEdit = isSuperAdmin || status === 'DRAFT';
-        return (
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" size="sm" disabled={!canEdit} onClick={() => {
-              setForm(toServiceFormValues(s, status));
-              setEditId(s._id);
-              setShowForm(true);
-            }}>Edit</Button>
-            <Button variant="danger" size="sm" disabled={!canEdit} onClick={() => setPendingDelete(s)}>Delete</Button>
-          </div>
-        );
-      },
-    },
-  ];
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -131,11 +85,23 @@ export function ServiceManagerPanel() {
 
       {error && <StateBanner tone="error" message={error} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
-      {!showForm && <SearchFilterBar query={searchTerm} onQueryChange={setSearchTerm} placeholder="Search services..." searchLabel="Search services" />}
+      {!showForm && <SearchFilterBar query={pq.query} onQueryChange={pq.setQuery} placeholder="Search services..." searchLabel="Search services" />}
       {showForm && token && (
         <ServiceFormPanel token={token} isSuperAdmin={isSuperAdmin} editId={editId} categories={data.categories} brands={data.brands} symptomPresets={data.symptomPresets} form={form} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm} saving={busy} onUploadError={(msg) => setNotice({ tone: 'error', message: msg })} />
       )}
-      {loading ? <StateBanner tone="loading" message="Loading services..." /> : <DataTable caption="Services catalog" columns={columns} rows={filtered} rowKey={(s) => s._id} emptyMessage="No services found." />}
+      {loading ? <StateBanner tone="loading" message="Loading services..." /> : (
+        <ServiceTableSection
+          services={data.services}
+          pagination={data.pagination}
+          isSuperAdmin={isSuperAdmin}
+          onPageChange={pq.setPage}
+          onLimitChange={pq.setLimit}
+          onToggleStatus={(s, next) => runMutation(() => adminUpdateServiceStatus(token || '', s._id, next), 'Publication status updated.').then((ok) => ok && reload())}
+          onTogglePopular={(s) => runMutation(() => adminToggleServicePopular(token || '', s._id), 'Popularity updated.').then((ok) => ok && reload())}
+          onEdit={(s, status) => { setForm(toServiceFormValues(s, status)); setEditId(s._id); setShowForm(true); }}
+          onDelete={setPendingDelete}
+        />
+      )}
 
       <ConfirmDialog open={Boolean(pendingDelete)} title="Delete Service" message={`Delete service "${pendingDelete?.title || ''}"?`} confirmLabel="Delete" loading={busy} onConfirm={() => { if (!pendingDelete || !token) return; runMutation(() => adminDeleteService(token, pendingDelete._id), 'Service deleted.').then((ok) => { if (ok) { setPendingDelete(null); reload(); } }); }} onCancel={() => setPendingDelete(null)} />
     </div>

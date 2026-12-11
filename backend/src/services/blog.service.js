@@ -1,6 +1,7 @@
 const slugify = require('slugify');
 const Blog = require('../models/blog.model');
 const { CONTENT_STATUS, CONTENT_TYPES } = require('../constants');
+const { escapeRegex, paginateModel } = require('../utils/pagination');
 const {
   assertCanTransitionStatus,
   assertCanUpdateContent,
@@ -9,10 +10,6 @@ const {
 } = require('./publication.guard');
 
 const ALLOWED_TYPES = new Set(Object.values(CONTENT_TYPES));
-
-function escapeRegex(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
 
 const getAllBlogs = async (query = {}) => {
   const hasSearch = typeof query.q === 'string' && query.q.trim().length > 0;
@@ -38,7 +35,24 @@ const getAllBlogs = async (query = {}) => {
   return await Blog.find(filter).sort({ createdAt: -1 });
 };
 
-const getAdminBlogs = async () => await Blog.find().sort({ createdAt: -1 });
+const getAdminBlogs = async (query = {}) => {
+  const filter = {};
+  if (typeof query.status === 'string' && Object.values(CONTENT_STATUS).includes(query.status)) {
+    filter.status = query.status;
+  }
+  if (typeof query.contentType === 'string' && ALLOWED_TYPES.has(query.contentType)) {
+    filter.contentType = query.contentType;
+  }
+  if (typeof query.q === 'string' && query.q.trim()) {
+    const pattern = new RegExp(escapeRegex(query.q.trim()), 'i');
+    filter.$or = [{ title: pattern }, { excerpt: pattern }, { tags: pattern }, { slug: pattern }];
+  }
+  return await paginateModel(Blog, {
+    filter,
+    query,
+    allowedSortFields: ['createdAt', 'title', 'status', 'contentType'],
+  });
+};
 
 const getAdminById = async (id) => {
   const blog = await Blog.findById(id);

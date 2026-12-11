@@ -195,3 +195,10 @@ export const BILL_STATUS = {
 export type BillStatus = (typeof BILL_STATUS)[keyof typeof BILL_STATUS];
 
 export const NON_GST_NOTICE = 'Non-GST Bill — No GST is charged or collected on this document.';
+
+export const PAGINATION_DEFAULTS = {
+  DEFAULT_PAGE: 1,
+  DEFAULT_LIMIT: 20,
+  MAX_LIMIT: 100,
+  PAGE_SIZE_OPTIONS: [10, 20, 50, 100] as const,
+} as const;

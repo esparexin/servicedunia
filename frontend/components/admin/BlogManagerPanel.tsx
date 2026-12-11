@@ -8,6 +8,7 @@ import {
   adminGetBlogs,
   adminUpdateBlog,
   adminUpdateBlogStatus,
+  EMPTY_PAGINATION,
   resolveAssetUrl,
   type Blog,
   type ContentStatus,
@@ -15,9 +16,11 @@ import {
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
+import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
 import { ConfirmDialog, ModalDialog } from '@/components/ui/ModalDialog';
+import { PaginationBar } from '@/components/ui/PaginationBar';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -29,17 +32,18 @@ export function BlogManagerPanel() {
   const [form, setForm] = useState<BlogFormValues>(EMPTY_BLOG_FORM);
   const [editId, setEditId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
   const [pendingDelete, setPendingDelete] = useState<Blog | null>(null);
   const [previewPost, setPreviewPost] = useState<Blog | null>(null);
   const { busy, notice, setNotice, clearNotice, runMutation } = useMutationFeedback();
+  const pq = usePaginatedQuery({ initialFilters: { status: 'all' } });
 
-  const { data: blogs, loading, error, reload } = useAsyncResource(
-    () => adminGetBlogs(token || '').then((res) => res.data),
-    [] as Blog[],
-    [token],
+  const { data, loading, error, reload } = useAsyncResource(
+    () => adminGetBlogs(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, status: pq.filters.status }).then((res) => res.data),
+    { items: [] as Blog[], pagination: EMPTY_PAGINATION },
+    [token, pq.page, pq.limit, pq.debouncedQuery, pq.filters.status],
     Boolean(token),
   );
+  const blogs = data.items;
 
   const resetForm = () => { setForm(EMPTY_BLOG_FORM); setEditId(null); setShowForm(false); };
 
@@ -59,8 +63,6 @@ export function BlogManagerPanel() {
     if (res?.data) setPreviewPost(res.data);
   };
 
-  const filtered = blogs.filter((b) => b.title.toLowerCase().includes(searchTerm.toLowerCase()));
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -75,14 +77,14 @@ export function BlogManagerPanel() {
 
       {error && <StateBanner tone="error" message={error} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
-      {!showForm && <SearchFilterBar query={searchTerm} onQueryChange={setSearchTerm} placeholder="Search content..." searchLabel="Search CMS content" />}
+      {!showForm && <SearchFilterBar query={pq.query} onQueryChange={pq.setQuery} placeholder="Search content..." searchLabel="Search CMS content" />}
       {showForm && token && (
         <BlogFormPanel token={token} isSuperAdmin={isSuperAdmin} editId={editId} form={form} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm} saving={busy} onUploadError={(msg) => setNotice({ tone: 'error', message: msg })} />
       )}
 
-      {loading ? <StateBanner tone="loading" message="Loading content..." /> : filtered.length === 0 ? <StateBanner tone="empty" message="No content found." /> : (
+      {loading ? <StateBanner tone="loading" message="Loading content..." /> : blogs.length === 0 ? <StateBanner tone="empty" message="No content found." /> : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {filtered.map((b) => {
+          {blogs.map((b) => {
             const effectiveStatus: ContentStatus = b.status || (b.isPublished ? 'PUBLISHED' : 'DRAFT');
             const canEdit = isSuperAdmin || effectiveStatus === 'DRAFT';
             return (
@@ -111,6 +113,7 @@ export function BlogManagerPanel() {
           })}
         </div>
       )}
+      {!loading && <PaginationBar {...data.pagination} onPageChange={pq.setPage} onLimitChange={pq.setLimit} itemLabel="entries" />}
 
       <ModalDialog open={Boolean(previewPost)} onClose={() => setPreviewPost(null)} title={previewPost?.title || 'Preview'} maxWidthClass="max-w-2xl">
         {previewPost && (

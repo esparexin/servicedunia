@@ -2,11 +2,12 @@
 
 import { useState, type FormEvent } from 'react';
 import type { CustomerDto } from '@servicedunia/contracts';
+import { EMPTY_PAGINATION } from '@/lib/api';
 import { adminCreateCustomer, adminSearchCustomers, adminUpdateCustomer } from '@/lib/operations-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
-import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
+import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
 import { DataTable, type TableColumn } from '@/components/ui/DataTable';
@@ -20,19 +21,19 @@ const EMPTY_FORM = { name: '', phone: '', email: '', emailConfirmedWithCustomer:
 
 export function CustomerManagerPanel() {
   const { token } = useAdminAuth();
-  const [query, setQuery] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
-  const debounced = useDebouncedValue(query.trim(), 250);
   const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
+  const pq = usePaginatedQuery({ initialFilters: {} });
 
-  const { data: customers, loading, error, reload } = useAsyncResource(
-    () => adminSearchCustomers(token || '', debounced).then((res) => res.data),
-    [] as CustomerDto[],
-    [token, debounced],
+  const { data, loading, error, reload } = useAsyncResource(
+    () => adminSearchCustomers(token || '', { q: pq.debouncedQuery, page: pq.page, limit: pq.limit }).then((res) => res.data),
+    { items: [] as CustomerDto[], pagination: EMPTY_PAGINATION },
+    [token, pq.debouncedQuery, pq.page, pq.limit],
     Boolean(token),
   );
+  const customers = data.items;
 
   const resetForm = () => {
     setForm(EMPTY_FORM);
@@ -121,9 +122,16 @@ export function CustomerManagerPanel() {
         </SectionCard>
       )}
 
-      <SearchFilterBar query={query} onQueryChange={setQuery} placeholder="Search customers by name, mobile, or email..." searchLabel="Search customers" />
+      <SearchFilterBar query={pq.query} onQueryChange={pq.setQuery} placeholder="Search customers by name, mobile, or email..." searchLabel="Search customers" />
       {loading ? <StateBanner tone="loading" message="Searching customers..." /> : (
-        <DataTable caption="Customer directory" columns={columns} rows={customers} rowKey={(c) => c._id} emptyMessage="No matching customers found." />
+        <DataTable
+          caption="Customer directory"
+          columns={columns}
+          rows={customers}
+          rowKey={(c) => c._id}
+          emptyMessage="No matching customers found."
+          pagination={{ ...data.pagination, onPageChange: pq.setPage, onLimitChange: pq.setLimit, itemLabel: 'customers' }}
+        />
       )}
 
       <StickyActionBar>

@@ -6,6 +6,7 @@ const slugify = require('slugify');
 const imageService = require('./image.service');
 const { DEFAULT_COMMON_PROBLEM_PRESETS } = require('./deskConfigDefaults');
 const { CONTENT_STATUS, DEVICE_TYPES } = require('../constants');
+const { escapeRegex, paginateModel } = require('../utils/pagination');
 const {
   assertCanTransitionStatus,
   assertCanUpdateContent,
@@ -111,8 +112,7 @@ const listPublic = async (query = {}) => {
   }
 
   if (hasSearch) {
-    const escaped = query.q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const pattern = new RegExp(escaped, 'i');
+    const pattern = new RegExp(escapeRegex(query.q.trim()), 'i');
     filter.$or = [
       { title: pattern },
       { shortDescription: pattern },
@@ -127,16 +127,20 @@ const listPublic = async (query = {}) => {
 
 const listAdmin = async (query = {}) => {
   const filter = { isDeleted: false };
-  if (typeof query.category === 'string' && OBJECT_ID_RE.test(query.category.trim())) {
-    filter.category = query.category.trim();
-  }
+  if (typeof query.category === 'string' && OBJECT_ID_RE.test(query.category.trim())) filter.category = query.category.trim();
   if (query.isPopular === 'true' || query.isPopular === true) filter.isPopular = true;
   if (query.isPopular === 'false' || query.isPopular === false) filter.isPopular = false;
-  if (typeof query.status === 'string' && Object.values(CONTENT_STATUS).includes(query.status)) {
-    filter.status = query.status;
+  if (typeof query.status === 'string' && Object.values(CONTENT_STATUS).includes(query.status)) filter.status = query.status;
+  if (typeof query.q === 'string' && query.q.trim()) {
+    const pattern = new RegExp(escapeRegex(query.q.trim()), 'i');
+    filter.$or = [{ title: pattern }, { shortDescription: pattern }, { slug: pattern }, { 'seo.keywords': pattern }];
   }
-
-  return await Service.find(filter).populate(ADMIN_POPULATE).sort({ createdAt: -1 });
+  return await paginateModel(Service, {
+    filter,
+    query,
+    populate: ADMIN_POPULATE,
+    allowedSortFields: ['createdAt', 'title', 'status', 'isPopular'],
+  });
 };
 
 const getBySlug = async (slug) => {

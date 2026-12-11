@@ -4,8 +4,12 @@ const { sendSuccess } = require('../utils/response');
 
 exports.getCategories = asyncHandler(async (req, res) => {
   const isAdmin = !!req.admin;
+  if (isAdmin) {
+    const result = await categoryService.listAdminPaginated(req.query);
+    return sendSuccess(res, result);
+  }
   const navOnly = req.query.nav === 'true';
-  const categories = await categoryService.list(isAdmin, { navOnly });
+  const categories = await categoryService.list(false, { navOnly });
   return sendSuccess(res, categories);
 });
 

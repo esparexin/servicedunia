@@ -1,5 +1,6 @@
 import {
   API_ENDPOINTS,
+  PAGINATION_DEFAULTS,
   type AboutDto,
   type AboutStatus,
   type AdminUserDto,
@@ -13,6 +14,8 @@ import {
   type DeviceBrandDto,
   type HistoricalBookingDto,
   type HistoricalBookingsListDto,
+  type PaginatedList,
+  type PaginationMeta,
   type Role,
   type ServiceDto,
   type SiteSettingsDto,
@@ -24,7 +27,34 @@ import {
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 const ASSET_BASE = API_BASE.replace(/\/api\/?$/, '') || 'http://localhost:5000';
 
-export type { AboutStatus, ContentStatus, ContentType, Role };
+export type { AboutStatus, ContentStatus, ContentType, PaginatedList, PaginationMeta, Role };
+export type AdminListParams = {
+  page?: number;
+  limit?: number;
+  q?: string;
+  status?: string;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+  [key: string]: string | number | boolean | undefined;
+};
+
+export const EMPTY_PAGINATION: PaginationMeta = {
+  page: 1,
+  limit: PAGINATION_DEFAULTS.DEFAULT_LIMIT,
+  total: 0,
+  pages: 1,
+};
+
+export function buildListQueryString(params?: AdminListParams): string {
+  if (!params) return '';
+  const qs = new URLSearchParams();
+  for (const [key, raw] of Object.entries(params)) {
+    if (raw === undefined || raw === '' || raw === 'all') continue;
+    qs.set(key, String(raw));
+  }
+  const str = qs.toString();
+  return str ? `?${str}` : '';
+}
 export type Category = CategoryDto;
 export type Service = ServiceDto;
 export type ServiceRequest = HistoricalBookingDto;
@@ -95,27 +125,24 @@ export const adminLogin = (email: string, password: string) =>
 
 export const adminGetDashboardStats = (token: string) => adminJson<DashboardStats>('GET', API_ENDPOINTS.ADMIN.DASHBOARD_STATS, token);
 
-export const adminGetRequests = (token: string, params?: string | { status?: string; page?: number; limit?: number }) => {
+export const adminGetRequests = (token: string, params?: string | AdminListParams) => {
   const opts = typeof params === 'string' ? { status: params } : params || {};
-  const qs = new URLSearchParams();
-  if (opts.status && opts.status !== 'all') qs.set('status', opts.status);
-  if (opts.page) qs.set('page', String(opts.page));
-  if (opts.limit) qs.set('limit', String(opts.limit));
-  const query = qs.toString();
-  return adminJson<HistoricalBookingsListDto>('GET', `${API_ENDPOINTS.ADMIN.BOOKINGS}${query ? `?${query}` : ''}`, token);
+  return adminJson<HistoricalBookingsListDto>('GET', `${API_ENDPOINTS.ADMIN.BOOKINGS}${buildListQueryString(opts)}`, token);
 };
 export const adminUpdateRequestStatus = (token: string, id: string, status: string) =>
   adminJson<ServiceRequest>('PATCH', API_ENDPOINTS.ADMIN.BOOKING_STATUS(id), token, { status });
 export const adminDeleteRequest = (token: string, id: string) =>
   adminJson<{ message: string }>('DELETE', API_ENDPOINTS.ADMIN.BOOKING_BY_ID(id), token);
 
-export const adminGetCategories = (token: string) => adminJson<Category[]>('GET', API_ENDPOINTS.ADMIN.CATEGORIES, token);
+export const adminGetCategories = (token: string, params?: AdminListParams) =>
+  adminJson<PaginatedList<Category>>('GET', `${API_ENDPOINTS.ADMIN.CATEGORIES}${buildListQueryString(params)}`, token);
 export const adminCreateCategory = (token: string, data: Partial<Category>) => adminJson<Category>('POST', API_ENDPOINTS.ADMIN.CATEGORIES, token, data);
 export const adminUpdateCategory = (token: string, id: string, data: Partial<Category>) => adminJson<Category>('PUT', API_ENDPOINTS.ADMIN.CATEGORY_BY_ID(id), token, data);
 export const adminUpdateCategoryStatus = (token: string, id: string, status: ContentStatus) => adminJson<Category>('PATCH', API_ENDPOINTS.ADMIN.CATEGORY_STATUS(id), token, { status });
 export const adminDeleteCategory = (token: string, id: string) => adminJson<{ message: string }>('DELETE', API_ENDPOINTS.ADMIN.CATEGORY_BY_ID(id), token);
 
-export const adminGetServices = (token: string) => adminJson<Service[]>('GET', API_ENDPOINTS.ADMIN.SERVICES, token);
+export const adminGetServices = (token: string, params?: AdminListParams) =>
+  adminJson<PaginatedList<Service>>('GET', `${API_ENDPOINTS.ADMIN.SERVICES}${buildListQueryString(params)}`, token);
 export const adminCreateService = (token: string, data: Partial<Service> & { categoryId?: string }) =>
   adminJson<Service>('POST', API_ENDPOINTS.ADMIN.SERVICES, token, data);
 export const adminUpdateService = (token: string, id: string, data: Partial<Service> & { categoryId?: string }) =>
@@ -125,7 +152,8 @@ export const adminUpdateServiceStatus = (token: string, id: string, status: Cont
 export const adminToggleServicePopular = (token: string, id: string) => adminJson<Service>('PATCH', API_ENDPOINTS.ADMIN.SERVICE_TOGGLE_POPULAR(id), token);
 export const adminDeleteService = (token: string, id: string) => adminJson<{ message: string }>('DELETE', API_ENDPOINTS.ADMIN.SERVICE_BY_ID(id), token);
 
-export const adminGetBlogs = (token: string) => adminJson<Blog[]>('GET', API_ENDPOINTS.ADMIN.BLOGS, token);
+export const adminGetBlogs = (token: string, params?: AdminListParams) =>
+  adminJson<PaginatedList<Blog>>('GET', `${API_ENDPOINTS.ADMIN.BLOGS}${buildListQueryString(params)}`, token);
 export const adminGetBlogPreview = (token: string, id: string) => adminJson<Blog>('GET', API_ENDPOINTS.ADMIN.BLOG_PREVIEW(id), token);
 export const adminCreateBlog = (token: string, data: Partial<Blog>) => adminJson<Blog>('POST', API_ENDPOINTS.ADMIN.BLOGS, token, data);
 export const adminUpdateBlog = (token: string, id: string, data: Partial<Blog>) => adminJson<Blog>('PUT', API_ENDPOINTS.ADMIN.BLOG_BY_ID(id), token, data);
@@ -146,7 +174,8 @@ export const adminUpdateAbout = (token: string, data: UpdateAboutInput) => admin
 export const adminUpdateAboutStatus = (token: string, status: AboutStatus) =>
   adminJson<AboutData>('PATCH', API_ENDPOINTS.ADMIN.ABOUT_STATUS, token, { status });
 
-export const adminGetUsers = (token: string) => adminJson<AdminUser[]>('GET', API_ENDPOINTS.ADMIN.USERS, token);
+export const adminGetUsers = (token: string, params?: AdminListParams) =>
+  adminJson<PaginatedList<AdminUser>>('GET', `${API_ENDPOINTS.ADMIN.USERS}${buildListQueryString(params)}`, token);
 export const adminCreateUser = (token: string, data: CreateAdminInput) => adminJson<AdminUser>('POST', API_ENDPOINTS.ADMIN.USERS, token, data);
 export const adminUpdateUser = (token: string, id: string, data: UpdateAdminInput) => adminJson<AdminUser>('PUT', API_ENDPOINTS.ADMIN.USER_BY_ID(id), token, data);
 export const adminDeleteUser = (token: string, id: string) => adminJson<{ message: string }>('DELETE', API_ENDPOINTS.ADMIN.USER_BY_ID(id), token);

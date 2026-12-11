@@ -3,10 +3,11 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { JOB_SHEET_STATUS, type AdminJobSheetDto } from '@servicedunia/contracts';
+import { EMPTY_PAGINATION } from '@/lib/api';
 import { adminListJobSheets } from '@/lib/operations-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
-import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { Button } from '@/components/ui/Button';
 import { DataTable, type TableColumn } from '@/components/ui/DataTable';
 import { SearchFilterBar, type FilterOption } from '@/components/ui/SearchFilterBar';
@@ -26,18 +27,17 @@ const STATUS_FILTERS: FilterOption[] = [
 
 export function JobSheetListPanel() {
   const { token } = useAdminAuth();
-  const [query, setQuery] = useState('');
-  const [status, setStatus] = useState('all');
   const [showIntake, setShowIntake] = useState(false);
   const [createdInfo, setCreatedInfo] = useState<AdminJobSheetDto | null>(null);
-  const debounced = useDebouncedValue(query.trim(), 250);
+  const pq = usePaginatedQuery({ initialFilters: { status: 'all' } });
 
-  const { data: rows, loading, error, reload } = useAsyncResource(
-    () => adminListJobSheets(token || '', debounced, status).then((res) => res.data),
-    [] as AdminJobSheetDto[],
-    [token, debounced, status],
+  const { data, loading, error, reload } = useAsyncResource(
+    () => adminListJobSheets(token || '', { q: pq.debouncedQuery, status: pq.filters.status, page: pq.page, limit: pq.limit }).then((res) => res.data),
+    { items: [] as AdminJobSheetDto[], pagination: EMPTY_PAGINATION },
+    [token, pq.debouncedQuery, pq.filters.status, pq.page, pq.limit],
     Boolean(token),
   );
+  const rows = data.items;
 
   const columns: Array<TableColumn<AdminJobSheetDto>> = [
     {
@@ -115,9 +115,9 @@ export function JobSheetListPanel() {
       )}
 
       {error && <StateBanner tone="error" message={error} />}
-      <SearchFilterBar query={query} onQueryChange={setQuery} placeholder="Search Job Sheet ref or issue..." searchLabel="Search Job Sheets" filters={STATUS_FILTERS} activeFilter={status} onFilterChange={setStatus} />
+      <SearchFilterBar query={pq.query} onQueryChange={pq.setQuery} placeholder="Search Job Sheet ref, customer, or issue..." searchLabel="Search Job Sheets" filters={STATUS_FILTERS} activeFilter={pq.filters.status} onFilterChange={(next) => pq.setFilter('status', next)} />
       {loading ? <StateBanner tone="loading" message="Loading Job Sheets..." /> : (
-        <DataTable caption="Job Sheets list" columns={columns} rows={rows} rowKey={(j) => j._id} emptyMessage="No Job Sheets match your filters." />
+        <DataTable caption="Job Sheets list" columns={columns} rows={rows} rowKey={(j) => j._id} emptyMessage="No Job Sheets match your filters." pagination={{ ...data.pagination, onPageChange: pq.setPage, onLimitChange: pq.setLimit, itemLabel: 'job sheets' }} />
       )}
 
       <StickyActionBar>

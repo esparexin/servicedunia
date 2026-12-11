@@ -9,6 +9,7 @@ import {
   type DeviceBrandModelFamilyDto,
   type DeviceType,
 } from '@servicedunia/contracts';
+import { EMPTY_PAGINATION } from '@/lib/api';
 import {
   adminCreateBrand,
   adminListBrands,
@@ -17,8 +18,11 @@ import {
 } from '@/lib/operations-api';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
+import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { Button } from '@/components/ui/Button';
 import { FormInput } from '@/components/ui/FormField';
+import { PaginationBar } from '@/components/ui/PaginationBar';
+import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { BrandRegistryRow } from './BrandRegistryRow';
 
@@ -37,13 +41,15 @@ export function BrandManagerSection({
   const [familiesText, setFamiliesText] = useState('');
   const [types, setTypes] = useState<DeviceType[]>([DEVICE_TYPES.LAPTOP]);
   const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
+  const pq = usePaginatedQuery({ initialFilters: { publicStatus: 'all' } });
 
-  const { data: brands, loading, reload } = useAsyncResource<DeviceBrandDto[]>(
-    () => adminListBrands(token).then((res) => res.data),
-    [],
-    [token],
+  const { data, loading, reload } = useAsyncResource(
+    () => adminListBrands(token, { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, publicStatus: pq.filters.publicStatus }).then((res) => res.data),
+    { items: [] as DeviceBrandDto[], pagination: EMPTY_PAGINATION },
+    [token, pq.page, pq.limit, pq.debouncedQuery, pq.filters.publicStatus],
     Boolean(token),
   );
+  const brands = data.items;
 
   const toggleType = (dt: DeviceType) =>
     setTypes((prev) => (prev.includes(dt) ? prev.filter((t) => t !== dt) : [...prev, dt]));
@@ -100,13 +106,15 @@ export function BrandManagerSection({
         </form>
       )}
 
-      {loading ? <StateBanner tone="loading" message="Loading brand registry..." /> : (
+      <SearchFilterBar query={pq.query} onQueryChange={pq.setQuery} placeholder="Search brands or model families..." searchLabel="Search device brands" />
+      {loading ? <StateBanner tone="loading" message="Loading brand registry..." /> : brands.length === 0 ? <StateBanner tone="empty" message="No matching brands found." /> : (
         <div className="divide-y divide-[var(--brand-border)] bg-white border border-[var(--brand-border)] rounded-xl">
           {brands.map((b) => (
             <BrandRegistryRow key={b._id} brand={b} isSuperAdmin={isSuperAdmin} busy={busy} onToggleDesk={toggleDesk} onChangePublic={changePublic} onSaveFamilies={saveFamilies} />
           ))}
         </div>
       )}
+      {!loading && <PaginationBar {...data.pagination} onPageChange={pq.setPage} onLimitChange={pq.setLimit} itemLabel="brands" />}
     </section>
   );
 }

@@ -4,6 +4,7 @@ const DeskConfig = require('../models/deskConfig.model');
 const { getOperationsConfig } = require('../config/operations');
 const { CONTENT_STATUS, DEVICE_TYPES } = require('../constants');
 const settingService = require('./setting.service');
+const { escapeRegex, paginateModel } = require('../utils/pagination');
 const { assertCanTransitionStatus, resolveCreateStatus } = require('./publication.guard');
 const {
   DEFAULT_COMMON_PROBLEM_PRESETS,
@@ -41,6 +42,30 @@ async function listBrands({ scope = 'desk', deviceType } = {}) {
   }
 
   return await DeviceBrand.find(filter).sort({ sortOrder: 1, name: 1 });
+}
+
+async function listAdminBrandsPaginated(query = {}) {
+  await ensureDeskDefaults();
+  const filter = {};
+  if (typeof query.publicStatus === 'string' && Object.values(CONTENT_STATUS).includes(query.publicStatus)) {
+    filter.publicStatus = query.publicStatus;
+  }
+  if (query.deskEnabled === 'true') filter.deskEnabled = true;
+  if (query.deskEnabled === 'false') filter.deskEnabled = false;
+  if (typeof query.deviceType === 'string' && Object.values(DEVICE_TYPES).includes(query.deviceType)) {
+    filter.deviceTypes = query.deviceType;
+  }
+  if (typeof query.q === 'string' && query.q.trim()) {
+    const pattern = new RegExp(escapeRegex(query.q.trim()), 'i');
+    filter.$or = [{ name: pattern }, { slug: pattern }, { 'modelFamilies.name': pattern }];
+  }
+  return await paginateModel(DeviceBrand, {
+    filter,
+    query,
+    allowedSortFields: ['sortOrder', 'name', 'publicStatus', 'createdAt'],
+    defaultSortField: 'sortOrder',
+    defaultSortOrder: 'asc',
+  });
 }
 
 async function getDeskBootstrap() {
@@ -176,6 +201,7 @@ async function updateBrandPublicStatus(id, publicStatus, actor) {
 module.exports = {
   ensureDeskDefaults,
   listBrands,
+  listAdminBrandsPaginated,
   getDeskBootstrap,
   updateDeskConfig,
   createBrand,
