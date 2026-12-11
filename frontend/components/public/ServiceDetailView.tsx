@@ -23,7 +23,7 @@ export function ServiceDetailView({
 }) {
   const biz = resolveBusinessSettings(settings);
   const cat = typeof service.category === 'object' ? service.category : null;
-  const imageSrc = service.image?.secure_url ? resolveAssetUrl(service.image.secure_url) : '/logo.png';
+  const imageSrc = service.image?.secure_url ? resolveAssetUrl(service.image.secure_url) : '';
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 section-pad space-y-8">
@@ -37,7 +37,7 @@ export function ServiceDetailView({
       />
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-10 items-start">
-        <div className="md:col-span-7 order-2 md:order-1 space-y-4">
+        <div className={imageSrc ? 'md:col-span-7 order-2 md:order-1 space-y-4' : 'md:col-span-12 space-y-4'}>
           <p className="text-xs font-semibold text-[var(--brand-green)]">{cat?.name || 'IT Service'}</p>
           <h1 className="font-extrabold text-[var(--brand-text)] leading-tight">{service.title}</h1>
           <p className="text-[var(--brand-muted)] text-sm sm:text-base leading-relaxed">{service.shortDescription}</p>
@@ -66,9 +66,11 @@ export function ServiceDetailView({
           </div>
         </div>
 
-        <div className="md:col-span-5 order-1 md:order-2 h-[200px] sm:h-[240px] bg-white rounded-xl p-4 flex items-center justify-center">
-          <img src={imageSrc} alt={service.title} className="max-h-full w-auto object-contain rounded-lg" />
-        </div>
+        {imageSrc && (
+          <div className="md:col-span-5 order-1 md:order-2 h-[200px] sm:h-[240px] bg-white rounded-xl p-4 flex items-center justify-center">
+            <img src={imageSrc} alt={`${service.title} — ${biz.brandName} ${biz.address.city}`} className="max-h-full w-auto object-contain rounded-lg" />
+          </div>
+        )}
       </div>
 
       {service.description && (
