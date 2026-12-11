@@ -1,5 +1,6 @@
 const { CONTENT_STATUS, DEVICE_TYPES } = require('../../constants');
 const { LOCATION } = require('./serviceduniaCategoriesData');
+const { CATEGORY_FAQS } = require('./serviceduniaCategoryFaqsData');
 
 const mb = ({ metaTitle, metaDescription, keywords, ...cfg }) => ({
   categorySlug: 'macbook-repair',
@@ -12,6 +13,7 @@ const mb = ({ metaTitle, metaDescription, keywords, ...cfg }) => ({
   location: LOCATION,
   seo: { metaTitle, metaDescription, keywords },
   ...cfg,
+  faqItems: CATEGORY_FAQS[cfg.slug] || cfg.faqItems || [],
 });
 
 const MACBOOK_SERVICES_SEED = [

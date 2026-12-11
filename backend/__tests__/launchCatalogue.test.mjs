@@ -211,5 +211,15 @@ test('expanded MacBook, Desktop, and Data Recovery catalogue uses unique slugs a
     for (const famName of svc.supportedModelFamilies || []) {
       assert.ok(canonicalFamilies.has(famName.toLowerCase()), `Unknown modelFamily ${famName} in ${svc.slug}`);
     }
+    if (['laptop-repair', 'macbook-repair', 'desktop-repair', 'data-recovery'].includes(svc.categorySlug)) {
+      assert.ok((svc.faqItems || []).length >= 3, `Expected >= 3 FAQs for ${svc.slug}`);
+      const seenQuestions = new Set();
+      for (const item of svc.faqItems) {
+        assert.ok(item.question?.trim() && item.answer?.trim(), `Empty FAQ field on ${svc.slug}`);
+        assert.ok(!seenQuestions.has(item.question), `Duplicate FAQ question on ${svc.slug}`);
+        assert.ok(!/[₹]|\bRs\b|chip[- ]level|\bBGA\b/i.test(`${item.question} ${item.answer}`), `Restricted claim in FAQ on ${svc.slug}`);
+        seenQuestions.add(item.question);
+      }
+    }
   }
 });

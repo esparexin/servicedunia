@@ -1,5 +1,6 @@
 const { CONTENT_STATUS, DEVICE_TYPES } = require('../../constants');
 const { LOCATION } = require('./serviceduniaCategoriesData');
+const { CATEGORY_FAQS } = require('./serviceduniaCategoryFaqsData');
 
 const DESKTOP_BRANDS = ['dell', 'hp', 'lenovo', 'asus', 'acer', 'msi', 'gigabyte', 'asrock', 'intel', 'amd', 'apple'];
 const DESKTOP_FAMILIES = ['OptiPlex', 'Inspiron Desktop', 'ProDesk', 'All-in-One', 'ThinkCentre', 'iMac', 'Mac mini'];
@@ -16,6 +17,7 @@ const dsk = ({ metaTitle, metaDescription, keywords, ...cfg }) => ({
   location: LOCATION,
   seo: { metaTitle, metaDescription, keywords },
   ...cfg,
+  faqItems: CATEGORY_FAQS[cfg.slug] || cfg.faqItems || [],
 });
 
 const dr = ({ metaTitle, metaDescription, keywords, ...cfg }) => ({
@@ -29,6 +31,7 @@ const dr = ({ metaTitle, metaDescription, keywords, ...cfg }) => ({
   location: LOCATION,
   seo: { metaTitle, metaDescription, keywords },
   ...cfg,
+  faqItems: CATEGORY_FAQS[cfg.slug] || cfg.faqItems || [],
 });
 
 const DESKTOP_SERVICES_SEED = [

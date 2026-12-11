@@ -1,5 +1,6 @@
 const { CONTENT_STATUS, DEVICE_TYPES } = require('../../constants');
 const { LOCATION } = require('./serviceduniaCategoriesData');
+const { CATEGORY_FAQS } = require('./serviceduniaCategoryFaqsData');
 
 const REPAIR_SERVICES_SEED = [
   {
@@ -122,4 +123,9 @@ const REPAIR_SERVICES_SEED = [
   },
 ];
 
-module.exports = { REPAIR_SERVICES_SEED };
+module.exports = {
+  REPAIR_SERVICES_SEED: REPAIR_SERVICES_SEED.map((item) => ({
+    ...item,
+    faqItems: CATEGORY_FAQS[item.slug] || item.faqItems || [],
+  })),
+};
