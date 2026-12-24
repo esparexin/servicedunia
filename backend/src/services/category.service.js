@@ -3,6 +3,7 @@ const slugify = require('slugify');
 const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES } = require('../constants');
 const { escapeRegex, paginateModel } = require('../utils/pagination');
 const { recordPublicationAudit } = require('./publication.service');
+const { triggerFrontendRevalidation } = require('./revalidation.service');
 const {
   assertCanTransitionStatus,
   assertCanUpdateContent,
@@ -68,6 +69,7 @@ const update = async (id, data, actor) => {
 
   Object.assign(category, payload);
   await category.save();
+  triggerFrontendRevalidation(['/', '/services', `/services/${category.slug}`]);
   return category;
 };
 
@@ -87,6 +89,7 @@ const updateStatus = async (id, status, actor) => {
     nextStatus,
     actor,
   });
+  triggerFrontendRevalidation(['/', '/services', `/services/${category.slug}`]);
   return category;
 };
 
@@ -94,7 +97,9 @@ const deleteCategory = async (id, actor) => {
   const category = await Category.findById(id);
   if (!category) throw Object.assign(new Error('Category not found'), { status: 404 });
   assertCanUpdateContent(category, {}, actor);
-  return await Category.findByIdAndDelete(id);
+  const deleted = await Category.findByIdAndDelete(id);
+  triggerFrontendRevalidation(['/', '/services', `/services/${category.slug}`]);
+  return deleted;
 };
 
 module.exports = {

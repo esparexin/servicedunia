@@ -6,6 +6,7 @@ const { CONTENT_STATUS, DEVICE_TYPES, PUBLICATION_ENTITY_TYPES } = require('../c
 const settingService = require('./setting.service');
 const { escapeRegex, paginateModel } = require('../utils/pagination');
 const { recordPublicationAudit } = require('./publication.service');
+const { triggerFrontendRevalidation } = require('./revalidation.service');
 const { assertCanTransitionStatus, resolveCreateStatus } = require('./publication.guard');
 const {
   DEFAULT_COMMON_PROBLEM_PRESETS,
@@ -196,6 +197,7 @@ async function updateBrand(id, payload, actor) {
   }
 
   await brand.save();
+  triggerFrontendRevalidation([`/brands/${brand.slug}`]);
   return brand;
 }
 
@@ -214,6 +216,7 @@ async function updateBrandPublicStatus(id, publicStatus, actor) {
     nextStatus: brand.publicStatus,
     actor,
   });
+  triggerFrontendRevalidation([`/brands/${brand.slug}`]);
   return brand;
 }
 

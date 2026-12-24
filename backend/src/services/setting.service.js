@@ -1,6 +1,7 @@
 const Setting = require('../models/setting.model');
 const { CONTENT_STATUS, LOGO_TYPES } = require('../constants');
 const imageService = require('./image.service');
+const { triggerFrontendRevalidation } = require('./revalidation.service');
 
 const slugifyArea = (name) =>
   String(name || '')
@@ -107,6 +108,7 @@ const updateSettings = async (payload = {}) => {
   }
   settings.updatedAt = new Date();
   await settings.save();
+  triggerFrontendRevalidation(['/', '/contact', '/about', '/services']);
   return withDefaultAreas(settings);
 };
 
@@ -126,6 +128,7 @@ const uploadLogo = async (type, fileBuffer) => {
   settings[type] = result.secure_url;
   settings.updatedAt = new Date();
   await settings.save();
+  triggerFrontendRevalidation(['/', '/contact', '/about']);
 
   return settings;
 };

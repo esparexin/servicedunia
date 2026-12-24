@@ -3,6 +3,7 @@ const PublicationAuditLog = require('../models/publicationAuditLog.model');
 const { PUBLICATION_ENTITY_TYPES } = require('../constants');
 const { assertCanTransitionStatus } = require('./publication.guard');
 const { paginateModel } = require('../utils/pagination');
+const { triggerFrontendRevalidation } = require('./revalidation.service');
 
 async function recordPublicationAudit({
   entityType,
@@ -80,6 +81,9 @@ async function bulkUpdatePublicationStatus({
     }
   }
 
+  if (updatedCount > 0) {
+    triggerFrontendRevalidation(['/', '/services', '/blog']);
+  }
   return { status: nextStatus, updatedCount, unchangedCount, failed };
 }
 

@@ -3,6 +3,7 @@ const Blog = require('../models/blog.model');
 const { CONTENT_STATUS, CONTENT_TYPES, PUBLICATION_ENTITY_TYPES } = require('../constants');
 const { escapeRegex, paginateModel } = require('../utils/pagination');
 const { recordPublicationAudit } = require('./publication.service');
+const { triggerFrontendRevalidation } = require('./revalidation.service');
 const {
   assertCanTransitionStatus,
   assertCanUpdateContent,
@@ -89,6 +90,7 @@ const updateBlog = async (id, data, actor) => {
 
   Object.assign(blog, payload);
   await blog.save();
+  triggerFrontendRevalidation(['/blog', `/blog/${blog.slug}`]);
   return blog;
 };
 
@@ -108,6 +110,7 @@ const updateBlogStatus = async (id, status, actor) => {
     nextStatus,
     actor,
   });
+  triggerFrontendRevalidation(['/blog', `/blog/${blog.slug}`]);
   return blog;
 };
 
@@ -115,7 +118,9 @@ const deleteBlog = async (id, actor) => {
   const blog = await Blog.findById(id);
   if (!blog) throw Object.assign(new Error('Blog post not found'), { status: 404 });
   assertCanUpdateContent(blog, {}, actor);
-  return await Blog.findByIdAndDelete(id);
+  const deleted = await Blog.findByIdAndDelete(id);
+  triggerFrontendRevalidation(['/blog', `/blog/${blog.slug}`]);
+  return deleted;
 };
 
 module.exports = {

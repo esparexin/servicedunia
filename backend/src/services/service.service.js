@@ -5,6 +5,7 @@ const imageService = require('./image.service');
 const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES } = require('../constants');
 const { escapeRegex, paginateModel } = require('../utils/pagination');
 const { recordPublicationAudit } = require('./publication.service');
+const { triggerFrontendRevalidation } = require('./revalidation.service');
 const { normalizeServiceCompatibility } = require('./serviceCompatibility');
 const {
   assertCanTransitionStatus,
@@ -146,6 +147,8 @@ const update = async (id, data, actor) => {
   Object.assign(service, payload);
   await service.save();
   await service.populate(ADMIN_POPULATE);
+  const catSlug = service.category?.slug;
+  triggerFrontendRevalidation(['/services', ...(catSlug ? [`/services/${catSlug}`, `/services/${catSlug}/${service.slug}`] : [])]);
   return service;
 };
 
@@ -166,6 +169,8 @@ const updateStatus = async (id, status, actor) => {
     actor,
   });
   await service.populate(ADMIN_POPULATE);
+  const catSlug = service.category?.slug;
+  triggerFrontendRevalidation(['/services', ...(catSlug ? [`/services/${catSlug}`, `/services/${catSlug}/${service.slug}`] : [])]);
   return service;
 };
 
@@ -179,7 +184,9 @@ const softDelete = async (id, actor) => {
   if (service.image && service.image.public_id) {
     await imageService.deleteImage(service.image.public_id);
   }
-  return await service.save();
+  const saved = await service.save();
+  triggerFrontendRevalidation(['/services']);
+  return saved;
 };
 
 const togglePopular = async (id, actor) => {
