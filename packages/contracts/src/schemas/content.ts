@@ -146,8 +146,11 @@ export interface HistoricalBookingsListDto {
 export const serviceAreaSchema = z.object({
   name: z.string().trim().min(1, 'Area name is required').max(80),
   slug: z.string().trim().max(90).optional(),
+  mandal: z.string().trim().max(80).default(''),
   district: z.string().trim().max(80).default(''),
   state: z.string().trim().max(80).default(''),
+  aliases: z.array(z.string().trim().min(1).max(80)).max(10).default([]),
+  geoNote: z.string().trim().max(240).default(''),
   status: z
     .enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED])
     .default(CONTENT_STATUS.DRAFT),

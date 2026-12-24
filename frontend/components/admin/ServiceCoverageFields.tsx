@@ -55,7 +55,19 @@ export function ServiceCoverageFields({
   const addArea = () => {
     const clean = name.trim();
     if (!clean || areas.some((a) => a.name.toLowerCase() === clean.toLowerCase())) return;
-    onChange([...areas, { name: clean, district: district.trim(), state: state.trim(), status: CONTENT_STATUS.DRAFT, isPrimary: false }]);
+    onChange([
+      ...areas,
+      {
+        name: clean,
+        mandal: '',
+        district: district.trim(),
+        state: state.trim(),
+        aliases: [],
+        geoNote: '',
+        status: CONTENT_STATUS.DRAFT,
+        isPrimary: false,
+      },
+    ]);
     setName('');
     setDistrict('');
     setState('');

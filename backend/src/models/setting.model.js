@@ -5,8 +5,11 @@ const serviceAreaSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
     slug: { type: String, required: true, trim: true, lowercase: true },
+    mandal: { type: String, default: '', trim: true },
     district: { type: String, default: '', trim: true },
     state: { type: String, default: '', trim: true },
+    aliases: { type: [String], default: [] },
+    geoNote: { type: String, default: '', trim: true },
     status: {
       type: String,
       enum: Object.values(CONTENT_STATUS),
