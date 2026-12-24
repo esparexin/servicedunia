@@ -49,7 +49,7 @@ export const BUSINESS_SETTINGS = {
 export const BRAND_ASSETS = {
   cloudinaryFolder: 'servicedunia/branding',
   logoUrl: 'https://res.cloudinary.com/x5lea85k/image/upload/v1796903004/servicedunia/branding/lq00u7p5gss9rhjhadle.png',
-  faviconUrl: 'https://res.cloudinary.com/x5lea85k/image/upload/v1796903005/servicedunia/branding/scw0fsfkd8unj6nciqry.png',
+  faviconUrl: '/icon.png',
   localLogo: '/logo.png',
   localFavicon: '/icon.png',
   palette: {

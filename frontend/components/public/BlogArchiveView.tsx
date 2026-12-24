@@ -28,7 +28,7 @@ export function BlogArchiveView({ initialBlogs }: { initialBlogs: Blog[] }) {
           {blog.image && (
             <img
               src={resolveAssetUrl(blog.image)}
-              alt={blog.title}
+              alt={`${blog.title} — ServiceDunia Repair Guide`}
               loading="lazy"
               decoding="async"
               className="w-full h-44 object-cover border-b border-slate-100"

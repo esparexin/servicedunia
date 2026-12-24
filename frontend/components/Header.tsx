@@ -50,7 +50,7 @@ export default function Header({ settings }: { settings?: SiteSettings }) {
             {!useCustomLogo && <source type="image/webp" srcSet="/logo.webp" />}
             <img
               src={imgSrc}
-              alt={`${biz.brandName} Logo`}
+              alt={`${biz.brandName} — Laptop, MacBook & Desktop Repair in ${biz.address.city}, ${biz.address.district}`}
               width={200}
               height={32}
               decoding="async"

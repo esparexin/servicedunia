@@ -60,7 +60,7 @@ export function buildPageMetadata(input: PageSeoInput): Metadata {
       siteName: BUSINESS_SETTINGS.brandName,
       locale: 'en_IN',
       type: 'website',
-      images: [{ url: imageUrl }],
+      images: [{ url: imageUrl, alt: title }],
     },
     twitter: {
       card: 'summary_large_image',
@@ -82,14 +82,8 @@ export function buildOrganizationJsonLd(settings?: SiteSettingsDto | null) {
     '@id': `${biz.domain}/#organization`,
     name: biz.brandName,
     url: biz.domain,
-    logo: { '@type': 'ImageObject', url: logo },
-    contactPoint: {
-      '@type': 'ContactPoint',
-      telephone: biz.phoneDisplay,
-      email: biz.email,
-      contactType: 'customer service',
-      areaServed: biz.serviceAreas,
-    },
+    logo: { '@type': 'ImageObject', url: logo, caption: `${biz.brandName} — Computer & Laptop Repair in ${biz.address.city}` },
+    contactPoint: { '@type': 'ContactPoint', telephone: biz.phoneDisplay, email: biz.email, contactType: 'customer service', areaServed: biz.serviceAreas },
     ...(biz.googleBusinessProfileUrl ? { sameAs: [biz.googleBusinessProfileUrl] } : {}),
   };
 }

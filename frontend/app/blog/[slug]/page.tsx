@@ -71,7 +71,13 @@ export default async function BlogPostPage({ params }: Props) {
               {blog.tags.map((tag) => `#${tag}`).join(' · ')}
             </p>
           )}
-          {blog.image && <img src={resolveAssetUrl(blog.image)} alt={blog.title} className="w-full max-h-96 object-cover rounded-xl" />}
+          {blog.image && (
+            <img
+              src={resolveAssetUrl(blog.image)}
+              alt={`${blog.title} — ${biz.brandName} Repair Guide`}
+              className="w-full max-h-96 object-cover rounded-xl"
+            />
+          )}
           {blog.excerpt && <p className="text-slate-700 text-sm sm:text-base border-l-4 border-[var(--brand-green)] pl-4 font-medium">{blog.excerpt}</p>}
         </header>
         <div className="prose prose-slate max-w-none text-slate-800 leading-relaxed whitespace-pre-wrap text-sm sm:text-base">{blog.content}</div>

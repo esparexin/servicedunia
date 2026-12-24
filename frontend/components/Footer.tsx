@@ -22,7 +22,7 @@ export default function Footer({ settings }: { settings?: SiteSettings }) {
               {!customLogoSrc && <source type="image/webp" srcSet="/logo.webp" />}
               <img
                 src={logoSrc}
-                alt={`${biz.brandName} Logo`}
+                alt={`${biz.brandName} — Computer, Laptop & Data Recovery Center in ${biz.address.city}`}
                 width={188}
                 height={30}
                 loading="lazy"

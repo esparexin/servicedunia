@@ -37,6 +37,8 @@ test('WhatsApp builder and business settings return canonical values', () => {
   const brand = esmContracts.resolveBrandAssets({});
   assert.ok(brand.headerLogo.includes('servicedunia/branding/'));
   assert.equal(brand.fallbackLogo, '/logo.png');
+  assert.equal(brand.favicon, '/icon.png');
+  assert.equal(brand.fallbackFavicon, '/icon.png');
   assert.equal(esmContracts.BRAND_ASSETS.palette.primaryBlue, '#008cbb');
   assert.equal(esmContracts.BRAND_ASSETS.palette.greenAccent, '#27bb36');
   assert.equal(esmContracts.BRAND_ASSETS.palette.accessibleGreen, '#177820');
