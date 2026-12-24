@@ -88,7 +88,8 @@ const REPAIR_SERVICES_SEED = [
     isSpecialist: true,
     shortDescription: 'Confidential logical file recovery assessment from internal 2.5/3.5-inch HDDs and M.2 NVMe or SATA SSDs.',
     description:
-      'Stop writing new files if an internal drive stops mounting or asks to format. ServiceDunia clones readable sectors safely from desktop and laptop HDDs or NVMe/SATA SSDs and recovers photos, Tally data, documents, and project files with strict privacy.',
+      'Stop writing new files if an internal drive stops mounting or asks to format. ' +
+      'ServiceDunia clones readable sectors safely from desktop and laptop HDDs or NVMe/SATA SSDs and recovers photos, Tally data, documents, and project files with strict privacy.',
     price: 'Free Diagnosis',
     isPopular: true,
     status: CONTENT_STATUS.DRAFT,

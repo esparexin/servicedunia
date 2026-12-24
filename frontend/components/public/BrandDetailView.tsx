@@ -55,7 +55,15 @@ export function BrandDetailView({
         </p>
         {brand.relationshipNote && <p className="text-xs sm:text-sm text-[var(--brand-muted)]">{brand.relationshipNote}</p>}
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
-          <TrackedActionLink eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK} placement="brand_hero" targetType="whatsapp" href={biz.whatsappUrl} target="_blank" rel="noopener noreferrer" className="min-h-[44px] w-full sm:w-auto bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white px-5 py-2.5 rounded-lg font-semibold transition-colors text-sm sm:text-base inline-flex items-center justify-center">
+          <TrackedActionLink
+            eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK}
+            placement="brand_hero"
+            targetType="whatsapp"
+            href={biz.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[44px] w-full sm:w-auto bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white px-5 py-2.5 rounded-lg font-semibold transition-colors text-sm sm:text-base inline-flex items-center justify-center"
+          >
             Talk to a Technician
           </TrackedActionLink>
           <span className="hidden sm:inline text-xs sm:text-sm font-medium text-[var(--brand-muted)]">Quick response · Free diagnosis</span>
@@ -85,7 +93,10 @@ export function BrandDetailView({
           <h2 id="brand-families-heading" className="font-bold text-[var(--brand-text)]">Supported {brand.name} Model Series</h2>
           <ul className="grid grid-cols-2 md:grid-cols-3 gap-2.5 text-xs sm:text-sm">
             {families.map((fam) => (
-              <li key={`${fam.deviceType}-${fam.name}`} className="px-3 py-2.5 rounded-lg bg-[var(--brand-bg)] border border-[var(--brand-border)] text-[var(--brand-text)] font-medium flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 min-w-0">
+              <li
+                key={`${fam.deviceType}-${fam.name}`}
+                className="px-3 py-2.5 rounded-lg bg-[var(--brand-bg)] border border-[var(--brand-border)] text-[var(--brand-text)] font-medium flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 min-w-0"
+              >
                 <span className="font-semibold break-words">{fam.name}</span>
                 <span className="text-xs text-[var(--brand-muted)]">{TYPE_LABELS[fam.deviceType] || fam.deviceType}</span>
               </li>
@@ -112,7 +123,11 @@ export function BrandDetailView({
           <h2 id="brand-guides-heading" className="text-lg font-bold text-[var(--brand-text)]">Helpful Repair Guides</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
             {guides.map((guide) => (
-              <Link key={guide._id} href={`/blog/${guide.slug}`} className="min-h-[44px] flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-[var(--brand-bg)] border border-[var(--brand-border)] hover:border-[var(--brand-primary)] font-semibold text-[var(--brand-primary)]">
+              <Link
+                key={guide._id}
+                href={`/blog/${guide.slug}`}
+                className="min-h-[44px] flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-[var(--brand-bg)] border border-[var(--brand-border)] hover:border-[var(--brand-primary)] font-semibold text-[var(--brand-primary)]"
+              >
                 <span>{guide.title}</span><span aria-hidden="true">→</span>
               </Link>
             ))}

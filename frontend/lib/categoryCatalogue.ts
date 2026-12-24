@@ -46,7 +46,16 @@ export const DIVISION_CATALOGUES: Record<string, DivisionCatalogueConfig> = {
       { id: 'mb-power', title: 'No-Power, Logic Board & Charging', slugs: ['macbook-air-pro-repair-macherla', 'macbook-battery-magsafe-usbc-charging-repair'] },
       { id: 'mb-display', title: 'Retina Display, Hinges & Casing', slugs: ['macbook-retina-display-screen-replacement-macherla', 'macbook-hinge-body-top-case-repair-macherla'] },
       { id: 'mb-input', title: 'Keyboard, Trackpad & Ports', slugs: ['macbook-keyboard-trackpad-hinge-repair-macherla', 'macbook-ports-usbc-thunderbolt-wifi-repair-macherla'] },
-      { id: 'mb-care', title: 'Cooling, Audio, Spill & macOS', slugs: ['macbook-overheating-fan-thermal-service-macherla', 'macbook-speaker-webcam-microphone-repair-macherla', 'macbook-liquid-spill-corrosion-repair-macherla', 'macbook-macos-recovery-ssd-data-backup-macherla'] },
+      {
+        id: 'mb-care',
+        title: 'Cooling, Audio, Spill & macOS',
+        slugs: [
+          'macbook-overheating-fan-thermal-service-macherla',
+          'macbook-speaker-webcam-microphone-repair-macherla',
+          'macbook-liquid-spill-corrosion-repair-macherla',
+          'macbook-macos-recovery-ssd-data-backup-macherla',
+        ],
+      },
     ],
   },
   'desktop-repair': {

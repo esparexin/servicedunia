@@ -87,12 +87,17 @@ const listAdmin = async (query = {}) => {
   });
 };
 
+const CANONICAL_TO_LEGACY_SLUG = {
+  'laptop-keyboard-trackpad-repair-macherla': 'laptop-keyboard-trackpad-hinge-repair',
+  'laptop-overheating-fan-cooling-service-macherla': 'laptop-overheating-fan-liquid-spill-service',
+};
+
 const getBySlug = async (slug) => {
-  const service = await Service.findOne({
-    slug,
-    status: CONTENT_STATUS.PUBLISHED,
-    isDeleted: false,
-  }).populate(PUBLIC_POPULATE);
+  const query = { slug, status: CONTENT_STATUS.PUBLISHED, isDeleted: false };
+  let service = await Service.findOne(query).populate(PUBLIC_POPULATE);
+  if (!service && CANONICAL_TO_LEGACY_SLUG[slug]) {
+    service = await Service.findOne({ ...query, slug: CANONICAL_TO_LEGACY_SLUG[slug] }).populate(PUBLIC_POPULATE);
+  }
   if (!service || !service.category || service.category.status !== CONTENT_STATUS.PUBLISHED) {
     throw Object.assign(new Error('Service not found'), { status: 404 });
   }

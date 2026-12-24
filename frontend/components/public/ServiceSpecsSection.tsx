@@ -64,7 +64,13 @@ export function ServiceSpecsSection({ service, categorySlug }: { service: Servic
             <p className="text-xs font-semibold uppercase tracking-wide text-[var(--brand-muted)]">Supported Brands</p>
             <div className="flex flex-wrap gap-2">
               {brands.map((b) => (
-                <Link key={b._id} href={`/brands/${b.slug}`} className="min-h-[44px] inline-flex items-center px-3.5 py-1.5 rounded-lg border border-[var(--brand-border)] bg-[var(--brand-bg)] text-xs sm:text-sm font-semibold text-[var(--brand-primary)] hover:border-[var(--brand-primary)]">{b.name}</Link>
+                <Link
+                  key={b._id}
+                  href={`/brands/${b.slug}`}
+                  className="min-h-[44px] inline-flex items-center px-3.5 py-1.5 rounded-lg border border-[var(--brand-border)] bg-[var(--brand-bg)] text-xs sm:text-sm font-semibold text-[var(--brand-primary)] hover:border-[var(--brand-primary)]"
+                >
+                  {b.name}
+                </Link>
               ))}
             </div>
           </div>

@@ -87,7 +87,13 @@ const CORE_LAPTOP_SERVICES = [
   svc({
     title: 'Laptop Screen, Backlight & Display Replacement in Macherla',
     slug: 'laptop-screen-display-replacement-macherla',
-    supportedModelFamilies: [...GAMING_WORKSTATION_FAMILIES, 'Inspiron', 'Latitude', 'Vostro', 'XPS', 'Pavilion', 'Envy', 'IdeaPad', 'ThinkBook', 'VivoBook', 'ZenBook', 'Aspire', 'Swift', 'Galaxy Book', 'Gram', 'MateBook', 'INBook', 'Liber'],
+    supportedModelFamilies: [
+      ...GAMING_WORKSTATION_FAMILIES,
+      'Inspiron', 'Latitude', 'Vostro', 'XPS', 'Pavilion', 'Envy', 'Spectre', 'EliteBook', 'ProBook', 'Presario',
+      'IdeaPad', 'ThinkBook', 'Yoga', 'VivoBook', 'ZenBook', 'ExpertBook', 'Aspire', 'Swift', 'Extensa', 'TravelMate',
+      'Modern', 'Prestige', 'Galaxy Book', 'Gram', 'Satellite', 'Tecra', 'Portégé', 'VAIO', 'MagicBook', 'Lifebook',
+      'MateBook', 'INBook', 'Zero Book', 'Liber', 'Pura', 'Cosmos', 'Mi Notebook', 'RedmiBook', 'realme Book',
+    ],
     symptomKeys: ['display_damage', 'no_display'],
     isPopular: true,
     shortDescription: 'Broken LCD, LED and OLED panel replacement, black/white screen, lines, flicker, and backlight repair.',
@@ -157,7 +163,7 @@ const CORE_LAPTOP_SERVICES = [
     title: 'Laptop RAM, HDD & NVMe SSD Upgrade in Macherla',
     slug: 'laptop-ram-ssd-storage-upgrade-macherla',
     supportedModelFamilies: UPGRADABLE_RAM_SSD_FAMILIES,
-    symptomKeys: ['slow_performance', 'storage_not_detected'],
+    symptomKeys: ['slow_performance', 'storage_not_detected', 'no_display', 'boot_failure'],
     isPopular: true,
     shortDescription: 'RAM upgrade and slot repair, HDD, SATA/NVMe SSD replacement, storage detection checks, and OS cloning.',
     description:

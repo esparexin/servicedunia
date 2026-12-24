@@ -33,7 +33,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (isNotFoundError(err)) {
       return buildPageMetadata({ title: 'Category Not Found', description: 'Service category not found.', path: `/services/${category}`, noIndex: true });
     }
-    return buildPageMetadata({ title: `${category.replace(/-/g, ' ')} — ${BUSINESS_SETTINGS.address.city}`, description: `Repair services in ${BUSINESS_SETTINGS.address.city}, ${BUSINESS_SETTINGS.address.district}.`, path: `/services/${category}` });
+    return buildPageMetadata({
+      title: `${category.replace(/-/g, ' ')} — ${BUSINESS_SETTINGS.address.city}`,
+      description: `Repair services in ${BUSINESS_SETTINGS.address.city}, ${BUSINESS_SETTINGS.address.district}.`,
+      path: `/services/${category}`,
+    });
   }
 }
 

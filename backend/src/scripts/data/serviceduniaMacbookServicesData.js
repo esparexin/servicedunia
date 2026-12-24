@@ -38,10 +38,10 @@ const MACBOOK_SERVICES_SEED = [
     slug: 'macbook-retina-display-screen-replacement-macherla',
     symptomKeys: ['display_damage', 'no_display'],
     isPopular: true,
-    shortDescription: 'Cracked Retina LCD, Liquid Retina assembly, True Tone, backlight, and flexgate flicker diagnostics.',
+    shortDescription: 'Cracked Retina LCD, Liquid Retina assembly, black/white screen, vertical lines, and flexgate diagnostics.',
     description:
       'Model-matched Retina and Liquid Retina display replacement for Intel and M-series MacBooks: cracked panel swaps, ' +
-      'backlight flicker and stage-light flex cable diagnosis, and external monitor verification before ordering parts.',
+      'black or white screen, vertical display lines, True Tone, backlight flicker, and stage-light flex cable diagnosis.',
     metaTitle: 'MacBook Retina Screen Replacement Macherla | ServiceDunia',
     metaDescription: 'MacBook Air and Pro Retina display, backlight, and screen assembly replacement in Macherla, Palnadu.',
     keywords: ['macbook screen replacement macherla', 'macbook retina display repair palnadu'],
@@ -62,10 +62,10 @@ const MACBOOK_SERVICES_SEED = [
     title: 'MacBook Hinge, Lid & Unibody Casing Repair',
     slug: 'macbook-hinge-body-top-case-repair-macherla',
     symptomKeys: ['hinge_body_port'],
-    shortDescription: 'MacBook display hinge alignment, loose lid clutch, top case, palm rest, and bottom cover service.',
+    shortDescription: 'MacBook display hinge alignment, LCD bezel, top case, palm rest, and bottom cover service.',
     description:
       'Mechanical casing and hinge service for MacBook Air and MacBook Pro: loose or clicking screen hinge adjustment, ' +
-      'top-case and palm-rest restoration, and dented bottom-cover alignment protecting delicate display cables.',
+      'cracked display bezel and lid housing restoration, top-case/palm-rest swaps, and dented bottom-cover alignment.',
     metaTitle: 'MacBook Hinge & Body Casing Repair Macherla | ServiceDunia',
     metaDescription: 'MacBook display hinge alignment, top case, palm rest, and bottom cover service in Macherla, Palnadu.',
     keywords: ['macbook hinge repair macherla', 'macbook top case bottom cover palnadu'],

@@ -53,7 +53,15 @@ export function LocationDetailView({
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-          <TrackedActionLink eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK} placement="location_hero" targetType="whatsapp" href={biz.whatsappUrl} target="_blank" rel="noopener noreferrer" className="min-h-[44px] w-full sm:w-auto bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white px-5 py-2.5 rounded-lg font-semibold transition-colors text-sm sm:text-base inline-flex items-center justify-center">
+          <TrackedActionLink
+            eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK}
+            placement="location_hero"
+            targetType="whatsapp"
+            href={biz.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[44px] w-full sm:w-auto bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white px-5 py-2.5 rounded-lg font-semibold transition-colors text-sm sm:text-base inline-flex items-center justify-center"
+          >
             Talk to a Technician
           </TrackedActionLink>
           <span className="hidden sm:inline text-xs sm:text-sm font-medium text-[var(--brand-muted)]">Quick response · Free diagnosis</span>
@@ -61,7 +69,13 @@ export function LocationDetailView({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm bg-[var(--brand-bg)] border border-[var(--brand-border)] rounded-xl p-4">
           <div className="min-w-0">
-            <p className="font-semibold text-[var(--brand-text)]">{isHub ? 'Repair Centre Address' : `Primary Repair Centre (${biz.address.city})`}</p>
+            <p className="font-semibold text-[var(--brand-text)]">
+              {isHub ? 'Repair Centre Address' : (
+                <Link href="/locations/macherla" className="text-[var(--brand-primary)] hover:underline">
+                  Primary Repair Centre ({biz.address.city}) →
+                </Link>
+              )}
+            </p>
             <p className="text-[var(--brand-muted)] mt-0.5">{hubAddress}</p>
           </div>
           <div className="min-w-0">
@@ -99,7 +113,13 @@ export function LocationDetailView({
           <h2 id="location-brands-heading" className="font-bold text-[var(--brand-text)]">Supported Device Brands</h2>
           <div className="flex flex-wrap gap-2">
             {brands.map((b) => (
-              <Link key={b._id} href={`/brands/${b.slug}`} className="min-h-[44px] inline-flex items-center px-3.5 py-1.5 rounded-lg bg-[var(--brand-bg)] border border-[var(--brand-border)] text-xs sm:text-sm font-semibold text-[var(--brand-primary)] hover:border-[var(--brand-primary)]">{b.name}</Link>
+              <Link
+                key={b._id}
+                href={`/brands/${b.slug}`}
+                className="min-h-[44px] inline-flex items-center px-3.5 py-1.5 rounded-lg bg-[var(--brand-bg)] border border-[var(--brand-border)] text-xs sm:text-sm font-semibold text-[var(--brand-primary)] hover:border-[var(--brand-primary)]"
+              >
+                {b.name}
+              </Link>
             ))}
           </div>
         </section>
@@ -110,7 +130,11 @@ export function LocationDetailView({
           <h2 id="location-guides-heading" className="text-lg font-bold text-[var(--brand-text)]">Troubleshooting &amp; Care Guides</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
             {blogs.slice(0, 4).map((blog) => (
-              <Link key={blog._id} href={`/blog/${blog.slug}`} className="min-h-[44px] flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-[var(--brand-bg)] border border-[var(--brand-border)] hover:border-[var(--brand-primary)] font-semibold text-[var(--brand-primary)]">
+              <Link
+                key={blog._id}
+                href={`/blog/${blog.slug}`}
+                className="min-h-[44px] flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-[var(--brand-bg)] border border-[var(--brand-border)] hover:border-[var(--brand-primary)] font-semibold text-[var(--brand-primary)]"
+              >
                 <span>{blog.title}</span><span aria-hidden="true">→</span>
               </Link>
             ))}

@@ -38,7 +38,9 @@ export function buildLocationFaqs(area: ServiceAreaDto): FaqItemDto[] {
   return [
     {
       question: `Where are devices from ${area.name} repaired?`,
-      answer: `Customers from ${area.name}${area.mandal ? ` (${area.mandal} mandal)` : ''}, ${region} can bring devices to ServiceDunia's primary repair centre at ${hubStreet}, ${hubCity}, ${BUSINESS_SETTINGS.address.district}, ${BUSINESS_SETTINGS.address.state}.`,
+      answer:
+        `Customers from ${area.name}${area.mandal ? ` (${area.mandal} mandal)` : ''}, ${region} can bring devices to ` +
+        `ServiceDunia's primary repair centre at ${hubStreet}, ${hubCity}, ${BUSINESS_SETTINGS.address.district}, ${BUSINESS_SETTINGS.address.state}.`,
     },
     {
       question: `Can I talk to a technician on WhatsApp before visiting ${hubCity} from ${area.name}?`,
