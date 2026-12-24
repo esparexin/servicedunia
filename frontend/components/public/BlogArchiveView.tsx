@@ -29,6 +29,8 @@ export function BlogArchiveView({ initialBlogs }: { initialBlogs: Blog[] }) {
             <img
               src={resolveAssetUrl(blog.image)}
               alt={blog.title}
+              loading="lazy"
+              decoding="async"
               className="w-full h-44 object-cover border-b border-slate-100"
             />
           )}

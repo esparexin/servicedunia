@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { BUSINESS_SETTINGS, CONTENT_STATUS, type FaqItemDto } from '@servicedunia/contracts';
 import { getBlogs, getPublicBrandBySlug, getPublicBrands, getPublicSettings, getServices } from '@/lib/api';
+import { isNotFoundError } from '@/lib/public-cache';
 import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildPageMetadata } from '@/lib/seo';
 import { filterServicesByBrand } from '@/lib/laptopCatalogue';
 import { BrandDetailView } from '@/components/public/BrandDetailView';
@@ -42,8 +43,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: `Independent ${brand.name}${series ? ` (${series})` : ''} diagnostics and repair services in ${city}, ${BUSINESS_SETTINGS.address.district}.`,
       path: `/brands/${slug}`,
     });
-  } catch {
-    return buildPageMetadata({ title: 'Brand Not Found', description: 'Brand page not found.', path: `/brands/${slug}`, noIndex: true });
+  } catch (err) {
+    if (isNotFoundError(err)) {
+      return buildPageMetadata({ title: 'Brand Not Found', description: 'Brand page not found.', path: `/brands/${slug}`, noIndex: true });
+    }
+    return buildPageMetadata({ title: `${slug.replace(/-/g, ' ')} Repair in ${BUSINESS_SETTINGS.address.city}`, description: `Device diagnostics and repair in ${BUSINESS_SETTINGS.address.city}.`, path: `/brands/${slug}` });
   }
 }
 
@@ -57,15 +61,20 @@ export async function generateStaticParams() {
 
 export default async function BrandDetailPage({ params }: Props) {
   const { slug } = await params;
-  const [brandRes, servicesRes, blogsRes, settings] = await Promise.all([
-    getPublicBrandBySlug(slug).catch(() => null),
+  let brand: Awaited<ReturnType<typeof getPublicBrandBySlug>>['data'] | null = null;
+  try {
+    brand = (await getPublicBrandBySlug(slug)).data;
+  } catch (err) {
+    if (isNotFoundError(err)) notFound();
+    throw err;
+  }
+  if (!brand || brand.publicStatus !== CONTENT_STATUS.PUBLISHED) notFound();
+
+  const [servicesRes, blogsRes, settings] = await Promise.all([
     getServices().catch(() => ({ data: [] })),
     getBlogs().catch(() => ({ data: [] })),
     getPublicSettings(),
   ]);
-
-  const brand = brandRes?.data || null;
-  if (!brand || brand.publicStatus !== CONTENT_STATUS.PUBLISHED) notFound();
 
   const matchingServices = filterServicesByBrand(servicesRes.data || [], brand.slug);
   const needle = brand.name.toLowerCase();

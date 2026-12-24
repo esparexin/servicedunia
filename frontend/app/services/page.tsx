@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import { unstable_noStore as noStore } from 'next/cache';
 import { resolveBusinessSettings } from '@servicedunia/contracts';
-import { getCategories, getPublicSettings } from '@/lib/api';
+import { getCategories, getPublicSettings, tryFetchPublicList } from '@/lib/api';
+import { isBuildPhase } from '@/lib/public-cache';
 import { buildBreadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { CategoryCardGrid } from '@/components/public/CategoryCardGrid';
@@ -19,10 +21,12 @@ export default async function ServicesPage() {
   const settings = await getPublicSettings();
   const biz = resolveBusinessSettings(settings);
   const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }];
-  let categories: Awaited<ReturnType<typeof getCategories>>['data'] = [];
-  try {
-    categories = (await getCategories()).data.filter((cat) => cat.navVisible !== false);
-  } catch { /* empty fallback */ }
+  const { data, unavailable } = await tryFetchPublicList(getCategories);
+  if (unavailable && !isBuildPhase()) noStore();
+  const categories = data.filter((cat) => cat.navVisible !== false);
+  const emptyMessage = unavailable
+    ? 'Service catalogue is refreshing. Message us on WhatsApp for instant support.'
+    : 'No service categories published yet.';
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 section-pad space-y-6">
@@ -34,7 +38,7 @@ export default async function ServicesPage() {
           Laptop repair, MacBook repair, desktop servicing, and data recovery in {biz.address.city}, {biz.address.district}.
         </p>
       </div>
-      <CategoryCardGrid categories={categories} headingLevel="h2" />
+      <CategoryCardGrid categories={categories} headingLevel="h2" emptyMessage={emptyMessage} />
       <DiagnosisCtaBanner settings={settings} contained />
     </div>
   );

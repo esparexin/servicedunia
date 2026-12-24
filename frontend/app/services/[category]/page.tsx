@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { BUSINESS_SETTINGS } from '@servicedunia/contracts';
 import { getCategories, getCategoryBySlug, getPublicBrands, getPublicSettings, getServices } from '@/lib/api';
+import { isNotFoundError } from '@/lib/public-cache';
 import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildPageMetadata } from '@/lib/seo';
 import { getPublishedLaptopBrands } from '@/lib/laptopCatalogue';
 import { BreadcrumbNav } from '@/components/ui/Card';
@@ -11,6 +12,7 @@ import { FaqSection } from '@/components/public/FaqSection';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
+export const revalidate = 300;
 type Props = { params: Promise<{ category: string }>; searchParams?: Promise<{ brand?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -25,8 +27,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       canonicalUrl: cat.seo?.canonicalUrl,
       noIndex: isHidden,
     });
-  } catch {
-    return buildPageMetadata({ title: 'Category Not Found', description: 'Service category not found.', path: `/services/${category}`, noIndex: true });
+  } catch (err) {
+    if (isNotFoundError(err)) {
+      return buildPageMetadata({ title: 'Category Not Found', description: 'Service category not found.', path: `/services/${category}`, noIndex: true });
+    }
+    return buildPageMetadata({ title: `${category.replace(/-/g, ' ')} — ${BUSINESS_SETTINGS.address.city}`, description: `Repair services in ${BUSINESS_SETTINGS.address.city}, ${BUSINESS_SETTINGS.address.district}.`, path: `/services/${category}` });
   }
 }
 
@@ -48,17 +53,19 @@ export default async function CategoryPage({ params, searchParams }: Props) {
 
   try {
     cat = (await getCategoryBySlug(category)).data;
-    const [svcRes, brandRes] = await Promise.all([
-      getServices(`category=${cat._id}`),
-      category === 'laptop-repair' ? getPublicBrands('LAPTOP').catch(() => ({ data: [] })) : Promise.resolve({ data: [] }),
-    ]);
-    services = svcRes.data;
-    laptopBrands = getPublishedLaptopBrands(brandRes.data || []);
-  } catch {
-    notFound();
+  } catch (err) {
+    if (isNotFoundError(err)) notFound();
+    throw err;
   }
   const isPublishedCat = cat && (cat.status ? cat.status === 'PUBLISHED' : (cat.isActive === true && cat.isArchived !== true));
   if (!cat || !isPublishedCat) notFound();
+
+  const [svcRes, brandRes] = await Promise.all([
+    getServices(`category=${cat._id}`).catch(() => ({ data: [] })),
+    category === 'laptop-repair' ? getPublicBrands('LAPTOP').catch(() => ({ data: [] })) : Promise.resolve({ data: [] }),
+  ]);
+  services = svcRes.data;
+  laptopBrands = getPublishedLaptopBrands(brandRes.data || []);
 
   const normalizedBrandSlug = typeof rawBrand === 'string' ? rawBrand.trim().toLowerCase() : '';
   const selectedBrand = laptopBrands.find((b) => b.slug === normalizedBrandSlug);

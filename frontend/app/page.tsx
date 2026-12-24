@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import { unstable_noStore as noStore } from 'next/cache';
 import Link from 'next/link';
 import { resolveBusinessSettings } from '@servicedunia/contracts';
-import { getCategories, getPublicSettings } from '@/lib/api';
+import { getCategories, getPublicSettings, tryFetchPublicList } from '@/lib/api';
+import { isBuildPhase } from '@/lib/public-cache';
 import { buildPageMetadata } from '@/lib/seo';
 import { HeroBanner } from '@/components/public/HeroBanner';
 import { CategoryCardGrid } from '@/components/public/CategoryCardGrid';
@@ -20,13 +22,12 @@ export const metadata: Metadata = buildPageMetadata({
 export default async function HomePage() {
   const settings = await getPublicSettings();
   const biz = resolveBusinessSettings(settings);
-  let categories: Awaited<ReturnType<typeof getCategories>>['data'] = [];
-
-  try {
-    categories = (await getCategories()).data.filter((c) => c.navVisible !== false).slice(0, 4);
-  } catch {
-    // Public API unavailable during static build
-  }
+  const { data, unavailable } = await tryFetchPublicList(getCategories);
+  if (unavailable && !isBuildPhase()) noStore();
+  const categories = data.filter((c) => c.navVisible !== false).slice(0, 4);
+  const emptyMessage = unavailable
+    ? 'Service catalogue is refreshing. Message us on WhatsApp for instant support.'
+    : 'No service categories published yet.';
 
   return (
     <>
@@ -41,7 +42,7 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <CategoryCardGrid categories={categories} headingLevel="h3" />
+          <CategoryCardGrid categories={categories} headingLevel="h3" emptyMessage={emptyMessage} />
 
           <div className="text-center mt-7">
             <Link

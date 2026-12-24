@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { BUSINESS_SETTINGS, CONTENT_STATUS, type FaqItemDto, type ServiceAreaDto } from '@servicedunia/contracts';
-import { getBlogs, getCategories, getPublicBrands, getPublicSettings, getServices, type SiteSettings } from '@/lib/api';
+import { getBlogs, getCategories, getPublicBrands, getPublicSettings, getPublicSettingsStrict, getServices, type SiteSettings } from '@/lib/api';
+import { isNotFoundError } from '@/lib/public-cache';
 import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildLocalBusinessJsonLd, buildPageMetadata } from '@/lib/seo';
 import { LocationDetailView } from '@/components/public/LocationDetailView';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
@@ -18,7 +19,7 @@ function buildLocationFaqs(city: string, district: string): FaqItemDto[] {
   return [
     {
       question: `Which repair services does ServiceDunia offer in ${city}?`,
-      answer: `ServiceDunia provides laptop repair, Apple MacBook repair, desktop PC repair, and logical data recovery at our Main Road workshop in ${city}, ${district}, Andhra Pradesh.`,
+      answer: `ServiceDunia provides laptop repair, Apple MacBook repair, desktop PC repair, and logical data recovery at our ${BUSINESS_SETTINGS.address.street} workshop in ${city}, ${district}, Andhra Pradesh.`,
     },
     {
       question: `Is initial laptop and computer diagnosis free in ${city}?`,
@@ -33,16 +34,23 @@ function buildLocationFaqs(city: string, district: string): FaqItemDto[] {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const area = findPublishedArea(await getPublicSettings(), slug);
-  if (!area) {
-    return buildPageMetadata({ title: 'Location Not Found', description: 'Location page not found.', path: `/locations/${slug}`, noIndex: true });
+  try {
+    const area = findPublishedArea(await getPublicSettingsStrict(), slug);
+    if (!area) {
+      return buildPageMetadata({ title: 'Location Not Found', description: 'Location page not found.', path: `/locations/${slug}`, noIndex: true });
+    }
+    const region = area.district || BUSINESS_SETTINGS.address.district;
+    return buildPageMetadata({
+      title: `Laptop & Computer Repair in ${area.name}, ${region} | ${BUSINESS_SETTINGS.brandName}`,
+      description: `Independent laptop, MacBook, desktop repair & data recovery in ${area.name}, ${region}. Free diagnosis on WhatsApp.`,
+      path: `/locations/${area.slug}`,
+    });
+  } catch (err) {
+    if (isNotFoundError(err)) {
+      return buildPageMetadata({ title: 'Location Not Found', description: 'Location page not found.', path: `/locations/${slug}`, noIndex: true });
+    }
+    return buildPageMetadata({ title: `Laptop & Computer Repair in ${slug.replace(/-/g, ' ')}`, description: `Repair service in ${BUSINESS_SETTINGS.address.district}.`, path: `/locations/${slug}` });
   }
-  const region = area.district || BUSINESS_SETTINGS.address.district;
-  return buildPageMetadata({
-    title: `Laptop & Computer Repair in ${area.name}, ${region} | ${BUSINESS_SETTINGS.brandName}`,
-    description: `Independent laptop, MacBook, desktop repair & data recovery in ${area.name}, ${region}. Free diagnosis on WhatsApp.`,
-    path: `/locations/${area.slug}`,
-  });
 }
 
 export async function generateStaticParams() {
@@ -52,16 +60,16 @@ export async function generateStaticParams() {
 
 export default async function LocationDetailPage({ params }: Props) {
   const { slug } = await params;
-  const [settings, catRes, svcRes, brandRes, blogRes] = await Promise.all([
-    getPublicSettings(),
+  const settings = await getPublicSettingsStrict();
+  const area = findPublishedArea(settings, slug);
+  if (!area) notFound();
+
+  const [catRes, svcRes, brandRes, blogRes] = await Promise.all([
     getCategories().catch(() => ({ data: [] })),
     getServices().catch(() => ({ data: [] })),
     getPublicBrands().catch(() => ({ data: [] })),
     getBlogs().catch(() => ({ data: [] })),
   ]);
-
-  const area = findPublishedArea(settings, slug);
-  if (!area) notFound();
 
   const faqs = buildLocationFaqs(area.name, area.district || BUSINESS_SETTINGS.address.district);
   const breadcrumbs = [{ label: 'Home', href: '/' }, { label: area.name, href: `/locations/${area.slug}` }];
