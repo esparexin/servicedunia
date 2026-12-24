@@ -18,7 +18,7 @@ const ABOUT_FAQS: FaqItemDto[] = [
   {
     question: 'Where is ServiceDunia located?',
     answer:
-      'ServiceDunia operates locally on Main Road in Macherla, Palnadu District, Andhra Pradesh (522426), serving Macherla and surrounding towns.',
+      'ServiceDunia operates locally at Main Road, ICICI Bank Building, NMR Plaza in Macherla, Palnadu District, Andhra Pradesh (522426).',
   },
   {
     question: 'Which devices does ServiceDunia service in Macherla, Palnadu?',

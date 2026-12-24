@@ -15,9 +15,10 @@ export default function Header({ settings }: { settings?: SiteSettings }) {
   const isOpen = openPath === pathname;
   const biz = resolveBusinessSettings(settings);
   const brand = resolveBrandAssets(settings);
-  const logoSrc = settings?.headerLogo ? resolveAssetUrl(settings.headerLogo) : brand.headerLogo;
+  const customLogoSrc = settings?.headerLogo ? resolveAssetUrl(settings.headerLogo) : '';
   const [failedLogoSrc, setFailedLogoSrc] = useState<string | null>(null);
-  const imgSrc = failedLogoSrc === logoSrc ? brand.fallbackLogo : logoSrc;
+  const useCustomLogo = Boolean(customLogoSrc) && failedLogoSrc !== customLogoSrc;
+  const imgSrc = useCustomLogo ? customLogoSrc : brand.fallbackLogo;
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
 
   useEffect(() => {
@@ -45,14 +46,18 @@ export default function Header({ settings }: { settings?: SiteSettings }) {
       <a href="#main-content" className="skip-link">Skip to main content</a>
       <div ref={headerBarRef} className="relative z-40 bg-white max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between min-h-16 gap-3">
         <Link href="/" onClick={() => setOpenPath(null)} className="flex items-center flex-shrink-0 min-w-0">
-          <img
-            src={imgSrc}
-            alt={`${biz.brandName} Logo`}
-            width={168}
-            height={62}
-            onError={() => failedLogoSrc !== logoSrc && setFailedLogoSrc(logoSrc)}
-            className="h-9 sm:h-10 w-auto max-w-[160px] object-contain"
-          />
+          <picture>
+            {!useCustomLogo && <source type="image/webp" srcSet="/logo.webp" />}
+            <img
+              src={imgSrc}
+              alt={`${biz.brandName} Logo`}
+              width={200}
+              height={32}
+              decoding="async"
+              onError={() => useCustomLogo && setFailedLogoSrc(customLogoSrc)}
+              className="h-7 sm:h-8 w-auto max-w-[175px] sm:max-w-[200px] object-contain"
+            />
+          </picture>
         </Link>
 
         <nav aria-label="Primary" className="hidden md:flex items-center gap-2 lg:gap-4">

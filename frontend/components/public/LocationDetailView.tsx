@@ -78,7 +78,7 @@ export function LocationDetailView({
             <p className="font-semibold text-[var(--brand-text)]">WhatsApp &amp; Directions</p>
             <p className="flex flex-wrap gap-x-3 gap-y-1 mt-0.5">
               <a href={biz.whatsappUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--brand-primary)] hover:underline">
-                {biz.phoneDisplay}
+                {biz.whatsappDisplay}
               </a>
               <a href={biz.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--brand-primary)] hover:underline">
                 Google Maps →

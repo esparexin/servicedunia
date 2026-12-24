@@ -11,7 +11,7 @@ const PRINCIPLES = [
   { title: 'Free Inspection', desc: 'Initial bench diagnosis at zero charge before paid repair starts.' },
   { title: 'Written Quotes', desc: 'Itemized approval estimates shared clearly before parts are ordered.' },
   { title: 'Data Privacy', desc: 'Customer files and storage drives are handled strictly confidentially.' },
-  { title: 'Local Workshop', desc: 'Direct walk-in support on Main Road in Macherla, Palnadu.' },
+  { title: 'Local Workshop', desc: 'Direct walk-in support at Main Road, ICICI Bank Building, NMR Plaza, Macherla.' },
 ];
 
 export function AboutView({

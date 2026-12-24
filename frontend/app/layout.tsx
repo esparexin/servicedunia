@@ -42,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: 'en_IN',
       url: BUSINESS_SETTINGS.domain,
       siteName: BUSINESS_SETTINGS.brandName,
-      images: [{ url: resolveBrandAssets(settings).headerLogo }],
+      images: [{ url: resolveBrandAssets(settings).headerLogo && settings.headerLogo ? resolveBrandAssets(settings).headerLogo : resolveBrandAssets(settings).fallbackLogo }],
     },
   };
 }

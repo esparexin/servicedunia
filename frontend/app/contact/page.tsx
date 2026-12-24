@@ -10,7 +10,7 @@ export const revalidate = 300;
 export const metadata: Metadata = buildPageMetadata({
   title: 'Contact ServiceDunia — Laptop & Computer Repair in Macherla',
   description:
-    'Contact ServiceDunia on WhatsApp or visit Main Road, Macherla, Palnadu, Andhra Pradesh for free laptop, MacBook, desktop & data recovery diagnosis.',
+    'Contact ServiceDunia on WhatsApp or visit Main Road, ICICI Bank Building, NMR Plaza, Macherla for free laptop & PC diagnosis.',
   path: '/contact',
 });
 
@@ -28,7 +28,7 @@ const CONTACT_FAQS: FaqItemDto[] = [
   {
     question: 'Do I need an appointment before visiting the Macherla workshop?',
     answer:
-      'No appointment is needed. Walk in during working hours on Main Road, Macherla, Palnadu, Andhra Pradesh or message on WhatsApp before visiting.',
+      'No appointment is needed. Walk in during working hours at Main Road, ICICI Bank Building, NMR Plaza, Macherla, Palnadu or message on WhatsApp first.',
   },
   {
     question: 'What details should I send on WhatsApp for a free diagnosis check?',

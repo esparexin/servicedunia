@@ -27,7 +27,7 @@ export function ContactView({
     },
     {
       title: 'WhatsApp Desk',
-      primary: biz.phoneDisplay,
+      primary: biz.whatsappDisplay,
       secondary: 'Quick message for initial fault check',
       linkHref: biz.whatsappUrl,
       linkLabel: 'Message on WhatsApp →',

@@ -6,11 +6,11 @@ export const BUSINESS_SETTINGS = {
   domain: 'https://servicedunia.com',
   phoneDisplay: '+91 90307 87819',
   phoneHref: 'tel:+919030787819',
-  whatsappNumber: '919030787819',
+  whatsappNumber: '917901546167',
   whatsappDiagnosisMessage: 'Hi ServiceDunia, I would like a free device diagnosis.',
   email: 'support@servicedunia.com',
   address: {
-    street: 'Main Road',
+    street: 'Main Road, ICICI Bank Building, NMR Plaza',
     city: 'Macherla',
     district: 'Palnadu',
     state: 'Andhra Pradesh',
@@ -76,6 +76,17 @@ export const NAVIGATION_CONFIG = {
   ] as const,
 } as const;
 
+export function formatWhatsAppDisplay(whatsappNumber: string = BUSINESS_SETTINGS.whatsappNumber): string {
+  const digits = whatsappNumber.replace(/\D/g, '') || BUSINESS_SETTINGS.whatsappNumber;
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
+  }
+  if (digits.length === 10) {
+    return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+  }
+  return `+${digits}`;
+}
+
 export function buildWhatsAppUrl(
   message: string = BUSINESS_SETTINGS.whatsappDiagnosisMessage,
   whatsappNumber: string = BUSINESS_SETTINGS.whatsappNumber,
@@ -108,6 +119,7 @@ export function resolveBusinessSettings(siteSettings?: SiteSettingsDto | null) {
     phoneDisplay,
     phoneHref: phoneDigits ? `tel:${phoneDigits}` : BUSINESS_SETTINGS.phoneHref,
     whatsappNumber,
+    whatsappDisplay: formatWhatsAppDisplay(whatsappNumber),
     whatsappDiagnosisMessage,
     whatsappUrl: buildWhatsAppUrl(whatsappDiagnosisMessage, whatsappNumber),
     email: siteSettings?.email || BUSINESS_SETTINGS.email,

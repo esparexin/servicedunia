@@ -45,7 +45,7 @@ export function buildPageMetadata(input: PageSeoInput): Metadata {
       : rawCanonical
     : fallbackCanonical;
   const brand = resolveBrandAssets();
-  const imageUrl = resolveAbsoluteUrl(input.ogImage, brand.headerLogo, BUSINESS_SETTINGS.domain);
+  const imageUrl = resolveAbsoluteUrl(input.ogImage, brand.fallbackLogo, BUSINESS_SETTINGS.domain);
 
   return {
     title,
@@ -74,7 +74,7 @@ export function buildPageMetadata(input: PageSeoInput): Metadata {
 export function buildOrganizationJsonLd(settings?: SiteSettingsDto | null) {
   const biz = resolveBusinessSettings(settings);
   const brand = resolveBrandAssets(settings);
-  const logo = resolveAbsoluteUrl(settings?.headerLogo, brand.headerLogo, biz.domain);
+  const logo = resolveAbsoluteUrl(settings?.headerLogo, brand.fallbackLogo, biz.domain);
 
   return {
     '@context': 'https://schema.org',
@@ -110,7 +110,7 @@ export function buildWebSiteJsonLd(settings?: SiteSettingsDto | null) {
 export function buildLocalBusinessJsonLd(settings?: SiteSettingsDto | null) {
   const biz = resolveBusinessSettings(settings);
   const brand = resolveBrandAssets(settings);
-  const logo = resolveAbsoluteUrl(settings?.headerLogo, brand.headerLogo, biz.domain);
+  const logo = resolveAbsoluteUrl(settings?.headerLogo, brand.fallbackLogo, biz.domain);
 
   return {
     '@context': 'https://schema.org',
@@ -221,7 +221,7 @@ export function buildArticleJsonLd(blog: BlogDto, settings?: SiteSettingsDto | n
   const biz = resolveBusinessSettings(settings);
   const brand = resolveBrandAssets(settings);
   const url = `${biz.domain}/blog/${blog.slug}`;
-  const articleImage = resolveAbsoluteUrl(blog.image, brand.headerLogo, biz.domain);
+  const articleImage = resolveAbsoluteUrl(blog.image, brand.fallbackLogo, biz.domain);
 
   return {
     '@context': 'https://schema.org',
@@ -238,7 +238,7 @@ export function buildArticleJsonLd(blog: BlogDto, settings?: SiteSettingsDto | n
       '@id': `${biz.domain}/#organization`,
       name: biz.brandName,
       url: biz.domain,
-      logo: { '@type': 'ImageObject', url: resolveAbsoluteUrl(settings?.headerLogo, brand.headerLogo, biz.domain) },
+      logo: { '@type': 'ImageObject', url: resolveAbsoluteUrl(settings?.headerLogo, brand.fallbackLogo, biz.domain) },
     },
     ...(blog.tags && blog.tags.length > 0 ? { keywords: blog.tags.join(', ') } : {}),
     image: [articleImage],

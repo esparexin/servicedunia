@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  --brand-primary: #006BB6;
-  --brand-primary-hover: #005594;
-  --brand-primary-light: #EFF6FF;
-  --brand-secondary: #0077C8;
-  --brand-green-accent: #7EC22B;
-  --brand-green: #2E6F00;
-  --brand-green-hover: #235700;
-  --brand-accent: #2E6F00;
-  --brand-accent-hover: #235700;
-  --brand-accent-light: #F4FAEB;
+  --brand-primary: #007299;
+  --brand-primary-hover: #005878;
+  --brand-primary-light: #EFF8FB;
+  --brand-secondary: #008BBA;
+  --brand-green-accent: #28BB36;
+  --brand-green: #177820;
+  --brand-green-hover: #115C18;
+  --brand-accent: #177820;
+  --brand-accent-hover: #115C18;
+  --brand-accent-light: #EEFBF0;
   --brand-surface: #FFFFFF;
   --brand-bg: #F8FAFC;
   --brand-text: #0F172A;
   --brand-muted: #475569;
   --brand-border: #E2E8F0;
-  --brand-focus: #006BB6;
+  --brand-focus: #007299;
   --target-size: 24px;
 }
 
