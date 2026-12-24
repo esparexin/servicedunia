@@ -5,6 +5,7 @@ const { connectDB, disconnectDB } = require('../config/db');
 
 const LEGACY_PHONE_VALUES = new Set(['+91 90307 87819', '9030787819', '919030787819']);
 const LEGACY_ADDRESS_VALUES = new Set(['Main Road', 'Main road']);
+const LEGACY_MAPS_URLS = new Set(['https://www.google.com/maps/search/?api=1&query=16.4789,79.4357']);
 
 function buildSettingsSyncPlan(current = {}, { force = false } = {}) {
   const before = {
@@ -16,6 +17,8 @@ function buildSettingsSyncPlan(current = {}, { force = false } = {}) {
     state: current.state || '',
     stateCode: current.stateCode || '',
     postalCode: current.postalCode || '',
+    googleMapsUrl: current.googleMapsUrl || '',
+    googleMapsEmbedUrl: current.googleMapsEmbedUrl || '',
     headerLogo: current.headerLogo || '',
     footerLogo: current.footerLogo || '',
   };
@@ -24,6 +27,7 @@ function buildSettingsSyncPlan(current = {}, { force = false } = {}) {
   const shouldReplacePhone = !before.phoneDisplay || LEGACY_PHONE_VALUES.has(before.phoneDisplay) || force;
   const shouldReplaceWa = !before.whatsappNumber || LEGACY_PHONE_VALUES.has(before.whatsappNumber) || force;
   const shouldReplaceAddr = !before.streetAddress || LEGACY_ADDRESS_VALUES.has(before.streetAddress) || force;
+  const shouldReplaceMaps = !before.googleMapsUrl || LEGACY_MAPS_URLS.has(before.googleMapsUrl) || force;
 
   if (shouldReplacePhone && before.phoneDisplay !== BUSINESS_SETTINGS.phoneDisplay) {
     patch.phoneDisplay = BUSINESS_SETTINGS.phoneDisplay;
@@ -33,6 +37,12 @@ function buildSettingsSyncPlan(current = {}, { force = false } = {}) {
   }
   if (shouldReplaceAddr && before.streetAddress !== BUSINESS_SETTINGS.address.street) {
     patch.streetAddress = BUSINESS_SETTINGS.address.street;
+  }
+  if (shouldReplaceMaps && before.googleMapsUrl !== BUSINESS_SETTINGS.googleMapsUrl) {
+    patch.googleMapsUrl = BUSINESS_SETTINGS.googleMapsUrl;
+  }
+  if ((!before.googleMapsEmbedUrl || force) && before.googleMapsEmbedUrl !== BUSINESS_SETTINGS.googleMapsEmbedUrl) {
+    patch.googleMapsEmbedUrl = BUSINESS_SETTINGS.googleMapsEmbedUrl;
   }
   if (!before.city) patch.city = BUSINESS_SETTINGS.address.city;
   if (!before.district) patch.district = BUSINESS_SETTINGS.address.district;

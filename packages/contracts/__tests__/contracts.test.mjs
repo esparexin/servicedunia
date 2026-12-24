@@ -19,6 +19,9 @@ test('WhatsApp builder and business settings return canonical values', () => {
   assert.equal(esmContracts.BUSINESS_SETTINGS.phoneDisplay, '+91 79015 46167');
   assert.equal(esmContracts.BUSINESS_SETTINGS.phoneHref, 'tel:+917901546167');
   assert.equal(esmContracts.BUSINESS_SETTINGS.whatsappNumber, '917901546167');
+  assert.equal(esmContracts.BUSINESS_SETTINGS.geo.latitude, 16.470440762015613);
+  assert.equal(esmContracts.BUSINESS_SETTINGS.geo.longitude, 79.43290008632346);
+  assert.ok(esmContracts.BUSINESS_SETTINGS.googleMapsEmbedUrl.includes('16.470440762015613,79.43290008632346'));
   assert.equal(esmContracts.BUSINESS_SETTINGS.domain, 'https://servicedunia.com');
   assert.equal(esmContracts.API_ENDPOINTS.PUBLIC.ABOUT, '/public/about');
 

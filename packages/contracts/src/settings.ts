@@ -32,10 +32,11 @@ export const BUSINESS_SETTINGS = {
     country: 'IN',
   },
   geo: {
-    latitude: 16.4789,
-    longitude: 79.4357,
+    latitude: 16.470440762015613,
+    longitude: 79.43290008632346,
   },
-  googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=16.4789,79.4357',
+  googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=16.470440762015613,79.43290008632346',
+  googleMapsEmbedUrl: 'https://maps.google.com/maps?q=16.470440762015613,79.43290008632346&z=16&output=embed',
   openingHours: {
     label: 'Mon - Sat: 9 AM - 7 PM',
     days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const,
@@ -142,7 +143,7 @@ export function resolveBusinessSettings(siteSettings?: SiteSettingsDto | null) {
       closes: BUSINESS_SETTINGS.openingHours.closes,
     },
     googleMapsUrl: siteSettings?.googleMapsUrl || BUSINESS_SETTINGS.googleMapsUrl,
-    googleMapsEmbedUrl: siteSettings?.googleMapsEmbedUrl || '',
+    googleMapsEmbedUrl: siteSettings?.googleMapsEmbedUrl || BUSINESS_SETTINGS.googleMapsEmbedUrl,
     googleBusinessProfileUrl: siteSettings?.googleBusinessProfileUrl || '',
     serviceAreas,
   };

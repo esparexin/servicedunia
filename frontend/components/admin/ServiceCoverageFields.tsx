@@ -29,7 +29,7 @@ export function buildSettingsFormState(initial: SiteSettingsDto): UpdateSiteSett
     postalCode: initial.postalCode || BUSINESS_SETTINGS.address.postalCode,
     openingHoursLabel: initial.openingHoursLabel || BUSINESS_SETTINGS.openingHours.label,
     googleMapsUrl: initial.googleMapsUrl || BUSINESS_SETTINGS.googleMapsUrl,
-    googleMapsEmbedUrl: initial.googleMapsEmbedUrl || '',
+    googleMapsEmbedUrl: initial.googleMapsEmbedUrl || BUSINESS_SETTINGS.googleMapsEmbedUrl,
     googleBusinessProfileUrl: initial.googleBusinessProfileUrl || '',
     serviceAreas: initial.serviceAreas || [],
     gtmId: initial.gtmId || '',
