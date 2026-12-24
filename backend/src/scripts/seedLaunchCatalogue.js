@@ -16,6 +16,7 @@ const { DESKTOP_SERVICES_SEED, DATA_RECOVERY_SERVICES_SEED } = require('./data/s
 const { REPAIR_SERVICES_SEED } = require('./data/serviceduniaRepairServicesData');
 const { SUPPORT_SERVICES_SEED } = require('./data/serviceduniaSupportServicesData');
 const { SERVICEDUNIA_ARCHIVE_SEED } = require('./data/serviceduniaArchiveData');
+const { SERVICEDUNIA_ARCHIVE_EXTRA_SEED } = require('./data/serviceduniaArchiveExtraData');
 
 function buildLaunchCatalogPayload() {
   return {
@@ -34,7 +35,7 @@ function buildLaunchCatalogPayload() {
       ...item,
       status: CONTENT_STATUS.DRAFT,
     })),
-    blogs: SERVICEDUNIA_ARCHIVE_SEED.map((item) => ({
+    blogs: [...SERVICEDUNIA_ARCHIVE_SEED, ...SERVICEDUNIA_ARCHIVE_EXTRA_SEED].map((item) => ({
       ...item,
       status: CONTENT_STATUS.DRAFT,
     })),

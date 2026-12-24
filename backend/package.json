@@ -11,8 +11,7 @@
     "test": "node --test \"__tests__/**/*.test.mjs\"",
     "seed": "node src/scripts/seedLaunchCatalogue.js",
     "seed:dry-run": "node src/scripts/seedLaunchCatalogue.js --dry-run",
-    "migrate:seo": "node src/scripts/migrateSeoFields.js",
-    "enhance:services": "node src/scripts/enhanceServicesSeoImages.js"
+    "migrate:seo": "node src/scripts/migrateSeoFields.js"
   },
   "dependencies": {
     "@servicedunia/contracts": "*",

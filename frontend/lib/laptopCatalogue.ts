@@ -64,12 +64,6 @@ export const LAPTOP_REPAIR_GROUPS: LaptopRepairGroup[] = [
   },
 ];
 
-export const DEFAULT_TECHNICIAN_CHECKS = [
-  'Physical, port, and charger continuity inspection before disassembly',
-  'Model serial and part compatibility check (connectors, mounts, or memory slots)',
-  'Diagnostic bench test and clear written approval quote with zero fee for fruitless checks',
-];
-
 export function formatSymptomLabel(key: string): string {
   return SYMPTOM_LABELS[key] || key.replace(/_/g, ' ');
 }
@@ -95,19 +89,4 @@ export function getBrandLaptopFamilies(brand: DeviceBrandDto): string[] {
   return (brand.modelFamilies || [])
     .filter((f) => !f.deviceType || f.deviceType === 'LAPTOP')
     .map((f) => f.name);
-}
-
-export function getServiceLimitations(service: ServiceDto): string[] {
-  const limits: string[] = [];
-  if (service.slug === 'laptop-ram-ssd-storage-upgrade-macherla') {
-    limits.push('Models with soldered LPDDR memory (e.g., XPS, Yoga, Swift, Surface Laptop/Pro, Gram, Galaxy Book) cannot add RAM; slot count is checked first.');
-  }
-  if (service.slug === 'laptop-screen-display-replacement-macherla') {
-    limits.push('Panel replacement depends on connector pins (30/40-pin eDP), resolution, refresh rate, and glued touchscreen assembly availability.');
-  }
-  if (service.slug === 'laptop-battery-charger-dc-jack-repair') {
-    limits.push('USB-C charging repair applies only where USB-C Power Delivery is supported by the laptop motherboard.');
-  }
-  limits.push('Exact model compatibility and genuine-spec part availability are confirmed after intake inspection and before customer approval.');
-  return limits;
 }

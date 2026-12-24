@@ -108,7 +108,8 @@ test('LaptopCatalogueView and ServiceDetailView support mobile-first service and
   assert.ok(!readFrontend('components/Header.tsx').includes('PHONE_CALL_CLICK'), 'Header must not expose phone call CTA');
   assert.ok(!readFrontend('components/public/HeroBanner.tsx').includes('PHONE_CALL_CLICK'), 'HeroBanner must not expose phone call CTA');
   assert.ok(specsView.includes('Common Symptoms Covered'));
-  assert.ok(specsView.includes('What Our Technician Checks'));
+  assert.ok(specsView.includes('Possible Causes'));
+  assert.ok(specsView.includes('Technician Diagnosis &amp; Repair Options'));
   assert.ok(specsView.includes('Supported Brands, Models &amp; Parts Limits'));
   assert.ok(specsView.includes('/services/data-recovery'));
 });

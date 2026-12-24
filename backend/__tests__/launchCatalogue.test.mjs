@@ -11,7 +11,7 @@ test('launch catalogue strictly defaults every category and service to DRAFT wit
   const { categories, services, blogs } = buildLaunchCatalogPayload();
   assert.ok(categories.length >= 12, 'Expected categories covering all 12 business divisions');
   assert.ok(services.length >= 16, 'Expected comprehensive Draft services across divisions');
-  assert.ok(blogs.length >= 8, 'Expected Draft public content archive articles');
+  assert.ok(blogs.length >= 18, 'Expected expanded Draft public content archive articles');
 
   const divisions = categories.map((c) => c.division.toLowerCase());
   const requiredDivisionFragments = [
