@@ -1,12 +1,25 @@
 import { CONTENT_STATUS } from './enums.js';
 import type { SiteSettingsDto } from './schemas/content.js';
 
+const OFFICIAL_CONTACT_DIGITS = '917901546167';
+
+export function formatWhatsAppDisplay(whatsappNumber: string = OFFICIAL_CONTACT_DIGITS): string {
+  const digits = whatsappNumber.replace(/\D/g, '') || OFFICIAL_CONTACT_DIGITS;
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
+  }
+  if (digits.length === 10) {
+    return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+  }
+  return `+${digits}`;
+}
+
 export const BUSINESS_SETTINGS = {
   brandName: 'ServiceDunia',
   domain: 'https://servicedunia.com',
-  phoneDisplay: '+91 90307 87819',
-  phoneHref: 'tel:+919030787819',
-  whatsappNumber: '917901546167',
+  phoneDisplay: formatWhatsAppDisplay(OFFICIAL_CONTACT_DIGITS),
+  phoneHref: `tel:+${OFFICIAL_CONTACT_DIGITS}`,
+  whatsappNumber: OFFICIAL_CONTACT_DIGITS,
   whatsappDiagnosisMessage: 'Hi ServiceDunia, I would like a free device diagnosis.',
   email: 'support@servicedunia.com',
   address: {
@@ -75,17 +88,6 @@ export const NAVIGATION_CONFIG = {
     { label: 'All Repair Services', href: '/services' },
   ] as const,
 } as const;
-
-export function formatWhatsAppDisplay(whatsappNumber: string = BUSINESS_SETTINGS.whatsappNumber): string {
-  const digits = whatsappNumber.replace(/\D/g, '') || BUSINESS_SETTINGS.whatsappNumber;
-  if (digits.length === 12 && digits.startsWith('91')) {
-    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
-  }
-  if (digits.length === 10) {
-    return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
-  }
-  return `+${digits}`;
-}
 
 export function buildWhatsAppUrl(
   message: string = BUSINESS_SETTINGS.whatsappDiagnosisMessage,
