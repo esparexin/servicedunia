@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { BUSINESS_SETTINGS } from '@servicedunia/contracts';
-import { getCategories, getCategoryBySlug, getPublicBrands, getPublicSettings, getServices } from '@/lib/api';
+import { getCategories, getCategoryBySlug, getPublicSettings } from '@/lib/api';
 import { isNotFoundError } from '@/lib/public-cache';
 import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildPageMetadata } from '@/lib/seo';
+import { DIVISION_CATALOGUES, loadCategoryCatalogueData } from '@/lib/categoryCatalogue';
 import { getPublishedLaptopBrands } from '@/lib/laptopCatalogue';
 import { BreadcrumbNav } from '@/components/ui/Card';
+import { DivisionCatalogueView } from '@/components/public/DivisionCatalogueView';
 import { LaptopCatalogueView } from '@/components/public/LaptopCatalogueView';
 import { ServiceCardGrid } from '@/components/public/ServiceCardGrid';
 import { FaqSection } from '@/components/public/FaqSection';
@@ -46,29 +48,20 @@ export async function generateStaticParams() {
 export default async function CategoryPage({ params, searchParams }: Props) {
   const { category } = await params;
   const { brand: rawBrand } = (searchParams ? await searchParams : {}) || {};
-  const settings = await getPublicSettings();
-  let cat: Awaited<ReturnType<typeof getCategoryBySlug>>['data'] | null = null;
-  let services: Awaited<ReturnType<typeof getServices>>['data'] = [];
-  let laptopBrands: ReturnType<typeof getPublishedLaptopBrands> = [];
-
+  let data: Awaited<ReturnType<typeof loadCategoryCatalogueData>> = null;
   try {
-    cat = (await getCategoryBySlug(category)).data;
+    data = await loadCategoryCatalogueData(category);
   } catch (err) {
     if (isNotFoundError(err)) notFound();
     throw err;
   }
-  const isPublishedCat = cat && (cat.status ? cat.status === 'PUBLISHED' : (cat.isActive === true && cat.isArchived !== true));
-  if (!cat || !isPublishedCat) notFound();
+  if (!data) notFound();
 
-  const [svcRes, brandRes] = await Promise.all([
-    getServices(`category=${cat._id}`).catch(() => ({ data: [] })),
-    category === 'laptop-repair' ? getPublicBrands('LAPTOP').catch(() => ({ data: [] })) : Promise.resolve({ data: [] }),
-  ]);
-  services = svcRes.data;
-  laptopBrands = getPublishedLaptopBrands(brandRes.data || []);
-
-  const normalizedBrandSlug = typeof rawBrand === 'string' ? rawBrand.trim().toLowerCase() : '';
-  const selectedBrand = laptopBrands.find((b) => b.slug === normalizedBrandSlug);
+  const settings = await getPublicSettings();
+  const { cat, services, publishedBrands } = data;
+  const laptopBrands = getPublishedLaptopBrands(publishedBrands);
+  const divisionConfig = DIVISION_CATALOGUES[category];
+  const selectedBrand = laptopBrands.find((b) => b.slug === (typeof rawBrand === 'string' ? rawBrand.trim().toLowerCase() : ''));
   const breadcrumbs = [
     { label: 'Home', href: '/' },
     { label: 'Services', href: '/services' },
@@ -88,6 +81,8 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       </div>
       {category === 'laptop-repair' ? (
         <LaptopCatalogueView services={services} brands={laptopBrands} selectedBrandSlug={selectedBrand?.slug} />
+      ) : divisionConfig ? (
+        <DivisionCatalogueView categorySlug={category} config={divisionConfig} services={services} brands={publishedBrands} />
       ) : (
         <ServiceCardGrid services={services} fallbackCategorySlug={category} />
       )}

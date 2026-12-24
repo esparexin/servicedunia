@@ -53,9 +53,10 @@ export const BRAND_ASSETS = {
   localLogo: '/logo.png',
   localFavicon: '/icon.png',
   palette: {
-    primaryBlue: '#006BB6',
-    greenAccent: '#7EC22B',
-    accessibleGreen: '#2E6F00',
+    primaryBlue: '#008cbb',
+    accessibleBlue: '#006d91',
+    greenAccent: '#27bb36',
+    accessibleGreen: '#177820',
   },
 } as const;
 

@@ -27,9 +27,9 @@ export function HeroBanner({ settings }: { settings?: SiteSettings }) {
             rel="noopener noreferrer"
             className="bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] px-6 py-3 rounded-lg font-semibold text-base text-white inline-flex items-center justify-center transition-colors"
           >
-            WhatsApp Free Diagnosis
+            Talk to a Technician
           </TrackedActionLink>
-          <span className="hidden sm:inline text-xs sm:text-sm font-medium text-[var(--brand-muted)]">Quick response</span>
+          <span className="text-xs sm:text-sm font-medium text-[var(--brand-muted)]">Quick response · Free diagnosis</span>
         </div>
         <p className="text-xs sm:text-sm text-[var(--brand-muted)]">
           Serving {biz.serviceAreas.join(' · ')}

@@ -37,8 +37,9 @@ test('WhatsApp builder and business settings return canonical values', () => {
   const brand = esmContracts.resolveBrandAssets({});
   assert.ok(brand.headerLogo.includes('servicedunia/branding/'));
   assert.equal(brand.fallbackLogo, '/logo.png');
-  assert.equal(esmContracts.BRAND_ASSETS.palette.primaryBlue, '#006BB6');
-  assert.equal(esmContracts.BRAND_ASSETS.palette.accessibleGreen, '#2E6F00');
+  assert.equal(esmContracts.BRAND_ASSETS.palette.primaryBlue, '#008cbb');
+  assert.equal(esmContracts.BRAND_ASSETS.palette.greenAccent, '#27bb36');
+  assert.equal(esmContracts.BRAND_ASSETS.palette.accessibleGreen, '#177820');
 });
 
 test('shared Zod schemas validate valid payloads and reject invalid inputs', () => {

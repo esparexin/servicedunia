@@ -56,9 +56,9 @@ export function ServiceDetailView({
               rel="noopener noreferrer"
               className="min-h-[44px] w-full sm:w-auto bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white px-5 py-2.5 rounded-lg font-semibold transition-colors text-sm sm:text-base inline-flex items-center justify-center"
             >
-              WhatsApp Free Diagnosis
+              Talk to a Technician
             </TrackedActionLink>
-            <span className="hidden sm:inline text-xs sm:text-sm font-medium text-[var(--brand-muted)]">Quick response</span>
+            <span className="hidden sm:inline text-xs sm:text-sm font-medium text-[var(--brand-muted)]">Quick response · Free diagnosis</span>
           </div>
         </div>
 
