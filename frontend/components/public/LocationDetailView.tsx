@@ -44,7 +44,7 @@ export function LocationDetailView({
             Laptop, MacBook, Desktop Repair &amp; Data Recovery in {area.name}
           </h1>
           <p className="text-sm sm:text-base text-[var(--brand-muted)] max-w-3xl leading-relaxed">
-            {biz.brandName} provides honest bench diagnostics, hardware repairs, SSD/RAM upgrades, and logical data recovery at our {area.name} workshop.
+            {biz.brandName} provides honest bench diagnostics, hardware repairs, SSD/RAM upgrades, and logical data recovery at our {area.name} service center.
           </p>
         </div>
 
@@ -65,7 +65,7 @@ export function LocationDetailView({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm bg-[var(--brand-bg)] border border-[var(--brand-border)] rounded-xl p-4">
           <div className="min-w-0">
-            <p className="font-semibold text-[var(--brand-text)]">Workshop Address</p>
+            <p className="font-semibold text-[var(--brand-text)]">Service Center Address</p>
             <p className="text-[var(--brand-muted)] mt-0.5">
               {biz.address.street}, {area.name}, {biz.address.district}, {biz.address.stateCode} {biz.address.postalCode}
             </p>
@@ -106,7 +106,7 @@ export function LocationDetailView({
 
       {brands.length > 0 && (
         <section aria-labelledby="location-brands-heading" className="bg-white border border-[var(--brand-border)] rounded-xl p-5 sm:p-6 space-y-3">
-          <h2 id="location-brands-heading" className="font-bold text-[var(--brand-text)]">Brands Supported at Our {area.name} Desk</h2>
+          <h2 id="location-brands-heading" className="font-bold text-[var(--brand-text)]">Brands Supported in {area.name}</h2>
           <div className="flex flex-wrap gap-2">
             {brands.map((b) => (
               <Link

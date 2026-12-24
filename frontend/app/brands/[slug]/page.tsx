@@ -16,7 +16,7 @@ function buildBrandFaqs(brandName: string): FaqItemDto[] {
   return [
     {
       question: `Does ServiceDunia repair ${brandName} devices in ${city}?`,
-      answer: `Yes. ServiceDunia inspects and services supported ${brandName} models locally at our workshop in ${city}, ${district}, ${state}.`,
+      answer: `Yes. ServiceDunia inspects and services supported ${brandName} models locally at our service center in ${city}, ${district}, ${state}.`,
     },
     {
       question: `Is initial inspection free for ${brandName} hardware or storage checks?`,

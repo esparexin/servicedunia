@@ -1,118 +1,120 @@
 import Link from 'next/link';
-import { ANALYTICS_EVENTS, resolveBusinessSettings, type FaqItemDto } from '@servicedunia/contracts';
+import { ANALYTICS_EVENTS, resolveBusinessSettings } from '@servicedunia/contracts';
 import type { SiteSettings } from '@/lib/api';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
-import { FaqSection } from '@/components/public/FaqSection';
 
 export function ContactView({
-  faqs,
   settings,
   breadcrumbs,
 }: {
-  faqs: FaqItemDto[];
   settings: SiteSettings;
   breadcrumbs: Array<{ label: string; href: string }>;
 }) {
   const biz = resolveBusinessSettings(settings);
   const fullAddress = `${biz.address.street}, ${biz.address.city}, ${biz.address.district}, ${biz.address.state} - ${biz.address.postalCode}`;
 
-  const contactCards = [
-    {
-      title: 'Workshop Address',
-      primary: `${biz.address.street}, ${biz.address.city}`,
-      secondary: `${biz.address.district}, ${biz.address.state} - ${biz.address.postalCode}`,
-      linkHref: '/locations/macherla',
-      linkLabel: `Explore ${biz.address.city} desk →`,
-    },
-    {
-      title: 'WhatsApp Desk',
-      primary: biz.whatsappDisplay,
-      secondary: 'Quick message for initial fault check',
-      linkHref: biz.whatsappUrl,
-      linkLabel: 'Message on WhatsApp →',
-      external: true,
-    },
-    {
-      title: 'Email Support',
-      primary: biz.email,
-      secondary: 'Written quotes and inquiry replies',
-      linkHref: `mailto:${biz.email}`,
-      linkLabel: 'Send email →',
-    },
-    {
-      title: 'Opening Hours',
-      primary: biz.openingHours.label,
-      secondary: 'Sunday: Closed',
-    },
-  ];
-
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 section-pad space-y-6 sm:space-y-8">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 section-pad space-y-6">
       <BreadcrumbNav items={breadcrumbs} />
 
-      <section className="bg-white border border-[var(--brand-border)] rounded-2xl p-5 sm:p-7 space-y-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[var(--brand-green)]">
-          Service Desk · {biz.address.city}, {biz.address.district}
+      <div className="space-y-2 max-w-2xl">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--brand-green)]">
+          {biz.address.city}, {biz.address.district}
         </p>
         <h1 className="font-extrabold text-[var(--brand-text)]">
           Contact <span className="text-gradient">{biz.brandName}</span>
         </h1>
-        <p className="text-[var(--brand-muted)] text-sm sm:text-base max-w-2xl leading-relaxed">
-          Message us on WhatsApp with your laptop, MacBook, desktop, or storage issue for a free initial diagnosis, or visit our {biz.address.city} workshop during working hours.
+        <p className="text-[var(--brand-muted)] text-sm sm:text-base leading-relaxed">
+          Message us on WhatsApp for a free device check and upfront quote, or visit our {biz.address.city} service center.
         </p>
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
-          <TrackedActionLink
-            eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK}
-            placement="contact_page"
-            targetType="whatsapp"
-            href={biz.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="min-h-[44px] w-full sm:w-auto bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white py-3 px-6 rounded-lg font-semibold text-center transition-colors text-sm sm:text-base inline-flex items-center justify-center"
-          >
-            WhatsApp Free Diagnosis
-          </TrackedActionLink>
-          <span className="hidden sm:inline text-xs sm:text-sm font-medium text-[var(--brand-muted)]">Quick response</span>
-        </div>
-      </section>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {contactCards.map((card) => (
-          <section key={card.title} className="bg-white border border-[var(--brand-border)] rounded-xl p-4 sm:p-5 flex flex-col gap-1.5 min-w-0">
-            <h2 className="text-xs font-bold uppercase tracking-wide text-[var(--brand-muted)]">{card.title}</h2>
-            <p className="font-bold text-[var(--brand-text)] text-sm sm:text-base break-words">{card.primary}</p>
-            <p className="text-xs text-[var(--brand-muted)] leading-snug">{card.secondary}</p>
-            {card.linkHref && card.linkLabel && (
-              card.external ? (
-                <TrackedActionLink
-                  eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK}
-                  placement="contact_card"
-                  targetType="whatsapp"
-                  href={card.linkHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs font-semibold text-[var(--brand-primary)] hover:underline mt-auto pt-2"
-                >
-                  {card.linkLabel}
-                </TrackedActionLink>
-              ) : (
-                <Link href={card.linkHref} className="text-xs font-semibold text-[var(--brand-primary)] hover:underline mt-auto pt-2">
-                  {card.linkLabel}
-                </Link>
-              )
-            )}
-          </section>
-        ))}
       </div>
 
-      <section className="bg-white border border-[var(--brand-border)] rounded-xl p-5 sm:p-6 space-y-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <div>
-            <h2 className="font-bold text-[var(--brand-text)] text-lg">Find Us in {biz.address.city}</h2>
-            <p className="text-sm text-[var(--brand-muted)]">{fullAddress}</p>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <section
+          aria-labelledby="direct-contact-heading"
+          className="lg:col-span-7 bg-white border border-[var(--brand-border)] rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5"
+        >
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="direct-contact-heading" className="text-lg font-bold text-[var(--brand-text)]">Get in Touch</h2>
+              <span className="text-xs font-medium text-[var(--brand-green)]">Free initial diagnosis</span>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-3">
+              <TrackedActionLink
+                eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK}
+                placement="contact_page"
+                targetType="whatsapp"
+                href={biz.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[44px] flex-1 bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white px-5 py-2.5 rounded-lg font-semibold text-sm sm:text-base inline-flex items-center justify-center transition-colors"
+              >
+                WhatsApp Free Diagnosis
+              </TrackedActionLink>
+              <a
+                href={biz.phoneHref}
+                className="min-h-[44px] px-5 py-2.5 rounded-lg border border-[var(--brand-border)] hover:border-[var(--brand-primary)] text-[var(--brand-text)] font-semibold text-sm sm:text-base inline-flex items-center justify-center transition-colors"
+              >
+                Call {biz.whatsappDisplay}
+              </a>
+            </div>
+
+            <dl className="divide-y divide-[var(--brand-border)] border-t border-[var(--brand-border)] pt-1 text-sm">
+              <div className="py-3 flex items-center justify-between gap-4">
+                <dt className="text-[var(--brand-muted)] font-medium">WhatsApp &amp; Phone</dt>
+                <dd className="font-semibold text-[var(--brand-text)] text-right">
+                  <TrackedActionLink
+                    eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK}
+                    placement="contact_card"
+                    targetType="whatsapp"
+                    href={biz.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[var(--brand-primary)] hover:underline"
+                  >
+                    {biz.whatsappDisplay}
+                  </TrackedActionLink>
+                </dd>
+              </div>
+              <div className="py-3 flex items-center justify-between gap-4">
+                <dt className="text-[var(--brand-muted)] font-medium">Email</dt>
+                <dd className="font-semibold text-right break-all">
+                  <a href={`mailto:${biz.email}`} className="text-[var(--brand-primary)] hover:underline">{biz.email}</a>
+                </dd>
+              </div>
+              <div className="py-3 flex items-center justify-between gap-4">
+                <dt className="text-[var(--brand-muted)] font-medium">Hours</dt>
+                <dd className="font-semibold text-[var(--brand-text)] text-right">
+                  {biz.openingHours.label} <span className="text-[var(--brand-muted)] font-normal">· Sun Closed</span>
+                </dd>
+              </div>
+            </dl>
           </div>
-          <div className="flex flex-wrap gap-4 text-sm">
+        </section>
+
+        <section
+          aria-labelledby="visit-us-heading"
+          className="lg:col-span-5 bg-white border border-[var(--brand-border)] rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4"
+        >
+          <div className="space-y-3">
+            <h2 id="visit-us-heading" className="text-lg font-bold text-[var(--brand-text)]">Visit Our Service Center</h2>
+            <p className="text-sm text-[var(--brand-text)] font-medium leading-relaxed">{fullAddress}</p>
+            {biz.googleMapsEmbedUrl && (
+              <div className="rounded-xl overflow-hidden border border-[var(--brand-border)] aspect-video">
+                <iframe
+                  title={`${biz.brandName} Google Maps location`}
+                  src={biz.googleMapsEmbedUrl}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="w-full h-full border-0"
+                />
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[var(--brand-border)]">
             <TrackedActionLink
               eventName={ANALYTICS_EVENTS.GOOGLE_MAPS_CLICK}
               placement="contact_page"
@@ -120,25 +122,29 @@ export function ContactView({
               href={biz.googleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[var(--brand-primary)] hover:underline font-semibold"
+              className="min-h-[44px] flex-1 bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white px-4 py-2.5 rounded-lg font-semibold text-sm inline-flex items-center justify-center transition-colors"
             >
-              Open in Google Maps →
+              Get Directions →
             </TrackedActionLink>
+            <Link
+              href="/locations/macherla"
+              className="min-h-[44px] px-4 py-2.5 rounded-lg border border-[var(--brand-border)] hover:border-[var(--brand-primary)] text-sm font-semibold text-[var(--brand-primary)] inline-flex items-center justify-center transition-colors"
+            >
+              {biz.address.city} Info
+            </Link>
             {biz.googleBusinessProfileUrl && (
-              <a href={biz.googleBusinessProfileUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--brand-muted)] hover:text-[var(--brand-primary)] hover:underline font-semibold">
-                Google Business Profile →
+              <a
+                href={biz.googleBusinessProfileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-semibold text-[var(--brand-muted)] hover:text-[var(--brand-primary)] hover:underline"
+              >
+                Google Profile →
               </a>
             )}
           </div>
-        </div>
-        {biz.googleMapsEmbedUrl && (
-          <div className="rounded-xl overflow-hidden border border-[var(--brand-border)] aspect-video max-w-4xl">
-            <iframe title={`${biz.brandName} Google Maps location`} src={biz.googleMapsEmbedUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="w-full h-full border-0" />
-          </div>
-        )}
-      </section>
-
-      <FaqSection items={faqs} />
+        </section>
+      </div>
     </div>
   );
 }

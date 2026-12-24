@@ -26,7 +26,7 @@ export function ServiceDetailView({
   const highlights = [
     { label: 'Inspection', value: service.price || 'Free Diagnosis' },
     { label: 'Approval', value: 'Written Quote First' },
-    { label: 'Service Desk', value: `${biz.address.city}, ${biz.address.district}` },
+    { label: 'Location', value: `${biz.address.city}, ${biz.address.district}` },
     { label: 'Hours', value: biz.openingHours.label },
   ];
 

@@ -67,7 +67,7 @@ export function BrandDetailView({
         </div>
         {primaryArea && (
           <p className="text-xs sm:text-sm text-[var(--brand-muted)]">
-            Local workshop:{' '}
+            Service Center:{' '}
             <Link href={`/locations/${primaryArea.slug}`} className="font-semibold text-[var(--brand-primary)] hover:underline">
               {primaryArea.name}, {primaryArea.district} →
             </Link>
@@ -98,7 +98,7 @@ export function BrandDetailView({
           <ServiceCardGrid services={services} />
         ) : (
           <p className="bg-white border border-[var(--brand-border)] rounded-xl p-5 text-sm text-[var(--brand-muted)]">
-            Message our {biz.address.city} desk on WhatsApp or visit{' '}
+            Message our {biz.address.city} team on WhatsApp or visit{' '}
             <Link href="/services" className="font-semibold text-[var(--brand-primary)] hover:underline">all repair services</Link> for compatible inspection options.
           </p>
         )}

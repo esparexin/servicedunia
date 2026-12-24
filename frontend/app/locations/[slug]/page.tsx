@@ -19,7 +19,7 @@ function buildLocationFaqs(city: string, district: string): FaqItemDto[] {
   return [
     {
       question: `Which repair services does ServiceDunia offer in ${city}?`,
-      answer: `ServiceDunia provides laptop repair, Apple MacBook repair, desktop PC repair, and logical data recovery at our ${BUSINESS_SETTINGS.address.street} workshop in ${city}, ${district}, Andhra Pradesh.`,
+      answer: `ServiceDunia provides laptop repair, Apple MacBook repair, desktop PC repair, and logical data recovery at our ${BUSINESS_SETTINGS.address.street} service center in ${city}, ${district}, Andhra Pradesh.`,
     },
     {
       question: `Is initial laptop and computer diagnosis free in ${city}?`,
@@ -27,7 +27,7 @@ function buildLocationFaqs(city: string, district: string): FaqItemDto[] {
     },
     {
       question: `What are ServiceDunia working hours in ${city}, ${district}?`,
-      answer: `Our ${city} service desk is open Monday to Saturday from 9 AM to 7 PM and closed on Sundays.`,
+      answer: `Our ${city} service center is open Monday to Saturday from 9 AM to 7 PM and closed on Sundays.`,
     },
   ];
 }

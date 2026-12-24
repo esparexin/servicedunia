@@ -11,7 +11,7 @@ const PRINCIPLES = [
   { title: 'Free Inspection', desc: 'Initial bench diagnosis at zero charge before paid repair starts.' },
   { title: 'Written Quotes', desc: 'Itemized approval estimates shared clearly before parts are ordered.' },
   { title: 'Data Privacy', desc: 'Customer files and storage drives are handled strictly confidentially.' },
-  { title: 'Local Workshop', desc: 'Direct walk-in support at Main Road, ICICI Bank Building, NMR Plaza, Macherla.' },
+  { title: 'Walk-In Support', desc: 'Direct service at Main Road, ICICI Bank Building, NMR Plaza, Macherla.' },
 ];
 
 export function AboutView({
@@ -32,7 +32,7 @@ export function AboutView({
     about?.serviceArea || `Serving ${biz.address.city}, ${biz.address.district}, ${biz.address.state}`;
   const storyText =
     about?.description ||
-    `${biz.brandName} is an independent computer repair workshop in ${biz.address.city}, ${biz.address.district}, providing diagnostics and service for laptops, desktops, MacBooks, and data storage devices.`;
+    `${biz.brandName} is an independent computer repair service center in ${biz.address.city}, ${biz.address.district}, providing diagnostics and service for laptops, desktops, MacBooks, and data storage devices.`;
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 section-pad space-y-6 sm:space-y-8">
@@ -57,7 +57,7 @@ export function AboutView({
           {about?.image ? (
             <img
               src={resolveAssetUrl(about.image)}
-              alt={`${biz.brandName} workshop in ${biz.address.city}, ${biz.address.district}`}
+              alt={`${biz.brandName} service center in ${biz.address.city}, ${biz.address.district}`}
               className="w-full max-h-64 object-cover rounded-xl border border-[var(--brand-border)]"
             />
           ) : (
