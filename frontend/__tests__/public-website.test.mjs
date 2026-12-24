@@ -87,6 +87,8 @@ test('LaptopCatalogueView and ServiceDetailView support mobile-first service and
   const catalogueLib = readFrontend('lib/laptopCatalogue.ts');
 
   assert.ok(catView.includes('Common Laptop Repairs'));
+  assert.ok(catView.includes('View all laptop repairs'));
+  assert.ok(catView.includes('#full-laptop-catalogue'));
   assert.ok(catView.includes('Browse by Brand'));
   assert.ok(catView.includes('/services/laptop-repair?brand='));
   assert.ok(catView.includes('min-h-[44px]') && catView.includes('grid-cols-1'));

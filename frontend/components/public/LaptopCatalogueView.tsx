@@ -35,9 +35,14 @@ export function LaptopCatalogueView({
   return (
     <div className="space-y-10">
       <section aria-labelledby="common-repairs-heading" className="space-y-4">
-        <div className="space-y-1">
-          <h2 id="common-repairs-heading" className="font-bold text-[var(--brand-text)]">Common Laptop Repairs</h2>
-          <p className="text-sm text-[var(--brand-muted)]">Most requested repairs across Macherla and Palnadu with free inspection first.</p>
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div className="space-y-1">
+            <h2 id="common-repairs-heading" className="font-bold text-[var(--brand-text)]">Common Laptop Repairs</h2>
+            <p className="text-sm text-[var(--brand-muted)]">Most requested repairs across Macherla and Palnadu with free inspection first.</p>
+          </div>
+          <a href="#full-laptop-catalogue" className="min-h-[44px] inline-flex items-center text-sm font-semibold text-[var(--brand-primary)] hover:underline">
+            View all laptop repairs →
+          </a>
         </div>
         <ServiceCardGrid services={popularServices} fallbackCategorySlug="laptop-repair" />
       </section>
@@ -100,7 +105,7 @@ export function LaptopCatalogueView({
         </section>
       )}
 
-      <section aria-labelledby="full-catalogue-heading" className="border-t border-[var(--brand-border)] pt-6 space-y-5">
+      <section id="full-laptop-catalogue" aria-labelledby="full-catalogue-heading" className="border-t border-[var(--brand-border)] pt-6 space-y-5">
         <div className="space-y-1">
           <h2 id="full-catalogue-heading" className="font-bold text-[var(--brand-text)]">Full Laptop Repair Catalogue</h2>
           <p className="text-sm text-[var(--brand-muted)]">Complete repair groups available at ServiceDunia Macherla. Standard diagnosis carries no repair charge.</p>
