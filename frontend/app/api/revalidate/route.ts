@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { NextResponse, type NextRequest } from 'next/server';
 import { invalidatePublicCache, PUBLIC_CATALOG_TAG } from '@/lib/public-cache';
@@ -9,13 +10,20 @@ function extractSecret(request: NextRequest): string {
   return auth.toLowerCase().startsWith('bearer ') ? auth.slice(7).trim() : '';
 }
 
+function secretsMatch(provided: string, expected: string): boolean {
+  if (!provided || !expected) return false;
+  const providedDigest = crypto.createHash('sha256').update(provided).digest();
+  const expectedDigest = crypto.createHash('sha256').update(expected).digest();
+  return crypto.timingSafeEqual(providedDigest, expectedDigest);
+}
+
 export async function POST(request: NextRequest) {
   const expectedSecret = (process.env.REVALIDATION_SECRET || '').trim();
   if (!expectedSecret) {
     return NextResponse.json({ success: false, error: 'Revalidation is not configured' }, { status: 503 });
   }
 
-  if (extractSecret(request) !== expectedSecret) {
+  if (!secretsMatch(extractSecret(request), expectedSecret)) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }
 

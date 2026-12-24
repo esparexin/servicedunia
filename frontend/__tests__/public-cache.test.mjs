@@ -66,15 +66,48 @@ test('fetchPublicResource preserves Last-Known-Good data on 5xx/network failure,
   assert.equal(getPublicCacheKeys().includes(key), false);
 });
 
-test('public routes guard notFound() with isNotFoundError and /api/revalidate invalidates LKG and Next cache', () => {
+test('fetchPublicResource enforces LRU maxEntries bound and maxAgeMs expiry', async () => {
+  invalidatePublicCache();
+  await fetchPublicResource('http://localhost/1', {
+    cacheKey: 'k1',
+    maxEntries: 2,
+    fetcher: async () => new Response(JSON.stringify({ success: true, v: 1 }), { status: 200 }),
+  });
+  await fetchPublicResource('http://localhost/2', {
+    cacheKey: 'k2',
+    maxEntries: 2,
+    fetcher: async () => new Response(JSON.stringify({ success: true, v: 2 }), { status: 200 }),
+  });
+  await fetchPublicResource('http://localhost/3', {
+    cacheKey: 'k3',
+    maxEntries: 2,
+    fetcher: async () => new Response(JSON.stringify({ success: true, v: 3 }), { status: 200 }),
+  });
+  assert.deepEqual(getPublicCacheKeys(), ['k2', 'k3']);
+
+  // Expired LKG entry must not be served after maxAgeMs
+  await new Promise((r) => setTimeout(r, 15));
+  await assert.rejects(() =>
+    fetchPublicResource('http://localhost/2', {
+      cacheKey: 'k2',
+      maxAgeMs: 5,
+      fetcher: async () => new Response('fail', { status: 503 }),
+    }),
+  );
+  assert.equal(getPublicCacheKeys().includes('k2'), false);
+});
+
+test('public routes guard notFound() with isNotFoundError and /api/revalidate uses timingSafeEqual', () => {
   const revalidateRoute = readFrontend('app/api/revalidate/route.ts');
   assert.ok(revalidateRoute.includes('REVALIDATION_SECRET'));
+  assert.ok(revalidateRoute.includes('timingSafeEqual'));
   assert.ok(revalidateRoute.includes('invalidatePublicCache'));
   assert.ok(revalidateRoute.includes('revalidateTag'));
   assert.ok(revalidateRoute.includes("revalidatePath('/sitemap.xml')"));
 
   const sitemapSrc = readFrontend('app/sitemap.ts');
   assert.ok(sitemapSrc.includes('fetchPublicResource'));
+  assert.ok(sitemapSrc.includes('Promise.allSettled'));
   assert.ok(sitemapSrc.includes('c.updatedAt'));
 
   for (const rel of [

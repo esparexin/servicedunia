@@ -24,6 +24,7 @@ test('triggerFrontendRevalidation no-ops safely when unconfigured and posts dedu
   try {
     triggerFrontendRevalidation(['/services', '/services', 'invalid-no-slash', '/blog'], {
       force: true,
+      silent: true,
       fetcher: async (url, init) => {
         captured = { url, init };
         return new Response(JSON.stringify({ success: true }), { status: 200 });

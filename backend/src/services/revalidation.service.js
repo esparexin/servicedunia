@@ -2,7 +2,7 @@ const DEFAULT_REVALIDATE_TIMEOUT_MS = 2000;
 
 function resolveRevalidateEndpoint() {
   const explicit = (process.env.FRONTEND_REVALIDATE_URL || '').trim();
-  if (explicit) return explicit;
+  if (explicit && /^https?:\/\//i.test(explicit)) return explicit;
   const origin = (process.env.PUBLIC_APP_ORIGIN || '').trim().replace(/\/+$/, '');
   return origin && origin.startsWith('http://localhost') ? `${origin}/api/revalidate` : '';
 }
@@ -15,7 +15,7 @@ function triggerFrontendRevalidation(paths = [], options = {}) {
   if (process.env.NODE_ENV === 'test' && !options.force) return;
   const secret = (process.env.REVALIDATION_SECRET || '').trim();
   const endpoint = (options.endpoint || resolveRevalidateEndpoint()).trim();
-  if (!secret || !endpoint) return;
+  if (!secret || !/^https?:\/\//i.test(endpoint)) return;
 
   const cleanPaths = Array.from(
     new Set(
@@ -34,9 +34,17 @@ function triggerFrontendRevalidation(paths = [], options = {}) {
       body: JSON.stringify({ paths: cleanPaths }),
       signal: AbortSignal.timeout(DEFAULT_REVALIDATE_TIMEOUT_MS),
     }),
-  ).catch(() => {
-    // Non-fatal: ISR time-based revalidation remains active as fallback.
-  });
+  )
+    .then((res) => {
+      if (res && !res.ok && !options.silent) {
+        console.warn(`[revalidation] Frontend responded with HTTP ${res.status}`);
+      }
+    })
+    .catch((err) => {
+      if (!options.silent) {
+        console.warn('[revalidation] Frontend cache purge failed:', err?.message || 'unknown error');
+      }
+    });
 }
 
-module.exports = { triggerFrontendRevalidation };
+module.exports = { resolveRevalidateEndpoint, triggerFrontendRevalidation };
