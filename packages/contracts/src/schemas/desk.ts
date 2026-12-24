@@ -31,6 +31,9 @@ export const createDeviceBrandSchema = z.object({
   name: z.string().trim().min(1, 'Brand name is required').max(80),
   deviceTypes: z.array(z.enum(DEVICE_TYPE_VALUES)).min(1, 'Select at least one device type').max(12),
   modelFamilies: z.array(deviceBrandModelFamilySchema).max(40).default([]),
+  parentBrandSlug: z.string().trim().toLowerCase().max(90).optional(),
+  aliases: z.array(z.string().trim().min(1).max(60)).max(20).optional(),
+  relationshipNote: z.string().trim().max(240).optional(),
   deskEnabled: z.boolean().default(true),
   publicStatus: z
     .enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED])
@@ -76,6 +79,9 @@ export interface DeviceBrandDto {
   slug: string;
   deviceTypes: DeviceType[];
   modelFamilies?: DeviceBrandModelFamilyDto[];
+  parentBrandSlug?: string;
+  aliases?: string[];
+  relationshipNote?: string;
   deskEnabled: boolean;
   publicStatus: ContentStatus;
   sortOrder: number;

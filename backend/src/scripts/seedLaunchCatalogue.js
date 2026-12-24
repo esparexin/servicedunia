@@ -10,7 +10,7 @@ const Setting = require('../models/setting.model');
 const { DEFAULT_SERVICE_AREAS } = require('../services/setting.service');
 const { mapSeedBrandsForInsert } = require('../services/deskConfigDefaults');
 const { SERVICEDUNIA_CATEGORIES } = require('./data/serviceduniaCategoriesData');
-const { LAPTOP_SERVICES_SEED } = require('./data/serviceduniaLaptopServicesData');
+const { LAPTOP_SERVICES_SEED } = require('./data/serviceduniaLaptopExtraServicesData');
 const { MACBOOK_SERVICES_SEED } = require('./data/serviceduniaMacbookServicesData');
 const { DESKTOP_SERVICES_SEED, DATA_RECOVERY_SERVICES_SEED } = require('./data/serviceduniaDesktopDataRecoveryData');
 const { REPAIR_SERVICES_SEED } = require('./data/serviceduniaRepairServicesData');
@@ -133,7 +133,11 @@ async function seedLaunchCatalogue({
     }
 
     for (const svcData of services) {
-      const existing = await models.Service.findOne({ slug: svcData.slug }).select('_id slug status');
+      const existing =
+        (await models.Service.findOne({ slug: svcData.slug }).select('_id slug status')) ||
+        (svcData.legacySlug
+          ? await models.Service.findOne({ slug: svcData.legacySlug }).select('_id slug status')
+          : null);
       if (existing) {
         summary.servicesSkipped += 1;
         continue;
@@ -148,6 +152,7 @@ async function seedLaunchCatalogue({
       const payload = { ...svcData, category: categoryId, supportedBrands, status: CONTENT_STATUS.DRAFT };
       delete payload.categorySlug;
       delete payload.brandSlugs;
+      delete payload.legacySlug;
       await models.Service.create(payload);
       summary.servicesCreated += 1;
     }

@@ -19,7 +19,7 @@ const PUBLIC_POPULATE = [
   { path: 'category', select: 'name slug icon status' },
   {
     path: 'supportedBrands',
-    select: 'name slug deviceTypes modelFamilies publicStatus',
+    select: 'name slug deviceTypes modelFamilies parentBrandSlug aliases publicStatus',
     match: { publicStatus: CONTENT_STATUS.PUBLISHED },
   },
 ];

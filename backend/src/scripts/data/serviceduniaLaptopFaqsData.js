@@ -73,7 +73,7 @@ const LAPTOP_FAQS = {
       'Inspection is free, and board repairs take longer than part swaps. You receive an itemized written estimate and expected timeframe before work begins.',
     ),
   ],
-  'laptop-keyboard-trackpad-hinge-repair': [
+  'laptop-keyboard-trackpad-repair-macherla': [
     f(
       'Why do some laptop keyboards need full top-case replacement?',
       'On slim laptops, manufacturers rivet the keyboard into the palm-rest. We inspect whether standalone key assembly replacement or top-cover swap fits cleanly.',
@@ -109,7 +109,7 @@ const LAPTOP_FAQS = {
       'Yes. Adjusting hinge stiffness stops repeat cable pinching while leaving your SSD/HDD and Windows setup completely untouched.',
     ),
   ],
-  'laptop-overheating-fan-liquid-spill-service': [
+  'laptop-overheating-fan-cooling-service-macherla': [
     f(
       'How often should a laptop get fan cleaning and thermal paste renewal?',
       'Every 12 to 18 months for regular laptops, or every 6 to 12 months for dusty environments or gaming laptops in Macherla and Palnadu.',

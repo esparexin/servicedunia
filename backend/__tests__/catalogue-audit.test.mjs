@@ -3,7 +3,19 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { summarizeCategoryAudit } = require('../src/scripts/auditCatalogueGaps.js');
+const { buildCatalogueCoverageMatrix, summarizeCategoryAudit } = require('../src/scripts/auditCatalogueGaps.js');
+
+test('buildCatalogueCoverageMatrix reports 100% verified coverage across canonical brands, model families, services, and symptoms', () => {
+  const matrix = buildCatalogueCoverageMatrix();
+  assert.ok(matrix.totalBrands >= 50);
+  assert.ok(matrix.totalLaptopMacbookBrands >= 25);
+  assert.ok(matrix.totalModelFamilies >= 65);
+  assert.equal(matrix.totalApprovedServices, 37);
+  assert.equal(matrix.totalSymptomPresets, 22);
+  assert.deepEqual(matrix.missingOrInvalidMappings, []);
+  assert.equal(matrix.verifiedCoveragePercent, 100);
+  assert.ok(matrix.intentionallyUnsupported.length >= 4);
+});
 
 test('summarizeCategoryAudit identifies missing, draft, navHidden, and missing-mapping services across 4 approved categories', () => {
   const categories = [
@@ -38,9 +50,9 @@ test('summarizeCategoryAudit identifies missing, draft, navHidden, and missing-m
 
   const report = summarizeCategoryAudit({ categories, services, brands });
   const laptop = report.categories['laptop-repair'];
-  assert.equal(laptop.expectedCount, 13);
+  assert.equal(laptop.expectedCount, 16);
   assert.equal(laptop.publishedVisibleCount, 1);
-  assert.equal(laptop.missingSlugs.length, 11);
+  assert.equal(laptop.missingSlugs.length, 14);
   assert.deepEqual(laptop.unpublishedSlugs, [{ slug: 'laptop-hinge-body-casing-repair-macherla', status: 'DRAFT' }]);
   assert.equal(laptop.missingMappings.length, 1);
   assert.deepEqual(laptop.missingMappings[0].missingFields, [
@@ -50,6 +62,6 @@ test('summarizeCategoryAudit identifies missing, draft, navHidden, and missing-m
     'symptomKeys',
   ]);
   assert.equal(report.categories['desktop-repair'].expectedCount, 6);
-  assert.equal(report.categories['macbook-repair'].expectedCount, 7);
+  assert.equal(report.categories['macbook-repair'].expectedCount, 10);
   assert.equal(report.categories['data-recovery'].expectedCount, 5);
 });

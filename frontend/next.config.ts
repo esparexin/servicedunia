@@ -12,6 +12,16 @@ const nextConfig: NextConfig = {
         destination: '/contact',
         permanent: true,
       },
+      {
+        source: '/services/laptop-repair/laptop-keyboard-trackpad-hinge-repair',
+        destination: '/services/laptop-repair/laptop-keyboard-trackpad-repair-macherla',
+        permanent: true,
+      },
+      {
+        source: '/services/laptop-repair/laptop-overheating-fan-liquid-spill-service',
+        destination: '/services/laptop-repair/laptop-overheating-fan-cooling-service-macherla',
+        permanent: true,
+      },
     ];
   },
   async headers() {

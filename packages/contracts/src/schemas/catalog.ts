@@ -56,6 +56,8 @@ export interface ServiceBrandSummaryDto {
   name: string;
   slug: string;
   deviceTypes?: DeviceType[];
+  parentBrandSlug?: string;
+  aliases?: string[];
   publicStatus?: ContentStatus;
 }
 

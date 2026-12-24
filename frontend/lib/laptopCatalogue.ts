@@ -18,6 +18,11 @@ export const SYMPTOM_LABELS: Record<string, string> = {
   hinge_body_port: 'Hinge, body or port damage',
   audio_webcam_fault: 'Speaker, mic or webcam issue',
   windows_software_issue: 'Windows, driver or malware issue',
+  charging_ic_port: 'Charging port, DC jack or USB-C PD failure',
+  touchscreen_fault: 'Touchscreen not working or ghost touch',
+  bios_firmware_error: 'BIOS, UEFI or firmware corruption',
+  gaming_gpu_issue: 'Graphics glitch, GPU crash or gaming lag',
+  power_button_fault: 'Power button unresponsive or intermittent power',
 };
 
 export interface LaptopRepairGroup {
@@ -28,33 +33,33 @@ export interface LaptopRepairGroup {
 }
 
 export const LAPTOP_REPAIR_GROUPS: LaptopRepairGroup[] = [
-  { id: 'diagnosis', title: 'Diagnosis & Health Check', slugs: ['laptop-diagnosis-health-check-macherla'] },
-  { id: 'power', title: 'Power, Battery & Charging', slugs: ['laptop-battery-charger-dc-jack-repair'] },
-  { id: 'display', title: 'Screen & Display', slugs: ['laptop-screen-display-replacement-macherla'] },
-  { id: 'motherboard', title: 'Motherboard & Graphics', slugs: ['chip-level-laptop-motherboard-repair-macherla'] },
-  { id: 'keyboard', title: 'Keyboard & Touchpad', slugs: ['laptop-keyboard-trackpad-hinge-repair'] },
-  { id: 'hinges', title: 'Hinges & Body Casing', slugs: ['laptop-hinge-body-casing-repair-macherla'] },
-  { id: 'cooling', title: 'Heating, Fan & Cleaning', slugs: ['laptop-overheating-fan-liquid-spill-service'] },
-  { id: 'ram_storage', title: 'RAM & Storage Upgrades', slugs: ['laptop-ram-ssd-storage-upgrade-macherla'] },
-  { id: 'connectivity', title: 'Ports, Wi-Fi & Connectivity', slugs: ['laptop-ports-wifi-connectivity-repair-macherla'] },
-  { id: 'audio_camera', title: 'Audio, Webcam & Microphone', slugs: ['laptop-audio-webcam-microphone-repair-macherla'] },
-  { id: 'windows', title: 'Windows & Software', slugs: ['laptop-windows-os-software-repair-macherla'] },
-  { id: 'liquid', title: 'Liquid & Accidental Damage', slugs: ['laptop-liquid-accidental-damage-repair-macherla'] },
+  { id: 'diagnosis', title: 'Dead Laptop & Health Diagnosis', slugs: ['laptop-diagnosis-health-check-macherla'] },
+  { id: 'power', title: 'Battery, Charger, DC Jack & USB-C', slugs: ['laptop-battery-charger-dc-jack-repair'] },
+  { id: 'display', title: 'Screen, Backlight & Touchscreen', slugs: ['laptop-screen-display-replacement-macherla', 'laptop-touchscreen-digitizer-repair-macherla'] },
+  { id: 'motherboard', title: 'Motherboard, Power IC & BIOS', slugs: ['chip-level-laptop-motherboard-repair-macherla', 'laptop-bios-firmware-boot-recovery-macherla'] },
+  { id: 'keyboard', title: 'Keyboard, Trackpad & Power Button', slugs: ['laptop-keyboard-trackpad-repair-macherla'] },
+  { id: 'hinges', title: 'Hinges & Body Panel Casing', slugs: ['laptop-hinge-body-casing-repair-macherla'] },
+  { id: 'cooling', title: 'Overheating, Fan & Thermal Care', slugs: ['laptop-overheating-fan-cooling-service-macherla'] },
+  { id: 'ram_storage', title: 'RAM, HDD & NVMe SSD Upgrades', slugs: ['laptop-ram-ssd-storage-upgrade-macherla'] },
+  { id: 'connectivity', title: 'USB, HDMI, LAN & Wi-Fi / Bluetooth', slugs: ['laptop-ports-wifi-connectivity-repair-macherla'] },
+  { id: 'audio_camera', title: 'Webcam, Speaker & Microphone', slugs: ['laptop-audio-webcam-microphone-repair-macherla'] },
+  { id: 'windows', title: 'Slow Laptop, Freezing & Windows OS', slugs: ['laptop-windows-os-software-repair-macherla'] },
+  { id: 'liquid', title: 'Water, Spill & Accidental Damage', slugs: ['laptop-liquid-accidental-damage-repair-macherla'] },
   {
     id: 'data',
-    title: 'Data Transfer & Recovery',
-    note: 'Full hard drive, SSD, or clicking-drive recovery routes to our Data Recovery service.',
+    title: 'Data Transfer & Dead-Drive Check',
+    note: 'Full hard drive, SSD, or dead-device storage extraction routes to our Data Recovery service.',
     slugs: ['laptop-data-transfer-backup-recovery-macherla'],
   },
   {
     id: 'gaming',
-    title: 'Gaming & Workstation Laptops',
-    note: 'Gaming throttling, 120Hz–240Hz display panels, dual-fan cooling, and NVMe/RAM upgrades reuse verified services below.',
+    title: 'Gaming & Graphics Laptops',
+    note: 'Gaming thermal pads, GPU diagnostics, 120Hz–240Hz display panels, and NVMe/RAM upgrades.',
     slugs: [
-      'laptop-overheating-fan-liquid-spill-service',
+      'laptop-gaming-gpu-thermal-repair-macherla',
+      'laptop-overheating-fan-cooling-service-macherla',
       'laptop-screen-display-replacement-macherla',
       'laptop-ram-ssd-storage-upgrade-macherla',
-      'laptop-diagnosis-health-check-macherla',
     ],
   },
 ];

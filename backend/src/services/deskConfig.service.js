@@ -13,6 +13,7 @@ const {
   buildBrandSlug,
   buildDefaultDeskConfig,
   mapSeedBrandsForInsert,
+  normalizeAliases,
   normalizeCommonProblemPresets,
   normalizeModelFamilies,
 } = require('./deskConfigDefaults');
@@ -49,7 +50,11 @@ async function listBrands({ scope = 'desk', deviceType } = {}) {
 async function getPublicBrandBySlug(slug) {
   await ensureDeskDefaults();
   const cleanSlug = String(slug || '').trim().toLowerCase();
-  const brand = await DeviceBrand.findOne({ slug: cleanSlug, publicStatus: CONTENT_STATUS.PUBLISHED });
+  let brand = await DeviceBrand.findOne({ slug: cleanSlug, publicStatus: CONTENT_STATUS.PUBLISHED });
+  if (!brand && cleanSlug) {
+    const aliasPattern = new RegExp(`^${escapeRegex(cleanSlug.replace(/-/g, ' '))}$`, 'i');
+    brand = await DeviceBrand.findOne({ aliases: aliasPattern, publicStatus: CONTENT_STATUS.PUBLISHED });
+  }
   if (!brand) throw Object.assign(new Error('Brand not found'), { status: 404 });
   return brand;
 }
@@ -67,7 +72,7 @@ async function listAdminBrandsPaginated(query = {}) {
   }
   if (typeof query.q === 'string' && query.q.trim()) {
     const pattern = new RegExp(escapeRegex(query.q.trim()), 'i');
-    filter.$or = [{ name: pattern }, { slug: pattern }, { 'modelFamilies.name': pattern }];
+    filter.$or = [{ name: pattern }, { slug: pattern }, { aliases: pattern }, { 'modelFamilies.name': pattern }];
   }
   return await paginateModel(DeviceBrand, {
     filter,
@@ -168,6 +173,9 @@ async function createBrand(payload, actor) {
     slug,
     deviceTypes: payload.deviceTypes,
     modelFamilies: normalizeModelFamilies(payload.modelFamilies),
+    parentBrandSlug: String(payload.parentBrandSlug || '').trim().toLowerCase(),
+    aliases: normalizeAliases(payload.aliases),
+    relationshipNote: String(payload.relationshipNote || '').trim(),
     deskEnabled: payload.deskEnabled !== false,
     publicStatus,
     sortOrder: Number.isFinite(payload.sortOrder) ? payload.sortOrder : 0,
@@ -190,6 +198,9 @@ async function updateBrand(id, payload, actor) {
   }
   if (payload.deviceTypes !== undefined) brand.deviceTypes = payload.deviceTypes;
   if (payload.modelFamilies !== undefined) brand.modelFamilies = normalizeModelFamilies(payload.modelFamilies);
+  if (payload.parentBrandSlug !== undefined) brand.parentBrandSlug = String(payload.parentBrandSlug || '').trim().toLowerCase();
+  if (payload.aliases !== undefined) brand.aliases = normalizeAliases(payload.aliases);
+  if (payload.relationshipNote !== undefined) brand.relationshipNote = String(payload.relationshipNote || '').trim();
   if (payload.deskEnabled !== undefined) brand.deskEnabled = Boolean(payload.deskEnabled);
   if (payload.sortOrder !== undefined) brand.sortOrder = payload.sortOrder;
   if (payload.publicStatus !== undefined && payload.publicStatus !== brand.publicStatus) {
