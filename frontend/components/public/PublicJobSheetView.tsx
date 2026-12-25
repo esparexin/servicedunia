@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import {
   BUSINESS_SETTINGS,
-  ERROR_CODES,
   statusToErrorCode,
   type ApprovalDecision,
   type PublicJobSheetDto,
@@ -69,15 +68,17 @@ export function PublicJobSheetView({
   }
 
   if (error || !jobSheet) {
-    const resolvedCode = errorCode || (errorStatus ? statusToErrorCode(errorStatus) : ERROR_CODES.LINK_EXPIRED);
-    const canRetry = errorStatus !== 404 && errorStatus !== 410;
+    const resolvedStatus = errorStatus !== undefined ? errorStatus : 410;
+    const resolvedCode = errorCode || statusToErrorCode(resolvedStatus);
+    const canRetry = resolvedStatus !== 404 && resolvedStatus !== 410;
+    const customerMessage = resolvedStatus >= 400 && resolvedStatus < 500 && error ? error : undefined;
     return (
       <div className="min-h-screen bg-[var(--brand-bg)]">
         <ErrorView
           audience="jobsheet"
           code={resolvedCode}
-          status={errorStatus || 410}
-          message={error || undefined}
+          status={resolvedStatus}
+          message={customerMessage}
           showWhatsAppSupport={false}
           showPhoneSupport
           onRetry={canRetry ? reload : undefined}

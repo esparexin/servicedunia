@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { FaqItemDto } from '@servicedunia/contracts';
-import { getCategories, getPublicAbout, getPublicSettings } from '@/lib/api';
+import { getCategories, getPublicAbout, getPublicSettings, tryFetchPublicList } from '@/lib/api';
 import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildLocalBusinessJsonLd, buildPageMetadata } from '@/lib/seo';
 import { AboutView } from '@/components/public/AboutView';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
@@ -38,20 +38,22 @@ const ABOUT_FAQS: FaqItemDto[] = [
 ];
 
 export default async function AboutPage() {
-  let unavailable = false;
-  const [settings, aboutRes, catRes] = await Promise.all([
+  const [settings, aboutSettled, catRes] = await Promise.all([
     getPublicSettings(),
-    getPublicAbout().catch(() => { unavailable = true; return null; }),
-    getCategories().catch(() => { unavailable = true; return { data: [] }; }),
+    getPublicAbout()
+      .then((res) => ({ data: res.data || null, unavailable: false }))
+      .catch(() => ({ data: null, unavailable: true })),
+    tryFetchPublicList(getCategories),
   ]);
 
-  const categories = (catRes.data || []).filter((c) => c.navVisible !== false).slice(0, 4);
+  const unavailable = aboutSettled.unavailable || catRes.unavailable;
+  const categories = catRes.data.filter((c) => c.navVisible !== false).slice(0, 4);
   const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'About Us', href: '/about' }];
 
   return (
     <>
       <JsonLdScript data={[buildLocalBusinessJsonLd(settings), buildBreadcrumbJsonLd(breadcrumbs), buildFaqJsonLd(ABOUT_FAQS)]} />
-      <AboutView about={aboutRes?.data || null} categories={categories} faqs={ABOUT_FAQS} settings={settings} breadcrumbs={breadcrumbs} unavailable={unavailable} />
+      <AboutView about={aboutSettled.data} categories={categories} faqs={ABOUT_FAQS} settings={settings} breadcrumbs={breadcrumbs} unavailable={unavailable} />
     </>
   );
 }

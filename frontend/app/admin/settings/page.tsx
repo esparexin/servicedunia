@@ -51,7 +51,7 @@ export default function AdminSettingsPage() {
         <p className="text-slate-600 text-sm">Manage business profile, brand logos, Maps, and search verification tags.</p>
       </div>
 
-      {error && <StateBanner tone="error" message={error} />}
+      {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={() => setNotice(null)} />}
 
       {loading ? <StateBanner tone="loading" message="Loading settings..." /> : (

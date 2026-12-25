@@ -140,11 +140,14 @@ export const adminRetryJobSheetNotification = (token: string, id: string, logId:
 
 // Customer Job Sheet Token API
 export const getPublicJobSheetByToken = (viewToken: string) =>
-  opFetch<ApiSuccess<PublicJobSheetDto>>(API_ENDPOINTS.PUBLIC.JOB_SHEET_BY_TOKEN(viewToken));
+  opFetch<ApiSuccess<PublicJobSheetDto>>(API_ENDPOINTS.PUBLIC.JOB_SHEET_BY_TOKEN(viewToken), {
+    audience: 'jobsheet',
+  });
 
 export const confirmPublicJobSheetDecision = (viewToken: string, body: ConfirmApprovalDecisionInput) =>
   opFetch<ApiSuccess<PublicJobSheetDto>>(API_ENDPOINTS.PUBLIC.JOB_SHEET_APPROVAL_CONFIRM(viewToken), {
     method: 'POST',
+    audience: 'jobsheet',
     body: JSON.stringify(body),
   });
 

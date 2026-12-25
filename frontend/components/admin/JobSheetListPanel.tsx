@@ -115,7 +115,7 @@ export function JobSheetListPanel() {
         />
       )}
 
-      {error && <StateBanner tone="error" message={error} />}
+      {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       <SearchFilterBar
         query={pq.query} onQueryChange={pq.setQuery} placeholder="Search Job Sheet ref, customer, or issue..."
         searchLabel="Search Job Sheets" filters={STATUS_FILTERS} activeFilter={pq.filters.status}

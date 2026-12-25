@@ -91,7 +91,7 @@ export function InquiriesManagerPanel() {
         <p className="text-slate-600 text-sm">Preserved historical customer inquiry records (Total: {data.pagination.total}).</p>
       </div>
 
-      {error && <StateBanner tone="error" message={error} />}
+      {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
       <SearchFilterBar

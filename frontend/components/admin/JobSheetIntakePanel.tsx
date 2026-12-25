@@ -39,14 +39,14 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
   const enabledTypes = bootstrap?.config.enabledDeviceTypes || Object.values(DEVICE_TYPES);
   const enabledModes = bootstrap?.config.enabledFulfillmentModes || Object.values(FULFILLMENT_MODES);
 
-  const { data: matches } = useAsyncResource(
+  const { data: matches, error: matchesError, reload: reloadMatches } = useAsyncResource(
     () => adminSearchCustomers(token || '', { q: debouncedQuery, limit: 20 }).then((res) => res.data.items),
     [] as CustomerDto[],
     [token, debouncedQuery],
     Boolean(token && !selectedCustomer),
   );
 
-  const { data: devices, reload: reloadDevices } = useAsyncResource(
+  const { data: devices, error: devicesError, reload: reloadDevices } = useAsyncResource(
     () => adminListDevices(token || '', selectedCustomer?._id).then((res) => res.data),
     [] as DeviceDto[],
     [token, selectedCustomer?._id],
@@ -76,6 +76,9 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
   return (
     <SectionCard className="space-y-5">
       <h2 className="text-lg font-extrabold text-[var(--brand-primary)]">New Job Sheet Intake</h2>
+      {(matchesError || devicesError) && (
+        <StateBanner tone="error" message={matchesError || devicesError} onRetry={matchesError ? reloadMatches : reloadDevices} />
+      )}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
       {!selectedCustomer ? (

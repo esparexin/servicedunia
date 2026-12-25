@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { BUSINESS_SETTINGS, CONTENT_STATUS } from '@servicedunia/contracts';
-import { getBlogs, getCategories, getPublicBrands, getPublicSettings, getPublicSettingsStrict, getServices } from '@/lib/api';
+import { getBlogs, getCategories, getPublicBrands, getPublicSettings, getPublicSettingsStrict, getServices, tryFetchPublicList } from '@/lib/api';
 import { findPublishedArea, buildLocationFaqs } from '@/lib/locationHelpers';
 import { matchLocationGuides } from '@/lib/relatedServices';
 import { isNotFoundError } from '@/lib/public-cache';
@@ -44,18 +44,17 @@ export async function generateStaticParams() {
 
 export default async function LocationDetailPage({ params }: Props) {
   const { slug } = await params;
-  let sectionsUnavailable = false;
-  const markUnavailable = () => { sectionsUnavailable = true; return { data: [] }; };
   const [settings, catRes, svcRes, brandRes, blogRes] = await Promise.all([
     getPublicSettingsStrict(),
-    getCategories().catch(markUnavailable),
-    getServices().catch(markUnavailable),
-    getPublicBrands().catch(markUnavailable),
-    getBlogs().catch(markUnavailable),
+    tryFetchPublicList(getCategories),
+    tryFetchPublicList(getServices),
+    tryFetchPublicList(getPublicBrands),
+    tryFetchPublicList(getBlogs),
   ]);
   const { area, matchedAlias } = findPublishedArea(settings, slug);
   if (!area) notFound();
   if (matchedAlias) permanentRedirect(`/locations/${area.slug}`);
+  const sectionsUnavailable = catRes.unavailable || svcRes.unavailable || brandRes.unavailable || blogRes.unavailable;
 
   const faqs = buildLocationFaqs(area);
   const breadcrumbs = [{ label: 'Home', href: '/' }, { label: area.name, href: `/locations/${area.slug}` }];

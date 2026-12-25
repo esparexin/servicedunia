@@ -45,7 +45,7 @@ export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
   };
 
   if (loading) return <StateBanner tone="loading" message="Loading Job Sheet..." />;
-  if (error || !jobSheet) return <StateBanner tone="error" message={error || 'Job Sheet not found.'} />;
+  if (error || !jobSheet) return <StateBanner tone="error" message={error || 'Job Sheet not found.'} onRetry={reload} />;
 
   const balanceDue = jobSheet.paymentSummary?.balanceDue ?? 0;
   const isClosed = Boolean(jobSheet.closedAt || jobSheet.lifecycleStatus === 'CLOSED');
