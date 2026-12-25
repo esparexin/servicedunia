@@ -2,10 +2,13 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import { ROLES } from '@servicedunia/contracts';
 import { adminLogin } from '@/lib/api';
+import { buildDeskUrl } from '@/lib/desk-url';
 import { Button } from '@/components/ui/Button';
 import { FormInput } from '@/components/ui/FormField';
 import { StateBanner } from '@/components/ui/StateBanner';
+import { PasswordInputField } from './PasswordInputField';
 
 /** Shared staff authentication form used by both /admin/login and /desk/login. */
 export function StaffLoginForm({
@@ -24,13 +27,22 @@ export function StaffLoginForm({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
     setError('');
     try {
-      const res = await adminLogin(form.email, form.password);
+      const res = await adminLogin(form.email.trim(), form.password);
       localStorage.setItem('adminToken', res.token);
       localStorage.setItem('adminUser', JSON.stringify(res.data));
-      router.push(redirectTo);
+      const target =
+        res.data.role !== ROLES.SUPER_ADMIN && redirectTo.startsWith('/admin')
+          ? buildDeskUrl('/job-sheets')
+          : redirectTo;
+      if (/^https?:\/\//i.test(target)) {
+        window.location.assign(target);
+      } else {
+        router.push(target);
+      }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Login failed');
     } finally {
@@ -50,23 +62,33 @@ export function StaffLoginForm({
           <form onSubmit={handleSubmit} className="space-y-4">
             <FormInput
               id="staff-email"
+              name="email"
               label="Email"
               type="email"
               required
-              autoComplete="email"
+              autoComplete="username"
+              spellCheck={false}
+              enterKeyHint="next"
               placeholder="staff@servicedunia.com"
               value={form.email}
-              onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
+              onChange={(e) => {
+                setError('');
+                setForm((prev) => ({ ...prev, email: e.target.value }));
+              }}
             />
-            <FormInput
+            <PasswordInputField
               id="staff-password"
+              name="password"
               label="Password"
-              type="password"
               required
               autoComplete="current-password"
+              enterKeyHint="done"
               placeholder="Enter password"
               value={form.password}
-              onChange={(e) => setForm((prev) => ({ ...prev, password: e.target.value }))}
+              onChange={(e) => {
+                setError('');
+                setForm((prev) => ({ ...prev, password: e.target.value }));
+              }}
             />
             {error && <StateBanner tone="error" message={error} />}
             <Button type="submit" loading={loading} className="w-full">

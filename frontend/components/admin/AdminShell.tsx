@@ -16,8 +16,8 @@ const NAV_ITEMS = [
   { href: '/admin/categories', label: 'Categories' },
   { href: '/admin/blogs', label: 'Blogs' },
   { href: '/admin/about', label: 'About Us' },
-  { href: '/admin/settings', label: 'Settings' },
-  { href: '/admin/users', label: 'Users' },
+  { href: '/admin/settings', label: 'Settings', superAdminOnly: true },
+  { href: '/admin/users', label: 'Users', superAdminOnly: true },
 ];
 
 export function AdminShell({
@@ -32,8 +32,8 @@ export function AdminShell({
   const pathname = usePathname() || '/admin/dashboard';
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const sidebarId = useId();
-
-  const currentSection = NAV_ITEMS.find((item) => pathname.startsWith(item.href))?.label || 'Admin Dashboard';
+  const visibleNavItems = NAV_ITEMS.filter((item) => !item.superAdminOnly || admin?.role === 'SUPER_ADMIN');
+  const currentSection = visibleNavItems.find((item) => pathname.startsWith(item.href))?.label || 'Admin Dashboard';
 
   useEffect(() => {
     if (!sidebarOpen) return;
@@ -77,7 +77,7 @@ export function AdminShell({
           </div>
 
           <nav aria-label="Admin sections" className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5">
-            {NAV_ITEMS.map((item) => {
+            {visibleNavItems.map((item) => {
               const active = pathname.startsWith(item.href);
               return (
                 <Link

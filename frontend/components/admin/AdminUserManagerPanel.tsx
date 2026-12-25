@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { PASSWORD_POLICY } from '@servicedunia/contracts';
 import { adminCreateUser, adminDeleteUser, adminGetUsers, adminUpdateUser, EMPTY_PAGINATION, type AdminUser, type Role } from '@/lib/api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
@@ -15,9 +16,10 @@ import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { ADMIN_SORT_OPTIONS } from '@/components/admin/PublicationToolbar';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { PasswordInputField } from '@/components/auth/PasswordInputField';
 
 export function AdminUserManagerPanel() {
-  const { token } = useAdminAuth();
+  const { token, admin: currentAdmin } = useAdminAuth();
   const [form, setForm] = useState<{ email: string; password: string; role: Role }>({ email: '', password: '', role: 'ADMIN' });
   const [editId, setEditId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -33,33 +35,29 @@ export function AdminUserManagerPanel() {
   );
   const users = data.items;
 
-  const resetForm = () => {
-    setForm({ email: '', password: '', role: 'ADMIN' });
-    setEditId(null);
-    setShowForm(false);
-  };
+  const resetForm = () => { setForm({ email: '', password: '', role: 'ADMIN' }); setEditId(null); setShowForm(false); };
+  const isSelf = (u: AdminUser) => currentAdmin?.email?.toLowerCase() === u.email.toLowerCase();
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!token) return;
-    const saved = await runMutation(
-      () => (editId ? adminUpdateUser(token, editId, form) : adminCreateUser(token, form)),
-      `Admin user ${editId ? 'updated' : 'created'} successfully.`,
-    );
-    if (saved) {
-      resetForm();
-      reload();
-    }
+    const saved = await runMutation(() => (editId ? adminUpdateUser(token, editId, form) : adminCreateUser(token, form)), `Admin user ${editId ? 'updated' : 'created'} successfully.`);
+    if (saved) { resetForm(); reload(); }
+  };
+
+  const handleToggleActive = async (user: AdminUser) => {
+    const targetId = user._id || user.id;
+    if (!token || !targetId) return;
+    const nextActive = user.isActive === false;
+    const updated = await runMutation(() => adminUpdateUser(token, targetId, { isActive: nextActive }), `${user.email} marked ${nextActive ? 'Active' : 'Inactive'}.`);
+    if (updated) reload();
   };
 
   const confirmDelete = async () => {
     const targetId = pendingDelete?._id || pendingDelete?.id;
     if (!token || !pendingDelete || !targetId) return;
     const removed = await runMutation(() => adminDeleteUser(token, targetId), `Removed access for ${pendingDelete.email}.`);
-    if (removed) {
-      setPendingDelete(null);
-      reload();
-    }
+    if (removed) { setPendingDelete(null); reload(); }
   };
 
   return (
@@ -94,7 +92,16 @@ export function AdminUserManagerPanel() {
           <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <h2 className="col-span-full text-lg font-bold text-blue-900">{editId ? 'Edit Admin' : 'Create New Admin'}</h2>
             <FormInput label="Email Address" type="email" required placeholder="staff@servicedunia.com" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} />
-            <FormInput label={editId ? 'New Password (Optional)' : 'Password'} type="password" required={!editId} placeholder="••••••••" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} />
+            <PasswordInputField
+              label={editId ? 'New Password (Optional)' : 'Password'}
+              required={!editId}
+              minLength={editId && !form.password ? undefined : PASSWORD_POLICY.MIN_LENGTH}
+              autoComplete="new-password"
+              hint={`Minimum ${PASSWORD_POLICY.MIN_LENGTH} characters (${PASSWORD_POLICY.MAX_UTF8_BYTES} UTF-8 bytes max)`}
+              placeholder="Minimum 15 characters"
+              value={form.password}
+              onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+            />
             <FormSelect label="Role" value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value as Role }))}>
               <option value="ADMIN">Admin</option>
               <option value="SUPER_ADMIN">Super Admin</option>
@@ -121,9 +128,10 @@ export function AdminUserManagerPanel() {
                   </div>
                 </div>
               </div>
-              <div className="flex gap-2 pt-3 border-t border-slate-100 mt-auto">
-                <Button variant="secondary" size="sm" className="flex-1" onClick={() => { setEditId(user._id || user.id || null); setForm({ email: user.email, password: '', role: user.role }); setShowForm(true); }}>Edit</Button>
-                <Button variant="danger" size="sm" className="flex-1" onClick={() => setPendingDelete(user)}>Remove</Button>
+              <div className="flex flex-wrap gap-2 pt-3 border-t border-slate-100 mt-auto">
+                <Button variant="secondary" size="sm" onClick={() => { setEditId(user._id || user.id || null); setForm({ email: user.email, password: '', role: user.role }); setShowForm(true); }}>Edit</Button>
+                <Button variant="ghost" size="sm" disabled={busy || isSelf(user)} onClick={() => handleToggleActive(user)}>{user.isActive !== false ? 'Deactivate' : 'Activate'}</Button>
+                <Button variant="danger" size="sm" disabled={busy || isSelf(user)} onClick={() => setPendingDelete(user)}>Remove</Button>
               </div>
             </SectionCard>
           ))}
