@@ -55,9 +55,14 @@ export function LaptopCatalogueView({
             </p>
           </div>
           <nav aria-label="Laptop brand filter" className="flex flex-wrap gap-2">
-            <Link href="/services/laptop-repair" className={brandTabClass(!selectedBrand)}>All Brands</Link>
+            <Link href="/services/laptop-repair" scroll={false} className={brandTabClass(!selectedBrand)}>All Brands</Link>
             {brands.map((brand) => (
-              <Link key={brand._id} href={`/services/laptop-repair?brand=${brand.slug}`} className={brandTabClass(selectedBrand?.slug === brand.slug)}>
+              <Link
+                key={brand._id}
+                href={`/services/laptop-repair?brand=${brand.slug}`}
+                scroll={false}
+                className={brandTabClass(selectedBrand?.slug === brand.slug)}
+              >
                 {brand.name}
               </Link>
             ))}
