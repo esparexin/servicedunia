@@ -12,6 +12,11 @@ const login = asyncHandler(async (req, res) => {
     return sendSuccess(res, result);
 });
 
+const logout = asyncHandler(async (req, res) => {
+    const result = await authService.logout(req.admin._id);
+    return sendSuccess(res, result);
+});
+
 /**
  * Admin Profile
  */
@@ -29,22 +34,23 @@ const listAdmins = asyncHandler(async (req, res) => {
 });
 
 const createAdmin = asyncHandler(async (req, res) => {
-    const admin = await adminService.createAdmin(req.body);
+    const admin = await adminService.createAdmin(req.body, req.admin?._id);
     return sendSuccess(res, admin, 201);
 });
 
 const updateAdmin = asyncHandler(async (req, res) => {
-    const admin = await adminService.updateAdmin(req.params.id, req.body);
+    const admin = await adminService.updateAdmin(req.params.id, req.body, req.admin?._id);
     return sendSuccess(res, admin);
 });
 
 const deleteAdmin = asyncHandler(async (req, res) => {
-    await adminService.deleteAdmin(req.params.id);
+    await adminService.deleteAdmin(req.params.id, req.admin?._id);
     return sendSuccess(res, { message: 'Admin deleted' });
 });
 
 module.exports = {
     login,
+    logout,
     getProfile,
     listAdmins,
     createAdmin,

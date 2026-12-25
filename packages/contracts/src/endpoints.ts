@@ -24,6 +24,7 @@ export const API_ENDPOINTS = {
   },
   ADMIN: {
     LOGIN: '/admin/login',
+    LOGOUT: '/admin/logout',
     PROFILE: '/admin/profile',
     DASHBOARD_STATS: '/admin/dashboard/stats',
     ABOUT: '/admin/about',

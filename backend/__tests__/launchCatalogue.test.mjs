@@ -99,6 +99,12 @@ test('seedLaunchCatalogue executes idempotently without deletes or overwriting e
   };
   const env = { ADMIN_EMAIL: 'owner@servicedunia.com', ADMIN_PASSWORD: 'StrongTestPassword1!' };
 
+  assert.ok(!env.ADMIN_PASSWORD.includes('test-short'));
+  await assert.rejects(
+    () => seedLaunchCatalogue({ dryRun: false, env: { ADMIN_EMAIL: 'new@servicedunia.com', ADMIN_PASSWORD: 'short' }, models, connect: async () => {}, disconnect: async () => {} }),
+    /15\+ characters/,
+  );
+
   const firstRun = await seedLaunchCatalogue({
     dryRun: false,
     env,

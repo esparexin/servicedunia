@@ -40,6 +40,13 @@ const protect = async (req, res, next) => {
       });
     }
 
+    const currentTokenVersion = Number.isInteger(req.admin.tokenVersion) ? req.admin.tokenVersion : 0;
+    if (typeof decoded.tv !== 'number' || decoded.tv !== currentTokenVersion) {
+      return sendError(res, 'Your session has been revoked. Sign in again to continue.', 401, req.originalUrl, {
+        code: ERROR_CODES.UNAUTHORIZED,
+      });
+    }
+
     return next();
   } catch (err) {
     const expired = err?.name === 'TokenExpiredError';

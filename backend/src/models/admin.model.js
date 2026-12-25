@@ -23,6 +23,10 @@ const adminSchema = new mongoose.Schema(
         isActive: {
             type: Boolean,
             default: true
+        },
+        tokenVersion: {
+            type: Number,
+            default: 0
         }
     },
     {
@@ -30,9 +34,15 @@ const adminSchema = new mongoose.Schema(
     }
 );
 
-// Hash password before saving
+// Revoke existing sessions on sensitive changes & enforce bcrypt 72-byte safety
 adminSchema.pre('save', async function (next) {
+    if (!this.isNew && (this.isModified('password') || this.isModified('role') || (this.isModified('isActive') && this.isActive === false))) {
+        this.tokenVersion = (Number(this.tokenVersion) || 0) + 1;
+    }
     if (!this.isModified('password')) return next();
+    if (Buffer.byteLength(String(this.password || ''), 'utf8') > 72) {
+        return next(new Error('Password must not exceed 72 UTF-8 bytes'));
+    }
     const bcrypt = require('bcryptjs');
     const salt = await bcrypt.genSalt(10);
     this.password = await bcrypt.hash(this.password, salt);

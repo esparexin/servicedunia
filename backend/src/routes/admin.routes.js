@@ -70,6 +70,7 @@ router.post('/login', loginLimiter, validate(loginSchema), adminController.login
 // Protected routes
 router.use(protect);
 
+router.post('/logout', adminController.logout);
 router.get('/profile', adminController.getProfile);
 router.get('/dashboard/stats', dashboardController.getDashboard);
 
