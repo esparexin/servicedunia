@@ -44,7 +44,7 @@ exports.deleteBlog = asyncHandler(async (req, res) => {
 });
 
 exports.uploadImage = asyncHandler(async (req, res) => {
-  if (!req.file) throw new Error('No file uploaded');
+  if (!req.file) throw Object.assign(new Error('No image file uploaded'), { status: 400 });
   const result = await imageService.uploadFromBuffer(req.file.buffer, 'servicedunia/blogs');
   return sendSuccess(res, { url: result.secure_url, public_id: result.public_id });
 });

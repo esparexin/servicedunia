@@ -28,7 +28,7 @@ const listAdmins = async (query = {}) => {
 const createAdmin = async (data) => {
     const existing = await Admin.findOne({ email: data.email });
     if (existing) {
-        throw Object.assign(new Error('Admin with this email already exists'), { status: 400 });
+        throw Object.assign(new Error('Admin with this email already exists'), { status: 409 });
     }
     return await Admin.create(data);
 };

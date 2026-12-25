@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const { ERROR_CODES } = require('@servicedunia/contracts');
 const { sendError } = require('../utils/response');
 const { getJwtConfig } = require('../config/security');
 const Admin = require('../models/admin.model');
@@ -17,7 +18,9 @@ const protect = async (req, res, next) => {
   }
 
   if (!token) {
-    return sendError(res, 'Not authorized to access this route', 401, req.originalUrl);
+    return sendError(res, 'Not authorized to access this route', 401, req.originalUrl, {
+      code: ERROR_CODES.UNAUTHORIZED,
+    });
   }
 
   try {
@@ -26,16 +29,27 @@ const protect = async (req, res, next) => {
     req.admin = await Admin.findById(decoded.id);
 
     if (!req.admin) {
-      return sendError(res, 'Admin not found', 401, req.originalUrl);
+      return sendError(res, 'Admin not found', 401, req.originalUrl, {
+        code: ERROR_CODES.UNAUTHORIZED,
+      });
     }
 
     if (req.admin.isActive === false) {
-      return sendError(res, 'Admin account is inactive', 403, req.originalUrl);
+      return sendError(res, 'Admin account is inactive', 403, req.originalUrl, {
+        code: ERROR_CODES.FORBIDDEN,
+      });
     }
 
     return next();
-  } catch (_err) {
-    return sendError(res, 'Not authorized to access this route', 401, req.originalUrl);
+  } catch (err) {
+    const expired = err?.name === 'TokenExpiredError';
+    return sendError(
+      res,
+      expired ? 'Your session has expired. Sign in again to continue.' : 'Not authorized to access this route',
+      401,
+      req.originalUrl,
+      { code: ERROR_CODES.UNAUTHORIZED },
+    );
   }
 };
 
@@ -45,7 +59,9 @@ const protect = async (req, res, next) => {
 const authorize = (...roles) => {
   return (req, res, next) => {
     if (!req.admin || req.admin.isActive === false || !roles.includes(req.admin.role)) {
-      return sendError(res, 'Not authorized to perform this action', 403, req.originalUrl);
+      return sendError(res, 'Not authorized to perform this action', 403, req.originalUrl, {
+        code: ERROR_CODES.FORBIDDEN,
+      });
     }
     return next();
   };

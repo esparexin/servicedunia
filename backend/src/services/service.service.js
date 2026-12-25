@@ -120,7 +120,7 @@ const create = async (data, adminId, actor) => {
 
   const slug = slugify(payload.title, { lower: true, strict: true });
   const existing = await Service.findOne({ slug });
-  if (existing) throw Object.assign(new Error('Service with this title already exists'), { status: 400 });
+  if (existing) throw Object.assign(new Error('Service with this title already exists'), { status: 409 });
 
   return await Service.create({ ...payload, slug, status, createdBy: adminId });
 };
@@ -138,7 +138,7 @@ const update = async (id, data, actor) => {
   if (payload.title && payload.title !== service.title) {
     payload.slug = slugify(payload.title, { lower: true, strict: true });
     const existing = await Service.findOne({ slug: payload.slug, _id: { $ne: id } });
-    if (existing) throw Object.assign(new Error('Service with this title already exists'), { status: 400 });
+    if (existing) throw Object.assign(new Error('Service with this title already exists'), { status: 409 });
   }
 
   if (payload.image && service.image && payload.image.public_id !== service.image.public_id) {
