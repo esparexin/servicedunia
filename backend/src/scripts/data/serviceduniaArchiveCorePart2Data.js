@@ -19,7 +19,8 @@ const SERVICEDUNIA_ARCHIVE_CORE_PART2_SEED = [
       '2. Do not run Windows chkdsk /f on unstable drives; it modifies directory tables permanently.',
       '3. Disconnect clicking HDDs right away to avoid platter surface scratching.',
       '## Realistic Feasibility & TRIM Limitations',
-      'No recovery outcome can be promised before bench inspection. On modern NVMe or SATA SSDs, Windows/macOS TRIM commands permanently erase deleted blocks shortly after deletion, making software recovery impossible in many cases. All customer files remain strictly private at our Macherla centre.',
+      'No recovery outcome can be promised before bench inspection. On modern NVMe or SATA SSDs, Windows/macOS TRIM commands ' +
+        'permanently erase deleted blocks shortly after deletion, making software recovery impossible in many cases. All customer files remain strictly private at our Macherla centre.',
     ].join('\n\n'),
     seoTitle: 'HDD & SSD Data Recovery Safety Steps | ServiceDunia',
     seoDescription: 'Avoid overwriting lost files and understand SSD TRIM vs HDD imaging limits before data recovery in Macherla.',
@@ -37,7 +38,8 @@ const SERVICEDUNIA_ARCHIVE_CORE_PART2_SEED = [
     tags: ['printer', 'troubleshooting', 'networking', 'macherla'],
     excerpt: 'Quick operator checks for pickup rollers, ink-head alignment, and static IP setup on shared office printers.',
     content:
-      'Frequent paper misfeeds usually trace back to damp paper stacks, glazed pickup rollers, or torn scrap left inside the rear path. For shared billing counters in Macherla using laser or ink-tank Wi-Fi printers, assigning a static router IP reservation stops printer-offline errors after router restarts.',
+      'Frequent paper misfeeds usually trace back to damp paper stacks, glazed pickup rollers, or torn scrap left inside the rear path. ' +
+        'For shared billing counters in Macherla using laser or ink-tank Wi-Fi printers, assigning a static router IP reservation stops printer-offline errors after router restarts.',
     seoTitle: 'Printer Paper Jam & Wi-Fi Fixes | ServiceDunia',
     seoDescription: 'Resolve recurring paper jams, print lines, and shared office printer offline issues across Macherla, Palnadu.',
   },
@@ -49,7 +51,8 @@ const SERVICEDUNIA_ARCHIVE_CORE_PART2_SEED = [
     tags: ['cctv', 'maintenance', 'networking', 'palnadu'],
     excerpt: 'Prevent silent footage loss by checking surveillance hard disks, camera power adapters, and night IR quality.',
     content:
-      'Many shop owners only discover CCTV recording stopped weeks earlier when they actually need playback. Schedule periodic checks for DVR/NVR hard-disk health warnings, oxidized BNC connectors outdoors, failing 12V SMPS camera supplies causing black night-vision screens, and router port settings for smooth remote mobile viewing.',
+      'Many shop owners only discover CCTV recording stopped weeks earlier when they actually need playback. Schedule periodic checks for ' +
+        'DVR/NVR hard-disk health warnings, oxidized BNC connectors outdoors, failing 12V SMPS camera supplies causing black night-vision screens, and router port settings for smooth remote mobile viewing.',
     seoTitle: 'CCTV Camera & DVR Maintenance Guide | ServiceDunia',
     seoDescription: 'Keep home and business CCTV recording reliably with routine DVR HDD, power supply, and night-vision checks.',
   },
@@ -71,7 +74,8 @@ const SERVICEDUNIA_ARCHIVE_CORE_PART2_SEED = [
       '- Before any paid repair or spare part order begins, you receive an itemized Non-GST written estimate via email/Job Sheet link to Approve or Decline.',
       '- If you decline an estimate or if the device is unrepairable, no repair charge applies under our free diagnosis policy.',
       '## Physical Centre Note for Palnadu Customers',
-      'ServiceDunia operates exclusively from our Macherla repair centre—we do not operate branch shops or home-visit collection vans. Customers across Gurazala, Piduguralla, Rentachintala, Veldurthi, and surrounding villages can message +91 79015 46167 before visiting.',
+      'ServiceDunia operates exclusively from our Macherla repair centre—we do not operate branch shops or home-visit collection vans. ' +
+        'Customers across Gurazala, Piduguralla, Rentachintala, Veldurthi, and surrounding villages can message +91 79015 46167 before visiting.',
     ].join('\n\n'),
     seoTitle: 'Free Diagnosis & Job Sheet Approval Policy | ServiceDunia',
     seoDescription: 'Learn how ServiceDunia Macherla Free Diagnosis, private Job Sheet quotes, and Non-GST billing work before any paid repair.',

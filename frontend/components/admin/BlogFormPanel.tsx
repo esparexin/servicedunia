@@ -92,7 +92,14 @@ export function BlogFormPanel({
           <div className="lg:col-span-2 space-y-4">
             <FormInput label="Title" required placeholder="Five warning signs your laptop needs repair" value={form.title} onChange={(e) => onChange((f) => ({ ...f, title: e.target.value }))} />
             <FormTextarea label="Excerpt" rows={2} placeholder="Brief summary shown on cards..." value={form.excerpt} onChange={(e) => onChange((f) => ({ ...f, excerpt: e.target.value }))} />
-            <FormTextarea label="Quick Answer (AEO Direct Summary)" rows={2} maxLength={400} placeholder="Concise 1-2 sentence direct answer for readers and search engines..." value={form.quickAnswer} onChange={(e) => onChange((f) => ({ ...f, quickAnswer: e.target.value }))} />
+            <FormTextarea
+              label="Quick Answer (AEO Direct Summary)"
+              rows={2}
+              maxLength={400}
+              placeholder="Concise 1-2 sentence direct answer for readers and search engines..."
+              value={form.quickAnswer}
+              onChange={(e) => onChange((f) => ({ ...f, quickAnswer: e.target.value }))}
+            />
             <FormTextarea label="Full Content (supports ## Headings and - Bullets)" required rows={10} placeholder="Write structured article, guide, or troubleshooting steps..." value={form.content} onChange={(e) => onChange((f) => ({ ...f, content: e.target.value }))} />
             <FaqItemsEditor items={form.faqItems} onChange={(faqItems) => onChange((f) => ({ ...f, faqItems }))} />
           </div>

@@ -24,7 +24,10 @@ const SERVICEDUNIA_ARCHIVE_REGIONAL_CASES_SEED = [
     seoTitle: 'Palnadu Laptop Repair Hub Guide | ServiceDunia Macherla',
     seoDescription: 'Guide for customers visiting ServiceDunia Macherla from Gurazala, Piduguralla, Rentachintala, Veldurthi, Karempudi & Durgi.',
     faqItems: [
-      { question: 'Does ServiceDunia have separate repair shops in Gurazala, Piduguralla, or Rentachintala?', answer: 'No. Macherla is our sole physical repair centre; customers from nearby Palnadu towns message on WhatsApp first and visit Macherla for bench service.' },
+      {
+        question: 'Does ServiceDunia have separate repair shops in Gurazala, Piduguralla, or Rentachintala?',
+        answer: 'No. Macherla is our sole physical repair centre; customers from nearby Palnadu towns message on WhatsApp first and visit Macherla for bench service.',
+      },
       { question: 'Should I carry my laptop charger when visiting from another town?', answer: 'Yes. Bringing your original adapter helps technicians isolate charger vs DC jack vs motherboard faults immediately in one visit.' },
       { question: 'Do I have to leave my device blindly without knowing the repair cost?', answer: 'Never. After free bench diagnosis, we issue a clear itemized Job Sheet estimate first for your approval before paid work begins.' },
     ],

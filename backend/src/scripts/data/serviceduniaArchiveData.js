@@ -20,7 +20,8 @@ const SERVICEDUNIA_ARCHIVE_SEED = [
       '2. Connect an external HDMI monitor if available to check whether the motherboard outputs video while the built-in panel is dark.',
       '3. Stop immediately if you notice burnt smell, heat spots, or a recent tea/water spill.',
       '## Diagnosis, Repair vs. Replacement & Palnadu Coverage',
-      'At ServiceDunia Macherla (Palnadu), initial inspection carries zero repair fee. Modular RAM, SSD, DC jack, or display swaps are quoted clearly via Job Sheet before work. Applicable across Dell, HP, Lenovo, Asus, Acer, MSI, and MacBook models. Customers from Gurazala, Piduguralla, Rentachintala, and Veldurthi can visit or WhatsApp +91 79015 46167.',
+      'At ServiceDunia Macherla (Palnadu), initial inspection carries zero repair fee. ' +
+        'Modular RAM, SSD, DC jack, or display swaps are quoted clearly via Job Sheet before work. Applicable across Dell, HP, Lenovo, Asus, Acer, MSI, and MacBook models. Customers from Gurazala, Piduguralla, Rentachintala, and Veldurthi can visit or WhatsApp +91 79015 46167.',
     ].join('\n\n'),
     seoTitle: 'Laptop Not Powering On or No Display Guide | ServiceDunia',
     seoDescription: 'Safe checks for dead or black-screen laptops before free bench motherboard diagnosis in Macherla, Palnadu.',
@@ -47,7 +48,8 @@ const SERVICEDUNIA_ARCHIVE_SEED = [
       '- Check display clarity on an external monitor to confirm graphics output is healthy before ordering a screen.',
       '- At ServiceDunia Macherla, technicians match your exact panel part number (30-pin vs 40-pin eDP, mounting brackets, NTSC/sRGB rating, and 60Hz–240Hz refresh rate).',
       '## Repair vs. Replacement & Model Limitations',
-      'Cracked LCD glass cannot be repaired—only replaced as a matched panel. Many screen cracks originate from tight hinges pressing the frame, so hinge tension is checked simultaneously. Slim bonded touchscreens or OLED panels require full lid assembly verification.',
+      'Cracked LCD glass cannot be repaired—only replaced as a matched panel. Many screen cracks originate from tight ' +
+        'hinges pressing the frame, so hinge tension is checked simultaneously. Slim bonded touchscreens or OLED panels require full lid assembly verification.',
     ].join('\n\n'),
     seoTitle: 'Laptop Screen Replacement & Cost Factors Guide | ServiceDunia',
     seoDescription: 'Understand 30/40-pin eDP panel matching, hinge tension checks, and laptop display replacement in Macherla.',

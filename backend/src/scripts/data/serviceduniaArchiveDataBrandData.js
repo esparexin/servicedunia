@@ -15,7 +15,8 @@ const SERVICEDUNIA_ARCHIVE_DATA_BRAND_SEED = [
       '## How Dead-Device Extraction Works',
       '- Technicians remove your M.2 NVMe, M.2 SATA, or 2.5-inch drive carefully and attach it through read-safe bench adapters to image and copy critical Tally, school, and family folders.',
       '## Key Technical & Encryption Realities',
-      '- **BitLocker (Windows 11/10):** Many newer Dell, HP, and Lenovo laptops enable Device Encryption by default. Accessing the drive on another PC requires the 48-digit BitLocker Recovery Key saved in your Microsoft Account (`account.microsoft.com/devices/recoverykey`).',
+      '- **BitLocker (Windows 11/10):** Many newer Dell, HP, and Lenovo laptops enable Device Encryption by default. Accessing the drive on another PC requires the ' +
+        '48-digit BitLocker Recovery Key saved in your Microsoft Account (`account.microsoft.com/devices/recoverykey`).',
       '- **Soldered Storage Limits:** Microsoft Surface (select variants), newer thin ultrabooks, and T2/Apple Silicon (M1–M4) MacBooks solder NAND storage onto the motherboard, requiring logic board power restoration before data access.',
       '- All drives are handled under strict customer privacy without modifying original user partitions.',
     ].join('\n\n'),
@@ -87,10 +88,12 @@ const SERVICEDUNIA_ARCHIVE_DATA_BRAND_SEED = [
     relatedServiceSlugs: ['laptop-battery-charger-dc-jack-repair', 'laptop-gaming-gpu-thermal-repair-macherla', 'laptop-hinge-body-casing-repair-macherla'],
     relatedBrandSlugs: ['infinix', 'avita', 'xiaomi-redmi', 'redmi', 'realme', 'gigabyte', 'razer', 'huawei'],
     excerpt: 'Hardware realities, USB-C PD care, thermal throttling, and spare-part verification for modern aluminum and gaming laptop brands.',
-    quickAnswer: 'Infinix INBook, Xiaomi Mi Notebook/RedmiBook, realme Book, and Huawei MateBook rely on USB-C PD charging and mostly soldered RAM, whereas Gigabyte gaming units support dual M.2/SODIMM expansion and Razer Blade demands early battery-swelling care.',
+    quickAnswer:
+      'Infinix INBook, Xiaomi Mi Notebook/RedmiBook, realme Book, and Huawei MateBook rely on USB-C PD charging and mostly soldered RAM, whereas Gigabyte gaming units support dual M.2/SODIMM expansion and Razer Blade demands early battery-swelling care.',
     content: [
       '## Brand-Specific Technical Realities',
-      '- **Infinix (INBook/Zero Book), Avita (Liber/Pura), Xiaomi/RedmiBook, realme Book, Huawei MateBook:** Lightweight aluminum shells generally solder LPDDR RAM; USB-C charging ports, M.2 NVMe SSDs, displays, and cooling fans require exact connector verification.',
+      '- **Infinix (INBook/Zero Book), Avita (Liber/Pura), Xiaomi/RedmiBook, realme Book, Huawei MateBook:** Lightweight aluminum shells generally solder LPDDR RAM; ' +
+        'USB-C charging ports, M.2 NVMe SSDs, displays, and cooling fans require exact connector verification.',
       '- **Gigabyte (AORUS/AERO/G5) & Razer Blade:** High-TDP gaming hardware generates intense vapor-chamber/dual-fan heat. CNC aluminum Razer Blade chassis are especially sensitive to battery swelling pressing against the trackpad.',
       '## Safe Inspection First in Macherla',
       'Always share your exact bottom-cover model string via WhatsApp (+91 79015 46167) or walk into ServiceDunia Macherla so parts feasibility and lead times are confirmed before approval.',
