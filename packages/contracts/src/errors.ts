@@ -195,6 +195,17 @@ export function parseErrorDigest(digest?: string): { status: number; code: Error
   return { status, code: code as ErrorCode };
 }
 
+export function resolveBoundaryError(error?: { digest?: string; status?: number; code?: string }): {
+  status: number;
+  code: ErrorCode;
+} {
+  const fromDigest = parseErrorDigest(error?.digest);
+  if (fromDigest) return fromDigest;
+  const status = typeof error?.status === 'number' && error.status >= 0 && error.status <= 599 ? error.status : 500;
+  const code = error?.code && VALID_ERROR_CODES.has(error.code) ? (error.code as ErrorCode) : statusToErrorCode(status);
+  return { status, code };
+}
+
 export function statusToErrorCode(status?: number): ErrorCode {
   if (!status || status <= 0) return ERROR_CODES.NETWORK_ERROR;
   if (STATUS_TO_CODE[status]) return STATUS_TO_CODE[status];

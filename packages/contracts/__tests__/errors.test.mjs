@@ -65,6 +65,8 @@ test('statusToErrorCode and resolveErrorDescriptor return bilingual public/jobsh
   assert.equal(digest, 'SD_ERR:503:SERVICE_UNAVAILABLE');
   assert.deepEqual(esm.parseErrorDigest(digest), { status: 503, code: 'SERVICE_UNAVAILABLE' });
   assert.equal(esm.parseErrorDigest('invalid-digest'), null);
+  assert.deepEqual(esm.resolveBoundaryError({ digest }), { status: 503, code: 'SERVICE_UNAVAILABLE' });
+  assert.deepEqual(esm.resolveBoundaryError({ digest: 'opaque-next-digest' }), { status: 500, code: 'INTERNAL_ERROR' });
 
   assert.equal(esm.isRetryableErrorCode('SERVICE_UNAVAILABLE'), true);
   assert.equal(esm.isRetryableErrorCode('VALIDATION_ERROR'), false);
