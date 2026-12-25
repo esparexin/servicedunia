@@ -216,6 +216,12 @@ export function buildArticleJsonLd(blog: BlogDto, settings?: SiteSettingsDto | n
   const brand = resolveBrandAssets(settings);
   const url = `${biz.domain}/blog/${blog.slug}`;
   const articleImage = resolveAbsoluteUrl(blog.image, brand.fallbackLogo, biz.domain);
+  const authorName = (blog.author || '').trim() || `${biz.brandName} Team`;
+  const isOrgAuthor = /team|servicedunia/i.test(authorName);
+  const about = (blog.tags || []).slice(0, 5).map((tag) => ({ '@type': 'Thing', name: tag.replace(/-/g, ' ') }));
+  const mentions = (blog.relatedBrandSlugs || []).slice(0, 10).map((b) => ({
+    '@type': 'Brand', name: b.replace(/-/g, ' '), url: `${biz.domain}/brands/${b}`,
+  }));
 
   return {
     '@context': 'https://schema.org',
@@ -226,14 +232,15 @@ export function buildArticleJsonLd(blog: BlogDto, settings?: SiteSettingsDto | n
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     datePublished: blog.createdAt,
     dateModified: blog.updatedAt || blog.createdAt,
-    author: { '@type': 'Person', name: blog.author || `${biz.brandName} Team` },
+    author: isOrgAuthor
+      ? { '@type': 'Organization', '@id': `${biz.domain}/#organization`, name: authorName, url: biz.domain }
+      : { '@type': 'Person', name: authorName },
     publisher: {
-      '@type': 'Organization',
-      '@id': `${biz.domain}/#organization`,
-      name: biz.brandName,
-      url: biz.domain,
+      '@type': 'Organization', '@id': `${biz.domain}/#organization`, name: biz.brandName, url: biz.domain,
       logo: { '@type': 'ImageObject', url: resolveAbsoluteUrl(settings?.headerLogo, brand.fallbackLogo, biz.domain) },
     },
+    ...(about.length > 0 ? { about } : {}),
+    ...(mentions.length > 0 ? { mentions } : {}),
     ...(blog.tags && blog.tags.length > 0 ? { keywords: blog.tags.join(', ') } : {}),
     image: [articleImage],
   };

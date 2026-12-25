@@ -5,6 +5,7 @@ import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
 import { FaqSection } from '@/components/public/FaqSection';
+import { RelatedGuidesSection } from '@/components/public/RelatedGuidesSection';
 import { ServiceProcessTimeline } from '@/components/public/ServiceProcessTimeline';
 import { ServiceSpecsSection } from '@/components/public/ServiceSpecsSection';
 import { resolveAssetUrl } from '@/lib/api';
@@ -97,23 +98,7 @@ export function ServiceDetailView({
 
       <FaqSection items={service.faqItems} />
 
-      {relatedGuides.length > 0 && (
-        <section className="bg-white border border-[var(--brand-border)] rounded-xl p-5 sm:p-6 space-y-3">
-          <h2 className="text-lg font-bold text-[var(--brand-text)]">Related Repair &amp; Troubleshooting Guides</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
-            {relatedGuides.map((guide) => (
-              <Link
-                key={guide._id}
-                href={`/blog/${guide.slug}`}
-                className="min-h-[44px] flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-[var(--brand-bg)] border border-[var(--brand-border)] hover:border-[var(--brand-primary)] font-semibold text-[var(--brand-primary)]"
-              >
-                <span>{guide.title}</span>
-                <span aria-hidden="true">→</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+      <RelatedGuidesSection guides={relatedGuides} />
 
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm pt-2">
         <Link href="/services" className="font-semibold text-[var(--brand-primary)] hover:underline">← All Services</Link>

@@ -1,34 +1,44 @@
 import type { BlogDto, ServiceDto } from '@servicedunia/contracts';
 
-/** Rank published repair guides matching a service's category, device types, brands, and symptoms. */
+const norm = (val?: string) => (val || '').trim().toLowerCase().replace(/[_\s]+/g, '-');
+
+function buildServiceTokens(service: ServiceDto, categorySlug: string) {
+  const symptoms = new Set((service.symptomKeys || []).map(norm).filter(Boolean));
+  const brands = new Set<string>();
+  for (const b of service.supportedBrands || []) {
+    if (typeof b === 'object' && (b.slug || b.name)) brands.add(norm(b.slug || b.name));
+  }
+  const divisions = new Set<string>();
+  if (categorySlug) divisions.add(norm(categorySlug));
+  for (const dt of service.deviceTypes || []) {
+    divisions.add(norm(`${dt}-repair`));
+    divisions.add(norm(dt));
+  }
+  return { symptoms, brands, divisions };
+}
+
+/** Rank published repair guides matching a service's explicit links, symptoms, brands, and division. */
 export function matchRelatedGuides(
   blogs: BlogDto[],
   service: ServiceDto,
   categorySlug: string,
   limit = 3,
 ): BlogDto[] {
-  const tokens = new Set<string>();
-  const addToken = (val?: string) => {
-    const clean = (val || '').trim().toLowerCase().replace(/[_\s]+/g, '-');
-    if (clean) tokens.add(clean);
-  };
-  addToken(categorySlug);
-  for (const dt of service.deviceTypes || []) {
-    addToken(`${dt.toLowerCase()}-repair`);
-    addToken(dt);
-  }
-  for (const sym of service.symptomKeys || []) addToken(sym);
-  for (const b of service.supportedBrands || []) {
-    if (typeof b === 'object') addToken(b.slug || b.name);
-  }
+  const { symptoms, brands, divisions } = buildServiceTokens(service, categorySlug);
 
   return blogs
     .filter((b) => !b.status || b.status === 'PUBLISHED')
     .map((blog) => {
-      const score = (blog.tags || []).reduce((acc, tag) => {
-        const norm = tag.trim().toLowerCase().replace(/[_\s]+/g, '-');
-        return acc + (tokens.has(norm) ? 1 : 0);
-      }, 0);
+      let score = blog.relatedServiceSlugs?.includes(service.slug) ? 10 : 0;
+      for (const rawTag of blog.tags || []) {
+        const tag = norm(rawTag);
+        if (symptoms.has(tag)) score += 3;
+        else if (brands.has(tag)) score += 2;
+        else if (divisions.has(tag)) score += 1;
+      }
+      for (const bSlug of blog.relatedBrandSlugs || []) {
+        if (brands.has(norm(bSlug))) score += 1;
+      }
       return { blog, score };
     })
     .filter((entry) => entry.score > 0)
@@ -37,30 +47,57 @@ export function matchRelatedGuides(
     .map((entry) => entry.blog);
 }
 
-/** Rank published repair services matching a blog or guide's tags. */
+/** Rank published guides for a category/division page. */
+export function matchDivisionGuides(blogs: BlogDto[], categorySlug: string, limit = 4): BlogDto[] {
+  const target = norm(categorySlug);
+  return blogs
+    .filter((b) => !b.status || b.status === 'PUBLISHED')
+    .map((blog) => {
+      const tags = (blog.tags || []).map(norm);
+      let score = tags.includes(target) ? 3 : 0;
+      if (target === 'data-recovery' && tags.some((t) => t === 'data-loss' || t === 'storage-not-detected')) score += 2;
+      if (target === 'macbook-repair' && (tags.includes('macbook') || tags.includes('apple'))) score += 2;
+      return { blog, score };
+    })
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((entry) => entry.blog);
+}
+
+/** Rank published guides for regional location pages (hub + core repair safety guides). */
+export function matchLocationGuides(blogs: BlogDto[], limit = 4): BlogDto[] {
+  const published = blogs.filter((b) => !b.status || b.status === 'PUBLISHED');
+  return [...published]
+    .sort((a, b) => {
+      const score = (post: BlogDto) =>
+        (post.tags || []).reduce(
+          (acc, t) => acc + (['palnadu', 'macherla', 'repair-cost-guide', 'laptop-repair', 'data-recovery'].includes(norm(t)) ? 1 : 0),
+          0,
+        );
+      return score(b) - score(a);
+    })
+    .slice(0, limit);
+}
+
+/** Rank published repair services matching a guide's explicit links, symptoms, brands, and tags. */
 export function matchRelatedServices(services: ServiceDto[], blog: BlogDto, limit = 4): ServiceDto[] {
-  const tagSet = new Set(
-    (blog.tags || []).map((t) => t.trim().toLowerCase().replace(/[_\s]+/g, '-')).filter(Boolean),
-  );
-  if (tagSet.size === 0) return [];
+  const explicitSlugs = new Set((blog.relatedServiceSlugs || []).map((s) => s.trim().toLowerCase()).filter(Boolean));
+  const tagSet = new Set((blog.tags || []).map(norm).filter(Boolean));
+  if (explicitSlugs.size === 0 && tagSet.size === 0) return [];
 
   return services
     .filter((s) => !s.status || s.status === 'PUBLISHED')
     .map((svc) => {
       const cat = typeof svc.category === 'object' ? svc.category : null;
-      const tokens = new Set<string>();
-      if (cat?.slug) tokens.add(cat.slug.toLowerCase());
-      for (const dt of svc.deviceTypes || []) {
-        tokens.add(dt.toLowerCase());
-        tokens.add(`${dt.toLowerCase()}-repair`);
-      }
-      for (const sym of svc.symptomKeys || []) tokens.add(sym.toLowerCase().replace(/[_\s]+/g, '-'));
-      for (const b of svc.supportedBrands || []) {
-        if (typeof b === 'object' && b.slug) tokens.add(b.slug.toLowerCase());
-      }
-      let score = 0;
+      let score = explicitSlugs.has(svc.slug.toLowerCase()) ? 10 : 0;
+      const symptoms = new Set((svc.symptomKeys || []).map(norm));
+      const divisionTokens = new Set<string>();
+      if (cat?.slug) divisionTokens.add(norm(cat.slug));
+      for (const dt of svc.deviceTypes || []) divisionTokens.add(norm(`${dt}-repair`));
       for (const tag of tagSet) {
-        if (tokens.has(tag) || svc.slug.includes(tag)) score += 1;
+        if (symptoms.has(tag)) score += 3;
+        else if (divisionTokens.has(tag) || svc.slug.includes(tag)) score += 1;
       }
       if (svc.isPopular) score += 0.1;
       return { svc, score };

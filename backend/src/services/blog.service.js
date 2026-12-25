@@ -68,11 +68,22 @@ const getBySlug = async (slug) => {
   return blog;
 };
 
+const blogRevalidationPaths = (blog) => [
+  '/blog',
+  '/sitemap.xml',
+  '/services',
+  `/blog/${blog.slug}`,
+];
+
 const createBlog = async (data, actor) => {
   const status = resolveCreateStatus(data, actor);
   const payload = stripLegacyFlags(data);
   const slug = slugify(payload.title, { lower: true, strict: true });
-  return await Blog.create({ ...payload, slug, status });
+  const blog = await Blog.create({ ...payload, slug, status });
+  if (blog.status === CONTENT_STATUS.PUBLISHED) {
+    triggerFrontendRevalidation(blogRevalidationPaths(blog));
+  }
+  return blog;
 };
 
 const updateBlog = async (id, data, actor) => {
@@ -90,7 +101,7 @@ const updateBlog = async (id, data, actor) => {
 
   Object.assign(blog, payload);
   await blog.save();
-  triggerFrontendRevalidation(['/blog', `/blog/${blog.slug}`]);
+  triggerFrontendRevalidation(blogRevalidationPaths(blog));
   return blog;
 };
 
@@ -110,7 +121,7 @@ const updateBlogStatus = async (id, status, actor) => {
     nextStatus,
     actor,
   });
-  triggerFrontendRevalidation(['/blog', `/blog/${blog.slug}`]);
+  triggerFrontendRevalidation(blogRevalidationPaths(blog));
   return blog;
 };
 
@@ -119,7 +130,7 @@ const deleteBlog = async (id, actor) => {
   if (!blog) throw Object.assign(new Error('Blog post not found'), { status: 404 });
   assertCanUpdateContent(blog, {}, actor);
   const deleted = await Blog.findByIdAndDelete(id);
-  triggerFrontendRevalidation(['/blog', `/blog/${blog.slug}`]);
+  triggerFrontendRevalidation(blogRevalidationPaths(blog));
   return deleted;
 };
 

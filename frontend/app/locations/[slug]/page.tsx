@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { BUSINESS_SETTINGS, CONTENT_STATUS } from '@servicedunia/contracts';
 import { getBlogs, getCategories, getPublicBrands, getPublicSettings, getPublicSettingsStrict, getServices } from '@/lib/api';
 import { findPublishedArea, buildLocationFaqs } from '@/lib/locationHelpers';
+import { matchLocationGuides } from '@/lib/relatedServices';
 import { isNotFoundError } from '@/lib/public-cache';
 import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildLocalBusinessJsonLd, buildPageMetadata } from '@/lib/seo';
 import { LocationDetailView } from '@/components/public/LocationDetailView';
@@ -66,7 +67,7 @@ export default async function LocationDetailPage({ params }: Props) {
         categories={(catRes.data || []).filter((c) => c.navVisible !== false)}
         services={svcRes.data || []}
         brands={(brandRes.data || []).filter((b) => b.publicStatus === CONTENT_STATUS.PUBLISHED)}
-        blogs={blogRes.data || []}
+        blogs={matchLocationGuides(blogRes.data || [], 4)}
         faqs={faqs}
         settings={settings}
         breadcrumbs={breadcrumbs}

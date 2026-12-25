@@ -73,6 +73,9 @@ test('centralized seo.ts provides Organization, WebSite, LocalBusiness, Service,
   assert.ok(seoSrc.includes('matchRelatedGuides'), 'Contextual repair guide matcher must exist in seo.ts');
   const detailViewSrc = readFrontend('components/public/ServiceDetailView.tsx');
   assert.ok(detailViewSrc.includes('relatedGuides'), 'ServiceDetailView must render contextual guides instead of generic /blog link');
+  assert.ok(seoSrc.includes('mentions') && seoSrc.includes('Organization'), 'Article JSON-LD must support Organization author fallback and Brand mentions');
+  assert.ok(readFrontend('app/blog/[slug]/page.tsx').includes('GuideContentRenderer'), 'BlogPostPage must render structured GuideContentRenderer');
+  assert.ok(readFrontend('components/admin/BlogFormSidebar.tsx').includes('imageAlt'), 'BlogFormSidebar must expose accessible imageAlt field');
 
   assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/icon.png')), 'Favicon app/icon.png must exist');
   assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/apple-icon.png')), 'Apple touch icon app/apple-icon.png must exist');

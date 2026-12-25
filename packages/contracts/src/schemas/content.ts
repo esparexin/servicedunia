@@ -19,7 +19,9 @@ export const createBlogSchema = z.object({
   title: z.string().trim().min(1, 'Blog title is required').max(200),
   content: z.string().trim().min(1, 'Blog content is required'),
   excerpt: z.string().trim().max(500).optional(),
+  quickAnswer: z.string().trim().max(400).optional(),
   image: z.string().trim().max(500).optional(),
+  imageAlt: z.string().trim().max(180).optional(),
   contentType: z.enum([CONTENT_TYPES.BLOG, CONTENT_TYPES.KNOWLEDGE_BASE, CONTENT_TYPES.TROUBLESHOOTING]).optional(),
   navVisible: z.boolean().optional(),
   status: z.enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED]).optional(),
@@ -28,6 +30,8 @@ export const createBlogSchema = z.object({
   seo: seoSchema.optional(),
   faqItems: z.array(faqItemSchema).optional(),
   tags: z.array(z.string().trim().min(1).max(40)).max(15).optional(),
+  relatedServiceSlugs: z.array(z.string().trim().min(1).max(120)).max(8).optional(),
+  relatedBrandSlugs: z.array(z.string().trim().min(1).max(80)).max(25).optional(),
   author: z.string().trim().max(100).optional(),
 });
 
@@ -41,8 +45,10 @@ export interface BlogDto {
   title: string;
   slug: string;
   excerpt: string;
+  quickAnswer?: string;
   content: string;
   image: string;
+  imageAlt?: string;
   contentType?: ContentType;
   navVisible?: boolean;
   status: ContentStatus;
@@ -52,6 +58,8 @@ export interface BlogDto {
   seo?: SeoDto;
   faqItems?: FaqItemDto[];
   tags?: string[];
+  relatedServiceSlugs?: string[];
+  relatedBrandSlugs?: string[];
   reviewSummary?: ReviewSummaryDto;
   author: string;
   createdAt: string;

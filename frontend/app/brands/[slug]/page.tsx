@@ -64,7 +64,10 @@ export default async function BrandDetailPage({ params }: Props) {
   const matchingServices = filterServicesByBrand(servicesRes.data || [], brand.slug);
   const needle = brand.name.toLowerCase();
   const taggedGuides = (blogsRes.data || []).filter(
-    (b) => b.title.toLowerCase().includes(needle) || (b.tags || []).some((t) => t.toLowerCase().includes(brand.slug)),
+    (b) =>
+      b.relatedBrandSlugs?.includes(brand.slug) ||
+      b.title.toLowerCase().includes(needle) ||
+      (b.tags || []).some((t) => t.toLowerCase().includes(brand.slug)),
   );
   const guides = (taggedGuides.length > 0 ? taggedGuides : blogsRes.data || []).slice(0, 4);
   const relatedBrands = (allBrandsRes.data || []).filter(
