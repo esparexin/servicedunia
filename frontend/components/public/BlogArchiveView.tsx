@@ -4,6 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { resolveAssetUrl, type Blog } from '@/lib/api';
 
+import { StateBanner } from '@/components/ui/StateBanner';
+
 const TYPE_LABELS: Record<string, string> = {
   blog: 'Article',
   knowledge_base: 'Knowledge Base',
@@ -17,7 +19,7 @@ const FILTER_OPTIONS = [
   { id: 'blog', label: 'Articles' },
 ] as const;
 
-export function BlogArchiveView({ initialBlogs }: { initialBlogs: Blog[] }) {
+export function BlogArchiveView({ initialBlogs, unavailable = false }: { initialBlogs: Blog[]; unavailable?: boolean }) {
   const [selectedType, setSelectedType] = useState<string>('all');
   const [query, setQuery] = useState('');
   const visibleBlogs = initialBlogs.filter((b) => b.navVisible !== false);
@@ -32,6 +34,16 @@ export function BlogArchiveView({ initialBlogs }: { initialBlogs: Blog[] }) {
       (b.tags || []).some((t) => t.toLowerCase().includes(needle))
     );
   });
+
+  if (unavailable && visibleBlogs.length === 0) {
+    return (
+      <StateBanner
+        tone="warning"
+        message="Knowledge Base guides are temporarily refreshing. Please try again in a moment."
+        submessage="గైడ్స్ తాత్కాలికంగా లోడ్ అవ్వడం లేదు. దయచేసి కాసేపటి తర్వాత మళ్లీ ప్రయత్నించండి."
+      />
+    );
+  }
 
   if (visibleBlogs.length === 0) {
     return <p className="text-center py-10 text-slate-600 text-sm">No published articles available yet.</p>;

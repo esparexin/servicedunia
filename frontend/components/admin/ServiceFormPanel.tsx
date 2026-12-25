@@ -18,6 +18,8 @@ export function ServiceFormPanel({
   brands = [],
   symptomPresets = [],
   form,
+  fieldErrors = {},
+  onClearError,
   onChange,
   onSubmit,
   onCancel,
@@ -31,6 +33,8 @@ export function ServiceFormPanel({
   brands?: DeviceBrandDto[];
   symptomPresets?: CommonProblemPresetDto[];
   form: ServiceFormValues;
+  fieldErrors?: Record<string, string>;
+  onClearError?: (field: string) => void;
   onChange: (updater: (prev: ServiceFormValues) => ServiceFormValues) => void;
   onSubmit: (event: React.FormEvent) => void;
   onCancel: () => void;
@@ -45,8 +49,8 @@ export function ServiceFormPanel({
         </h2>
 
         <div className="space-y-4">
-          <FormInput label="Service Title" required placeholder="e.g. Keyboard Replacement" value={form.title} onChange={(e) => onChange((f) => ({ ...f, title: e.target.value }))} />
-          <FormSelect label="Category" required value={form.categoryId} onChange={(e) => onChange((f) => ({ ...f, categoryId: e.target.value }))}>
+          <FormInput label="Service Title" required placeholder="e.g. Keyboard Replacement" error={fieldErrors.title} value={form.title} onChange={(e) => { onClearError?.('title'); onChange((f) => ({ ...f, title: e.target.value })); }} />
+          <FormSelect label="Category" required error={fieldErrors.category || fieldErrors.categoryId} value={form.categoryId} onChange={(e) => { onClearError?.('category'); onChange((f) => ({ ...f, categoryId: e.target.value })); }}>
             <option value="">Select category</option>
             {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
           </FormSelect>
@@ -89,8 +93,11 @@ export function ServiceFormPanel({
           />
           <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100 space-y-3">
             <p className="text-sm font-bold text-blue-900">SEO Configuration</p>
-            <FormInput label="SEO Title (max 70 chars)" maxLength={70} value={form.seoTitle} onChange={(e) => onChange((f) => ({ ...f, seoTitle: e.target.value }))} />
-            <FormTextarea label="SEO Description (max 160 chars)" rows={3} maxLength={160} value={form.seoDescription} onChange={(e) => onChange((f) => ({ ...f, seoDescription: e.target.value }))} />
+            <FormInput label="SEO Title (max 70 chars)" maxLength={70} error={fieldErrors.seoTitle} value={form.seoTitle} onChange={(e) => { onClearError?.('seoTitle'); onChange((f) => ({ ...f, seoTitle: e.target.value })); }} />
+            <FormTextarea
+              label="SEO Description (max 160 chars)" rows={3} maxLength={160} error={fieldErrors.seoDescription}
+              value={form.seoDescription} onChange={(e) => { onClearError?.('seoDescription'); onChange((f) => ({ ...f, seoDescription: e.target.value })); }}
+            />
           </div>
         </div>
 

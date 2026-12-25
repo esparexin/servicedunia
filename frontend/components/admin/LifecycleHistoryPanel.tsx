@@ -11,16 +11,14 @@ import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
 import { FormInput, FormSelect } from '@/components/ui/FormField';
-import { ModalDialog } from '@/components/ui/ModalDialog';
+import { ConfirmDialog, ModalDialog } from '@/components/ui/ModalDialog';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 
 const LIFECYCLE_CHOICES = ['DIAGNOSIS', 'IN_REPAIR', 'TESTING', 'COMPLETED', 'READY_FOR_DELIVERY'];
 
 export function LifecycleHistoryPanel({
-  token,
-  jobSheet,
-  onUpdated,
+  token, jobSheet, onUpdated,
 }: {
   token: string;
   jobSheet: AdminJobSheetDto;
@@ -31,15 +29,25 @@ export function LifecycleHistoryPanel({
   const [showReturn, setShowReturn] = useState(false);
   const [returnReason, setReturnReason] = useState('');
   const [closeImmediately, setCloseImmediately] = useState(true);
-  const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
+  const [confirmComplete, setConfirmComplete] = useState(false);
+  const { busy, notice, fieldErrors, clearFieldError, clearNotice, runMutation } = useMutationFeedback();
 
-  const handleLifecycleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitLifecycle = async () => {
     const res = await runMutation(
       () => adminUpdateJobSheetLifecycle(token, jobSheet._id, { lifecycleStatus: lifecycle, testingSummary }),
       'Repair lifecycle updated.',
     );
+    setConfirmComplete(false);
     if (res) onUpdated();
+  };
+
+  const handleLifecycleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (lifecycle === 'COMPLETED' && jobSheet.lifecycleStatus !== 'COMPLETED') {
+      setConfirmComplete(true);
+      return;
+    }
+    void submitLifecycle();
   };
 
   const handleReturnSubmit = async (e: React.FormEvent) => {
@@ -48,7 +56,7 @@ export function LifecycleHistoryPanel({
       () => adminReturnJobSheetDevice(token, jobSheet._id, { reason: returnReason, closeImmediately }),
       'Device return recorded.',
     );
-    if (res) { setShowReturn(false); onUpdated(); }
+    if (res) { setShowReturn(false); setReturnReason(''); onUpdated(); }
   };
 
   return (
@@ -57,25 +65,23 @@ export function LifecycleHistoryPanel({
 
       <SectionCard className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-extrabold text-blue-900">Repair Operations &amp; Lifecycle</h2>
+          <h2 className="text-lg font-extrabold text-[var(--brand-primary)]">Repair Operations &amp; Lifecycle</h2>
           {!jobSheet.closedAt && (
-            <Button size="sm" variant="danger" onClick={() => setShowReturn(true)}>
-              Return Device Without Repair
-            </Button>
+            <Button size="sm" variant="danger" onClick={() => setShowReturn(true)}>Return Device Without Repair</Button>
           )}
         </div>
         <form onSubmit={handleLifecycleSubmit} className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
           <FormSelect label="Repair Stage" value={lifecycle} onChange={(e) => setLifecycle(e.target.value)}>
             {LIFECYCLE_CHOICES.map((st) => <option key={st} value={st}>{st.replace(/_/g, ' ')}</option>)}
           </FormSelect>
-          <FormInput label="Testing / QA Result" placeholder="e.g. Stress test passed 30m" value={testingSummary} onChange={(e) => setTestingSummary(e.target.value)} />
+          <FormInput label="Testing / QA Result" error={fieldErrors.testingSummary} placeholder="e.g. Stress test passed 30m" value={testingSummary} onChange={(e) => { clearFieldError('testingSummary'); setTestingSummary(e.target.value); }} />
           <Button type="submit" loading={busy}>Update Repair Stage</Button>
         </form>
       </SectionCard>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <SectionCard className="space-y-3">
-          <h3 className="text-base font-bold text-blue-900">Approval History</h3>
+          <h3 className="text-base font-bold text-[var(--brand-primary)]">Approval History</h3>
           {(jobSheet.approvalHistory || []).length === 0 ? (
             <p className="text-xs text-slate-500">No approval requests issued yet.</p>
           ) : (
@@ -83,9 +89,7 @@ export function LifecycleHistoryPanel({
               {(jobSheet.approvalHistory || []).map((item, idx) => (
                 <li key={item.requestId || idx} className="p-2.5 rounded-lg border border-slate-200 flex flex-wrap justify-between gap-2">
                   <span>v{item.estimateVersion} · {item.authorizationMethod || item.channel || 'EMAIL'}</span>
-                  <StatusBadge tone={item.status === 'APPROVED' ? 'success' : item.status === 'REJECTED' ? 'danger' : 'neutral'}>
-                    {item.status}
-                  </StatusBadge>
+                  <StatusBadge tone={item.status === 'APPROVED' ? 'success' : item.status === 'REJECTED' ? 'danger' : 'neutral'}>{item.status}</StatusBadge>
                 </li>
               ))}
             </ul>
@@ -93,7 +97,7 @@ export function LifecycleHistoryPanel({
         </SectionCard>
 
         <SectionCard className="space-y-3">
-          <h3 className="text-base font-bold text-blue-900">MSG91 Notification Log</h3>
+          <h3 className="text-base font-bold text-[var(--brand-primary)]">MSG91 Notification Log</h3>
           {(jobSheet.notifications || []).length === 0 ? (
             <p className="text-xs text-slate-500">No notifications recorded yet.</p>
           ) : (
@@ -119,7 +123,7 @@ export function LifecycleHistoryPanel({
 
       <ModalDialog open={showReturn} onClose={() => setShowReturn(false)} title="Return Device Without Repair">
         <form onSubmit={handleReturnSubmit} className="space-y-4">
-          <FormInput label="Return Reason / Note" required placeholder="e.g. Customer declined repair scope" value={returnReason} onChange={(e) => setReturnReason(e.target.value)} />
+          <FormInput label="Return Reason / Note" required error={fieldErrors.reason} placeholder="e.g. Customer declined repair scope" value={returnReason} onChange={(e) => { clearFieldError('reason'); setReturnReason(e.target.value); }} />
           <label className="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
             <input type="checkbox" checked={closeImmediately} onChange={(e) => setCloseImmediately(e.target.checked)} />
             <span>Close Job Sheet now (starts 90-day customer link expiry)</span>
@@ -130,6 +134,17 @@ export function LifecycleHistoryPanel({
           </div>
         </form>
       </ModalDialog>
+
+      <ConfirmDialog
+        open={confirmComplete}
+        title="Mark Repair Completed"
+        message="Updating stage to COMPLETED sends a repair-completed email notification to the customer. Continue?"
+        confirmLabel="Mark Completed"
+        danger={false}
+        loading={busy}
+        onConfirm={submitLifecycle}
+        onCancel={() => setConfirmComplete(false)}
+      />
     </div>
   );
 }

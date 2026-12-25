@@ -10,6 +10,7 @@ import {
   type PaymentType,
 } from '@servicedunia/contracts';
 import { adminFinalizeBill, adminRecordPayment } from '@/lib/billing-api';
+import { AppApiError } from '@/lib/http-client';
 import { useDeskConfig } from '@/hooks/useDeskConfig';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { Button } from '@/components/ui/Button';
@@ -19,11 +20,10 @@ import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { PaymentLedgerSection } from './PaymentLedgerSection';
 
+const nextKey = () => (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `pay-${Date.now()}`);
+
 export function BillingPaymentsPanel({
-  token,
-  adminRole,
-  jobSheet,
-  onUpdated,
+  token, adminRole, jobSheet, onUpdated,
 }: {
   token: string;
   adminRole?: string;
@@ -31,7 +31,7 @@ export function BillingPaymentsPanel({
   onUpdated: () => void;
 }) {
   const { bootstrap } = useDeskConfig();
-  const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
+  const { busy, notice, fieldErrors, setNotice, clearNotice, clearFieldError, runMutation } = useMutationFeedback();
   const enabledMethods = bootstrap?.config.enabledPaymentMethods || [PAYMENT_METHODS.CASH, PAYMENT_METHODS.UPI];
   const [discountAmount, setDiscountAmount] = useState(String(jobSheet.bill?.discountAmount || 0));
   const [billNotes, setBillNotes] = useState(jobSheet.bill?.notes || '');
@@ -39,11 +39,18 @@ export function BillingPaymentsPanel({
   const [paymentType, setPaymentType] = useState<PaymentType>(PAYMENT_TYPES.FULL);
   const [amount, setAmount] = useState('');
   const [referenceNumber, setReferenceNumber] = useState('');
+  const [paymentKey, setPaymentKey] = useState<string>(() => nextKey());
+  const [uncertainOutcome, setUncertainOutcome] = useState(false);
 
   const isClosed = Boolean(jobSheet.closedAt || jobSheet.lifecycleStatus === 'CLOSED');
   const isSuperAdmin = adminRole === ROLES.SUPER_ADMIN;
   const summary = jobSheet.paymentSummary || { totalPaid: 0, totalAdvance: 0, totalRefunded: 0, balanceDue: 0, refundableCredit: 0 };
   const payments = jobSheet.payments || [];
+
+  const resetAttempt = () => {
+    setPaymentKey(nextKey());
+    setUncertainOutcome(false);
+  };
 
   const handleFinalize = async (noRepairPerformed: boolean) => {
     const res = await runMutation(
@@ -55,37 +62,50 @@ export function BillingPaymentsPanel({
 
   const handlePay = async (e: FormEvent) => {
     e.preventDefault();
-    const res = await runMutation(
-      () =>
-        adminRecordPayment(token, jobSheet._id, {
+    const res = await runMutation(async () => {
+      try {
+        return await adminRecordPayment(token, jobSheet._id, {
           method,
           paymentType: paymentType as 'ADVANCE' | 'PARTIAL' | 'FULL',
           amount: Number(amount) || 0,
           referenceNumber: referenceNumber || undefined,
-          idempotencyKey: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}`,
-        }),
-      'Payment recorded and sequential receipt issued.',
-    );
-    if (res) {
-      setAmount('');
-      setReferenceNumber('');
-      onUpdated();
-    }
+          idempotencyKey: paymentKey,
+        });
+      } catch (err: unknown) {
+        if (err instanceof AppApiError && err.retryable) {
+          setUncertainOutcome(true);
+          onUpdated();
+          throw new AppApiError({
+            ...err,
+            message: 'Payment confirmation was interrupted. Server ledger refreshed — verify receipts below before retrying.',
+          });
+        }
+        throw err;
+      }
+    }, 'Payment recorded and sequential receipt issued.');
+    if (res) { setAmount(''); setReferenceNumber(''); resetAttempt(); onUpdated(); }
   };
 
   return (
     <SectionCard className="space-y-4 no-print">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-lg font-bold text-blue-900">Non-GST Billing &amp; Cash/UPI Payments</h2>
-          <p className="text-xs text-slate-500">Sequential Non-GST bills &amp; Cash/UPI receipts. Reversals &amp; refunds require Super Admin.</p>
+          <h2 className="text-lg font-bold text-[var(--brand-primary)]">Non-GST Billing &amp; Cash/UPI Payments</h2>
+          <p className="text-xs text-[var(--brand-muted)]">Sequential Non-GST bills &amp; Cash/UPI receipts. Reversals &amp; refunds require Super Admin.</p>
         </div>
         {jobSheet.bill && <StatusBadge tone={summary.balanceDue === 0 ? 'success' : 'warning'}>{jobSheet.bill.billNumber} · {jobSheet.bill.status}</StatusBadge>}
       </div>
 
+      {uncertainOutcome && (
+        <StateBanner
+          tone="warning"
+          message="Previous payment outcome was uncertain. Check the receipt list below; retrying keeps the same idempotency key."
+          action={<Button size="sm" variant="ghost" onClick={() => { resetAttempt(); setNotice(null); }}>Start New Payment</Button>}
+        />
+      )}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs bg-slate-50 p-3 rounded-xl border border-[var(--brand-border)]">
         <div><span className="text-slate-500 block">Bill Total</span><strong className="text-sm text-slate-900">₹{(jobSheet.bill?.totalAmount ?? 0).toFixed(2)}</strong></div>
         <div><span className="text-slate-500 block">Paid</span><strong className="text-sm text-emerald-700">₹{summary.totalPaid.toFixed(2)}</strong></div>
         <div><span className="text-slate-500 block">Advance</span><strong className="text-sm text-slate-800">₹{summary.totalAdvance.toFixed(2)}</strong></div>
@@ -95,43 +115,32 @@ export function BillingPaymentsPanel({
 
       {!isClosed && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end border-t border-slate-100 pt-3">
-          <FormInput id="billDiscount" label="Discount (₹)" type="number" min={0} step="0.01" value={discountAmount} onChange={(e) => setDiscountAmount(e.target.value)} />
-          <FormInput id="billNotes" label="Bill Note (Optional)" value={billNotes} onChange={(e) => setBillNotes(e.target.value)} placeholder="Non-GST customer note" />
+          <FormInput id="billDiscount" label="Discount (₹)" type="number" min={0} step="0.01" error={fieldErrors.discountAmount} value={discountAmount} onChange={(e) => { clearFieldError('discountAmount'); setDiscountAmount(e.target.value); }} />
+          <FormInput id="billNotes" label="Bill Note (Optional)" error={fieldErrors.notes} value={billNotes} onChange={(e) => { clearFieldError('notes'); setBillNotes(e.target.value); }} placeholder="Non-GST customer note" />
           <div className="flex flex-wrap gap-2">
-            <Button type="button" size="sm" variant="primary" disabled={busy} onClick={() => handleFinalize(false)}>Finalize Bill</Button>
-            <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={() => handleFinalize(true)}>Zero-Charge Bill</Button>
+            <Button type="button" size="sm" variant="primary" loading={busy} onClick={() => handleFinalize(false)}>Finalize Bill</Button>
+            <Button type="button" size="sm" variant="secondary" loading={busy} onClick={() => handleFinalize(true)}>Zero-Charge Bill</Button>
           </div>
         </div>
       )}
 
       {!isClosed && (
         <form onSubmit={handlePay} className="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end border-t border-slate-100 pt-3">
-          <FormSelect id="payMethod" label="Method" required value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)}>
-            {enabledMethods.map((m) => (
-              <option key={m} value={m}>{m === PAYMENT_METHODS.UPI ? 'UPI' : 'Cash'}</option>
-            ))}
+          <FormSelect id="payMethod" label="Method" required value={method} onChange={(e) => { setMethod(e.target.value as PaymentMethod); resetAttempt(); }}>
+            {enabledMethods.map((m) => <option key={m} value={m}>{m === PAYMENT_METHODS.UPI ? 'UPI' : 'Cash'}</option>)}
           </FormSelect>
-          <FormSelect id="payType" label="Type" required value={paymentType} onChange={(e) => setPaymentType(e.target.value as PaymentType)}>
+          <FormSelect id="payType" label="Type" required value={paymentType} onChange={(e) => { setPaymentType(e.target.value as PaymentType); resetAttempt(); }}>
             <option value={PAYMENT_TYPES.ADVANCE}>Advance</option>
             <option value={PAYMENT_TYPES.PARTIAL}>Partial</option>
             <option value={PAYMENT_TYPES.FULL}>Full</option>
           </FormSelect>
-          <FormInput id="payAmt" label="Amount (₹)" type="number" min={0.01} step="0.01" required value={amount} onChange={(e) => setAmount(e.target.value)} />
-          <FormInput id="payRef" label="UPI / Receipt Ref" value={referenceNumber} onChange={(e) => setReferenceNumber(e.target.value)} placeholder="UPI UTR or Ref" />
-          <Button type="submit" variant="accent" disabled={busy}>{busy ? 'Saving...' : 'Record Payment'}</Button>
+          <FormInput id="payAmt" label="Amount (₹)" type="number" min={0.01} step="0.01" required error={fieldErrors.amount} value={amount} onChange={(e) => { clearFieldError('amount'); setAmount(e.target.value); resetAttempt(); }} />
+          <FormInput id="payRef" label="UPI / Receipt Ref" error={fieldErrors.referenceNumber} value={referenceNumber} onChange={(e) => { clearFieldError('referenceNumber'); setReferenceNumber(e.target.value); }} placeholder="UPI UTR or Ref" />
+          <Button type="submit" variant="accent" loading={busy}>Record Payment</Button>
         </form>
       )}
 
-      <PaymentLedgerSection
-        token={token}
-        jobSheetId={jobSheet._id}
-        isSuperAdmin={isSuperAdmin}
-        summary={summary}
-        payments={payments}
-        method={method}
-        referenceNumber={referenceNumber}
-        onUpdated={onUpdated}
-      />
+      <PaymentLedgerSection token={token} jobSheetId={jobSheet._id} isSuperAdmin={isSuperAdmin} summary={summary} payments={payments} method={method} referenceNumber={referenceNumber} onUpdated={onUpdated} />
     </SectionCard>
   );
 }

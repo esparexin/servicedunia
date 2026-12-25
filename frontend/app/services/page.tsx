@@ -38,7 +38,7 @@ export default async function ServicesPage() {
           Laptop repair, MacBook repair, desktop servicing, and data recovery in {biz.address.city}, {biz.address.district}.
         </p>
       </div>
-      <CategoryCardGrid categories={categories} headingLevel="h2" emptyMessage={emptyMessage} />
+      <CategoryCardGrid categories={categories} headingLevel="h2" emptyMessage={emptyMessage} unavailable={unavailable} />
       <DiagnosisCtaBanner settings={settings} contained />
     </div>
   );

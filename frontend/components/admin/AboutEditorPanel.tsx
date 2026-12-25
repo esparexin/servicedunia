@@ -5,6 +5,7 @@ import { adminGetAbout, adminUpdateAbout, type AboutStatus } from '@/lib/api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { Button } from '@/components/ui/Button';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
 import { ImageUploadField } from '@/components/ui/ImageUploadField';
@@ -26,7 +27,7 @@ export function AboutEditorPanel() {
   const { token, admin } = useAdminAuth();
   const isSuperAdmin = admin?.role === 'SUPER_ADMIN';
   const [form, setForm] = useState<AboutFormState>(EMPTY_FORM);
-  const { busy, notice, setNotice, clearNotice, runMutation } = useMutationFeedback();
+  const { busy, notice, fieldErrors, setNotice, clearFieldError, clearNotice, runMutation } = useMutationFeedback();
 
   const { data, loading, error, reload } = useAsyncResource(
     () => adminGetAbout(token || '').then((res) => res.data),
@@ -34,6 +35,8 @@ export function AboutEditorPanel() {
     [token],
     Boolean(token),
   );
+  const isDirty = Boolean(data && (form.description !== (data.description || '') || form.mission !== (data.mission || '') || form.vision !== (data.vision || '')));
+  useUnsavedChangesGuard(isDirty);
 
   useEffect(() => {
     if (!data) return;
@@ -77,12 +80,18 @@ export function AboutEditorPanel() {
       <SectionCard>
         <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-5">
-            <FormTextarea label="Company Description" required rows={6} value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
+            <FormTextarea label="Company Description" required rows={6} error={fieldErrors.description} value={form.description} onChange={(e) => { clearFieldError('description'); setForm((f) => ({ ...f, description: e.target.value })); }} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormTextarea label="Our Mission" rows={4} value={form.mission} onChange={(e) => setForm((f) => ({ ...f, mission: e.target.value }))} />
-              <FormTextarea label="Our Vision" rows={4} value={form.vision} onChange={(e) => setForm((f) => ({ ...f, vision: e.target.value }))} />
+              <FormTextarea label="Our Mission" rows={4} error={fieldErrors.mission} value={form.mission} onChange={(e) => { clearFieldError('mission'); setForm((f) => ({ ...f, mission: e.target.value })); }} />
+              <FormTextarea label="Our Vision" rows={4} error={fieldErrors.vision} value={form.vision} onChange={(e) => { clearFieldError('vision'); setForm((f) => ({ ...f, vision: e.target.value })); }} />
             </div>
-            <FormInput label="Service Area Coverage" placeholder="e.g. Macherla, Palnadu, Andhra Pradesh" value={form.serviceArea} onChange={(e) => setForm((f) => ({ ...f, serviceArea: e.target.value }))} />
+            <FormInput
+              label="Service Area Coverage"
+              error={fieldErrors.serviceArea}
+              placeholder="e.g. Macherla, Palnadu, Andhra Pradesh"
+              value={form.serviceArea}
+              onChange={(e) => { clearFieldError('serviceArea'); setForm((f) => ({ ...f, serviceArea: e.target.value })); }}
+            />
           </div>
 
           <div className="space-y-5">

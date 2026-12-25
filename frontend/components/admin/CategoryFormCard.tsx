@@ -18,6 +18,8 @@ export function CategoryFormCard({
   editId,
   isSuperAdmin,
   form,
+  fieldErrors = {},
+  onClearError,
   busy,
   onChange,
   onSubmit,
@@ -26,6 +28,8 @@ export function CategoryFormCard({
   editId: string | null;
   isSuperAdmin: boolean;
   form: CategoryFormState;
+  fieldErrors?: Record<string, string>;
+  onClearError?: (field: string) => void;
   busy: boolean;
   onChange: (updater: (prev: CategoryFormState) => CategoryFormState) => void;
   onSubmit: (event: FormEvent) => void;
@@ -35,7 +39,7 @@ export function CategoryFormCard({
     <SectionCard>
       <form onSubmit={onSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <h2 className="col-span-full text-lg font-bold text-blue-900">{editId ? 'Edit Category' : 'Create Draft Category'}</h2>
-        <FormInput label="Category Name" required placeholder="e.g. Laptop Repair" value={form.name} onChange={(e) => onChange((f) => ({ ...f, name: e.target.value }))} />
+        <FormInput label="Category Name" required placeholder="e.g. Laptop Repair" error={fieldErrors.name} value={form.name} onChange={(e) => { onClearError?.('name'); onChange((f) => ({ ...f, name: e.target.value })); }} />
         <FormInput label="Icon (Optional)" placeholder="e.g. Laptop" value={form.icon} onChange={(e) => onChange((f) => ({ ...f, icon: e.target.value }))} />
         <div className="col-span-full">
           <FormInput label="Description" placeholder="Brief description of this category" value={form.description} onChange={(e) => onChange((f) => ({ ...f, description: e.target.value }))} />

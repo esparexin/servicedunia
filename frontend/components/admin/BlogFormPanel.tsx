@@ -66,6 +66,8 @@ export function BlogFormPanel({
   isSuperAdmin = false,
   editId,
   form,
+  fieldErrors = {},
+  onClearError,
   onChange,
   onSubmit,
   onCancel,
@@ -76,6 +78,8 @@ export function BlogFormPanel({
   isSuperAdmin?: boolean;
   editId: string | null;
   form: BlogFormValues;
+  fieldErrors?: Record<string, string>;
+  onClearError?: (field: string) => void;
   onChange: (updater: (prev: BlogFormValues) => BlogFormValues) => void;
   onSubmit: (event: React.FormEvent) => void;
   onCancel: () => void;
@@ -90,17 +94,26 @@ export function BlogFormPanel({
         </h2>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-4">
-            <FormInput label="Title" required placeholder="Five warning signs your laptop needs repair" value={form.title} onChange={(e) => onChange((f) => ({ ...f, title: e.target.value }))} />
-            <FormTextarea label="Excerpt" rows={2} placeholder="Brief summary shown on cards..." value={form.excerpt} onChange={(e) => onChange((f) => ({ ...f, excerpt: e.target.value }))} />
+            <FormInput label="Title" required placeholder="Five warning signs your laptop needs repair" error={fieldErrors.title} value={form.title} onChange={(e) => { onClearError?.('title'); onChange((f) => ({ ...f, title: e.target.value })); }} />
+            <FormTextarea label="Excerpt" rows={2} placeholder="Brief summary shown on cards..." error={fieldErrors.excerpt} value={form.excerpt} onChange={(e) => { onClearError?.('excerpt'); onChange((f) => ({ ...f, excerpt: e.target.value })); }} />
             <FormTextarea
               label="Quick Answer (AEO Direct Summary)"
               rows={2}
               maxLength={400}
               placeholder="Concise 1-2 sentence direct answer for readers and search engines..."
+              error={fieldErrors.quickAnswer}
               value={form.quickAnswer}
-              onChange={(e) => onChange((f) => ({ ...f, quickAnswer: e.target.value }))}
+              onChange={(e) => { onClearError?.('quickAnswer'); onChange((f) => ({ ...f, quickAnswer: e.target.value })); }}
             />
-            <FormTextarea label="Full Content (supports ## Headings and - Bullets)" required rows={10} placeholder="Write structured article, guide, or troubleshooting steps..." value={form.content} onChange={(e) => onChange((f) => ({ ...f, content: e.target.value }))} />
+            <FormTextarea
+              label="Full Content (supports ## Headings and - Bullets)"
+              required
+              rows={10}
+              placeholder="Write structured article, guide, or troubleshooting steps..."
+              error={fieldErrors.content}
+              value={form.content}
+              onChange={(e) => { onClearError?.('content'); onChange((f) => ({ ...f, content: e.target.value })); }}
+            />
             <FaqItemsEditor items={form.faqItems} onChange={(faqItems) => onChange((f) => ({ ...f, faqItems }))} />
           </div>
 

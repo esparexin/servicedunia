@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import type { UpdateSiteSettingsInput } from '@servicedunia/contracts';
 import { adminUpdateSettings, type SiteSettings } from '@/lib/api';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
 import { FormInput } from '@/components/ui/FormField';
@@ -19,12 +20,15 @@ export function BusinessSettingsForm({
   initial: SiteSettings;
   onSaved: () => void;
 }) {
-  const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
+  const { busy, notice, fieldErrors, clearFieldError, clearNotice, runMutation } = useMutationFeedback();
   const [form, setForm] = useState<UpdateSiteSettingsInput>(() => buildSettingsFormState(initial));
+  const [dirty, setDirty] = useState(false);
+  useUnsavedChangesGuard(dirty);
 
   useEffect(() => {
     Promise.resolve().then(() => {
       setForm(buildSettingsFormState(initial));
+      setDirty(false);
     });
   }, [initial]);
 
@@ -32,10 +36,14 @@ export function BusinessSettingsForm({
     e.preventDefault();
     if (!token) return;
     const saved = await runMutation(() => adminUpdateSettings(token, form), 'Business settings saved successfully.');
-    if (saved) onSaved();
+    if (saved) { setDirty(false); onSaved(); }
   };
 
-  const setField = (key: keyof UpdateSiteSettingsInput, value: string) => setForm((prev) => ({ ...prev, [key]: value }));
+  const setField = (key: keyof UpdateSiteSettingsInput, value: string) => {
+    clearFieldError(key);
+    setDirty(true);
+    setForm((prev) => ({ ...prev, [key]: value }));
+  };
 
   return (
     <SectionCard className="space-y-4">
@@ -49,9 +57,9 @@ export function BusinessSettingsForm({
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
       <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <FormInput label="Brand Name" value={form.brandName || ''} onChange={(e) => setField('brandName', e.target.value)} />
-        <FormInput label="Phone Display" value={form.phoneDisplay || ''} onChange={(e) => setField('phoneDisplay', e.target.value)} />
-        <FormInput label="WhatsApp Number (digits)" value={form.whatsappNumber || ''} onChange={(e) => setField('whatsappNumber', e.target.value)} />
+        <FormInput label="Brand Name" error={fieldErrors.brandName} value={form.brandName || ''} onChange={(e) => setField('brandName', e.target.value)} />
+        <FormInput label="Phone Display" error={fieldErrors.phoneDisplay} value={form.phoneDisplay || ''} onChange={(e) => setField('phoneDisplay', e.target.value)} />
+        <FormInput label="WhatsApp Number (digits)" error={fieldErrors.whatsappNumber} value={form.whatsappNumber || ''} onChange={(e) => setField('whatsappNumber', e.target.value)} />
         <div className="md:col-span-2">
           <FormInput label="Default WhatsApp Free Diagnosis Message" value={form.whatsappDiagnosisMessage || ''} onChange={(e) => setField('whatsappDiagnosisMessage', e.target.value)} />
         </div>

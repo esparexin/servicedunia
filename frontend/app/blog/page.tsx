@@ -30,7 +30,7 @@ export default async function BlogPage() {
           Laptop repair tips, troubleshooting guides, and published technical articles.
         </p>
       </div>
-      <BlogArchiveView initialBlogs={blogs} />
+      <BlogArchiveView initialBlogs={blogs} unavailable={unavailable} />
     </div>
   );
 }

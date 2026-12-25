@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import {
   BUSINESS_SETTINGS,
+  ERROR_CODES,
+  statusToErrorCode,
   type ApprovalDecision,
   type PublicJobSheetDto,
 } from '@servicedunia/contracts';
@@ -10,21 +12,21 @@ import { confirmPublicJobSheetDecision, getPublicJobSheetByToken } from '@/lib/o
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
+import { ErrorView } from '@/components/ui/ErrorView';
+import { SkeletonPanel } from '@/components/ui/SkeletonPanel';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ApprovalConfirmDialog } from './ApprovalConfirmDialog';
 import { PublicJobSheetFinancials } from './PublicJobSheetFinancials';
 
 export function PublicJobSheetView({
-  viewToken,
-  initialDecision,
-  approvalToken,
+  viewToken, initialDecision, approvalToken,
 }: {
   viewToken: string;
   initialDecision?: ApprovalDecision | null;
   approvalToken?: string;
 }) {
-  const { data: jobSheet, loading, error, reload } = useAsyncResource(
+  const { data: jobSheet, loading, error, errorStatus, errorCode, reload } = useAsyncResource(
     () => getPublicJobSheetByToken(viewToken).then((res) => res.data),
     null as PublicJobSheetDto | null,
     [viewToken],
@@ -60,25 +62,26 @@ export function PublicJobSheetView({
 
   if (loading) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-12">
-        <StateBanner tone="loading" message="Loading your secure Job Sheet..." />
+      <div className="max-w-3xl mx-auto px-4 py-10">
+        <SkeletonPanel variant="detail" label="Loading your secure Job Sheet..." />
       </div>
     );
   }
 
   if (error || !jobSheet) {
+    const resolvedCode = errorCode || (errorStatus ? statusToErrorCode(errorStatus) : ERROR_CODES.LINK_EXPIRED);
+    const canRetry = errorStatus !== 404 && errorStatus !== 410;
     return (
-      <div className="max-w-2xl mx-auto px-4 py-12 space-y-4">
-        <SectionCard className="text-center space-y-3">
-          <h1 className="text-2xl font-extrabold text-slate-900">{BUSINESS_SETTINGS.brandName} — Customer Job Sheet</h1>
-          <StateBanner tone="error" message={error || 'This Job Sheet link is invalid, revoked, or expired.'} />
-          <p className="text-sm text-slate-600">
-            Need help accessing your repair status? Call us at{' '}
-            <a href={BUSINESS_SETTINGS.phoneHref} className="font-semibold text-[var(--brand-primary)] underline">
-              {BUSINESS_SETTINGS.phoneDisplay}
-            </a>.
-          </p>
-        </SectionCard>
+      <div className="min-h-screen bg-[var(--brand-bg)]">
+        <ErrorView
+          audience="jobsheet"
+          code={resolvedCode}
+          status={errorStatus || 410}
+          message={error || undefined}
+          showWhatsAppSupport={false}
+          showPhoneSupport
+          onRetry={canRetry ? reload : undefined}
+        />
       </div>
     );
   }
@@ -88,23 +91,21 @@ export function PublicJobSheetView({
   const canConfirmFromLink = Boolean(approvalToken && approval?.status === 'PENDING' && estimate);
 
   return (
-    <main id="main-content" className="min-h-screen bg-slate-50 py-6 sm:py-10 px-4">
+    <main id="main-content" className="min-h-screen bg-[var(--brand-bg)] py-6 sm:py-10 px-4">
       <div className="max-w-3xl mx-auto space-y-5">
         <SectionCard className="border-t-4 border-t-[var(--brand-primary)]">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-[var(--brand-green)]">{BUSINESS_SETTINGS.brandName} Service Status</p>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">{jobSheet.jobNumber}</h1>
-              <p className="text-xs text-slate-600 mt-1">
+              <p className="text-xs text-[var(--brand-muted)] mt-1">
                 Customer: <strong>{jobSheet.customerName}</strong> · Received {new Date(jobSheet.receivedAt).toLocaleDateString('en-IN')}
                 {jobSheet.parentJobNumber ? ` · Repeat linked to ${jobSheet.parentJobNumber}` : ''}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
               <StatusBadge tone="info">{jobSheet.lifecycleStatus.replace(/_/g, ' ')}</StatusBadge>
-              {jobSheet.fulfillmentMode && (
-                <StatusBadge tone="neutral">{jobSheet.fulfillmentMode.replace(/_/g, ' ')}</StatusBadge>
-              )}
+              {jobSheet.fulfillmentMode && <StatusBadge tone="neutral">{jobSheet.fulfillmentMode.replace(/_/g, ' ')}</StatusBadge>}
               <StatusBadge tone={approval?.status === 'APPROVED' ? 'success' : approval?.status === 'REJECTED' ? 'danger' : 'warning'}>
                 Approval: {approval?.status || 'NOT_REQUESTED'}
               </StatusBadge>
@@ -139,15 +140,10 @@ export function PublicJobSheetView({
                 </div>
               ))}
             </div>
-
             {canConfirmFromLink && (
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                <Button variant="accent" className="flex-1" onClick={() => setPendingDecision('APPROVED')}>
-                  Approve Repair
-                </Button>
-                <Button variant="danger" className="flex-1" onClick={() => setPendingDecision('REJECTED')}>
-                  Reject Repair
-                </Button>
+                <Button variant="accent" className="flex-1" onClick={() => setPendingDecision('APPROVED')}>Approve Repair</Button>
+                <Button variant="danger" className="flex-1" onClick={() => setPendingDecision('REJECTED')}>Reject Repair</Button>
               </div>
             )}
           </SectionCard>
@@ -155,22 +151,15 @@ export function PublicJobSheetView({
 
         <PublicJobSheetFinancials jobSheet={jobSheet} />
 
-        <footer className="text-center text-xs text-slate-600 pt-2">
+        <footer className="text-center text-xs text-[var(--brand-muted)] pt-2">
           Questions? Call {BUSINESS_SETTINGS.brandName} at{' '}
-          <a href={BUSINESS_SETTINGS.phoneHref} className="font-semibold text-[var(--brand-primary)] hover:underline">
-            {BUSINESS_SETTINGS.phoneDisplay}
-          </a>
+          <a href={BUSINESS_SETTINGS.phoneHref} className="font-semibold text-[var(--brand-primary)] hover:underline">{BUSINESS_SETTINGS.phoneDisplay}</a>
         </footer>
       </div>
 
       <ApprovalConfirmDialog
-        open={Boolean(pendingDecision)}
-        decision={pendingDecision}
-        jobNumber={jobSheet.jobNumber}
-        estimate={estimate}
-        busy={submitting}
-        error={submitError}
-        onConfirm={handleConfirm}
+        open={Boolean(pendingDecision)} decision={pendingDecision} jobNumber={jobSheet.jobNumber}
+        estimate={estimate} busy={submitting} error={submitError} onConfirm={handleConfirm}
         onCancel={() => { setPendingDecision(null); setSubmitError(''); }}
       />
     </main>
