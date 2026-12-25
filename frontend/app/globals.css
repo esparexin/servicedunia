@@ -17,6 +17,18 @@
   --brand-muted: #475569;
   --brand-border: #E2E8F0;
   --brand-focus: #006d91;
+  --brand-error: #B91C1C;
+  --brand-error-bg: #FEF2F2;
+  --brand-error-border: #FECACA;
+  --brand-warning: #92400E;
+  --brand-warning-bg: #FFFBEB;
+  --brand-warning-border: #FDE68A;
+  --brand-info: #005470;
+  --brand-info-bg: #EFF8FB;
+  --brand-info-border: #BAE6FD;
+  --brand-success: #177820;
+  --brand-success-bg: #EEFBF0;
+  --brand-success-border: #BBF7D0;
   --target-size: 24px;
 }
 
@@ -99,43 +111,30 @@ body {
 }
 
 /* Surface Utilities */
-.text-gradient {
-  color: var(--brand-primary);
-}
-
+.text-gradient { color: var(--brand-primary); }
 .card-glow {
   transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
   background-color: var(--brand-surface);
 }
-
-.card-glow:hover {
-  border-color: var(--brand-secondary);
+.card-glow:hover { border-color: var(--brand-secondary); }
+.sd-skeleton {
+  background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+  background-size: 200% 100%;
+  animation: sd-shimmer 1.4s ease-in-out infinite;
 }
+@keyframes sd-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .card-glow { transition: none; }
+  .sd-skeleton { animation: none; background: #E2E8F0; }
+  .animate-pulse, .animate-spin { animation: none !important; }
 }
 
-.section-pad {
-  padding-block: 2.5rem;
-}
-
-@media (max-width: 768px) {
-  .section-pad {
-    padding-block: 1.75rem;
-  }
-}
-
-.section-heading {
-  margin-bottom: 1.25rem;
-}
-
-@media (min-width: 640px) {
-  .section-heading {
-    margin-bottom: 1.75rem;
-  }
-}
+.section-pad { padding-block: 2.5rem; }
+@media (max-width: 768px) { .section-pad { padding-block: 1.75rem; } }
+.section-heading { margin-bottom: 1.25rem; }
+@media (min-width: 640px) { .section-heading { margin-bottom: 1.75rem; } }
 
 /* Native Modal Dialogs */
 dialog.sd-dialog {
