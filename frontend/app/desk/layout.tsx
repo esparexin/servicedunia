@@ -2,10 +2,11 @@
 
 import type { ReactNode } from 'react';
 import { AdminAuthContext, useStaffSessionGuard } from '@/hooks/useAdminAuth';
+import { ReAuthModal } from '@/components/auth/ReAuthModal';
 import { DeskShell } from '@/components/desk/DeskShell';
 
 export default function DeskLayout({ children }: { children: ReactNode }) {
-  const { isLoginRoute, session, logout } = useStaffSessionGuard('/desk/login');
+  const { isLoginRoute, session, sessionExpired, logout, completeReAuth } = useStaffSessionGuard('/desk/login');
 
   if (isLoginRoute) return <>{children}</>;
 
@@ -20,10 +21,11 @@ export default function DeskLayout({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AdminAuthContext.Provider value={{ token: session.token, admin: session.admin, logout }}>
+    <AdminAuthContext.Provider value={{ token: session.token, admin: session.admin, sessionExpired, logout, completeReAuth }}>
       <DeskShell admin={session.admin} onLogout={logout}>
         {children}
       </DeskShell>
+      <ReAuthModal />
     </AdminAuthContext.Provider>
   );
 }

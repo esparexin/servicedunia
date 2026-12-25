@@ -130,7 +130,7 @@ export function AdminShell({
 
               <div className="flex items-center gap-3">
                 <div className="hidden sm:block text-right">
-                  <p className="text-sm font-medium text-slate-900">{admin?.name || 'Administrator'}</p>
+                  <p className="text-sm font-medium text-slate-900">{admin?.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Staff Admin'}</p>
                   <p className="text-xs text-slate-500">{admin?.email}</p>
                 </div>
                 <Button variant="ghost" size="sm" onClick={onLogout}>

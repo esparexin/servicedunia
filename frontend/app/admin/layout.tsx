@@ -3,11 +3,12 @@
 import type { ReactNode } from 'react';
 import { AdminAuthContext, useStaffSessionGuard } from '@/hooks/useAdminAuth';
 import { AdminShell } from '@/components/admin/AdminShell';
+import { ReAuthModal } from '@/components/auth/ReAuthModal';
 
 export { useAdminAuth as useAuth } from '@/hooks/useAdminAuth';
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  const { isLoginRoute, session, logout } = useStaffSessionGuard('/admin/login');
+  const { isLoginRoute, session, sessionExpired, logout, completeReAuth } = useStaffSessionGuard('/admin/login');
 
   if (isLoginRoute) return <>{children}</>;
 
@@ -22,10 +23,11 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AdminAuthContext.Provider value={{ token: session.token, admin: session.admin, logout }}>
+    <AdminAuthContext.Provider value={{ token: session.token, admin: session.admin, sessionExpired, logout, completeReAuth }}>
       <AdminShell admin={session.admin} onLogout={logout}>
         {children}
       </AdminShell>
+      <ReAuthModal />
     </AdminAuthContext.Provider>
   );
 }
