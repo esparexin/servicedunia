@@ -20,8 +20,8 @@ const SERVICEDUNIA_ARCHIVE_SEED = [
       '2. Connect an external HDMI monitor if available to check whether the motherboard outputs video while the built-in panel is dark.',
       '3. Stop immediately if you notice burnt smell, heat spots, or a recent tea/water spill.',
       '## Diagnosis, Repair vs. Replacement & Palnadu Coverage',
-      'At ServiceDunia Macherla (Palnadu), initial inspection carries zero repair fee. ' +
-        'Modular RAM, SSD, DC jack, or display swaps are quoted clearly via Job Sheet before work. Applicable across Dell, HP, Lenovo, Asus, Acer, MSI, and MacBook models. Customers from Gurazala, Piduguralla, Rentachintala, and Veldurthi can visit or WhatsApp +91 79015 46167.',
+      'At ServiceDunia Macherla (Palnadu), initial inspection carries zero repair fee. Modular RAM, SSD, DC jack, or display swaps are quoted cleanly via Job Sheet before work. ' +
+        'Applicable across Dell, HP, Lenovo, Asus, Acer, MSI, and MacBook models. Customers from Gurazala, Piduguralla, Rentachintala, and Veldurthi can visit or WhatsApp +91 79015 46167.',
     ].join('\n\n'),
     seoTitle: 'Laptop Not Powering On or No Display Guide | ServiceDunia',
     seoDescription: 'Safe checks for dead or black-screen laptops before free bench motherboard diagnosis in Macherla, Palnadu.',
