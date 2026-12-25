@@ -63,7 +63,7 @@ function validateUploadedImageBuffer(file) {
 
   if (file.size > MAX_FILE_SIZE_BYTES || file.buffer.length > MAX_FILE_SIZE_BYTES) {
     const err = new Error('Uploaded file exceeds 5MB maximum limit');
-    err.status = 400;
+    err.status = 413;
     throw err;
   }
 

@@ -22,27 +22,9 @@ import {
   type UpdateEstimateInput,
 } from '@servicedunia/contracts';
 import { buildListQueryString, type AdminListParams } from './api';
+import { requestJson } from './http-client';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
-
-async function opFetch<T>(path: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-  });
-  const data = (await res.json()) as T & { error?: string; message?: string };
-  if (!res.ok) {
-    if (typeof window !== 'undefined' && res.status === 401 && path.startsWith('/admin')) {
-      localStorage.removeItem('adminToken');
-      localStorage.removeItem('adminUser');
-    }
-    const err = new Error(data.error || data.message || 'API Error') as Error & { status?: number };
-    err.status = res.status;
-    throw err;
-  }
-  return data;
-}
-
+const opFetch = requestJson;
 const authHeader = (token: string): HeadersInit => ({ Authorization: `Bearer ${token}` });
 
 export { opFetch, authHeader };

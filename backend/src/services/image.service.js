@@ -13,15 +13,19 @@ cloudinary.config({
  * Upload Image from Buffer
  */
 const uploadFromBuffer = (buffer, folder = 'servicedunia') => {
-    return new Promise((resolve, reject) => {
-        cloudinary.uploader.upload_stream(
-            { folder },
-            (error, result) => {
-                if (error) reject(error);
-                else resolve(result);
-            }
-        ).end(buffer);
-    });
+  return new Promise((resolve, reject) => {
+    cloudinary.uploader
+      .upload_stream({ folder }, (error, result) => {
+        if (error) {
+          console.error('[ImageUpload] Cloudinary upload failed:', error?.message || 'unknown error');
+          const upstreamErr = new Error('Image upload provider is temporarily unavailable. Please try again.');
+          upstreamErr.status = 502;
+          return reject(upstreamErr);
+        }
+        return resolve(result);
+      })
+      .end(buffer);
+  });
 };
 
 /**

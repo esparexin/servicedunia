@@ -86,4 +86,32 @@ test('globals.css enforces keyboard-only skip-link, touch targets, modal overscr
   const layoutSrc = readFrontend('app/layout.tsx');
   assert.ok(layoutSrc.includes('Plus_Jakarta_Sans'), 'RootLayout must load Plus Jakarta Sans display font');
   assert.ok(css.includes('--font-display'), 'globals.css must wire --font-display heading font');
+  assert.ok(css.includes('--brand-error'), 'globals.css must define semantic error tokens');
+  assert.ok(css.includes('--brand-warning'), 'globals.css must define semantic warning tokens');
+  assert.ok(css.includes('.sd-skeleton'), 'globals.css must define layout-stable skeleton shimmer');
+});
+
+test('branded electronics error views, route error boundaries, and clean public assets are present', () => {
+  for (const rel of [
+    'components/ui/ElectronicsIllustration.tsx',
+    'components/ui/ErrorView.tsx',
+    'components/ui/SkeletonPanel.tsx',
+    'app/error.tsx',
+    'app/global-error.tsx',
+    'app/not-found.tsx',
+    'app/admin/error.tsx',
+    'app/desk/error.tsx',
+    'app/jobsheet/[token]/error.tsx',
+  ]) {
+    assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, rel)), `Missing error/UI component: ${rel}`);
+  }
+
+  for (const starter of ['file.svg', 'globe.svg', 'next.svg', 'vercel.svg', 'window.svg']) {
+    assert.ok(!fs.existsSync(path.join(FRONTEND_ROOT, 'public', starter)), `Unused starter asset still present: ${starter}`);
+  }
+
+  const banner = readFrontend('components/ui/StateBanner.tsx');
+  assert.ok(banner.includes("'warning'"), 'StateBanner must support warning tone');
+  const button = readFrontend('components/ui/Button.tsx');
+  assert.ok(button.includes('aria-busy'), 'Button must expose aria-busy during loading');
 });

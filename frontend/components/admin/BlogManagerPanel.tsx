@@ -18,6 +18,7 @@ import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useBulkSelection } from '@/hooks/useBulkSelection';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog, ModalDialog } from '@/components/ui/ModalDialog';
 import { PaginationBar } from '@/components/ui/PaginationBar';
@@ -36,9 +37,11 @@ export function BlogManagerPanel() {
   const [showForm, setShowForm] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<Blog | null>(null);
   const [previewPost, setPreviewPost] = useState<Blog | null>(null);
-  const { busy, notice, setNotice, clearNotice, runMutation } = useMutationFeedback();
+  const { busy, notice, fieldErrors, setNotice, clearFieldError, clearNotice, runMutation } = useMutationFeedback();
   const pq = usePaginatedQuery({ initialFilters: { status: 'all' } });
   const sel = useBulkSelection();
+  const isDirty = showForm && Boolean(form.title || form.content || form.excerpt);
+  const { confirmOpen, guardAction, confirmDiscard, cancelDiscard } = useUnsavedChangesGuard(isDirty);
 
   const { data, loading, error, reload } = useAsyncResource(
     () => adminGetBlogs(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, status: pq.filters.status, sortBy: pq.sortBy, sortOrder: pq.sortOrder }).then((res) => res.data),
@@ -69,11 +72,7 @@ export function BlogManagerPanel() {
   const handleBulk = async (status: ContentStatus) => {
     if (!token || sel.selectedIds.length === 0) return;
     const res = await runMutation(() => adminBulkUpdateBlogsStatus(token, sel.selectedIds, status));
-    if (res?.data) {
-      setNotice({ tone: res.data.failed.length > 0 ? 'error' : 'success', message: formatBulkPublicationNotice(res.data) });
-      sel.clearSelection();
-      reload();
-    }
+    if (res?.data) { setNotice({ tone: res.data.failed.length > 0 ? 'error' : 'success', message: formatBulkPublicationNotice(res.data) }); sel.clearSelection(); reload(); }
   };
   const pageIds = blogs.map((b) => b._id);
 
@@ -84,7 +83,7 @@ export function BlogManagerPanel() {
           <h1 className="text-2xl font-extrabold text-blue-900">Content &amp; Knowledge Base</h1>
           <p className="text-slate-600 text-sm">Draft by default. Only Super Admin may publish, archive, or modify live articles.</p>
         </div>
-        <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? resetForm() : setShowForm(true))}>
+        <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? guardAction(resetForm) : setShowForm(true))}>
           {showForm ? 'Cancel' : '+ New Draft Entry'}
         </Button>
       </div>
@@ -93,21 +92,16 @@ export function BlogManagerPanel() {
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
       {!showForm && token && (
         <PublicationToolbar
-          token={token}
-          entityType="BLOG"
-          isSuperAdmin={isSuperAdmin}
-          pq={pq}
-          sel={sel}
-          statusKey="status"
-          searchPlaceholder="Search content..."
-          searchLabel="Search CMS content"
-          pageIds={pageIds}
-          busy={busy}
-          onBulkUpdate={handleBulk}
+          token={token} entityType="BLOG" isSuperAdmin={isSuperAdmin} pq={pq} sel={sel} statusKey="status"
+          searchPlaceholder="Search content..." searchLabel="Search CMS content" pageIds={pageIds} busy={busy} onBulkUpdate={handleBulk}
         />
       )}
       {showForm && token && (
-        <BlogFormPanel token={token} isSuperAdmin={isSuperAdmin} editId={editId} form={form} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm} saving={busy} onUploadError={(msg) => setNotice({ tone: 'error', message: msg })} />
+        <BlogFormPanel
+          token={token} isSuperAdmin={isSuperAdmin} editId={editId} form={form} fieldErrors={fieldErrors}
+          onClearError={clearFieldError} onChange={setForm} onSubmit={handleSubmit} onCancel={() => guardAction(resetForm)}
+          saving={busy} onUploadError={(msg) => setNotice({ tone: 'error', message: msg })}
+        />
       )}
 
       {loading ? <StateBanner tone="loading" message="Loading content..." /> : blogs.length === 0 ? <StateBanner tone="empty" message="No content found." /> : (
@@ -139,7 +133,12 @@ export function BlogManagerPanel() {
         )}
       </ModalDialog>
 
-      <ConfirmDialog open={Boolean(pendingDelete)} title="Delete Content" message={`Delete "${pendingDelete?.title || ''}"?`} confirmLabel="Delete" loading={busy} onConfirm={() => { if (!pendingDelete || !token) return; runMutation(() => adminDeleteBlog(token, pendingDelete._id), 'Content deleted.').then((ok) => { if (ok) { setPendingDelete(null); reload(); } }); }} onCancel={() => setPendingDelete(null)} />
+      <ConfirmDialog
+        open={Boolean(pendingDelete)} title="Delete Content" message={`Delete "${pendingDelete?.title || ''}"?`} confirmLabel="Delete" loading={busy}
+        onConfirm={() => { if (!pendingDelete || !token) return; runMutation(() => adminDeleteBlog(token, pendingDelete._id), 'Content deleted.').then((ok) => { if (ok) { setPendingDelete(null); reload(); } }); }}
+        onCancel={() => setPendingDelete(null)}
+      />
+      <ConfirmDialog open={confirmOpen} title="Discard Unsaved Article" message="Discard unsaved blog or guide changes?" confirmLabel="Discard" loading={false} onConfirm={confirmDiscard} onCancel={cancelDiscard} />
     </div>
   );
 }

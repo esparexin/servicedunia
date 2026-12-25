@@ -42,7 +42,7 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <CategoryCardGrid categories={categories} headingLevel="h3" emptyMessage={emptyMessage} />
+          <CategoryCardGrid categories={categories} headingLevel="h3" emptyMessage={emptyMessage} unavailable={unavailable} />
 
           <div className="text-center mt-7">
             <Link

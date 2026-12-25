@@ -4,16 +4,16 @@ import { useState } from 'react';
 import type { AdminJobSheetDto, EstimateLineItemInput } from '@servicedunia/contracts';
 import { adminResendJobSheetApproval, adminSendJobSheetApproval, adminUpdateJobSheetEstimate } from '@/lib/operations-api';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
+import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 
 export function EstimateEditorPanel({
-  token,
-  jobSheet,
-  onUpdated,
+  token, jobSheet, onUpdated,
 }: {
   token: string;
   jobSheet: AdminJobSheetDto;
@@ -28,7 +28,10 @@ export function EstimateEditorPanel({
       { label: 'Service Charge', chargeType: 'SERVICE', quantity: 1, unitAmount: 0 },
     ],
   );
-  const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
+  const [confirmApproval, setConfirmApproval] = useState<boolean | null>(null);
+  const { busy, notice, fieldErrors, clearFieldError, clearNotice, runMutation } = useMutationFeedback();
+  const isDirty = diagnosis !== (latest?.diagnosis || '') || proposedRepair !== (latest?.proposedRepair || '') || internalNotes !== (jobSheet.internalNotes || '');
+  useUnsavedChangesGuard(isDirty);
 
   const estimatedTotal = lineItems.reduce((sum, item) => sum + Number(item.quantity || 0) * Number(item.unitAmount || 0), 0);
 
@@ -41,11 +44,14 @@ export function EstimateEditorPanel({
     if (res) onUpdated();
   };
 
-  const handleApprovalDispatch = async (isResend: boolean) => {
+  const executeApprovalDispatch = async () => {
+    if (confirmApproval === null) return;
+    const isResend = confirmApproval;
     const res = await runMutation(
       () => (isResend ? adminResendJobSheetApproval(token, jobSheet._id) : adminSendJobSheetApproval(token, jobSheet._id)),
       isResend ? 'Fresh approval request generated and queued.' : 'Repair approval request generated and queued.',
     );
+    setConfirmApproval(null);
     if (res) onUpdated();
   };
 
@@ -55,19 +61,17 @@ export function EstimateEditorPanel({
     <SectionCard className="space-y-5 no-print">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-extrabold text-blue-900">Diagnosis, Repair Estimate &amp; Approval</h2>
-          <p className="text-xs text-slate-600">Current Estimate Version: v{jobSheet.currentEstimateVersion || 0}</p>
+          <h2 className="text-lg font-extrabold text-[var(--brand-primary)]">Diagnosis, Repair Estimate &amp; Approval</h2>
+          <p className="text-xs text-[var(--brand-muted)]">Current Estimate Version: v{jobSheet.currentEstimateVersion || 0}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <StatusBadge tone={approvalStatus === 'APPROVED' ? 'success' : approvalStatus === 'REJECTED' ? 'danger' : 'info'}>
-            Approval: {approvalStatus}
-          </StatusBadge>
+          <StatusBadge tone={approvalStatus === 'APPROVED' ? 'success' : approvalStatus === 'REJECTED' ? 'danger' : 'info'}>Approval: {approvalStatus}</StatusBadge>
           {jobSheet.currentEstimateVersion > 0 && approvalStatus !== 'APPROVED' && (
             <Button
               size="sm"
               variant="accent"
               loading={busy}
-              onClick={() => handleApprovalDispatch(approvalStatus === 'REJECTED' || approvalStatus === 'PENDING' || approvalStatus === 'EXPIRED')}
+              onClick={() => setConfirmApproval(approvalStatus === 'REJECTED' || approvalStatus === 'PENDING' || approvalStatus === 'EXPIRED')}
             >
               {approvalStatus === 'NOT_REQUESTED' ? 'Send Approval Request' : 'Resend Approval Request'}
             </Button>
@@ -79,14 +83,14 @@ export function EstimateEditorPanel({
 
       <form onSubmit={handleSaveEstimate} className="space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormTextarea label="Customer-Visible Diagnosis" required rows={3} value={diagnosis} onChange={(e) => setDiagnosis(e.target.value)} />
-          <FormTextarea label="Proposed Repair Activities" required rows={3} value={proposedRepair} onChange={(e) => setProposedRepair(e.target.value)} />
+          <FormTextarea label="Customer-Visible Diagnosis" required rows={3} error={fieldErrors.diagnosis} value={diagnosis} onChange={(e) => { clearFieldError('diagnosis'); setDiagnosis(e.target.value); }} />
+          <FormTextarea label="Proposed Repair Activities" required rows={3} error={fieldErrors.proposedRepair} value={proposedRepair} onChange={(e) => { clearFieldError('proposedRepair'); setProposedRepair(e.target.value); }} />
         </div>
-        <FormTextarea label="Internal Technician Notes (Private — never customer-visible)" rows={2} value={internalNotes} onChange={(e) => setInternalNotes(e.target.value)} />
+        <FormTextarea label="Internal Technician Notes (Private — never customer-visible)" rows={2} error={fieldErrors.internalNotes} value={internalNotes} onChange={(e) => setInternalNotes(e.target.value)} />
 
-        <div className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+        <div className="space-y-3 bg-slate-50 p-4 rounded-xl border border-[var(--brand-border)]">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-bold uppercase text-blue-900">Itemized Estimate Charges</p>
+            <p className="text-xs font-bold uppercase text-[var(--brand-primary)]">Itemized Estimate Charges</p>
             <Button size="sm" variant="secondary" onClick={() => setLineItems((prev) => [...prev, { label: '', chargeType: 'SPARE_PART', quantity: 1, unitAmount: 0 }])}>
               + Add Line Item
             </Button>
@@ -105,11 +109,22 @@ export function EstimateEditorPanel({
             </div>
           ))}
           <div className="flex flex-wrap items-center justify-between pt-2">
-            <p className="font-extrabold text-blue-900">Calculated Total: ₹{estimatedTotal.toFixed(2)}</p>
+            <p className="font-extrabold text-[var(--brand-primary)]">Calculated Total: ₹{estimatedTotal.toFixed(2)}</p>
             <Button type="submit" loading={busy}>Save Estimate v{(jobSheet.currentEstimateVersion || 0) + 1}</Button>
           </div>
         </div>
       </form>
+
+      <ConfirmDialog
+        open={confirmApproval !== null}
+        title={confirmApproval ? 'Resend Approval Email' : 'Send Approval Request Email'}
+        message={`Email Estimate v${jobSheet.currentEstimateVersion} to the customer with single-use Approve/Reject links (72h validity)?`}
+        confirmLabel={confirmApproval ? 'Resend Request' : 'Send Request'}
+        danger={false}
+        loading={busy}
+        onConfirm={executeApprovalDispatch}
+        onCancel={() => setConfirmApproval(null)}
+      />
     </SectionCard>
   );
 }

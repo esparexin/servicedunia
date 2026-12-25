@@ -9,19 +9,18 @@ import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
 import { FormInput } from '@/components/ui/FormField';
+import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { StateBanner } from '@/components/ui/StateBanner';
 
 export function WarrantyDeliveryPanel({
-  token,
-  jobSheet,
-  onUpdated,
+  token, jobSheet, onUpdated,
 }: {
   token: string;
   jobSheet: AdminJobSheetDto;
   onUpdated: () => void;
 }) {
   const { bootstrap } = useDeskConfig();
-  const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
+  const { busy, notice, fieldErrors, clearFieldError, clearNotice, runMutation } = useMutationFeedback();
   const [applicable, setApplicable] = useState(Boolean(jobSheet.warranty?.applicable));
   const [durationDays, setDurationDays] = useState(String(jobSheet.warranty?.durationDays ?? bootstrap?.config.defaultWarrantyDays ?? 30));
   const [coveredScope, setCoveredScope] = useState(jobSheet.warranty?.coveredScope || '');
@@ -29,6 +28,7 @@ export function WarrantyDeliveryPanel({
   const [receivedByName, setReceivedByName] = useState(jobSheet.customer?.name || '');
   const [deliveryNotes, setDeliveryNotes] = useState('');
   const [repeatProblem, setRepeatProblem] = useState('');
+  const [confirmDeliver, setConfirmDeliver] = useState(false);
   const [createdRepeat, setCreatedRepeat] = useState<{ id: string; jobNumber: string } | null>(null);
 
   const isClosed = Boolean(jobSheet.closedAt || jobSheet.lifecycleStatus === 'CLOSED');
@@ -37,29 +37,27 @@ export function WarrantyDeliveryPanel({
   const handleSaveWarranty = async (e: FormEvent) => {
     e.preventDefault();
     const res = await runMutation(
-      () =>
-        adminSaveWarranty(token, jobSheet._id, {
-          applicable,
-          durationDays: applicable ? Number(durationDays) || 0 : 0,
-          coveredScope: coveredScope || undefined,
-          exclusions: exclusions || undefined,
-        }),
+      () => adminSaveWarranty(token, jobSheet._id, {
+        applicable,
+        durationDays: applicable ? Number(durationDays) || 0 : 0,
+        coveredScope: coveredScope || undefined,
+        exclusions: exclusions || undefined,
+      }),
       'Repair-specific warranty updated.',
     );
     if (res) onUpdated();
   };
 
-  const handleDeliver = async (e: FormEvent) => {
-    e.preventDefault();
+  const executeDeliver = async () => {
     const res = await runMutation(
-      () =>
-        adminDeliverJobSheet(token, jobSheet._id, {
-          receivedByName: receivedByName || undefined,
-          deliveryNotes: deliveryNotes || undefined,
-          closeJobSheet: true,
-        }),
+      () => adminDeliverJobSheet(token, jobSheet._id, {
+        receivedByName: receivedByName || undefined,
+        deliveryNotes: deliveryNotes || undefined,
+        closeJobSheet: true,
+      }),
       'Device delivered and Job Sheet closed (90-day customer link expiry started).',
     );
+    setConfirmDeliver(false);
     if (res) onUpdated();
   };
 
@@ -81,56 +79,72 @@ export function WarrantyDeliveryPanel({
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
       <SectionCard className="space-y-4">
-        <h2 className="text-lg font-bold text-blue-900">Optional Repair-Specific Warranty &amp; Delivery</h2>
+        <h2 className="text-lg font-bold text-[var(--brand-primary)]">Optional Repair-Specific Warranty &amp; Delivery</h2>
         <form onSubmit={handleSaveWarranty} className="space-y-3 border-b border-slate-100 pb-4">
-          <label className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+          <label className="flex items-center gap-2 text-sm font-semibold text-slate-800 cursor-pointer">
             <input type="checkbox" checked={applicable} disabled={isClosed} onChange={(e) => setApplicable(e.target.checked)} />
-            Repair-specific warranty applies to this Job Sheet
+            <span>Repair-specific warranty applies to this Job Sheet</span>
           </label>
           {applicable && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <FormInput id="warDays" label="Duration (Days)" type="number" min={1} max={3650} required disabled={isClosed} value={durationDays} onChange={(e) => setDurationDays(e.target.value)} />
-              <FormInput id="warScope" label="Covered Scope" disabled={isClosed} value={coveredScope} onChange={(e) => setCoveredScope(e.target.value)} placeholder="e.g., Replaced DC jack & soldering" />
-              <FormInput id="warExcl" label="Exclusions" disabled={isClosed} value={exclusions} onChange={(e) => setExclusions(e.target.value)} placeholder="Liquid damage, physical cracks" />
+              <FormInput
+                id="warDays" label="Duration (Days)" type="number" min={1} max={3650} required disabled={isClosed}
+                error={fieldErrors.durationDays} value={durationDays}
+                onChange={(e) => { clearFieldError('durationDays'); setDurationDays(e.target.value); }}
+              />
+              <FormInput id="warScope" label="Covered Scope" disabled={isClosed} error={fieldErrors.coveredScope} value={coveredScope} onChange={(e) => setCoveredScope(e.target.value)} placeholder="e.g., Replaced DC jack & soldering" />
+              <FormInput id="warExcl" label="Exclusions" disabled={isClosed} error={fieldErrors.exclusions} value={exclusions} onChange={(e) => setExclusions(e.target.value)} placeholder="Liquid damage, physical cracks" />
             </div>
           )}
-          {!isClosed && <Button type="submit" size="sm" variant="secondary" disabled={busy}>Save Warranty</Button>}
+          {!isClosed && <Button type="submit" size="sm" variant="secondary" loading={busy}>Save Warranty</Button>}
         </form>
 
         {!isClosed ? (
-          <form onSubmit={handleDeliver} className="space-y-3">
+          <form onSubmit={(e) => { e.preventDefault(); setConfirmDeliver(true); }} className="space-y-3">
             {balanceDue > 0 && (
               <StateBanner tone="error" message={`Delivery blocked until ₹${balanceDue.toFixed(2)} balance due is collected.`} />
             )}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-              <FormInput id="delName" label="Received By" value={receivedByName} onChange={(e) => setReceivedByName(e.target.value)} placeholder="Customer or bearer name" />
-              <FormInput id="delNotes" label="Delivery Note (Optional)" value={deliveryNotes} onChange={(e) => setDeliveryNotes(e.target.value)} placeholder="Checked power & display at pickup" />
-              <Button type="submit" variant="primary" disabled={busy || balanceDue > 0}>
-                Deliver &amp; Close Job Sheet
-              </Button>
+              <FormInput id="delName" label="Received By" error={fieldErrors.receivedByName} value={receivedByName} onChange={(e) => { clearFieldError('receivedByName'); setReceivedByName(e.target.value); }} placeholder="Customer or bearer name" />
+              <FormInput id="delNotes" label="Delivery Note (Optional)" error={fieldErrors.deliveryNotes} value={deliveryNotes} onChange={(e) => setDeliveryNotes(e.target.value)} placeholder="Checked power & display at pickup" />
+              <Button type="submit" variant="primary" disabled={busy || balanceDue > 0}>Deliver &amp; Close Job Sheet</Button>
             </div>
           </form>
         ) : (
-          <p className="text-xs font-semibold text-emerald-700">
+          <p className="text-xs font-semibold text-[var(--brand-green)]">
             Delivered{jobSheet.deliveredAt ? ` on ${new Date(jobSheet.deliveredAt).toLocaleString('en-IN')}` : ''} · Job Sheet Closed.
           </p>
         )}
       </SectionCard>
 
       <SectionCard className="space-y-3">
-        <h3 className="text-base font-bold text-blue-900">Warranty Repeat Repair (Linked Job Sheet)</h3>
+        <h3 className="text-base font-bold text-[var(--brand-primary)]">Warranty Repeat Repair (Linked Job Sheet)</h3>
         {createdRepeat && (
-          <p className="text-xs font-semibold text-emerald-700">
+          <p className="text-xs font-semibold text-[var(--brand-green)]">
             Created <Link href={`/desk/job-sheets/${createdRepeat.id}`} className="underline font-bold">{createdRepeat.jobNumber}</Link> linked to {jobSheet.jobNumber}.
           </p>
         )}
         <form onSubmit={handleRepeat} className="flex flex-wrap gap-3 items-end">
           <div className="flex-1 min-w-[240px]">
-            <FormInput id="repeatProb" label="Repeat Issue Reported" required value={repeatProblem} onChange={(e) => setRepeatProblem(e.target.value)} placeholder="Describe recurring fault under warranty" />
+            <FormInput
+              id="repeatProb" label="Repeat Issue Reported" required error={fieldErrors.reportedProblem} value={repeatProblem}
+              onChange={(e) => { clearFieldError('reportedProblem'); setRepeatProblem(e.target.value); }} placeholder="Describe recurring fault under warranty"
+            />
           </div>
-          <Button type="submit" size="sm" variant="secondary" disabled={busy}>Create Linked Job Sheet</Button>
+          <Button type="submit" size="sm" variant="secondary" loading={busy}>Create Linked Job Sheet</Button>
         </form>
       </SectionCard>
+
+      <ConfirmDialog
+        open={confirmDeliver}
+        title="Confirm Device Delivery & Closure"
+        message={`Mark ${jobSheet.jobNumber} delivered to "${receivedByName || jobSheet.customer?.name || 'customer'}" and close this Job Sheet? This sends the delivery email and starts the 90-day customer link expiry.`}
+        confirmLabel="Deliver & Close"
+        danger={false}
+        loading={busy}
+        onConfirm={executeDeliver}
+        onCancel={() => setConfirmDeliver(false)}
+      />
     </div>
   );
 }

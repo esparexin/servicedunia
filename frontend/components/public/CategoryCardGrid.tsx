@@ -1,16 +1,28 @@
 import Link from 'next/link';
 import type { Category } from '@/lib/api';
+import { StateBanner } from '@/components/ui/StateBanner';
 
 export function CategoryCardGrid({
   categories,
   headingLevel = 'h2',
   emptyMessage = 'No service categories published yet.',
+  unavailable = false,
 }: {
   categories: Category[];
   headingLevel?: 'h2' | 'h3';
   emptyMessage?: string;
+  unavailable?: boolean;
 }) {
   if (categories.length === 0) {
+    if (unavailable) {
+      return (
+        <StateBanner
+          tone="warning"
+          message={emptyMessage}
+          submessage="సర్వీసుల వివరాలు తాత్కాలికంగా అప్‌డేట్ అవుతున్నాయి. సహాయం కోసం WhatsApp లో మెసేజ్ చేయండి."
+        />
+      );
+    }
     return <p className="text-center text-[var(--brand-muted)] py-8 text-sm">{emptyMessage}</p>;
   }
 

@@ -3,10 +3,10 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import type { Role } from '@servicedunia/contracts';
+import { onStaffSessionExpired } from '@/lib/http-client';
 
 export interface AdminSessionUser {
   id?: string;
-  name?: string;
   email: string;
   role: Role | string;
 }
@@ -16,48 +16,59 @@ export interface AdminSession {
   admin: AdminSessionUser | null;
 }
 
+const inMemoryDrafts = new Map<string, unknown>();
+
+export function setInMemoryDraft<T>(key: string, value: T): void {
+  inMemoryDrafts.set(key, value);
+}
+
+export function getInMemoryDraft<T>(key: string): T | undefined {
+  return inMemoryDrafts.get(key) as T | undefined;
+}
+
+export function deleteInMemoryDraft(key: string): void {
+  inMemoryDrafts.delete(key);
+}
+
+export function clearAllInMemoryDrafts(): void {
+  inMemoryDrafts.clear();
+}
+
 export interface AdminAuthContextValue extends AdminSession {
+  sessionExpired: boolean;
   logout: () => void;
+  completeReAuth: (nextToken: string, nextAdmin: AdminSessionUser) => boolean;
 }
 
 export const AdminAuthContext = createContext<AdminAuthContextValue>({
   token: null,
   admin: null,
+  sessionExpired: false,
   logout: () => {},
+  completeReAuth: () => false,
 });
 
 /** Read normalized admin session from localStorage without throwing on corrupted data. */
 export function readStoredAdminSession(): AdminSession {
-  if (typeof window === 'undefined') {
-    return { token: null, admin: null };
-  }
-
+  if (typeof window === 'undefined') return { token: null, admin: null };
   const storedToken = localStorage.getItem('adminToken');
   const storedUser = localStorage.getItem('adminUser');
   const hasValidToken = Boolean(storedToken && storedToken !== 'undefined' && storedToken !== 'null');
-
   if (hasValidToken && storedUser) {
     try {
-      const parsed = JSON.parse(storedUser) as {
-        data?: AdminSessionUser;
-        token?: string;
-        email?: string;
-        role?: string;
-      };
+      const parsed = JSON.parse(storedUser) as { data?: AdminSessionUser; token?: string; email?: string; role?: string };
       const normalized = parsed?.data && parsed?.token ? parsed.data : (parsed as AdminSessionUser);
-      if (normalized?.email && normalized?.role) {
-        return { token: storedToken, admin: normalized };
-      }
+      if (normalized?.email && normalized?.role) return { token: storedToken, admin: normalized };
     } catch {
       // Clear corrupted session entries below
     }
   }
-
   return { token: null, admin: null };
 }
 
-/** Clear persisted admin authentication keys from localStorage. */
+/** Clear persisted admin authentication keys and all sensitive in-memory form drafts. */
 export function clearStoredAdminSession(): void {
+  clearAllInMemoryDrafts();
   if (typeof window === 'undefined') return;
   localStorage.removeItem('adminToken');
   localStorage.removeItem('adminUser');
@@ -68,38 +79,56 @@ export function useStaffSessionGuard(loginPath: string) {
   const router = useRouter();
   const pathname = usePathname() || '';
   const isLoginRoute = pathname.startsWith(loginPath);
-
-  const [session, setSession] = useState<{
-    checked: boolean;
-    token: string | null;
-    admin: AdminSessionUser | null;
-  }>({ checked: false, token: null, admin: null });
+  const [sessionExpired, setSessionExpired] = useState(false);
+  const [session, setSession] = useState<{ checked: boolean; token: string | null; admin: AdminSessionUser | null }>({
+    checked: false,
+    token: null,
+    admin: null,
+  });
 
   useEffect(() => {
     let active = true;
     Promise.resolve().then(() => {
       if (!active) return;
       const current = readStoredAdminSession();
-      if (!current.token) {
-        clearStoredAdminSession();
-      }
+      if (!current.token) clearStoredAdminSession();
       setSession({ checked: true, token: current.token, admin: current.admin });
-      if (!current.token && !isLoginRoute) {
-        router.replace(loginPath);
-      }
+      if (!current.token && !isLoginRoute) router.replace(loginPath);
     });
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, [isLoginRoute, loginPath, pathname, router]);
+
+  useEffect(() => {
+    if (isLoginRoute) return undefined;
+    return onStaffSessionExpired(() => {
+      setSessionExpired(true);
+    });
+  }, [isLoginRoute]);
 
   const logout = useCallback(() => {
     clearStoredAdminSession();
+    setSessionExpired(false);
     setSession({ checked: true, token: null, admin: null });
     router.replace(loginPath);
   }, [loginPath, router]);
 
-  return { isLoginRoute, session, logout };
+  const completeReAuth = useCallback(
+    (nextToken: string, nextAdmin: AdminSessionUser): boolean => {
+      const prevEmail = session.admin?.email?.toLowerCase();
+      const sameUser = Boolean(prevEmail && nextAdmin.email.toLowerCase() === prevEmail);
+      if (!sameUser) {
+        clearAllInMemoryDrafts();
+      }
+      localStorage.setItem('adminToken', nextToken);
+      localStorage.setItem('adminUser', JSON.stringify(nextAdmin));
+      setSession({ checked: true, token: nextToken, admin: nextAdmin });
+      setSessionExpired(false);
+      return sameUser;
+    },
+    [session.admin?.email],
+  );
+
+  return { isLoginRoute, session, sessionExpired, logout, completeReAuth };
 }
 
 /** Consume centralized admin authentication context. */

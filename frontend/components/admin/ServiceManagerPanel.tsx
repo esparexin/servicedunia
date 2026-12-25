@@ -22,6 +22,7 @@ import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useBulkSelection } from '@/hooks/useBulkSelection';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { StateBanner } from '@/components/ui/StateBanner';
@@ -43,9 +44,11 @@ export function ServiceManagerPanel() {
   const [editId, setEditId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<Service | null>(null);
-  const { busy, notice, setNotice, clearNotice, runMutation } = useMutationFeedback();
+  const { busy, notice, fieldErrors, setNotice, clearFieldError, clearNotice, runMutation } = useMutationFeedback();
   const pq = usePaginatedQuery({ initialFilters: { status: 'all' } });
   const sel = useBulkSelection();
+  const isDirty = showForm && Boolean(form.title || form.description || form.shortDescription);
+  const { confirmOpen, guardAction, confirmDiscard, cancelDiscard } = useUnsavedChangesGuard(isDirty);
 
   const { data, loading, error, reload } = useAsyncResource(
     async () => {
@@ -95,28 +98,24 @@ export function ServiceManagerPanel() {
           <h1 className="text-2xl font-extrabold text-blue-900">Manage Services</h1>
           <p className="text-slate-600 text-sm">New services save as Draft by default. Only Super Admin may publish, archive, or edit live services.</p>
         </div>
-        <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? resetForm() : setShowForm(true))}>{showForm ? 'Cancel' : '+ Add Service'}</Button>
+        <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? guardAction(resetForm) : setShowForm(true))}>{showForm ? 'Cancel' : '+ Add Service'}</Button>
       </div>
 
       {error && <StateBanner tone="error" message={error} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
       {!showForm && token && (
         <PublicationToolbar
-          token={token}
-          entityType="SERVICE"
-          isSuperAdmin={isSuperAdmin}
-          pq={pq}
-          sel={sel}
-          statusKey="status"
-          searchPlaceholder="Search services..."
-          searchLabel="Search services"
-          pageIds={pageIds}
-          busy={busy}
-          onBulkUpdate={handleBulk}
+          token={token} entityType="SERVICE" isSuperAdmin={isSuperAdmin} pq={pq} sel={sel} statusKey="status"
+          searchPlaceholder="Search services..." searchLabel="Search services" pageIds={pageIds} busy={busy} onBulkUpdate={handleBulk}
         />
       )}
       {showForm && token && (
-        <ServiceFormPanel token={token} isSuperAdmin={isSuperAdmin} editId={editId} categories={data.categories} brands={data.brands} symptomPresets={data.symptomPresets} form={form} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm} saving={busy} onUploadError={(msg) => setNotice({ tone: 'error', message: msg })} />
+        <ServiceFormPanel
+          token={token} isSuperAdmin={isSuperAdmin} editId={editId} categories={data.categories} brands={data.brands}
+          symptomPresets={data.symptomPresets} form={form} fieldErrors={fieldErrors} onClearError={clearFieldError}
+          onChange={setForm} onSubmit={handleSubmit} onCancel={() => guardAction(resetForm)} saving={busy}
+          onUploadError={(msg) => setNotice({ tone: 'error', message: msg })}
+        />
       )}
       {loading ? <StateBanner tone="loading" message="Loading services..." /> : (
         <ServiceTableSection
@@ -134,7 +133,12 @@ export function ServiceManagerPanel() {
         />
       )}
 
-      <ConfirmDialog open={Boolean(pendingDelete)} title="Delete Service" message={`Delete service "${pendingDelete?.title || ''}"?`} confirmLabel="Delete" loading={busy} onConfirm={() => { if (!pendingDelete || !token) return; runMutation(() => adminDeleteService(token, pendingDelete._id), 'Service deleted.').then((ok) => { if (ok) { setPendingDelete(null); reload(); } }); }} onCancel={() => setPendingDelete(null)} />
+      <ConfirmDialog
+        open={Boolean(pendingDelete)} title="Delete Service" message={`Delete service "${pendingDelete?.title || ''}"?`} confirmLabel="Delete" loading={busy}
+        onConfirm={() => { if (!pendingDelete || !token) return; runMutation(() => adminDeleteService(token, pendingDelete._id), 'Service deleted.').then((ok) => { if (ok) { setPendingDelete(null); reload(); } }); }}
+        onCancel={() => setPendingDelete(null)}
+      />
+      <ConfirmDialog open={confirmOpen} title="Discard Unsaved Service" message="Discard unsaved service changes?" confirmLabel="Discard" loading={false} onConfirm={confirmDiscard} onCancel={cancelDiscard} />
     </div>
   );
 }

@@ -1,9 +1,10 @@
+const crypto = require('node:crypto');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
 const mongoSanitize = require('express-mongo-sanitize');
 const errorHandler = require('./middlewares/error.middleware');
-const { buildCorsOptions, apiLimiter } = require('./config/security');
+const { BODY_LIMITS, CMS_BODY_LIMIT_PATHS, buildCorsOptions, apiLimiter } = require('./config/security');
 const publicRoutes = require('./routes/public.routes');
 const adminRoutes = require('./routes/admin.routes');
 const { sendError } = require('./utils/response');
@@ -11,11 +12,19 @@ const { sendError } = require('./utils/response');
 const app = express();
 app.set('trust proxy', 1);
 
+app.use((req, res, next) => {
+  const requestId = crypto.randomUUID();
+  req.requestId = requestId;
+  res.setHeader('X-Request-Id', requestId);
+  return next();
+});
+
 // Security Middlewares
 app.use(helmet());
 app.use(cors(buildCorsOptions()));
 app.use('/api', apiLimiter);
-app.use(express.json({ limit: '10kb' }));
+app.use(CMS_BODY_LIMIT_PATHS, express.json({ limit: BODY_LIMITS.CMS_CONTENT }));
+app.use(express.json({ limit: BODY_LIMITS.DEFAULT }));
 app.use(mongoSanitize());
 
 // Routes

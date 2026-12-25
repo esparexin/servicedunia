@@ -23,7 +23,6 @@ export type UpdateAdminInput = z.infer<typeof updateAdminSchema>;
 export interface AdminUserDto {
   _id?: string;
   id?: string;
-  name?: string;
   email: string;
   role: Role;
   isActive?: boolean;

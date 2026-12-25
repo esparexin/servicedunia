@@ -8,9 +8,9 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: 'bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white border border-transparent',
   accent: 'bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white border border-transparent',
-  secondary: 'bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[var(--brand-primary)] border border-[#BFDBFE]',
-  danger: 'bg-red-50 hover:bg-red-100 text-red-700 border border-red-200',
-  ghost: 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200',
+  secondary: 'bg-[var(--brand-primary-light)] hover:bg-[#DCEFF7] text-[var(--brand-primary)] border border-[var(--brand-info-border)]',
+  danger: 'bg-[var(--brand-error-bg)] hover:bg-[#FEE2E2] text-[var(--brand-error)] border border-[var(--brand-error-border)]',
+  ghost: 'bg-white hover:bg-slate-100 text-slate-700 border border-[var(--brand-border)]',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -26,7 +26,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
 }
 
-/** Accessible button primitive enforcing WCAG 2.2 AA touch targets and logo-derived tokens. */
+/** Accessible button primitive enforcing WCAG 2.2 AA touch targets and layout-stable loading state. */
 export function Button({
   variant = 'primary',
   size = 'md',
@@ -41,10 +41,17 @@ export function Button({
     <button
       type={type}
       disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={`inline-flex items-center justify-center gap-2 font-semibold transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
       {...rest}
     >
-      {loading ? 'Processing...' : children}
+      {loading && (
+        <svg className="w-4 h-4 shrink-0 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.25" strokeWidth="3" />
+          <path d="M12 3a9 9 0 0 1 9 9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+      )}
+      <span>{children}</span>
     </button>
   );
 }

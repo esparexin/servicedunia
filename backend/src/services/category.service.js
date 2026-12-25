@@ -49,7 +49,7 @@ const create = async (data, actor) => {
   const payload = stripLegacyFlags(data);
   const slug = slugify(payload.name, { lower: true, strict: true });
   const existing = await Category.findOne({ slug });
-  if (existing) throw Object.assign(new Error('Category already exists'), { status: 400 });
+  if (existing) throw Object.assign(new Error('Category already exists'), { status: 409 });
   return await Category.create({ ...payload, slug, status });
 };
 

@@ -1,7 +1,22 @@
 const rateLimit = require('express-rate-limit');
+const { ERROR_CODES } = require('@servicedunia/contracts');
 
 const DEFAULT_DEV_ORIGINS = ['http://localhost:3000', 'http://desk.localhost:3000'];
 const DEFAULT_PROD_ORIGINS = ['https://servicedunia.com', 'https://desk.servicedunia.com'];
+
+const BODY_LIMITS = {
+  DEFAULT: '10kb',
+  CMS_CONTENT: '64kb',
+};
+
+const CMS_BODY_LIMIT_PATHS = [
+  '/api/admin/blog',
+  '/api/admin/services',
+  '/api/admin/categories',
+  '/api/admin/about',
+  '/api/admin/settings',
+  '/api/admin/desk',
+];
 
 /**
  * Parse and validate CORS_ORIGINS from environment.
@@ -67,7 +82,9 @@ const loginLimiter = rateLimit({
   message: {
     success: false,
     error: 'Too many login attempts. Please try again after 15 minutes.',
+    code: ERROR_CODES.RATE_LIMITED,
     status: 429,
+    retryable: true,
   },
 });
 
@@ -80,7 +97,9 @@ const apiLimiter = rateLimit({
   message: {
     success: false,
     error: 'Too many requests. Please try again later.',
+    code: ERROR_CODES.RATE_LIMITED,
     status: 429,
+    retryable: true,
   },
 });
 
@@ -93,7 +112,9 @@ const approvalLimiter = rateLimit({
   message: {
     success: false,
     error: 'Too many requests for this Job Sheet link. Please try again later.',
+    code: ERROR_CODES.RATE_LIMITED,
     status: 429,
+    retryable: true,
   },
 });
 
@@ -109,6 +130,8 @@ function getJwtConfig() {
 }
 
 module.exports = {
+  BODY_LIMITS,
+  CMS_BODY_LIMIT_PATHS,
   getAllowedOrigins,
   buildCorsOptions,
   loginLimiter,

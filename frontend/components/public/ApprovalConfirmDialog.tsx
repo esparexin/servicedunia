@@ -53,9 +53,10 @@ export function ApprovalConfirmDialog({
         </p>
 
         {error && (
-          <p role="alert" className="text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg p-2.5">
-            {error}
-          </p>
+          <div role="alert" className="text-xs font-bold text-[var(--brand-error)] bg-[var(--brand-error-bg)] border border-[var(--brand-error-border)] rounded-lg p-3 space-y-1">
+            <p>{error}</p>
+            <p className="font-medium">మీ నిర్ణయాన్ని నమోదు చేయలేకపోయాము. దయచేసి పేజీని రిఫ్రెష్ చేసి మళ్లీ ప్రయత్నించండి.</p>
+          </div>
         )}
 
         <div className="flex flex-wrap justify-end gap-3 pt-2">

@@ -1,12 +1,16 @@
 'use client';
 
 import { useCallback, useEffect, useState, type DependencyList } from 'react';
+import type { ErrorCode } from '@servicedunia/contracts';
+import { AppApiError } from '@/lib/http-client';
 
 export interface AsyncResourceState<T> {
   data: T;
   loading: boolean;
   error: string;
   errorStatus?: number;
+  errorCode?: ErrorCode;
+  retryable: boolean;
   reload: () => void;
   setData: React.Dispatch<React.SetStateAction<T>>;
 }
@@ -24,6 +28,8 @@ export function useAsyncResource<T>(
   const [loading, setLoading] = useState<boolean>(enabled);
   const [error, setError] = useState<string>('');
   const [errorStatus, setErrorStatus] = useState<number | undefined>(undefined);
+  const [errorCode, setErrorCode] = useState<ErrorCode | undefined>(undefined);
+  const [retryable, setRetryable] = useState(false);
   const [tick, setTick] = useState(0);
 
   const reload = useCallback(() => {
@@ -43,32 +49,35 @@ export function useAsyncResource<T>(
           setLoading(true);
           setError('');
           setErrorStatus(undefined);
+          setErrorCode(undefined);
+          setRetryable(false);
         }
         return loader();
       })
       .then((result) => {
-        if (!cancelled) {
-          setData(result);
-        }
+        if (!cancelled) setData(result);
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          const typedErr = err as Error & { status?: number };
-          setError(typedErr instanceof Error ? typedErr.message : 'Request failed');
-          setErrorStatus(typedErr?.status);
+          if (err instanceof AppApiError) {
+            setError(err.message);
+            setErrorStatus(err.status);
+            setErrorCode(err.code);
+            setRetryable(err.retryable);
+          } else {
+            const typedErr = err as Error & { status?: number };
+            setError(typedErr instanceof Error ? typedErr.message : 'Request failed');
+            setErrorStatus(typedErr?.status);
+          }
         }
       })
       .finally(() => {
-        if (!cancelled) {
-          setLoading(false);
-        }
+        if (!cancelled) setLoading(false);
       });
 
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, tick, ...deps]);
 
-  return { data, loading, error, errorStatus, reload, setData };
+  return { data, loading, error, errorStatus, errorCode, retryable, reload, setData };
 }

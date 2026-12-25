@@ -26,10 +26,9 @@ import {
   type UpdateSiteSettingsInput,
 } from '@servicedunia/contracts';
 import { fetchPublicResource, isNotFoundError } from './public-cache';
+import { API_BASE, requestJson, resolveAssetUrl } from './http-client';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
-const ASSET_BASE = API_BASE.replace(/\/api\/?$/, '') || 'http://localhost:5000';
-
+export { resolveAssetUrl };
 export type { AboutStatus, ContentStatus, ContentType, PaginatedList, PaginationMeta, Role };
 export type AdminListParams = {
   page?: number;
@@ -68,33 +67,10 @@ export type AboutData = AboutDto;
 export type Brand = DeviceBrandDto;
 export type DashboardStats = DashboardStatsDto;
 
-export function resolveAssetUrl(path: string): string {
-  if (!path) return '';
-  return path.startsWith('http') ? path : `${ASSET_BASE}${path}`;
-}
-
-async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
-  const isFormData = typeof FormData !== 'undefined' && options?.body instanceof FormData;
-  const headers: HeadersInit = isFormData ? { ...options?.headers } : { 'Content-Type': 'application/json', ...options?.headers };
-  const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
-  const data = (await res.json()) as T & { error?: string; message?: string };
-
-  if (!res.ok) {
-    const error = new Error(data.error || data.message || 'API Error') as Error & { status?: number };
-    error.status = res.status;
-    if (typeof window !== 'undefined' && res.status === 401 && path.startsWith('/admin') && path !== API_ENDPOINTS.ADMIN.LOGIN) {
-      localStorage.removeItem('adminToken');
-      localStorage.removeItem('adminUser');
-    }
-    throw error;
-  }
-  return data;
-}
-
 const adminHeaders = (token: string): HeadersInit => ({ Authorization: `Bearer ${token}` });
 
 const adminJson = <T>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, token: string, body?: unknown) =>
-  apiFetch<ApiSuccess<T>>(path, {
+  requestJson<ApiSuccess<T>>(path, {
     method,
     headers: adminHeaders(token),
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
@@ -158,7 +134,7 @@ export async function tryFetchPublicList<T>(
 
 // Admin API
 export const adminLogin = (email: string, password: string) =>
-  apiFetch<ApiSuccess<{ token: string; data: AdminUser }>>(API_ENDPOINTS.ADMIN.LOGIN, {
+  requestJson<ApiSuccess<{ token: string; data: AdminUser }>>(API_ENDPOINTS.ADMIN.LOGIN, {
     method: 'POST',
     body: JSON.stringify({ email, password }),
   }).then((res) => ({ success: res.success, token: res.data.token, data: res.data.data }));
@@ -212,7 +188,11 @@ export const adminDeleteBlog = (token: string, id: string) => adminJson<{ messag
 export const adminUploadFile = (token: string, file: File, endpoint: string) => {
   const formData = new FormData();
   formData.append('image', file);
-  return apiFetch<ApiSuccess<{ url: string; public_id?: string }>>(endpoint, { method: 'POST', headers: adminHeaders(token), body: formData });
+  return requestJson<ApiSuccess<{ url: string; public_id?: string }>>(endpoint, {
+    method: 'POST',
+    headers: adminHeaders(token),
+    body: formData,
+  });
 };
 export const adminGetSettings = (token: string) => adminJson<SiteSettings>('GET', API_ENDPOINTS.ADMIN.SETTINGS, token);
 export const adminUpdateSettings = (token: string, data: UpdateSiteSettingsInput) => adminJson<SiteSettings>('PUT', API_ENDPOINTS.ADMIN.SETTINGS, token, data);

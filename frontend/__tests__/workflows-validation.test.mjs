@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const FRONTEND_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+
+function readFrontend(relPath) {
+  return fs.readFileSync(path.join(FRONTEND_ROOT, relPath), 'utf-8');
+}
+
+test('BillingPaymentsPanel preserves payment idempotencyKey across retries and reconciles on uncertain outcome', () => {
+  const billing = readFrontend('components/admin/BillingPaymentsPanel.tsx');
+  assert.ok(billing.includes('paymentKey'));
+  assert.ok(billing.includes('uncertainOutcome'));
+  assert.ok(billing.includes('err.retryable'));
+  assert.ok(billing.includes('onUpdated()'));
+  assert.ok(billing.includes('fieldErrors.amount'));
+});
+
+test('financial, destructive, and customer-notifying operations require ConfirmDialog', () => {
+  const ledger = readFrontend('components/admin/PaymentLedgerSection.tsx');
+  assert.ok(ledger.includes('ConfirmDialog'));
+  assert.ok(ledger.includes('fieldErrors.reason'));
+  assert.ok(ledger.includes('refundKey'));
+
+  const expenses = readFrontend('components/admin/JobExpensesPanel.tsx');
+  assert.ok(expenses.includes('ConfirmDialog'));
+  assert.ok(expenses.includes('fieldErrors.partDescription'));
+
+  const delivery = readFrontend('components/admin/WarrantyDeliveryPanel.tsx');
+  assert.ok(delivery.includes('ConfirmDialog'));
+  assert.ok(delivery.includes('confirmDeliver'));
+
+  const lifecycle = readFrontend('components/admin/LifecycleHistoryPanel.tsx');
+  assert.ok(lifecycle.includes('ConfirmDialog'));
+  assert.ok(lifecycle.includes('confirmComplete'));
+
+  const estimate = readFrontend('components/admin/EstimateEditorPanel.tsx');
+  assert.ok(estimate.includes('ConfirmDialog'));
+  assert.ok(estimate.includes('useUnsavedChangesGuard'));
+  assert.ok(estimate.includes('fieldErrors.diagnosis'));
+});
+
+test('intake, customer, CMS forms, and uploader enforce inline fieldErrors and unsaved-changes guards', () => {
+  for (const rel of [
+    'components/admin/JobSheetIntakePanel.tsx',
+    'components/admin/CustomerManagerPanel.tsx',
+    'components/admin/AboutEditorPanel.tsx',
+    'components/admin/BusinessSettingsForm.tsx',
+    'components/admin/ServiceManagerPanel.tsx',
+    'components/admin/BlogManagerPanel.tsx',
+  ]) {
+    const src = readFrontend(rel);
+    assert.ok(src.includes('useUnsavedChangesGuard'), `Missing unsaved changes guard in ${rel}`);
+    assert.ok(src.includes('fieldErrors'), `Missing inline fieldErrors wiring in ${rel}`);
+  }
+
+  const uploader = readFrontend('components/ui/ImageUploadField.tsx');
+  assert.ok(uploader.includes('MAX_UPLOAD_BYTES'));
+  assert.ok(uploader.includes('ALLOWED_IMAGE_TYPES'));
+});
+
+test('PublicJobSheetView and public archive/category grids use branded ErrorView, SkeletonPanel, and unavailable banners', () => {
+  const jsView = readFrontend('components/public/PublicJobSheetView.tsx');
+  assert.ok(jsView.includes('ErrorView'));
+  assert.ok(jsView.includes('SkeletonPanel'));
+  assert.ok(jsView.includes('audience="jobsheet"'));
+
+  const blogPage = readFrontend('app/blog/page.tsx');
+  const blogArchive = readFrontend('components/public/BlogArchiveView.tsx');
+  assert.ok(blogPage.includes('unavailable={unavailable}'));
+  assert.ok(blogArchive.includes('tone="warning"'));
+
+  const catGrid = readFrontend('components/public/CategoryCardGrid.tsx');
+  assert.ok(catGrid.includes('tone="warning"'));
+});

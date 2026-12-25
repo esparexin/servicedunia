@@ -35,7 +35,7 @@ export function CategoryManagerPanel() {
   const [editId, setEditId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<Category | null>(null);
-  const { busy, notice, setNotice, clearNotice, runMutation } = useMutationFeedback();
+  const { busy, notice, fieldErrors, setNotice, clearFieldError, clearNotice, runMutation } = useMutationFeedback();
   const pq = usePaginatedQuery({ initialFilters: { status: 'all' }, initialSortBy: 'name', initialSortOrder: 'asc' });
   const sel = useBulkSelection();
 
@@ -112,7 +112,7 @@ export function CategoryManagerPanel() {
       )}
 
       {showForm && (
-        <CategoryFormCard editId={editId} isSuperAdmin={isSuperAdmin} form={form} busy={busy} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm} />
+        <CategoryFormCard editId={editId} isSuperAdmin={isSuperAdmin} form={form} fieldErrors={fieldErrors} onClearError={clearFieldError} busy={busy} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm} />
       )}
 
       {loading ? <StateBanner tone="loading" message="Loading categories..." /> : categories.length === 0 ? <StateBanner tone="empty" message="No categories found." /> : (
