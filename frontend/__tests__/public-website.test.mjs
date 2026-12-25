@@ -120,4 +120,6 @@ test('LaptopCatalogueView and ServiceDetailView support mobile-first service and
   assert.ok(specsView.includes('Technician Diagnosis &amp; Repair Options'));
   assert.ok(specsView.includes('Supported Brands, Models &amp; Parts Limits'));
   assert.ok(specsView.includes('/services/data-recovery'));
+  assert.ok(readFrontend('components/public/BlogArchiveView.tsx').includes('FILTER_OPTIONS'), 'BlogArchiveView must support compact guide type filtering');
+  assert.ok(readFrontend('app/services/[category]/page.tsx').includes('RelatedGuidesSection'), 'CategoryPage must link division repair guides');
 });

@@ -6,6 +6,7 @@ import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { ServiceCardGrid } from '@/components/public/ServiceCardGrid';
 import { ServiceProcessTimeline } from '@/components/public/ServiceProcessTimeline';
+import { RelatedGuidesSection } from '@/components/public/RelatedGuidesSection';
 import { FaqSection } from '@/components/public/FaqSection';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
 
@@ -118,22 +119,7 @@ export function BrandDetailView({
 
       <ServiceProcessTimeline />
 
-      {guides.length > 0 && (
-        <section aria-labelledby="brand-guides-heading" className="bg-white border border-[var(--brand-border)] rounded-xl p-5 sm:p-6 space-y-3">
-          <h2 id="brand-guides-heading" className="text-lg font-bold text-[var(--brand-text)]">Helpful Repair Guides</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
-            {guides.map((guide) => (
-              <Link
-                key={guide._id}
-                href={`/blog/${guide.slug}`}
-                className="min-h-[44px] flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-[var(--brand-bg)] border border-[var(--brand-border)] hover:border-[var(--brand-primary)] font-semibold text-[var(--brand-primary)]"
-              >
-                <span>{guide.title}</span><span aria-hidden="true">→</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+      <RelatedGuidesSection guides={guides} title="Helpful Repair Guides" headingId="brand-guides-heading" />
 
       <FaqSection items={faqs} />
       <DiagnosisCtaBanner settings={settings} title={`Need ${brand.name} Service in ${biz.address.city}?`} subtitle="Share your device model and symptom on WhatsApp for a free initial diagnosis before paid work." contained />

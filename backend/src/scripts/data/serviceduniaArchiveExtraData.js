@@ -6,19 +6,25 @@ const SERVICEDUNIA_ARCHIVE_EXTRA_SEED = [
     slug: 'dell-hp-lenovo-hinge-body-repair-guide',
     contentType: CONTENT_TYPES.KNOWLEDGE_BASE,
     status: CONTENT_STATUS.DRAFT,
-    tags: ['laptop-repair', 'dell', 'hp', 'lenovo', 'hinge-body-port', 'macherla'],
-    excerpt: 'Why stiff hinges crack laptop bezels on Inspiron, Pavilion, and IdeaPad units and how mount reinforcement works.',
-    content:
-      'A tight laptop hinge puts pulling force directly onto tiny brass screw inserts inside the plastic back cover or palm rest. ' +
-      'Once one mount snaps on Dell Inspiron, HP Pavilion, or Lenovo IdeaPad notebooks, opening the lid further bends the LCD bezel and pinches display or Wi-Fi cables. ' +
-      'At ServiceDunia Macherla, technicians ease hinge tension, inspect cable routing, and recommend structural mount restoration or a matched lid/palm-rest replacement after free bench inspection.',
+    tags: ['laptop-repair', 'hinge-body-port', 'dell', 'hp', 'lenovo', 'macherla'],
+    relatedServiceSlugs: ['laptop-hinge-body-casing-repair-macherla', 'laptop-screen-display-replacement-macherla'],
+    relatedBrandSlugs: ['dell', 'hp', 'lenovo'],
+    excerpt: 'Why stiff hinges snap brass screw mounts on Inspiron, Pavilion, and IdeaPad shells and when mount restoration works.',
+    quickAnswer: 'Stiff hinge clutches pull tiny brass screw inserts out of plastic back covers; easing hinge tension early and restoring mounts prevents torn bezels and snapped display cables.',
+    content: [
+      '## Symptoms & Why Hinges Break',
+      '- Clicking sounds when opening the lid, widening gaps near the bottom bezel corner, or loose power/USB ports pressed by flexing bottom panels.',
+      '- Over time, factory hinge clutches stiffen and transfer excessive torque directly into thin ABS plastic screw bosses on Dell Inspiron, HP Pavilion, and Lenovo IdeaPad units.',
+      '## Safe Checks & Workshop Restoration vs. Panel Swap',
+      '- Hold the top centre of the lid rather than one corner when opening, and stop closing the lid forcefully if the bezel separates.',
+      '- At ServiceDunia Macherla, technicians calibrate hinge clutch tension, inspect eDP/Wi-Fi cable routing, and either reinforce intact mounts structurally or fit a model-matched back cover/palm rest.',
+    ].join('\n\n'),
     seoTitle: 'Laptop Hinge & Bezel Repair Guide (Dell, HP, Lenovo) | ServiceDunia',
     seoDescription: 'Understand stiff laptop hinges, broken brass mounts, and bezel vs lid replacement for Dell, HP, and Lenovo.',
     faqItems: [
-      {
-        question: 'Can broken laptop hinge mounts be repaired without replacing the screen?',
-        answer: 'Yes, if the LCD panel is uncracked; early hinge and mount restoration prevents screen cable pinching.',
-      },
+      { question: 'Can broken laptop hinge mounts be repaired without replacing the screen?', answer: 'Yes, if the LCD panel is uncracked; early hinge adjustment and mount restoration keeps the screen and cables safe.' },
+      { question: 'Why does the hinge become tight even after plastic gluing?', answer: 'Unless the metal hinge nut is loosened slightly during repair, the same high torque breaks fresh adhesive again.' },
+      { question: 'Are full palm rests or display back covers available if plastic is shattered?', answer: 'Yes, we source model-matched top covers, LCD bezels, palm rests, and bottom panels verified by exact chassis code.' },
     ],
   },
   {
@@ -26,98 +32,76 @@ const SERVICEDUNIA_ARCHIVE_EXTRA_SEED = [
     slug: 'gaming-laptop-overheating-gpu-cooling-guide-asus-acer-msi-lenovo',
     contentType: CONTENT_TYPES.TROUBLESHOOTING,
     status: CONTENT_STATUS.DRAFT,
-    tags: ['laptop-repair', 'asus', 'acer', 'msi', 'lenovo', 'overheating', 'gaming-gpu-issue'],
-    excerpt: 'Stop FPS drops and sudden thermal shutdowns on ROG, TUF, Nitro, Legion, Victus, and Katana gaming laptops.',
-    content:
-      'Gaming laptops like Asus ROG/TUF, Acer Nitro/Predator, Lenovo Legion/LOQ, HP Victus/Omen, MSI Katana, and Alienware move high wattage through dense dual-fan copper heatsinks. ' +
-      'In warm Palnadu weather, lint mats quickly block exhaust fins while factory thermal paste dries out, forcing GPU/CPU clocks down. ' +
-      'Preventive thermal service every 6 to 12 months cleans heatsinks, renews paste and VRM thermal pads, and verifies fan bearings without risking your files.',
+    tags: ['laptop-repair', 'overheating', 'gaming-gpu-issue', 'frequent-restart', 'asus', 'acer', 'msi', 'lenovo'],
+    relatedServiceSlugs: ['laptop-gaming-gpu-thermal-repair-macherla', 'laptop-overheating-fan-cooling-service-macherla'],
+    relatedBrandSlugs: ['asus', 'acer', 'msi', 'lenovo', 'alienware', 'hp', 'dell', 'gigabyte', 'razer'],
+    excerpt: 'Stop FPS drops, GPU crashes, and thermal shutdowns on ROG, TUF, Nitro, Legion, Victus, Alienware, and Katana gaming laptops.',
+    quickAnswer: 'High-wattage gaming laptops clog dual-fan copper fins rapidly in warm weather; annual heatsink clearing plus GPU/VRM thermal pad renewal restores boost clocks without hardware risk.',
+    content: [
+      '## Symptoms & Gaming Thermal Causes',
+      '- Sudden FPS stutter after 15 minutes of play, GPU driver crashes, 95°C+ CPU spikes, or emergency power-off on Asus ROG/TUF, Acer Nitro/Predator, Lenovo Legion/LOQ, HP Victus/Omen, MSI Katana, Alienware, Gigabyte AORUS, and Razer Blade systems.',
+      '## Workshop Diagnosis & Limits',
+      '- Technicians clean dense exhaust fins, test dual-fan tachometer RPMs, inspect high-wattage adapters, and renew CPU/GPU paste and VRM thermal pads.',
+      '- **Limitation:** Thermal servicing cures throttling and fan wear; severe soldered dedicated GPU die failure or burnt power phases require motherboard-level evaluation.',
+    ].join('\n\n'),
     seoTitle: 'Gaming Laptop Cooling & GPU Throttling Guide | ServiceDunia',
-    seoDescription: 'Prevent gaming laptop overheating, FPS drops, and shutdowns on Asus, Acer, Lenovo, HP, and MSI laptops.',
+    seoDescription: 'Prevent gaming laptop overheating, FPS drops, and GPU crashes on Asus, Acer, Lenovo, HP, MSI, and Alienware laptops.',
+    faqItems: [
+      { question: 'How often should gaming laptops undergo thermal servicing?', answer: 'Every 6 to 12 months depending on dust exposure and daily gaming/rendering hours.' },
+      { question: 'Why replace VRM thermal pads along with CPU/GPU paste?', answer: 'Gaming power delivery components (VRMs/VRAM) rely on intact thermal pads to prevent throttling under sustained load.' },
+      { question: 'Can weak power adapters cause gaming laptop FPS drops?', answer: 'Yes. Using an under-wattage or worn adapter forces GPU/CPU clocks down; we verify adapter load stability during diagnosis.' },
+    ],
   },
   {
     title: 'Soldered RAM vs. Upgradable Slots: Ultrabook & Surface Upgrade Guide',
     slug: 'soldered-ram-ssd-vs-upgradable-laptops-surface-ultrabook-guide',
     contentType: CONTENT_TYPES.KNOWLEDGE_BASE,
     status: CONTENT_STATUS.DRAFT,
-    tags: ['laptop-repair', 'microsoft', 'samsung', 'lg', 'macbook-repair', 'upgrades'],
-    excerpt: 'Know which laptops support DDR RAM and NVMe SSD upgrades versus soldered LPDDR memory before ordering parts.',
-    content:
-      'Not every slow laptop can add memory. Business and standard series like Dell Latitude, HP ProBook, Lenovo ThinkPad, and Acer Aspire usually provide SODIMM RAM and M.2 NVMe bays, ' +
-      'whereas ultra-thin models such as Dell XPS, Lenovo Yoga, Acer Swift, Samsung Galaxy Book, LG Gram, Huawei MateBook, Microsoft Surface, and Apple Silicon MacBooks use soldered LPDDR RAM. ' +
-      'ServiceDunia verifies exact motherboard slots free before recommending an upgrade.',
+    tags: ['laptop-repair', 'macbook-repair', 'slow-performance', 'upgrades', 'microsoft', 'samsung', 'lg'],
+    relatedServiceSlugs: ['laptop-ram-ssd-storage-upgrade-macherla', 'macbook-macos-recovery-ssd-data-backup-macherla'],
+    relatedBrandSlugs: ['microsoft', 'samsung', 'lg', 'apple', 'dell', 'lenovo', 'asus', 'acer', 'huawei'],
+    excerpt: 'Know which ultrabooks allow DDR RAM or NVMe SSD upgrades versus soldered LPDDR memory before ordering parts.',
+    quickAnswer: 'Business lines like ThinkPad, Latitude, ProBook, and gaming chassis usually support RAM/NVMe upgrades, whereas Surface, Galaxy Book, LG Gram, XPS, Swift, MateBook, and M-series MacBooks solder RAM directly onto the board.',
+    content: [
+      '## Upgradable vs. Soldered Hardware Comparison',
+      '- **Generally Upgradable RAM + NVMe:** Dell Inspiron/Latitude/Precision, HP Pavilion/ProBook/Victus, Lenovo ThinkPad/Legion/LOQ, Asus VivoBook/ROG/TUF, Acer Aspire/Nitro.',
+      '- **Soldered LPDDR RAM (Check SSD Slot Only):** Microsoft Surface, Apple Silicon (M1–M4) & Touch Bar MacBooks, Dell XPS 13, Lenovo Yoga Slim, Acer Swift, Samsung Galaxy Book, LG Gram, Huawei MateBook.',
+      '## Safe Verification Before Ordering Parts',
+      'ServiceDunia Macherla checks exact motherboard revision, soldered vs single open SODIMM bank, and M.2 2230/2280 length free before quoting any memory or SSD upgrade.',
+    ].join('\n\n'),
     seoTitle: 'Soldered RAM vs. Upgradable Laptop RAM & SSD Guide | ServiceDunia',
-    seoDescription: 'Check whether your ultrabook, Surface, or MacBook supports RAM and SSD upgrades before ordering parts.',
+    seoDescription: 'Check whether your ultrabook, Surface, Galaxy Book, or MacBook supports RAM and SSD upgrades before buying parts.',
+    faqItems: [
+      { question: 'Can soldered RAM on a Microsoft Surface or M-series MacBook be upgraded later?', answer: 'No. Soldered LPDDR memory is integrated onto the logic board at manufacture; only storage on select modular models can change.' },
+      { question: 'Some Lenovo IdeaPad or Asus VivoBook laptops have 1 soldered + 1 open slot—is that common?', answer: 'Yes. Many mid-range thin laptops solder 4GB/8GB onboard and leave one open SODIMM bay for expansion.' },
+      { question: 'Does adding an NVMe SSD still help if RAM is soldered?', answer: 'Yes, where M.2 storage is removable, upgrading to a faster larger NVMe SSD keeps virtual memory responsive.' },
+    ],
   },
   {
     title: 'Laptop USB-C Charging, DC Jack & Charging IC Faults Explained',
     slug: 'laptop-usb-c-charging-dc-jack-power-ic-guide',
     contentType: CONTENT_TYPES.TROUBLESHOOTING,
     status: CONTENT_STATUS.DRAFT,
-    tags: ['laptop-repair', 'macbook-repair', 'not-charging', 'charging-ic-port', 'macherla'],
-    excerpt: 'Why a laptop stops charging even with a new adapter — isolating charger, DC port, USB-C PD, and charging IC faults.',
-    content:
-      'When a battery stops charging or only charges at a specific cable angle, the fault may lie in a bent DC power jack, a damaged adapter smart-ID pin, a worn USB-C receptacle, or the motherboard charging IC. ' +
-      'Avoid forcing loose plugs or using unverified universal chargers that can short the Power Delivery controller. ' +
-      'At ServiceDunia Macherla, we test adapter wattage, port continuity, and battery health before quoting port or board repair.',
+    tags: ['laptop-repair', 'macbook-repair', 'not-charging', 'charging-ic-port', 'no-power', 'macherla'],
+    relatedServiceSlugs: ['laptop-battery-charger-dc-jack-repair', 'chip-level-laptop-motherboard-repair-macherla'],
+    relatedBrandSlugs: ['dell', 'hp', 'lenovo', 'asus', 'acer', 'apple'],
+    excerpt: 'Isolate charger, bent DC barrel jack, USB-C PD receptacle, and motherboard charging IC faults safely.',
+    quickAnswer: 'If a laptop stops charging with a known-good adapter or charges only when the cable bends, unplug it right away to prevent shorting the USB-C Power Delivery controller or charging IC.',
+    content: [
+      '## Symptoms & Fault Chain',
+      '- "Plugged in, not charging", charging only at an angle, sparks at the port, or a laptop that runs only when battery is removed.',
+      '- Dell/HP smart-ID central pins can break inside chargers or sockets, throttling CPU speed even when powered.',
+      '## Bench Checks & Repair Options',
+      '- At ServiceDunia Macherla, we test adapter voltage/ID pin output, DC jack continuity, USB-C CC negotiation lines, and motherboard charging IC MOSFETs.',
+      '- Cable-harness DC jacks swap cleanly; board-soldered USB-C ports and shorted charging ICs undergo board-level evaluation with clear written quotes.',
+    ].join('\n\n'),
     seoTitle: 'Laptop USB-C, DC Jack & Charging IC Guide | ServiceDunia',
-    seoDescription: 'Troubleshoot laptop charging failures, loose DC jacks, USB-C PD ports, and charging IC faults safely.',
-  },
-  {
-    title: 'Liquid Spill First Aid for Windows Laptops & MacBooks',
-    slug: 'liquid-spill-first-aid-windows-laptop-macbook-guide',
-    contentType: CONTENT_TYPES.TROUBLESHOOTING,
-    status: CONTENT_STATUS.DRAFT,
-    tags: ['laptop-repair', 'macbook-repair', 'liquid-damage', 'apple', 'macherla'],
-    excerpt: 'Immediate power-off steps after water, tea, or coffee spills to protect logic boards and stored data.',
-    content:
-      'Liquid spills are time-sensitive because energized circuits corrode copper pads and IC legs within hours. ' +
-      'Immediately hold the power button to force shut down, unplug the charger, wipe visible moisture, and keep the lid open upside down away from the display. ' +
-      'Never use a hot hairdryer or bury the laptop in rice, which leaves sugary residue inside. Bring it to ServiceDunia Macherla promptly for battery isolation and corrosion inspection.',
-    seoTitle: 'Laptop & MacBook Liquid Spill First Aid Guide | ServiceDunia',
-    seoDescription: 'Follow safe immediate steps after a water, tea, or coffee spill on your laptop or MacBook in Macherla.',
-  },
-  {
-    title: 'BIOS Update Failure or Black Screen? Firmware Recovery Guide',
-    slug: 'bios-uefi-update-failure-no-display-recovery-guide',
-    contentType: CONTENT_TYPES.TROUBLESHOOTING,
-    status: CONTENT_STATUS.DRAFT,
-    tags: ['laptop-repair', 'desktop-repair', 'bios-firmware-error', 'no-display', 'troubleshooting'],
-    excerpt: 'Why laptops turn on with fans spinning and black screen after interrupted BIOS updates or CMOS faults.',
-    content:
-      'An unexpected power outage or forced shutdown during a Windows-pushed BIOS update can leave a laptop powering on with keyboard lights and spinning fans but no display. ' +
-      'Before repeatedly holding the power switch or removing drives blindly, note any blink-code pattern on the Caps Lock or charging LED. ' +
-      'ServiceDunia checks CMOS/RTC resets, BIOS recovery partitions, and firmware chip integrity while keeping your SSD data untouched.',
-    seoTitle: 'BIOS Update Failure & Black Screen Recovery Guide | ServiceDunia',
-    seoDescription: 'Understand black-screen symptoms after interrupted BIOS updates and safe UEFI recovery checks.',
-  },
-  {
-    title: 'Touchscreen Ghost Touch & 2-in-1 Display Repair Guide',
-    slug: 'touchscreen-2-in-1-ghost-touch-display-repair-guide',
-    contentType: CONTENT_TYPES.KNOWLEDGE_BASE,
-    status: CONTENT_STATUS.DRAFT,
-    tags: ['laptop-repair', 'microsoft', 'lenovo', 'hp', 'touchscreen-fault', 'display-damage'],
-    excerpt: 'Why 2-in-1 laptops and Microsoft Surface screens register phantom clicks and how bonded assemblies are replaced.',
-    content:
-      'Phantom clicks (ghost touch) or dead touch zones on Lenovo Yoga, HP Envy/Spectre, Dell Inspiron 2-in-1, and Microsoft Surface laptops are commonly triggered by hairline corner cracks, bezel moisture, or failing digitizer controller boards. ' +
-      'Because modern touchscreen layers are optically bonded to the LCD panel, replacing only outer glass is rarely practical. ' +
-      'Our technicians verify whether hardware module replacement or safe touch-input isolation fits your budget.',
-    seoTitle: '2-in-1 Touchscreen & Ghost Touch Repair Guide | ServiceDunia',
-    seoDescription: 'Diagnose ghost touch, cracked digitizers, and optically bonded touchscreen assemblies on 2-in-1 laptops.',
-  },
-  {
-    title: 'Laptop & Data Care Checklist for Macherla & Palnadu Users',
-    slug: 'palnadu-student-office-laptop-care-macherla-guide',
-    contentType: CONTENT_TYPES.BLOG,
-    status: CONTENT_STATUS.DRAFT,
-    tags: ['laptop-repair', 'data-recovery', 'maintenance', 'macherla', 'palnadu'],
-    excerpt: 'Simple voltage protection, heat care, and Tally/photo backup habits for students and offices across Palnadu.',
-    content:
-      'Power fluctuations, summer heat, and rough travel between towns like Gurazala, Piduguralla, Rentachintala, Veldurthi, and Macherla account for most preventable laptop failures. ' +
-      'Use a surge-protected socket when charging, carry padded sleeves so lids do not press keyboards onto screens, keep vents clear on hard surfaces, ' +
-      'and maintain a regular external backup of Tally, school, and family folders before any warning signs turn into downtime.',
-    seoTitle: 'Laptop & Data Care Checklist for Palnadu & Macherla | ServiceDunia',
-    seoDescription: 'Practical surge protection, heat care, and backup habits for laptops and office PCs across Macherla & Palnadu.',
+    seoDescription: 'Diagnose laptop charging failures, smart-ID DC jacks, USB-C PD ports, and charging IC faults safely in Macherla.',
+    faqItems: [
+      { question: 'Why does my Dell or HP laptop say "Unknown AC adapter wattage" and run slowly?', answer: 'A broken center ID wire inside the charger or DC jack prevents the motherboard from verifying adapter wattage, locking CPU speed down.' },
+      { question: 'Can I wiggle a loose charging plug until a better repair date?', answer: 'No. Loose arcing pins generate heat that melts motherboard power pads and can blow the charging IC.' },
+      { question: 'Are USB-C charging ports replaceable independently of the motherboard?', answer: 'Yes, on models with modular I/O sub-boards or serviceable Type-C receptacles verified at intake inspection.' },
+    ],
   },
 ];
 

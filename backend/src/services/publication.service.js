@@ -82,7 +82,7 @@ async function bulkUpdatePublicationStatus({
   }
 
   if (updatedCount > 0) {
-    triggerFrontendRevalidation(['/', '/services', '/blog']);
+    triggerFrontendRevalidation(['/', '/services', '/blog', '/sitemap.xml']);
   }
   return { status: nextStatus, updatedCount, unchangedCount, failed };
 }

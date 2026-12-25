@@ -1,14 +1,16 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { BUSINESS_SETTINGS } from '@servicedunia/contracts';
-import { getCategories, getCategoryBySlug, getPublicSettings } from '@/lib/api';
+import { getBlogs, getCategories, getCategoryBySlug, getPublicSettings } from '@/lib/api';
 import { isNotFoundError } from '@/lib/public-cache';
+import { matchDivisionGuides } from '@/lib/relatedServices';
 import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildPageMetadata } from '@/lib/seo';
 import { DIVISION_CATALOGUES, loadCategoryCatalogueData } from '@/lib/categoryCatalogue';
 import { getPublishedLaptopBrands } from '@/lib/laptopCatalogue';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { DivisionCatalogueView } from '@/components/public/DivisionCatalogueView';
 import { LaptopCatalogueView } from '@/components/public/LaptopCatalogueView';
+import { RelatedGuidesSection } from '@/components/public/RelatedGuidesSection';
 import { ServiceCardGrid } from '@/components/public/ServiceCardGrid';
 import { FaqSection } from '@/components/public/FaqSection';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
@@ -30,9 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       noIndex: isHidden,
     });
   } catch (err) {
-    if (isNotFoundError(err)) {
-      return buildPageMetadata({ title: 'Category Not Found', description: 'Service category not found.', path: `/services/${category}`, noIndex: true });
-    }
+    if (isNotFoundError(err)) return buildPageMetadata({ title: 'Category Not Found', description: 'Service category not found.', path: `/services/${category}`, noIndex: true });
     return buildPageMetadata({
       title: `${category.replace(/-/g, ' ')} — ${BUSINESS_SETTINGS.address.city}`,
       description: `Repair services in ${BUSINESS_SETTINGS.address.city}, ${BUSINESS_SETTINGS.address.district}.`,
@@ -42,27 +42,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export async function generateStaticParams() {
-  try {
-    return (await getCategories()).data.map((c) => ({ category: c.slug }));
-  } catch {
-    return [];
-  }
+  try { return (await getCategories()).data.map((c) => ({ category: c.slug })); } catch { return []; }
 }
 
 export default async function CategoryPage({ params, searchParams }: Props) {
   const { category } = await params;
   const { brand: rawBrand } = (searchParams ? await searchParams : {}) || {};
   let data: Awaited<ReturnType<typeof loadCategoryCatalogueData>> = null;
-  try {
-    data = await loadCategoryCatalogueData(category);
-  } catch (err) {
-    if (isNotFoundError(err)) notFound();
-    throw err;
-  }
+  try { data = await loadCategoryCatalogueData(category); } catch (err) { if (isNotFoundError(err)) notFound(); throw err; }
   if (!data) notFound();
 
-  const settings = await getPublicSettings();
+  const [settings, blogsRes] = await Promise.all([getPublicSettings(), getBlogs().catch(() => ({ data: [] }))]);
   const { cat, services, publishedBrands } = data;
+  const divisionGuides = matchDivisionGuides(blogsRes.data || [], category, 4);
   const laptopBrands = getPublishedLaptopBrands(publishedBrands);
   const divisionConfig = DIVISION_CATALOGUES[category];
   const selectedBrand = laptopBrands.find((b) => b.slug === (typeof rawBrand === 'string' ? rawBrand.trim().toLowerCase() : ''));
@@ -90,6 +82,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       ) : (
         <ServiceCardGrid services={services} fallbackCategorySlug={category} />
       )}
+      <RelatedGuidesSection guides={divisionGuides} title={`${cat.name} Guides`} headingId={`${category}-guides-heading`} />
       <FaqSection items={cat.faqItems} />
       <DiagnosisCtaBanner settings={settings} contained />
     </div>

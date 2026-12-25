@@ -6,6 +6,7 @@ import { BreadcrumbNav } from '@/components/ui/Card';
 import { CategoryCardGrid } from '@/components/public/CategoryCardGrid';
 import { ServiceCardGrid } from '@/components/public/ServiceCardGrid';
 import { ServiceProcessTimeline } from '@/components/public/ServiceProcessTimeline';
+import { RelatedGuidesSection } from '@/components/public/RelatedGuidesSection';
 import { FaqSection } from '@/components/public/FaqSection';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
 
@@ -125,22 +126,7 @@ export function LocationDetailView({
         </section>
       )}
 
-      {blogs.length > 0 && (
-        <section aria-labelledby="location-guides-heading" className="bg-white border border-[var(--brand-border)] rounded-xl p-5 sm:p-6 space-y-3">
-          <h2 id="location-guides-heading" className="text-lg font-bold text-[var(--brand-text)]">Troubleshooting &amp; Care Guides</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
-            {blogs.slice(0, 4).map((blog) => (
-              <Link
-                key={blog._id}
-                href={`/blog/${blog.slug}`}
-                className="min-h-[44px] flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-[var(--brand-bg)] border border-[var(--brand-border)] hover:border-[var(--brand-primary)] font-semibold text-[var(--brand-primary)]"
-              >
-                <span>{blog.title}</span><span aria-hidden="true">→</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+      <RelatedGuidesSection guides={blogs.slice(0, 4)} title="Troubleshooting & Care Guides" headingId="location-guides-heading" />
 
       <FaqSection items={faqs} />
       <DiagnosisCtaBanner settings={settings} contained />

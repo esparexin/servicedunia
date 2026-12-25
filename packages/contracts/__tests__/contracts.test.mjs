@@ -210,4 +210,15 @@ test('shared Zod schemas validate valid payloads and reject invalid inputs', () 
     }).success,
     true,
   );
+  assert.equal(
+    esmContracts.createBlogSchema.safeParse({
+      title: 'Laptop Hinge Repair Guide',
+      content: '## Symptoms\n- Loose hinge',
+      quickAnswer: 'Reinforce mounts early before screen damage occurs.',
+      imageAlt: 'Laptop hinge mount inspection on workbench',
+      relatedServiceSlugs: ['laptop-hinge-body-casing-repair-macherla'],
+      relatedBrandSlugs: ['dell', 'hp'],
+    }).success,
+    true,
+  );
 });

@@ -10,9 +10,11 @@ function readFrontend(relPath) {
 }
 
 test('CMS workflows expose knowledge base, troubleshooting, preview, FAQs, and business settings form', () => {
-  const blogForm = readFrontend('components/admin/BlogFormPanel.tsx');
+  const blogForm = `${readFrontend('components/admin/BlogFormPanel.tsx')}\n${readFrontend('components/admin/BlogFormSidebar.tsx')}`;
   assert.ok(blogForm.includes('knowledge_base'));
   assert.ok(blogForm.includes('troubleshooting'));
+  assert.ok(blogForm.includes('quickAnswer'));
+  assert.ok(blogForm.includes('imageAlt'));
   assert.ok(blogForm.includes("status: 'DRAFT'"));
   assert.ok(blogForm.includes('isSuperAdmin'));
 

@@ -16,7 +16,13 @@ const { DESKTOP_SERVICES_SEED, DATA_RECOVERY_SERVICES_SEED } = require('./data/s
 const { REPAIR_SERVICES_SEED } = require('./data/serviceduniaRepairServicesData');
 const { SUPPORT_SERVICES_SEED } = require('./data/serviceduniaSupportServicesData');
 const { SERVICEDUNIA_ARCHIVE_SEED } = require('./data/serviceduniaArchiveData');
+const { SERVICEDUNIA_ARCHIVE_CORE_PART2_SEED } = require('./data/serviceduniaArchiveCorePart2Data');
 const { SERVICEDUNIA_ARCHIVE_EXTRA_SEED } = require('./data/serviceduniaArchiveExtraData');
+const { SERVICEDUNIA_ARCHIVE_EXTRA_PART2_SEED } = require('./data/serviceduniaArchiveExtraPart2Data');
+const { SERVICEDUNIA_ARCHIVE_HARDWARE_SEED } = require('./data/serviceduniaArchiveHardwareData');
+const { SERVICEDUNIA_ARCHIVE_MACDESKTOP_SEED } = require('./data/serviceduniaArchiveMacDesktopData');
+const { SERVICEDUNIA_ARCHIVE_DATA_BRAND_SEED } = require('./data/serviceduniaArchiveDataBrandData');
+const { SERVICEDUNIA_ARCHIVE_REGIONAL_CASES_SEED } = require('./data/serviceduniaArchiveRegionalCasesData');
 
 function buildLaunchCatalogPayload() {
   return {
@@ -35,7 +41,16 @@ function buildLaunchCatalogPayload() {
       ...item,
       status: CONTENT_STATUS.DRAFT,
     })),
-    blogs: [...SERVICEDUNIA_ARCHIVE_SEED, ...SERVICEDUNIA_ARCHIVE_EXTRA_SEED].map((item) => ({
+    blogs: [
+      ...SERVICEDUNIA_ARCHIVE_SEED,
+      ...SERVICEDUNIA_ARCHIVE_CORE_PART2_SEED,
+      ...SERVICEDUNIA_ARCHIVE_EXTRA_SEED,
+      ...SERVICEDUNIA_ARCHIVE_EXTRA_PART2_SEED,
+      ...SERVICEDUNIA_ARCHIVE_HARDWARE_SEED,
+      ...SERVICEDUNIA_ARCHIVE_MACDESKTOP_SEED,
+      ...SERVICEDUNIA_ARCHIVE_DATA_BRAND_SEED,
+      ...SERVICEDUNIA_ARCHIVE_REGIONAL_CASES_SEED,
+    ].map((item) => ({
       ...item,
       status: CONTENT_STATUS.DRAFT,
     })),

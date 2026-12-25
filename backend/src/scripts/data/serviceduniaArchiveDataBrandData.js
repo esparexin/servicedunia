@@ -1,0 +1,111 @@
+const { CONTENT_STATUS, CONTENT_TYPES } = require('../../constants');
+
+const SERVICEDUNIA_ARCHIVE_DATA_BRAND_SEED = [
+  {
+    title: 'Dead Laptop & Unbootable PC Data Extraction: BitLocker, FileVault & SSD Limits',
+    slug: 'dead-laptop-unbootable-pc-data-extraction-guide',
+    contentType: CONTENT_TYPES.KNOWLEDGE_BASE,
+    status: CONTENT_STATUS.DRAFT,
+    tags: ['data-recovery', 'laptop-repair', 'data-loss', 'storage-not-detected', 'boot-failure', 'macherla'],
+    relatedServiceSlugs: ['dead-laptop-desktop-storage-extraction-macherla', 'laptop-data-transfer-backup-recovery-macherla'],
+    relatedBrandSlugs: ['dell', 'hp', 'lenovo', 'asus', 'acer', 'apple', 'samsung', 'western-digital-wd', 'seagate'],
+    excerpt: 'How photos, Tally files, and documents are safely extracted from dead laptops or liquid-damaged PCs—and encryption limits.',
+    quickAnswer: 'Even when a motherboard dies or Windows fails to boot, removable SATA or M.2 NVMe SSDs often hold intact files—provided BitLocker/FileVault recovery keys are available and onboard SSDs are not soldered.',
+    content: [
+      '## How Dead-Device Extraction Works',
+      '- Technicians remove your M.2 NVMe, M.2 SATA, or 2.5-inch drive carefully and attach it through read-safe bench adapters to image and copy critical Tally, school, and family folders.',
+      '## Key Technical & Encryption Realities',
+      '- **BitLocker (Windows 11/10):** Many newer Dell, HP, and Lenovo laptops enable Device Encryption by default. Accessing the drive on another PC requires the ' +
+        '48-digit BitLocker Recovery Key saved in your Microsoft Account (`account.microsoft.com/devices/recoverykey`).',
+      '- **Soldered Storage Limits:** Microsoft Surface (select variants), newer thin ultrabooks, and T2/Apple Silicon (M1–M4) MacBooks solder NAND storage onto the motherboard, requiring logic board power restoration before data access.',
+      '- All drives are handled under strict customer privacy without modifying original user partitions.',
+    ].join('\n\n'),
+    seoTitle: 'Dead Laptop Data Extraction & BitLocker Guide | ServiceDunia',
+    seoDescription: 'Extract Tally, photos, and documents from dead or unbootable laptops safely—understanding NVMe, BitLocker, and soldered SSDs.',
+    faqItems: [
+      { question: 'My laptop motherboard stopped turning on—are my files lost?', answer: 'On most laptops with removable M.2 NVMe or SATA drives, files stay intact and can be extracted cleanly once checked.' },
+      { question: 'What if Windows enabled BitLocker encryption on my laptop drive?', answer: 'You will need your 48-digit BitLocker recovery key (typically stored in your Microsoft account) to unlock the encrypted partition safely.' },
+      { question: 'Can files be pulled directly from a dead M1/M2/M3 MacBook?', answer: 'M-series MacBooks solder and encrypt storage onto the logic board; data extraction requires restoring the board enough to boot or DFU-mount.' },
+    ],
+  },
+  {
+    title: 'External HDD, Pen Drive & SD Card Failure Guide: Clicking Drives vs. SSD TRIM',
+    slug: 'external-hdd-pendrive-sd-card-recovery-trim-guide',
+    contentType: CONTENT_TYPES.TROUBLESHOOTING,
+    status: CONTENT_STATUS.DRAFT,
+    tags: ['data-recovery', 'data-loss', 'storage-not-detected', 'western-digital-wd', 'seagate', 'sandisk', 'kingston', 'crucial'],
+    relatedServiceSlugs: ['external-hard-drive-portable-ssd-recovery-macherla', 'usb-pendrive-sd-memory-card-recovery-macherla', 'deleted-files-formatted-partition-recovery-macherla'],
+    relatedBrandSlugs: ['western-digital-wd', 'seagate', 'sandisk', 'kingston', 'crucial', 'samsung'],
+    excerpt: 'Safe triage for WD/Seagate external HDDs, SanDisk/Kingston pen drives, and camera SD cards—including honest mechanical and TRIM boundaries.',
+    quickAnswer: 'Unplug clicking or beeping external hard drives immediately, flip the SD card write-protect lock if possible, and stop writing new photos before read-only sector imaging in Macherla.',
+    content: [
+      '## Symptoms by Storage Type',
+      '- **External HDDs (WD, Seagate):** Freezing File Explorer, "Parameter is incorrect", slow read speed, or faint clicking/beeping after a desk drop.',
+      '- **USB Pen Drives & SD Cards (SanDisk, Kingston):** Showing 0 bytes used, RAW filesystem prompts, or missing wedding/camera folders.',
+      '## Honest Technical Limitations',
+      '- **USB Bridge vs. Head Crash:** If only a loose USB micro-B/Type-C bridge fails, read-only imaging succeeds well; severe read/write head clicks or scratched platters require specialized cleanroom labs, which we disclose honestly.',
+      '- **SSD / Flash TRIM:** Modern portable SSDs and UHS cards clear erased cells via TRIM/garbage collection—quick imaging preserves remaining sectors only when brought early.',
+    ].join('\n\n'),
+    seoTitle: 'External HDD, Pen Drive & SD Card Recovery Guide | ServiceDunia',
+    seoDescription: 'Understand safe external HDD, SanDisk/Kingston pen drive, and SD card recovery boundaries in Macherla, Palnadu.',
+    faqItems: [
+      { question: 'What should I do if my WD or Seagate external drive clicks when plugged in?', answer: 'Unplug the USB cable immediately and do not retry powering it on; repeated spins worsen platter scratches.' },
+      { question: 'Can accidentally formatted SD camera cards still recover photos?', answer: 'Often yes if zero new photos or videos were captured after formatting; stop using the card right away.' },
+      { question: 'Do you repair bent USB connectors on portable drives?', answer: 'Yes, where PCB traces or SATA-to-USB bridge interfaces allow safe reading for data extraction.' },
+    ],
+  },
+  {
+    title: 'Legacy & Specialty Laptop Care in Palnadu: Toshiba/Dynabook, Sony/VAIO, Fujitsu, Compaq & Honor',
+    slug: 'toshiba-dynabook-sony-vaio-fujitsu-compaq-honor-laptop-guide',
+    contentType: CONTENT_TYPES.KNOWLEDGE_BASE,
+    status: CONTENT_STATUS.DRAFT,
+    tags: ['laptop-repair', 'toshiba-dynabook', 'dynabook', 'sony-vaio', 'vaio', 'fujitsu', 'compaq', 'honor', 'palnadu'],
+    relatedServiceSlugs: ['laptop-diagnosis-health-check-macherla', 'laptop-ram-ssd-storage-upgrade-macherla', 'laptop-screen-display-replacement-macherla'],
+    relatedBrandSlugs: ['toshiba-dynabook', 'dynabook', 'sony-vaio', 'vaio', 'fujitsu', 'compaq', 'honor'],
+    excerpt: 'Parts availability, SATA SSD revival for legacy VAIO/Satellite/Compaq units, and modern Dynabook/Honor MagicBook diagnostics.',
+    quickAnswer: 'Legacy Sony VAIO, Toshiba Satellite, Fujitsu Lifebook, and Compaq units frequently run smoothly again with a SATA SSD and fan service; newer Dynabook and Honor MagicBook models undergo serial-matched parts checks first.',
+    content: [
+      '## How Legacy vs. Newer Specialty Lines Are Evaluated',
+      '- **Legacy Workhorses (Toshiba Satellite/Tecra, Sony VAIO, Compaq Presario, Fujitsu Lifebook):** Standard 2.5-inch SATA SSD upgrades, DDR3/DDR4 memory, external batteries, and heatsink dust cleanups remain reliable and cost-effective.',
+      '- **Modern Thin-and-Light (Dynabook Portégé/Tecra, VAIO SX/FE, Honor MagicBook):** Require exact serial/part-code matching for eDP panels, USB-C PD ports, and internal batteries; Honor MagicBook models generally use soldered LPDDR RAM with NVMe storage.',
+      '## Repair vs. Replacement Economics',
+      'At ServiceDunia Macherla, we confirm genuine spare part lead times and honest total cost via Job Sheet before ordering niche parts for discontinued chassis.',
+    ].join('\n\n'),
+    seoTitle: 'Toshiba, Dynabook, VAIO, Fujitsu, Compaq & Honor Guide | ServiceDunia',
+    seoDescription: 'Service feasibility, SATA/NVMe upgrades, and part availability for Toshiba/Dynabook, Sony/VAIO, Fujitsu, Compaq, and Honor.',
+    faqItems: [
+      { question: 'Is it worth upgrading an older Sony VAIO, Toshiba Satellite, or Compaq Presario?', answer: 'If motherboard, hinges, and LCD remain healthy, a SATA SSD upgrade plus fan cleaning revives everyday browsing and office use economically.' },
+      { question: 'Can Dynabook and Honor MagicBook USB-C chargers and screens be sourced?', answer: 'Yes—after free intake diagnosis confirms exact panel connector pins and battery model codes, we share a clear quote and timeline.' },
+      { question: 'Do older VAIO or Toshiba laptops support Windows 11 natively?', answer: 'Older pre-8th-Gen CPUs lack official TPM 2.0 support for Windows 11; we recommend stable Windows 10 or supported OS setups honestly.' },
+    ],
+  },
+  {
+    title: 'Modern Budget & Creator Laptops: Infinix, Avita, Xiaomi/Redmi, Realme, Gigabyte & Razer Care',
+    slug: 'infinix-avita-xiaomi-redmi-realme-gigabyte-razer-care-guide',
+    contentType: CONTENT_TYPES.KNOWLEDGE_BASE,
+    status: CONTENT_STATUS.DRAFT,
+    tags: ['laptop-repair', 'infinix', 'avita', 'xiaomi-redmi', 'redmi', 'realme', 'gigabyte', 'razer', 'gaming-gpu-issue'],
+    relatedServiceSlugs: ['laptop-battery-charger-dc-jack-repair', 'laptop-gaming-gpu-thermal-repair-macherla', 'laptop-hinge-body-casing-repair-macherla'],
+    relatedBrandSlugs: ['infinix', 'avita', 'xiaomi-redmi', 'redmi', 'realme', 'gigabyte', 'razer', 'huawei'],
+    excerpt: 'Hardware realities, USB-C PD care, thermal throttling, and spare-part verification for modern aluminum and gaming laptop brands.',
+    quickAnswer:
+      'Infinix INBook, Xiaomi Mi Notebook/RedmiBook, realme Book, and Huawei MateBook rely on USB-C PD charging and mostly soldered RAM, whereas Gigabyte gaming units support dual M.2/SODIMM expansion and Razer Blade demands early battery-swelling care.',
+    content: [
+      '## Brand-Specific Technical Realities',
+      '- **Infinix (INBook/Zero Book), Avita (Liber/Pura), Xiaomi/RedmiBook, realme Book, Huawei MateBook:** Lightweight aluminum shells generally solder LPDDR RAM; ' +
+        'USB-C charging ports, M.2 NVMe SSDs, displays, and cooling fans require exact connector verification.',
+      '- **Gigabyte (AORUS/AERO/G5) & Razer Blade:** High-TDP gaming hardware generates intense vapor-chamber/dual-fan heat. CNC aluminum Razer Blade chassis are especially sensitive to battery swelling pressing against the trackpad.',
+      '## Safe Inspection First in Macherla',
+      'Always share your exact bottom-cover model string via WhatsApp (+91 79015 46167) or walk into ServiceDunia Macherla so parts feasibility and lead times are confirmed before approval.',
+    ].join('\n\n'),
+    seoTitle: 'Infinix, Avita, Xiaomi, Realme, Gigabyte & Razer Guide | ServiceDunia',
+    seoDescription: 'Hardware limits, USB-C charging, thermal maintenance, and parts checks for Infinix, Avita, Xiaomi, Realme, Gigabyte & Razer.',
+    faqItems: [
+      { question: 'Why do Xiaomi, RedmiBook, Infinix, and realme Book laptops stop charging with phone chargers?', answer: 'Laptop USB-C PD ports require 45W–65W+ USB-C Power Delivery negotiation; standard smartphone bricks do not supply 20V rails.' },
+      { question: 'Why is early battery inspection critical on Razer Blade gaming laptops?', answer: 'Slim CNC aluminum shells leave tiny clearance under the trackpad, so minor battery swelling quickly stiffens clicks or warps bottom plates.' },
+      { question: 'Can Gigabyte AORUS or G5 laptops add extra NVMe SSD and RAM?', answer: 'Most Gigabyte gaming models provide two SODIMM RAM slots and M.2 NVMe expansion, verified free during intake.' },
+    ],
+  },
+];
+
+module.exports = { SERVICEDUNIA_ARCHIVE_DATA_BRAND_SEED };

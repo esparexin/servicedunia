@@ -16,7 +16,9 @@ const blogSchema = new mongoose.Schema(
     slug: { type: String, required: true, unique: true, trim: true, lowercase: true },
     content: { type: String, required: true, trim: true },
     excerpt: { type: String, trim: true },
+    quickAnswer: { type: String, trim: true, maxlength: 400 },
     image: { type: String, trim: true },
+    imageAlt: { type: String, trim: true, maxlength: 180 },
     contentType: { type: String, enum: Object.values(CONTENT_TYPES), default: CONTENT_TYPES.BLOG },
     navVisible: { ...NAV_VISIBLE_FIELD },
     status: { ...STATUS_FIELD },
@@ -25,6 +27,8 @@ const blogSchema = new mongoose.Schema(
     seoDescription: { type: String, trim: true, maxlength: SEO_DESCRIPTION_MAX },
     faqItems: [faqItemSchema],
     tags: { type: [String], default: [] },
+    relatedServiceSlugs: { type: [String], default: [] },
+    relatedBrandSlugs: { type: [String], default: [] },
     reviewSummary: reviewSummarySchema,
     author: { type: String, default: 'ServiceDunia Team', trim: true },
   },
@@ -33,14 +37,19 @@ const blogSchema = new mongoose.Schema(
 
 attachStatusVirtuals(blogSchema);
 
+const cleanSlugList = (values = [], max = 25) =>
+  Array.from(new Set((values || []).map((v) => String(v).trim().toLowerCase()).filter(Boolean))).slice(0, max);
+
 blogSchema.pre('validate', function (next) {
   if (!Object.values(CONTENT_STATUS).includes(this.status)) {
     this.status = CONTENT_STATUS.DRAFT;
   }
 
   const title = (this.title || '').trim();
-  const excerpt = (this.excerpt || this.content || title || '').trim();
+  const excerpt = (this.excerpt || this.quickAnswer || this.content || title || '').trim();
   this.tags = Array.from(new Set((this.tags || []).map((t) => String(t).trim()).filter(Boolean))).slice(0, 15);
+  this.relatedServiceSlugs = cleanSlugList(this.relatedServiceSlugs, 8);
+  this.relatedBrandSlugs = cleanSlugList(this.relatedBrandSlugs, 25);
   if (this.tags.length > 0 && (!this.seo?.keywords || this.seo.keywords.length === 0)) {
     this.seo = { ...(this.seo?.toObject ? this.seo.toObject() : this.seo || {}), keywords: this.tags };
   }
