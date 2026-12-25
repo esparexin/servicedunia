@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import type { Role } from '@servicedunia/contracts';
+import { adminLogout } from '@/lib/api';
 import { onStaffSessionExpired } from '@/lib/http-client';
 
 export interface AdminSessionUser {
@@ -106,11 +107,15 @@ export function useStaffSessionGuard(loginPath: string) {
   }, [isLoginRoute]);
 
   const logout = useCallback(() => {
+    const activeToken = session.token || readStoredAdminSession().token;
+    if (activeToken) {
+      void adminLogout(activeToken).catch(() => {});
+    }
     clearStoredAdminSession();
     setSessionExpired(false);
     setSession({ checked: true, token: null, admin: null });
     router.replace(loginPath);
-  }, [loginPath, router]);
+  }, [loginPath, router, session.token]);
 
   const completeReAuth = useCallback(
     (nextToken: string, nextAdmin: AdminSessionUser): boolean => {

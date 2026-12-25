@@ -8,7 +8,11 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
 const validate = require('../src/middlewares/validate.middleware.js');
-const { getAllowedOrigins, buildCorsOptions, getJwtConfig } = require('../src/config/security.js');
+const {
+  getAllowedOrigins,
+  buildCorsOptions,
+  getJwtConfig,
+} = require('../src/config/security.js');
 const { validateUploadedImageBuffer, MAX_FILE_SIZE_BYTES } = require('../src/middlewares/upload.middleware.js');
 const Category = require('../src/models/category.model.js');
 const Service = require('../src/models/service.model.js');
@@ -131,14 +135,42 @@ test('auth login and protect middleware reject inactive admins and require JWT_S
     });
     await assert.rejects(() => authService.login('a@b.com', 'ValidPass123!'), { message: 'Admin account is inactive' });
 
-    const token = jwt.sign({ id: 'adm1' }, process.env.JWT_SECRET);
-    Admin.findById = async () => ({ _id: 'adm1', email: 'a@b.com', role: 'ADMIN', isActive: false });
+    const token = jwt.sign({ id: 'adm1', tv: 0 }, process.env.JWT_SECRET);
+    Admin.findById = async () => ({ _id: 'adm1', email: 'a@b.com', role: 'ADMIN', isActive: false, tokenVersion: 0 });
     const req = { headers: { authorization: `Bearer ${token}` }, originalUrl: '/api/admin/services' };
     const res = mockRes();
     let passed = false;
     await protect(req, res, () => { passed = true; });
     assert.equal(passed, false);
     assert.equal(res.statusCode, 403);
+
+    // Revoked tokenVersion or missing tv must return 401
+    Admin.findById = async () => ({ _id: 'adm1', email: 'a@b.com', role: 'ADMIN', isActive: true, tokenVersion: 1 });
+    const revokedRes = mockRes();
+    await protect(req, revokedRes, () => { passed = true; });
+    assert.equal(revokedRes.statusCode, 401);
+
+    const legacyToken = jwt.sign({ id: 'adm1' }, process.env.JWT_SECRET);
+    Admin.findById = async () => ({ _id: 'adm1', email: 'a@b.com', role: 'ADMIN', isActive: true, tokenVersion: 0 });
+    const legacyRes = mockRes();
+    await protect({ headers: { authorization: `Bearer ${legacyToken}` }, originalUrl: '/api/admin/services' }, legacyRes, () => {
+      passed = true;
+    });
+    assert.equal(legacyRes.statusCode, 401);
+
+    // logout increments tokenVersion atomically
+    let incUpdate = null;
+    const origUpdate = Admin.findByIdAndUpdate;
+    Admin.findByIdAndUpdate = async (id, update) => {
+      incUpdate = { id, update };
+      return { _id: id };
+    };
+    try {
+      await authService.logout('adm1');
+      assert.deepEqual(incUpdate, { id: 'adm1', update: { $inc: { tokenVersion: 1 } } });
+    } finally {
+      Admin.findByIdAndUpdate = origUpdate;
+    }
   } finally {
     Admin.findOne = origFindOne;
     Admin.findById = origFindById;

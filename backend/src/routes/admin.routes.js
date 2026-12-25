@@ -20,7 +20,13 @@ const publicationController = require('../controllers/publication.controller');
 
 const { protect, authorize } = require('../middlewares/auth.middleware');
 const { ROLES } = require('../constants');
-const { loginLimiter } = require('../config/security');
+const {
+  loginLimiter,
+  loginAccountLimiter,
+  adminApiLimiter,
+  sensitiveOpLimiter,
+  uploadLimiter,
+} = require('../config/security');
 const upload = require('../middlewares/upload.middleware');
 const { verifyImageUpload } = require('../middlewares/upload.middleware');
 const validate = require('../middlewares/validate.middleware');
@@ -65,11 +71,13 @@ const {
 } = require('../validations/deskConfig.validation');
 
 // Auth
-router.post('/login', loginLimiter, validate(loginSchema), adminController.login);
+router.post('/login', loginLimiter, loginAccountLimiter, validate(loginSchema), adminController.login);
 
 // Protected routes
 router.use(protect);
+router.use(adminApiLimiter);
 
+router.post('/logout', adminController.logout);
 router.get('/profile', adminController.getProfile);
 router.get('/dashboard/stats', dashboardController.getDashboard);
 
@@ -80,9 +88,9 @@ router.patch('/about/status', authorize(ROLES.SUPER_ADMIN), validate(updateAbout
 
 // Admins (Users) - SUPER_ADMIN ONLY
 router.get('/users', authorize(ROLES.SUPER_ADMIN), adminController.listAdmins);
-router.post('/users', authorize(ROLES.SUPER_ADMIN), validate(createAdminSchema), adminController.createAdmin);
-router.put('/users/:id', authorize(ROLES.SUPER_ADMIN), validate(updateAdminSchema), adminController.updateAdmin);
-router.delete('/users/:id', authorize(ROLES.SUPER_ADMIN), adminController.deleteAdmin);
+router.post('/users', authorize(ROLES.SUPER_ADMIN), sensitiveOpLimiter, validate(createAdminSchema), adminController.createAdmin);
+router.put('/users/:id', authorize(ROLES.SUPER_ADMIN), sensitiveOpLimiter, validate(updateAdminSchema), adminController.updateAdmin);
+router.delete('/users/:id', authorize(ROLES.SUPER_ADMIN), sensitiveOpLimiter, adminController.deleteAdmin);
 
 // Blogs
 router.get('/blog', blogController.getAdminBlogs);
@@ -92,7 +100,7 @@ router.post('/blog', validate(createBlogSchema), blogController.createBlog);
 router.put('/blog/:id', validate(updateBlogSchema), blogController.updateBlog);
 router.patch('/blog/:id/status', authorize(ROLES.SUPER_ADMIN), validate(updatePublicationStatusSchema), blogController.updateBlogStatus);
 router.delete('/blog/:id', blogController.deleteBlog);
-router.post('/blog/upload', upload.single('image'), verifyImageUpload, blogController.uploadImage);
+router.post('/blog/upload', uploadLimiter, upload.single('image'), verifyImageUpload, blogController.uploadImage);
 
 // Categories
 router.get('/categories', categoryController.getCategories);
@@ -131,7 +139,7 @@ router.post('/devices', validate(createDeviceSchema), deviceController.createDev
 
 // Service Desk Configuration & Centralized Brand Registry
 router.get('/desk/config', deskConfigController.getDeskBootstrap);
-router.put('/desk/config', authorize(ROLES.SUPER_ADMIN), validate(updateDeskConfigSchema), deskConfigController.updateDeskConfig);
+router.put('/desk/config', authorize(ROLES.SUPER_ADMIN), sensitiveOpLimiter, validate(updateDeskConfigSchema), deskConfigController.updateDeskConfig);
 router.get('/brands', deskConfigController.listAdminBrands);
 router.patch('/brands/bulk-status', authorize(ROLES.SUPER_ADMIN), validate(bulkPublicationStatusSchema), publicationController.bulkUpdateBrands);
 router.post('/brands', authorize(ROLES.SUPER_ADMIN), validate(createDeviceBrandSchema), deskConfigController.createBrand);
@@ -155,30 +163,34 @@ router.post('/job-sheets/:id/return-device', validate(returnDeviceSchema), lifec
 router.post('/job-sheets/:id/notifications/:logId/retry', lifecycleController.retryNotification);
 router.post('/job-sheets/:id/expenses', validate(addJobExpenseSchema), billingController.addExpense);
 router.delete('/job-sheets/:id/expenses/:expenseId', billingController.removeExpense);
-router.post('/job-sheets/:id/bill', validate(finalizeBillSchema), billingController.finalizeBill);
-router.post('/job-sheets/:id/payments', validate(recordPaymentSchema), billingController.recordPayment);
+router.post('/job-sheets/:id/bill', sensitiveOpLimiter, validate(finalizeBillSchema), billingController.finalizeBill);
+router.post('/job-sheets/:id/payments', sensitiveOpLimiter, validate(recordPaymentSchema), billingController.recordPayment);
 router.post(
   '/job-sheets/:id/payments/:paymentId/reverse',
   authorize(ROLES.SUPER_ADMIN),
+  sensitiveOpLimiter,
   validate(reversePaymentSchema),
   billingController.reversePayment,
 );
 router.post(
   '/job-sheets/:id/credit-refund',
   authorize(ROLES.SUPER_ADMIN),
+  sensitiveOpLimiter,
   validate(refundCreditSchema),
   billingController.refundCredit,
 );
 router.put('/job-sheets/:id/warranty', validate(saveWarrantySchema), lifecycleController.saveWarranty);
-router.post('/job-sheets/:id/deliver', validate(deliverJobSheetSchema), lifecycleController.deliverJobSheet);
+router.post('/job-sheets/:id/deliver', sensitiveOpLimiter, validate(deliverJobSheetSchema), lifecycleController.deliverJobSheet);
 router.post('/job-sheets/:id/repeat', validate(createRepeatJobSheetSchema), lifecycleController.createRepeatJobSheet);
 
 // Settings - Admin read, SUPER_ADMIN mutate
 router.get('/settings', settingController.getSettings);
-router.put('/settings', authorize(ROLES.SUPER_ADMIN), validate(updateSiteSettingsSchema), settingController.updateSettings);
+router.put('/settings', authorize(ROLES.SUPER_ADMIN), sensitiveOpLimiter, validate(updateSiteSettingsSchema), settingController.updateSettings);
 router.post(
   '/settings/upload/:type',
   authorize(ROLES.SUPER_ADMIN),
+  uploadLimiter,
+  sensitiveOpLimiter,
   upload.single('image'),
   verifyImageUpload,
   settingController.uploadLogo,

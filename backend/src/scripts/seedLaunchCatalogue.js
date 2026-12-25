@@ -65,6 +65,10 @@ async function ensureInitialSuperAdmin({ adminModel = Admin, env = process.env }
   const existing = await adminModel.findOne({ email }).select('_id');
   if (existing) return false;
 
+  if (password.length < 15 || Buffer.byteLength(password, 'utf8') > 72) {
+    throw new Error('ADMIN_PASSWORD must be 15+ characters and <= 72 UTF-8 bytes when bootstrapping Super Admin');
+  }
+
   await adminModel.create({ email, password, role: ROLES.SUPER_ADMIN });
   return true;
 }

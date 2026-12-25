@@ -1,5 +1,6 @@
 const rateLimit = require('express-rate-limit');
 const { ERROR_CODES } = require('@servicedunia/contracts');
+const { sendError } = require('../utils/response');
 
 const DEFAULT_DEV_ORIGINS = ['http://localhost:3000', 'http://desk.localhost:3000'];
 const DEFAULT_PROD_ORIGINS = ['https://servicedunia.com', 'https://desk.servicedunia.com'];
@@ -17,6 +18,17 @@ const CMS_BODY_LIMIT_PATHS = [
   '/api/admin/settings',
   '/api/admin/desk',
 ];
+
+const WINDOW_15M_MS = 15 * 60 * 1000;
+const RATE_LIMIT_CONFIG = {
+  LOGIN_IP: { windowMs: WINDOW_15M_MS, max: 10 },
+  LOGIN_ACCOUNT: { windowMs: WINDOW_15M_MS, max: 5 },
+  ADMIN_API: { windowMs: WINDOW_15M_MS, max: 240 },
+  SENSITIVE_OP: { windowMs: WINDOW_15M_MS, max: 30 },
+  UPLOAD: { windowMs: WINDOW_15M_MS, max: 15 },
+  APPROVAL: { windowMs: WINDOW_15M_MS, max: 60 },
+  PUBLIC_READ: { windowMs: WINDOW_15M_MS, max: 600 },
+};
 
 /**
  * Parse and validate CORS_ORIGINS from environment.
@@ -73,49 +85,71 @@ function buildCorsOptions() {
   };
 }
 
-const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 10,
-  standardHeaders: true,
-  legacyHeaders: false,
-  skip: () => process.env.NODE_ENV === 'test',
-  message: {
-    success: false,
-    error: 'Too many login attempts. Please try again after 15 minutes.',
-    code: ERROR_CODES.RATE_LIMITED,
-    status: 429,
-    retryable: true,
-  },
+function normalizeClientIp(req) {
+  return String(req?.ip || 'unknown').replace(/^::ffff:/i, '');
+}
+
+function createRateLimiter({ windowMs, max, message, keyGenerator, skipSuccessfulRequests = false, extraSkip }) {
+  return rateLimit({
+    windowMs,
+    max,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skipSuccessfulRequests,
+    skip: (req) => (process.env.NODE_ENV === 'test' && req.headers['x-test-rate-limit'] !== '1') || Boolean(extraSkip?.(req)),
+    ...(keyGenerator ? { keyGenerator } : {}),
+    handler(req, res, _next, options) {
+      const resetTime = req.rateLimit?.resetTime;
+      const msRemaining = resetTime ? resetTime.getTime() - Date.now() : options.windowMs;
+      const retryAfterSeconds = Math.max(1, Math.ceil(msRemaining / 1000));
+      res.set('Retry-After', String(retryAfterSeconds));
+      return sendError(res, message, 429, req.originalUrl, { code: ERROR_CODES.RATE_LIMITED, retryable: true });
+    },
+  });
+}
+
+const loginLimiter = createRateLimiter({
+  ...RATE_LIMIT_CONFIG.LOGIN_IP,
+  message: 'Too many login attempts from this network. Please try again later.',
+  keyGenerator: (req) => normalizeClientIp(req),
 });
 
-const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 300,
-  standardHeaders: true,
-  legacyHeaders: false,
-  skip: () => process.env.NODE_ENV === 'test',
-  message: {
-    success: false,
-    error: 'Too many requests. Please try again later.',
-    code: ERROR_CODES.RATE_LIMITED,
-    status: 429,
-    retryable: true,
-  },
+const loginAccountLimiter = createRateLimiter({
+  ...RATE_LIMIT_CONFIG.LOGIN_ACCOUNT,
+  skipSuccessfulRequests: true,
+  message: 'Too many failed sign-in attempts for this account. Please wait before trying again.',
+  keyGenerator: (req) => `${normalizeClientIp(req)}:${String(req.body?.email || '').trim().toLowerCase()}`,
 });
 
-const approvalLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 60,
-  standardHeaders: true,
-  legacyHeaders: false,
-  skip: () => process.env.NODE_ENV === 'test',
-  message: {
-    success: false,
-    error: 'Too many requests for this Job Sheet link. Please try again later.',
-    code: ERROR_CODES.RATE_LIMITED,
-    status: 429,
-    retryable: true,
-  },
+const adminApiLimiter = createRateLimiter({
+  ...RATE_LIMIT_CONFIG.ADMIN_API,
+  message: 'Too many staff requests. Please slow down and try again shortly.',
+  keyGenerator: (req) => (req.admin?._id ? `user:${req.admin._id}` : normalizeClientIp(req)),
+});
+
+const sensitiveOpLimiter = createRateLimiter({
+  ...RATE_LIMIT_CONFIG.SENSITIVE_OP,
+  message: 'Too many sensitive administrative requests. Please wait a moment and retry.',
+  keyGenerator: (req) => (req.admin?._id ? `user:${req.admin._id}` : normalizeClientIp(req)),
+});
+
+const uploadLimiter = createRateLimiter({
+  ...RATE_LIMIT_CONFIG.UPLOAD,
+  message: 'Too many image uploads. Please wait before uploading again.',
+  keyGenerator: (req) => (req.admin?._id ? `user:${req.admin._id}` : normalizeClientIp(req)),
+});
+
+const approvalLimiter = createRateLimiter({
+  ...RATE_LIMIT_CONFIG.APPROVAL,
+  message: 'Too many requests for this Job Sheet link. Please try again later.',
+  keyGenerator: (req) => `${normalizeClientIp(req)}:${String(req.params?.token || '').slice(0, 24)}`,
+});
+
+const publicReadLimiter = createRateLimiter({
+  ...RATE_LIMIT_CONFIG.PUBLIC_READ,
+  message: 'Too many requests. Please try again later.',
+  keyGenerator: (req) => normalizeClientIp(req),
+  extraSkip: (req) => req.path === '/health',
 });
 
 function getJwtConfig() {
@@ -132,10 +166,17 @@ function getJwtConfig() {
 module.exports = {
   BODY_LIMITS,
   CMS_BODY_LIMIT_PATHS,
+  RATE_LIMIT_CONFIG,
   getAllowedOrigins,
   buildCorsOptions,
+  normalizeClientIp,
+  createRateLimiter,
   loginLimiter,
-  apiLimiter,
+  loginAccountLimiter,
+  adminApiLimiter,
+  sensitiveOpLimiter,
+  uploadLimiter,
   approvalLimiter,
+  publicReadLimiter,
   getJwtConfig,
 };

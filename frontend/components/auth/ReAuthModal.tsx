@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { FormInput } from '@/components/ui/FormField';
 import { ModalDialog } from '@/components/ui/ModalDialog';
 import { StateBanner } from '@/components/ui/StateBanner';
+import { PasswordInputField } from './PasswordInputField';
 
 /**
  * In-page staff re-authentication dialog preserving in-memory form drafts
@@ -60,11 +61,11 @@ export function ReAuthModal() {
           readOnly
           className="bg-slate-100 text-slate-600"
         />
-        <FormInput
+        <PasswordInputField
           label="Password"
-          type="password"
           required
           autoComplete="current-password"
+          enterKeyHint="done"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Enter password to unlock session"

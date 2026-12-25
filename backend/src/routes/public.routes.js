@@ -9,11 +9,13 @@ const blogController = require('../controllers/blog.controller');
 const settingController = require('../controllers/setting.controller');
 const approvalController = require('../controllers/approval.controller');
 const deskConfigController = require('../controllers/deskConfig.controller');
-const { approvalLimiter } = require('../config/security');
+const { approvalLimiter, publicReadLimiter } = require('../config/security');
 const validate = require('../middlewares/validate.middleware');
 const { confirmApprovalDecisionSchema } = require('../validations/operations.validation');
 
-// Health / Readiness
+router.use(publicReadLimiter);
+
+// Health / Readiness (exempt from publicReadLimiter via extraSkip)
 router.get('/health', healthController.getHealth);
 
 // About Us (published only)

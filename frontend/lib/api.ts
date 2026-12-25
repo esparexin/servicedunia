@@ -139,6 +139,9 @@ export const adminLogin = (email: string, password: string) =>
     body: JSON.stringify({ email, password }),
   }).then((res) => ({ success: res.success, token: res.data.token, data: res.data.data }));
 
+export const adminLogout = (token: string) =>
+  adminJson<{ message: string }>('POST', API_ENDPOINTS.ADMIN.LOGOUT, token);
+
 export const adminGetDashboardStats = (token: string) => adminJson<DashboardStats>('GET', API_ENDPOINTS.ADMIN.DASHBOARD_STATS, token);
 
 export const adminGetRequests = (token: string, params?: string | AdminListParams) => {

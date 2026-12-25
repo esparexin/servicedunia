@@ -33,6 +33,12 @@ test('Service Desk routes, DeskShell, host proxy, sticky action bar, and backend
   const proxy = readFrontend('proxy.ts');
   assert.ok(proxy.includes('desk.servicedunia.com'));
   assert.ok(proxy.includes("'/desk/job-sheets'"));
+  assert.ok(proxy.includes('LOCAL_HOSTS'), 'proxy must preserve localhost /desk/* while isolating production domains');
+
+  const nextConfig = readFrontend('next.config.ts');
+  assert.ok(nextConfig.includes('Content-Security-Policy'));
+  assert.ok(nextConfig.includes('X-Frame-Options'));
+  assert.ok(nextConfig.includes("source: '/admin/:path*'"));
 
   const publicShell = readFrontend('components/layout/PublicShell.tsx');
   assert.ok(publicShell.includes("pathname.startsWith('/desk')"));
@@ -93,6 +99,18 @@ test('/jobsheet/[token] is isolated from analytics, indexing, caching, and navig
 });
 
 test('customer Job Sheet financials and printable documents never expose private purchase expenses', () => {
+  const adminShell = readFrontend('components/admin/AdminShell.tsx');
+  assert.ok(adminShell.includes('superAdminOnly'), 'AdminShell must hide owner-only settings/users navigation for ADMIN');
+
+  const loginForm = readFrontend('components/auth/StaffLoginForm.tsx');
+  const pwdField = readFrontend('components/auth/PasswordInputField.tsx');
+  const authHook = readFrontend('hooks/useAdminAuth.ts');
+  const userPanel = readFrontend('components/admin/AdminUserManagerPanel.tsx');
+  assert.ok(pwdField.includes('aria-pressed') && pwdField.includes('Show password'));
+  assert.ok(loginForm.includes('PasswordInputField') && loginForm.includes('ROLES.SUPER_ADMIN'));
+  assert.ok(authHook.includes('adminLogout'), 'Logout must revoke server tokenVersion via API');
+  assert.ok(userPanel.includes('Deactivate') && userPanel.includes('PASSWORD_POLICY.MIN_LENGTH'));
+
   const billPrint = readFrontend('components/documents/BillReceiptPrintView.tsx');
   assert.ok(!billPrint.includes('actualPurchaseCost'));
   assert.ok(!billPrint.includes('expenses'));

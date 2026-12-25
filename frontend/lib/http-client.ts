@@ -130,6 +130,11 @@ export async function requestJson<T>(path: string, options?: RequestJsonOptions)
     if (!res.ok) {
       const code = parsed?.code || statusToErrorCode(res.status);
       const desc = resolveErrorDescriptor(code, 'staff', parsed?.error || parsed?.message, res.status);
+      const retryHeader = res.status === 429 ? res.headers.get('Retry-After') : null;
+      const retrySec = retryHeader && /^\d+$/.test(retryHeader.trim()) ? Number(retryHeader.trim()) : 0;
+      const finalMessage = retrySec > 0
+        ? `${desc.message} Try again in ${retrySec >= 60 ? `${Math.ceil(retrySec / 60)} minute(s)` : `${retrySec} second(s)`}.`
+        : desc.message;
       if (typeof window !== 'undefined' && res.status === 401 && path.startsWith('/admin') && path !== API_ENDPOINTS.ADMIN.LOGIN) {
         if (sessionExpiredListeners.size > 0) {
           notifyStaffSessionExpired();
@@ -139,7 +144,7 @@ export async function requestJson<T>(path: string, options?: RequestJsonOptions)
         }
       }
       throw new AppApiError({
-        message: desc.message,
+        message: finalMessage,
         status: res.status,
         code,
         fieldErrors: parsed?.fieldErrors,

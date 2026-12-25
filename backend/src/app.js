@@ -4,7 +4,7 @@ const helmet = require('helmet');
 const cors = require('cors');
 const mongoSanitize = require('express-mongo-sanitize');
 const errorHandler = require('./middlewares/error.middleware');
-const { BODY_LIMITS, CMS_BODY_LIMIT_PATHS, buildCorsOptions, apiLimiter } = require('./config/security');
+const { BODY_LIMITS, CMS_BODY_LIMIT_PATHS, buildCorsOptions } = require('./config/security');
 const publicRoutes = require('./routes/public.routes');
 const adminRoutes = require('./routes/admin.routes');
 const { sendError } = require('./utils/response');
@@ -22,7 +22,6 @@ app.use((req, res, next) => {
 // Security Middlewares
 app.use(helmet());
 app.use(cors(buildCorsOptions()));
-app.use('/api', apiLimiter);
 app.use(CMS_BODY_LIMIT_PATHS, express.json({ limit: BODY_LIMITS.CMS_CONTENT }));
 app.use(express.json({ limit: BODY_LIMITS.DEFAULT }));
 app.use(mongoSanitize());

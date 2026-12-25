@@ -221,4 +221,14 @@ test('shared Zod schemas validate valid payloads and reject invalid inputs', () 
     }).success,
     true,
   );
+  assert.equal(esmContracts.API_ENDPOINTS.ADMIN.LOGOUT, '/admin/logout');
+  assert.equal(esmContracts.PASSWORD_POLICY.MIN_LENGTH, 15);
+  assert.equal(esmContracts.PASSWORD_POLICY.MAX_UTF8_BYTES, 72);
+  assert.equal(esmContracts.loginSchema.safeParse({ email: 'a@b.com', password: 'legacy6' }).success, true);
+  assert.equal(esmContracts.createAdminSchema.safeParse({ email: 'a@b.com', password: 'short14chars!!' }).success, false);
+  assert.equal(esmContracts.createAdminSchema.safeParse({ email: 'a@b.com', password: 'valid-fifteen-plus-chars' }).success, true);
+  assert.equal(esmContracts.createAdminSchema.safeParse({ email: 'a@b.com', password: 'a'.repeat(73) }).success, false);
+  assert.equal(esmContracts.createAdminSchema.safeParse({ email: 'a@b.com', password: '😀'.repeat(19) }).success, false);
+  assert.equal(esmContracts.updateAdminSchema.safeParse({ isActive: false }).success, true);
+  assert.equal(esmContracts.updateAdminSchema.safeParse({ password: 'too-short' }).success, false);
 });
