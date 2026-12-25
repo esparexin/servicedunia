@@ -120,5 +120,6 @@ test('public routes guard notFound() with isNotFoundError and /api/revalidate us
     const src = readFrontend(rel);
     assert.ok(src.includes('export const revalidate = 300'), `${rel} must define revalidate = 300`);
     assert.ok(src.includes('isNotFoundError'), `${rel} must distinguish 404 from transient backend errors`);
+    assert.ok(!src.includes('searchParams'), `${rel} ISR route must not access searchParams (causes DYNAMIC_SERVER_USAGE 500)`);
   }
 });
