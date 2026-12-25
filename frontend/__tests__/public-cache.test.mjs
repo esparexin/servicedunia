@@ -97,6 +97,51 @@ test('fetchPublicResource enforces LRU maxEntries bound and maxAgeMs expiry', as
   assert.equal(getPublicCacheKeys().includes('k2'), false);
 });
 
+test('fetchPublicResource rejects non-JSON 200/404 HTML, malformed payloads, and timeouts without poisoning LKG', async () => {
+  invalidatePublicCache();
+  const key = '/public/categories/laptop-repair';
+  const url = 'http://localhost:5001/api/public/categories/laptop-repair';
+
+  await assert.rejects(
+    () =>
+      fetchPublicResource(url, {
+        cacheKey: key,
+        fetcher: async () =>
+          new Response('<!DOCTYPE html><html><body>Maintenance</body></html>', {
+            status: 200,
+            headers: { 'content-type': 'text/html; charset=utf-8' },
+          }),
+      }),
+    (err) => err.status === 502 && err.code === 'BAD_GATEWAY' && !isNotFoundError(err),
+  );
+  assert.equal(getPublicCacheKeys().includes(key), false);
+
+  await assert.rejects(
+    () =>
+      fetchPublicResource(url, {
+        cacheKey: key,
+        fetcher: async () =>
+          new Response('<html><body>404 Not Found</body></html>', {
+            status: 404,
+            headers: { 'content-type': 'text/html' },
+          }),
+      }),
+    (err) => err.status === 502 && err.code === 'BAD_GATEWAY' && !isNotFoundError(err),
+  );
+
+  await assert.rejects(
+    () =>
+      fetchPublicResource(url, {
+        cacheKey: key,
+        fetcher: async () => {
+          const timeoutErr = new DOMException('Timed out', 'TimeoutError');
+          throw timeoutErr;
+        },
+      }),
+    (err) => err.status === 504 && err.code === 'GATEWAY_TIMEOUT' && err.digest === 'SD_ERR:504:GATEWAY_TIMEOUT',
+  );
+});
+
 test('public routes guard notFound() with isNotFoundError and /api/revalidate uses timingSafeEqual', () => {
   const revalidateRoute = readFrontend('app/api/revalidate/route.ts');
   assert.ok(revalidateRoute.includes('REVALIDATION_SECRET'));
@@ -118,8 +163,8 @@ test('public routes guard notFound() with isNotFoundError and /api/revalidate us
     'app/blog/[slug]/page.tsx',
   ]) {
     const src = readFrontend(rel);
-    assert.ok(src.includes('export const revalidate = 300'), `${rel} must define revalidate = 300`);
+    assert.ok(src.includes("export const dynamic = 'force-dynamic'"), `${rel} must use force-dynamic to prevent Next.js ISR error-boundary bypass`);
     assert.ok(src.includes('isNotFoundError'), `${rel} must distinguish 404 from transient backend errors`);
-    assert.ok(!src.includes('searchParams'), `${rel} ISR route must not access searchParams (causes DYNAMIC_SERVER_USAGE 500)`);
+    assert.ok(!src.includes('searchParams'), `${rel} route must not access searchParams on server`);
   }
 });

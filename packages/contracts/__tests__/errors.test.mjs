@@ -56,7 +56,15 @@ test('statusToErrorCode and resolveErrorDescriptor return bilingual public/jobsh
   assert.equal(esm.statusToErrorCode(410), 'LINK_EXPIRED');
   assert.equal(esm.statusToErrorCode(413), 'PAYLOAD_TOO_LARGE');
   assert.equal(esm.statusToErrorCode(504), 'GATEWAY_TIMEOUT');
+  assert.equal(esm.statusToErrorCode(521), 'SERVICE_UNAVAILABLE');
+  assert.equal(esm.statusToErrorCode(522), 'GATEWAY_TIMEOUT');
+  assert.equal(esm.statusToErrorCode(524), 'GATEWAY_TIMEOUT');
   assert.equal(esm.statusToErrorCode(0), 'NETWORK_ERROR');
+
+  const digest = esm.formatErrorDigest(503, 'SERVICE_UNAVAILABLE');
+  assert.equal(digest, 'SD_ERR:503:SERVICE_UNAVAILABLE');
+  assert.deepEqual(esm.parseErrorDigest(digest), { status: 503, code: 'SERVICE_UNAVAILABLE' });
+  assert.equal(esm.parseErrorDigest('invalid-digest'), null);
 
   assert.equal(esm.isRetryableErrorCode('SERVICE_UNAVAILABLE'), true);
   assert.equal(esm.isRetryableErrorCode('VALIDATION_ERROR'), false);
@@ -65,6 +73,9 @@ test('statusToErrorCode and resolveErrorDescriptor return bilingual public/jobsh
   assert.equal(pub500.title, 'Temporary System Issue');
   assert.ok(pub500.titleTe && pub500.messageTe);
   assert.ok(!pub500.message.includes('MongoError'), 'Public 500 descriptor must sanitize internal message');
+
+  const jobsheet503 = esm.resolveErrorDescriptor('SERVICE_UNAVAILABLE', 'jobsheet', 'Raw DB error', 503);
+  assert.ok(!jobsheet503.messageTe.includes('WhatsApp'), 'JobSheet Telugu copy should direct to phone support instead of WhatsApp');
 
   const jobsheet410 = esm.resolveErrorDescriptor('LINK_EXPIRED', 'jobsheet', 'Link expired', 410);
   assert.equal(jobsheet410.status, 410);

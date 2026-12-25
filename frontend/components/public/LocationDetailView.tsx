@@ -3,6 +3,7 @@ import { ANALYTICS_EVENTS, resolveBusinessSettings, type FaqItemDto, type Servic
 import type { Blog, Brand, Category, Service, SiteSettings } from '@/lib/api';
 import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
 import { BreadcrumbNav } from '@/components/ui/Card';
+import { StateBanner } from '@/components/ui/StateBanner';
 import { CategoryCardGrid } from '@/components/public/CategoryCardGrid';
 import { ServiceCardGrid } from '@/components/public/ServiceCardGrid';
 import { ServiceProcessTimeline } from '@/components/public/ServiceProcessTimeline';
@@ -19,6 +20,7 @@ export function LocationDetailView({
   faqs,
   settings,
   breadcrumbs,
+  sectionsUnavailable = false,
 }: {
   area: ServiceAreaDto;
   categories: Category[];
@@ -28,6 +30,7 @@ export function LocationDetailView({
   faqs: FaqItemDto[];
   settings: SiteSettings;
   breadcrumbs: Array<{ label: string; href: string }>;
+  sectionsUnavailable?: boolean;
 }) {
   const biz = resolveBusinessSettings(settings);
   const popularServices = (services.some((s) => s.isPopular) ? services.filter((s) => s.isPopular) : services).slice(0, 6);
@@ -38,6 +41,9 @@ export function LocationDetailView({
   return (
     <div className="section-pad max-w-6xl mx-auto px-4 sm:px-6 space-y-6 sm:space-y-8">
       <BreadcrumbNav items={breadcrumbs} />
+      {sectionsUnavailable && (
+        <StateBanner tone="warning" message="Some repair divisions or guides are temporarily refreshing. Contact us on WhatsApp for quick help." submessage="కొన్ని సర్వీసుల వివరాలు తాత్కాలికంగా లోడ్ అవ్వడం లేదు. తక్షణ సహాయం కోసం WhatsApp లో మెసేజ్ చేయండి." />
+      )}
       <section className="bg-white border border-[var(--brand-border)] rounded-2xl p-5 sm:p-7 space-y-4">
         <div className="space-y-2">
           <p className="text-xs font-semibold uppercase tracking-wide text-[var(--brand-green)]">{locationLabel}</p>

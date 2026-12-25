@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { resolveBusinessSettings, type FaqItemDto } from '@servicedunia/contracts';
 import { resolveAssetUrl, type AboutData, type Category, type SiteSettings } from '@/lib/api';
 import { BreadcrumbNav } from '@/components/ui/Card';
+import { StateBanner } from '@/components/ui/StateBanner';
 import { CategoryCardGrid } from '@/components/public/CategoryCardGrid';
 import { ServiceProcessTimeline } from '@/components/public/ServiceProcessTimeline';
 import { FaqSection } from '@/components/public/FaqSection';
@@ -20,12 +21,14 @@ export function AboutView({
   faqs,
   settings,
   breadcrumbs,
+  unavailable = false,
 }: {
   about: AboutData | null;
   categories: Category[];
   faqs: FaqItemDto[];
   settings: SiteSettings;
   breadcrumbs: Array<{ label: string; href: string }>;
+  unavailable?: boolean;
 }) {
   const biz = resolveBusinessSettings(settings);
   const serviceAreaText =
@@ -37,6 +40,9 @@ export function AboutView({
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 section-pad space-y-6 sm:space-y-8">
       <BreadcrumbNav items={breadcrumbs} />
+      {unavailable && (
+        <StateBanner tone="warning" message="Live service details are temporarily refreshing. Message us on WhatsApp for instant support." submessage="తాజా వివరాలు తాత్కాలికంగా లోడ్ అవ్వడం లేదు. సహాయం కోసం WhatsApp లో మెసేజ్ చేయండి." />
+      )}
 
       <section className="bg-white border border-[var(--brand-border)] rounded-2xl p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-7 space-y-3 min-w-0">

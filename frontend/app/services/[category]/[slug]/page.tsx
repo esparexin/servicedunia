@@ -13,7 +13,7 @@ import {
 import { ServiceDetailView } from '@/components/public/ServiceDetailView';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ category: string; slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -50,6 +50,8 @@ export async function generateStaticParams() {
 
 export default async function ServiceDetailPage({ params }: Props) {
   const { category, slug } = await params;
+  const settingsPromise = getPublicSettings();
+  const blogsPromise = getBlogs().catch(() => ({ data: [] }));
   let service: Awaited<ReturnType<typeof getServiceBySlug>>['data'] | null = null;
   try {
     service = (await getServiceBySlug(slug)).data;
@@ -57,7 +59,7 @@ export default async function ServiceDetailPage({ params }: Props) {
     if (isNotFoundError(err)) notFound();
     throw err;
   }
-  const [settings, blogsRes] = await Promise.all([getPublicSettings(), getBlogs().catch(() => ({ data: [] }))]);
+  const [settings, blogsRes] = await Promise.all([settingsPromise, blogsPromise]);
   if (!service) notFound();
   const relatedGuides = matchRelatedGuides(blogsRes.data || [], service, category);
   const cat = service && typeof service.category === 'object' ? service.category : null;

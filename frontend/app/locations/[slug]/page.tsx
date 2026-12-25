@@ -9,7 +9,7 @@ import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildLocalBusinessJsonLd, buildP
 import { LocationDetailView } from '@/components/public/LocationDetailView';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -44,17 +44,18 @@ export async function generateStaticParams() {
 
 export default async function LocationDetailPage({ params }: Props) {
   const { slug } = await params;
-  const settings = await getPublicSettingsStrict();
+  let sectionsUnavailable = false;
+  const markUnavailable = () => { sectionsUnavailable = true; return { data: [] }; };
+  const [settings, catRes, svcRes, brandRes, blogRes] = await Promise.all([
+    getPublicSettingsStrict(),
+    getCategories().catch(markUnavailable),
+    getServices().catch(markUnavailable),
+    getPublicBrands().catch(markUnavailable),
+    getBlogs().catch(markUnavailable),
+  ]);
   const { area, matchedAlias } = findPublishedArea(settings, slug);
   if (!area) notFound();
   if (matchedAlias) permanentRedirect(`/locations/${area.slug}`);
-
-  const [catRes, svcRes, brandRes, blogRes] = await Promise.all([
-    getCategories().catch(() => ({ data: [] })),
-    getServices().catch(() => ({ data: [] })),
-    getPublicBrands().catch(() => ({ data: [] })),
-    getBlogs().catch(() => ({ data: [] })),
-  ]);
 
   const faqs = buildLocationFaqs(area);
   const breadcrumbs = [{ label: 'Home', href: '/' }, { label: area.name, href: `/locations/${area.slug}` }];
@@ -71,6 +72,7 @@ export default async function LocationDetailPage({ params }: Props) {
         faqs={faqs}
         settings={settings}
         breadcrumbs={breadcrumbs}
+        sectionsUnavailable={sectionsUnavailable}
       />
     </>
   );

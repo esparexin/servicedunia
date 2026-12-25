@@ -1,8 +1,10 @@
+import { ERROR_CODES, formatErrorDigest, statusToErrorCode, type ErrorCode } from '@servicedunia/contracts';
+
 export const PUBLIC_CATALOG_TAG = 'public-catalog';
 export const MAX_LKG_ENTRIES = 250;
 export const MAX_LKG_AGE_MS = 24 * 60 * 60 * 1000;
 
-const DEFAULT_TIMEOUT_MS = 5000;
+const DEFAULT_TIMEOUT_MS = 8000;
 const DEFAULT_REVALIDATE_SECONDS = 300;
 
 interface LkgEntry {
@@ -16,13 +18,17 @@ let cacheEpoch = 0;
 
 export class PublicApiError extends Error {
   status: number;
+  code: ErrorCode;
+  digest: string;
   isNotFound: boolean;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, code?: ErrorCode) {
     super(message);
     this.name = 'PublicApiError';
     this.status = status;
-    this.isNotFound = status === 404;
+    this.code = code || statusToErrorCode(status);
+    this.digest = formatErrorDigest(this.status, this.code);
+    this.isNotFound = status === 404 && this.code === ERROR_CODES.NOT_FOUND;
   }
 }
 
@@ -85,6 +91,28 @@ export interface FetchPublicOptions {
   maxEntries?: number;
   maxAgeMs?: number;
   fetcher?: typeof fetch;
+  validatePayload?: (payload: unknown) => boolean;
+}
+
+function parseJsonObject<T>(rawText: string): (T & { success?: boolean; error?: string; message?: string; code?: ErrorCode }) | null {
+  if (!rawText) return null;
+  try {
+    const candidate = JSON.parse(rawText);
+    if (candidate && typeof candidate === 'object' && !Array.isArray(candidate)) {
+      return candidate as T & { success?: boolean; error?: string; message?: string; code?: ErrorCode };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function normalizeUpstreamError(err: unknown): PublicApiError {
+  if (err instanceof PublicApiError) return err;
+  if (err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
+    return new PublicApiError('Upstream request timed out', 504, ERROR_CODES.GATEWAY_TIMEOUT);
+  }
+  return new PublicApiError('Upstream service unavailable', 503, ERROR_CODES.SERVICE_UNAVAILABLE);
 }
 
 /**
@@ -116,30 +144,39 @@ export async function fetchPublicResource<T>(
   const requestPromise = (async (): Promise<{ payload: T; fromCache: boolean }> => {
     try {
       const res = await doFetch(url, init);
-      const body = (await res.json().catch(() => ({}))) as T & {
-        success?: boolean;
-        error?: string;
-        message?: string;
-      };
+      const contentType = (res.headers?.get?.('content-type') || '').toLowerCase();
+      const rawText = await res.text();
+      const body = parseJsonObject<T>(rawText);
 
       if (res.status === 404) {
-        lkgStore.delete(key);
-        throw new PublicApiError(body?.error || body?.message || 'Resource not found', 404);
+        if (!contentType.includes('text/html') && body !== null) {
+          lkgStore.delete(key);
+          throw new PublicApiError(body.error || body.message || 'Resource not found', 404, ERROR_CODES.NOT_FOUND);
+        }
+        throw new PublicApiError('Upstream gateway returned an invalid 404 response', 502, ERROR_CODES.BAD_GATEWAY);
       }
 
-      if (!res.ok || body?.success === false) {
-        throw new PublicApiError(body?.error || body?.message || `Upstream error (${res.status})`, res.status || 503);
+      if (!res.ok) {
+        const status = res.status >= 400 ? res.status : 503;
+        const code = body?.code && Object.values(ERROR_CODES).includes(body.code) ? body.code : statusToErrorCode(status);
+        throw new PublicApiError(body?.error || body?.message || `Upstream error (${status})`, status, code);
+      }
+
+      const validSchema = options.validatePayload ? options.validatePayload(body) : true;
+      if (contentType.includes('text/html') || !body || body.success !== true || !validSchema) {
+        throw new PublicApiError('Upstream returned a malformed response payload', 502, ERROR_CODES.BAD_GATEWAY);
       }
 
       writeLkgEntry(key, body, maxEntries);
       return { payload: body, fromCache: false };
     } catch (err) {
-      if (isNotFoundError(err)) throw err;
+      const normalized = normalizeUpstreamError(err);
+      if (isNotFoundError(normalized)) throw normalized;
       const fallback = readValidLkgEntry<T>(key, maxAgeMs);
       if (fallback !== null) {
         return { payload: fallback, fromCache: true };
       }
-      throw err;
+      throw normalized;
     } finally {
       inFlightRequests.delete(key);
     }

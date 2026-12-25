@@ -14,12 +14,16 @@ export async function loadCategoryCatalogueData(category: string) {
   if (!cat || !isPublished) return null;
 
   const brandDeviceType = CATEGORY_BRAND_TYPES[category];
+  let servicesUnavailable = false;
   const [svcRes, brandRes] = await Promise.all([
-    getServices(`category=${cat._id}`).catch(() => ({ data: [] })),
+    getServices(`category=${cat._id}`).catch(() => {
+      servicesUnavailable = true;
+      return { data: [] };
+    }),
     brandDeviceType ? getPublicBrands(brandDeviceType).catch(() => ({ data: [] })) : Promise.resolve({ data: [] }),
   ]);
   const publishedBrands = (brandRes.data || []).filter((b) => b.publicStatus === 'PUBLISHED');
-  return { cat, services: svcRes.data || [], publishedBrands };
+  return { cat, services: svcRes.data || [], publishedBrands, servicesUnavailable };
 }
 
 export interface DivisionCatalogueConfig {

@@ -38,10 +38,11 @@ const ABOUT_FAQS: FaqItemDto[] = [
 ];
 
 export default async function AboutPage() {
+  let unavailable = false;
   const [settings, aboutRes, catRes] = await Promise.all([
     getPublicSettings(),
-    getPublicAbout().catch(() => null),
-    getCategories().catch(() => ({ data: [] })),
+    getPublicAbout().catch(() => { unavailable = true; return null; }),
+    getCategories().catch(() => { unavailable = true; return { data: [] }; }),
   ]);
 
   const categories = (catRes.data || []).filter((c) => c.navVisible !== false).slice(0, 4);
@@ -50,7 +51,7 @@ export default async function AboutPage() {
   return (
     <>
       <JsonLdScript data={[buildLocalBusinessJsonLd(settings), buildBreadcrumbJsonLd(breadcrumbs), buildFaqJsonLd(ABOUT_FAQS)]} />
-      <AboutView about={aboutRes?.data || null} categories={categories} faqs={ABOUT_FAQS} settings={settings} breadcrumbs={breadcrumbs} />
+      <AboutView about={aboutRes?.data || null} categories={categories} faqs={ABOUT_FAQS} settings={settings} breadcrumbs={breadcrumbs} unavailable={unavailable} />
     </>
   );
 }

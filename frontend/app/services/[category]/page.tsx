@@ -9,6 +9,7 @@ import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildPageMetadata } from '@/lib/
 import { DIVISION_CATALOGUES, loadCategoryCatalogueData } from '@/lib/categoryCatalogue';
 import { getPublishedLaptopBrands } from '@/lib/laptopCatalogue';
 import { BreadcrumbNav } from '@/components/ui/Card';
+import { StateBanner } from '@/components/ui/StateBanner';
 import { DivisionCatalogueView } from '@/components/public/DivisionCatalogueView';
 import { LaptopCatalogueClient } from '@/components/public/LaptopCatalogueClient';
 import { LaptopCatalogueView } from '@/components/public/LaptopCatalogueView';
@@ -18,7 +19,7 @@ import { FaqSection } from '@/components/public/FaqSection';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ category: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -49,12 +50,14 @@ export async function generateStaticParams() {
 
 export default async function CategoryPage({ params }: Props) {
   const { category } = await params;
+  const settingsPromise = getPublicSettings();
+  const blogsPromise = getBlogs().catch(() => ({ data: [] }));
   let data: Awaited<ReturnType<typeof loadCategoryCatalogueData>> = null;
   try { data = await loadCategoryCatalogueData(category); } catch (err) { if (isNotFoundError(err)) notFound(); throw err; }
   if (!data) notFound();
 
-  const [settings, blogsRes] = await Promise.all([getPublicSettings(), getBlogs().catch(() => ({ data: [] }))]);
-  const { cat, services, publishedBrands } = data;
+  const [settings, blogsRes] = await Promise.all([settingsPromise, blogsPromise]);
+  const { cat, services, publishedBrands, servicesUnavailable } = data;
   const divisionGuides = matchDivisionGuides(blogsRes.data || [], category, 4);
   const laptopBrands = getPublishedLaptopBrands(publishedBrands);
   const divisionConfig = DIVISION_CATALOGUES[category];
@@ -72,6 +75,9 @@ export default async function CategoryPage({ params }: Props) {
         <h1 className="font-extrabold mb-2 text-[var(--brand-text)]">{cat.name}</h1>
         <p className="text-[var(--brand-muted)] text-sm sm:text-base">{cat.description}</p>
       </div>
+      {servicesUnavailable && services.length === 0 && (
+        <StateBanner tone="warning" message="Service list is temporarily refreshing. Contact us on WhatsApp for instant help." submessage="సర్వీసుల వివరాలు తాత్కాలికంగా లోడ్ అవ్వడం లేదు. సహాయం కోసం WhatsApp లో మెసేజ్ చేయండి." />
+      )}
       {category === 'laptop-repair' ? (
         <Suspense fallback={<LaptopCatalogueView services={services} brands={laptopBrands} />}>
           <LaptopCatalogueClient services={services} brands={laptopBrands} />

@@ -13,7 +13,7 @@ import { GuideContentRenderer } from '@/components/public/GuideContentRenderer';
 import { RelatedServicesSection } from '@/components/public/RelatedServicesSection';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -46,9 +46,10 @@ export async function generateStaticParams() {
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
+  const sideDataPromise = Promise.all([getPublicSettings(), getServices().catch(() => ({ data: [] }))]);
   let blog: Awaited<ReturnType<typeof getBlogBySlug>>['data'] | null = null;
   try { blog = (await getBlogBySlug(slug)).data; } catch (err) { if (isNotFoundError(err)) notFound(); throw err; }
-  const [settings, servicesRes] = await Promise.all([getPublicSettings(), getServices().catch(() => ({ data: [] }))]);
+  const [settings, servicesRes] = await sideDataPromise;
   const isPublished = blog && (blog.status ? blog.status === 'PUBLISHED' : blog.isPublished !== false);
   if (!blog || !isPublished) notFound();
   const relatedServices = matchRelatedServices(servicesRes.data || [], blog);
