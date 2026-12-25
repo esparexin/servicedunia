@@ -137,3 +137,28 @@ test('settingService separates public PUBLISHED service areas from DRAFT/ARCHIVE
     Setting.findOne = origFindOne;
   }
 });
+
+test('DEFAULT_SERVICE_AREAS covers Macherla primary PUBLISHED and all verified regional Palnadu/Nagarjuna Sagar DRAFT locations', () => {
+  const areas = settingService.DEFAULT_SERVICE_AREAS;
+  const published = areas.filter((a) => a.status === 'PUBLISHED');
+  assert.deepEqual(
+    published.map((a) => a.slug),
+    ['macherla'],
+  );
+  assert.equal(published[0].isPrimary, true);
+
+  const expectedSlugs = [
+    'macherla', 'gurazala', 'rentachintala', 'piduguralla', 'veldurthi', 'sirigiripadu',
+    'nagarjuna-sagar', 'vijayapuri-south', 'karempudi', 'durgi', 'kambhampadu', 'koppunuru',
+    'jammalamadaka', 'pasuvemula', 'rayavaram', 'adigoppula', 'kolagutla', 'mutukuru',
+    'goli', 'daida', 'jettipalem', 'paluvai',
+  ];
+  const slugSet = new Set(areas.map((a) => a.slug));
+  for (const slug of expectedSlugs) {
+    assert.ok(slugSet.has(slug), `Missing regional location: ${slug}`);
+  }
+  const vijayapuriSouth = areas.find((a) => a.slug === 'vijayapuri-south');
+  assert.equal(vijayapuriSouth.district, 'Palnadu');
+  assert.equal(vijayapuriSouth.state, 'Andhra Pradesh');
+  assert.ok(/Telangana|Vijayapuri North/i.test(vijayapuriSouth.geoNote));
+});

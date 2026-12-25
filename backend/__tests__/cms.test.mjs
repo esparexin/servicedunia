@@ -61,6 +61,29 @@ test('blogService.getBySlug and categoryService.get strictly allow PUBLISHED onl
   }
 });
 
+test('serviceService.get resolves canonical renamed slugs cleanly via legacy DB fallback before migration', async () => {
+  const origFindOne = Service.findOne;
+  const queries = [];
+  Service.findOne = (q) => ({
+    populate: async () => {
+      queries.push(q.slug);
+      return q.slug === 'laptop-keyboard-trackpad-hinge-repair'
+        ? { _id: 'svc-legacy', slug: q.slug, status: 'PUBLISHED', category: { slug: 'laptop-repair', status: 'PUBLISHED' } }
+        : null;
+    },
+  });
+  try {
+    const svc = await serviceService.get('laptop-keyboard-trackpad-repair-macherla');
+    assert.equal(svc._id, 'svc-legacy');
+    assert.deepEqual(queries, [
+      'laptop-keyboard-trackpad-repair-macherla',
+      'laptop-keyboard-trackpad-hinge-repair',
+    ]);
+  } finally {
+    Service.findOne = origFindOne;
+  }
+});
+
 test('categoryService.list and serviceService.listPublic enforce parent category and PUBLISHED visibility', async () => {
   const origCatFind = Category.find;
   const origSvcFind = Service.find;

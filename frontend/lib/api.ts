@@ -25,6 +25,7 @@ import {
   type UpdateAdminInput,
   type UpdateSiteSettingsInput,
 } from '@servicedunia/contracts';
+import { fetchPublicResource, isNotFoundError } from './public-cache';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 const ASSET_BASE = API_BASE.replace(/\/api\/?$/, '') || 'http://localhost:5000';
@@ -99,23 +100,59 @@ const adminJson = <T>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', path:
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   });
 
-// Public API
-export const getCategories = () => apiFetch<ApiSuccess<Category[]>>(API_ENDPOINTS.PUBLIC.CATEGORIES);
-export const getCategoryBySlug = (slug: string) => apiFetch<ApiSuccess<Category>>(API_ENDPOINTS.PUBLIC.CATEGORY_BY_SLUG(slug));
+async function publicGet<T>(path: string, tags: string[] = []): Promise<T> {
+  const { payload } = await fetchPublicResource<T>(`${API_BASE}${path}`, {
+    cacheKey: path,
+    tags,
+  });
+  return payload;
+}
+
+// Public API (LKG-backed on transient outages; 404s propagate cleanly)
+export const getCategories = () => publicGet<ApiSuccess<Category[]>>(API_ENDPOINTS.PUBLIC.CATEGORIES, ['categories']);
+export const getCategoryBySlug = (slug: string) =>
+  publicGet<ApiSuccess<Category>>(API_ENDPOINTS.PUBLIC.CATEGORY_BY_SLUG(slug), ['categories']);
 export const getPublicBrands = (deviceType?: string) =>
-  apiFetch<ApiSuccess<Brand[]>>(`${API_ENDPOINTS.PUBLIC.BRANDS}${deviceType ? `?deviceType=${encodeURIComponent(deviceType)}` : ''}`);
-export const getPublicBrandBySlug = (slug: string) => apiFetch<ApiSuccess<Brand>>(API_ENDPOINTS.PUBLIC.BRAND_BY_SLUG(slug));
-export const getServices = (params?: string) => apiFetch<ApiSuccess<Service[]>>(`${API_ENDPOINTS.PUBLIC.SERVICES}${params ? `?${params}` : ''}`);
-export const getServiceBySlug = (slug: string) => apiFetch<ApiSuccess<Service>>(API_ENDPOINTS.PUBLIC.SERVICE_BY_SLUG(slug));
-export const getBlogs = (params?: string) => apiFetch<ApiSuccess<Blog[]>>(`${API_ENDPOINTS.PUBLIC.BLOGS}${params ? `?${params}` : ''}`);
-export const getBlogBySlug = (slug: string) => apiFetch<ApiSuccess<Blog>>(API_ENDPOINTS.PUBLIC.BLOG_BY_SLUG(slug));
-export const getLogos = () => apiFetch<ApiSuccess<SiteSettings>>(API_ENDPOINTS.PUBLIC.SETTINGS_LOGO);
-export const getPublicAbout = () => apiFetch<ApiSuccess<AboutData | null>>(API_ENDPOINTS.PUBLIC.ABOUT);
+  publicGet<ApiSuccess<Brand[]>>(
+    `${API_ENDPOINTS.PUBLIC.BRANDS}${deviceType ? `?deviceType=${encodeURIComponent(deviceType)}` : ''}`,
+    ['brands'],
+  );
+export const getPublicBrandBySlug = (slug: string) =>
+  publicGet<ApiSuccess<Brand>>(API_ENDPOINTS.PUBLIC.BRAND_BY_SLUG(slug), ['brands']);
+export const getServices = (params?: string) =>
+  publicGet<ApiSuccess<Service[]>>(`${API_ENDPOINTS.PUBLIC.SERVICES}${params ? `?${params}` : ''}`, ['services']);
+export const getServiceBySlug = (slug: string) =>
+  publicGet<ApiSuccess<Service>>(API_ENDPOINTS.PUBLIC.SERVICE_BY_SLUG(slug), ['services']);
+export const getBlogs = (params?: string) =>
+  publicGet<ApiSuccess<Blog[]>>(`${API_ENDPOINTS.PUBLIC.BLOGS}${params ? `?${params}` : ''}`, ['blogs']);
+export const getBlogBySlug = (slug: string) =>
+  publicGet<ApiSuccess<Blog>>(API_ENDPOINTS.PUBLIC.BLOG_BY_SLUG(slug), ['blogs']);
+export const getLogos = () => publicGet<ApiSuccess<SiteSettings>>(API_ENDPOINTS.PUBLIC.SETTINGS_LOGO, ['settings']);
+export const getPublicAbout = () => publicGet<ApiSuccess<AboutData | null>>(API_ENDPOINTS.PUBLIC.ABOUT, ['about']);
+
+export async function getPublicSettingsStrict(): Promise<SiteSettings> {
+  return (await getLogos()).data || {};
+}
+
 export async function getPublicSettings(): Promise<SiteSettings> {
   try {
     return (await getLogos()).data || {};
   } catch {
     return {};
+  }
+}
+
+export async function tryFetchPublicList<T>(
+  fetcher: () => Promise<ApiSuccess<T[]>>,
+): Promise<{ data: T[]; unavailable: boolean }> {
+  try {
+    const res = await fetcher();
+    return { data: res.data || [], unavailable: false };
+  } catch (err) {
+    if (isNotFoundError(err)) {
+      return { data: [], unavailable: false };
+    }
+    return { data: [], unavailable: true };
   }
 }
 

@@ -5,6 +5,7 @@ const imageService = require('./image.service');
 const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES } = require('../constants');
 const { escapeRegex, paginateModel } = require('../utils/pagination');
 const { recordPublicationAudit } = require('./publication.service');
+const { triggerFrontendRevalidation } = require('./revalidation.service');
 const { normalizeServiceCompatibility } = require('./serviceCompatibility');
 const {
   assertCanTransitionStatus,
@@ -18,7 +19,7 @@ const PUBLIC_POPULATE = [
   { path: 'category', select: 'name slug icon status' },
   {
     path: 'supportedBrands',
-    select: 'name slug deviceTypes modelFamilies publicStatus',
+    select: 'name slug deviceTypes modelFamilies parentBrandSlug aliases publicStatus',
     match: { publicStatus: CONTENT_STATUS.PUBLISHED },
   },
 ];
@@ -86,12 +87,17 @@ const listAdmin = async (query = {}) => {
   });
 };
 
+const CANONICAL_TO_LEGACY_SLUG = {
+  'laptop-keyboard-trackpad-repair-macherla': 'laptop-keyboard-trackpad-hinge-repair',
+  'laptop-overheating-fan-cooling-service-macherla': 'laptop-overheating-fan-liquid-spill-service',
+};
+
 const getBySlug = async (slug) => {
-  const service = await Service.findOne({
-    slug,
-    status: CONTENT_STATUS.PUBLISHED,
-    isDeleted: false,
-  }).populate(PUBLIC_POPULATE);
+  const query = { slug, status: CONTENT_STATUS.PUBLISHED, isDeleted: false };
+  let service = await Service.findOne(query).populate(PUBLIC_POPULATE);
+  if (!service && CANONICAL_TO_LEGACY_SLUG[slug]) {
+    service = await Service.findOne({ ...query, slug: CANONICAL_TO_LEGACY_SLUG[slug] }).populate(PUBLIC_POPULATE);
+  }
   if (!service || !service.category || service.category.status !== CONTENT_STATUS.PUBLISHED) {
     throw Object.assign(new Error('Service not found'), { status: 404 });
   }
@@ -146,6 +152,8 @@ const update = async (id, data, actor) => {
   Object.assign(service, payload);
   await service.save();
   await service.populate(ADMIN_POPULATE);
+  const catSlug = service.category?.slug;
+  triggerFrontendRevalidation(['/services', ...(catSlug ? [`/services/${catSlug}`, `/services/${catSlug}/${service.slug}`] : [])]);
   return service;
 };
 
@@ -166,6 +174,8 @@ const updateStatus = async (id, status, actor) => {
     actor,
   });
   await service.populate(ADMIN_POPULATE);
+  const catSlug = service.category?.slug;
+  triggerFrontendRevalidation(['/services', ...(catSlug ? [`/services/${catSlug}`, `/services/${catSlug}/${service.slug}`] : [])]);
   return service;
 };
 
@@ -179,7 +189,9 @@ const softDelete = async (id, actor) => {
   if (service.image && service.image.public_id) {
     await imageService.deleteImage(service.image.public_id);
   }
-  return await service.save();
+  const saved = await service.save();
+  triggerFrontendRevalidation(['/services']);
+  return saved;
 };
 
 const togglePopular = async (id, actor) => {

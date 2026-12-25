@@ -29,7 +29,7 @@ export function buildSettingsFormState(initial: SiteSettingsDto): UpdateSiteSett
     postalCode: initial.postalCode || BUSINESS_SETTINGS.address.postalCode,
     openingHoursLabel: initial.openingHoursLabel || BUSINESS_SETTINGS.openingHours.label,
     googleMapsUrl: initial.googleMapsUrl || BUSINESS_SETTINGS.googleMapsUrl,
-    googleMapsEmbedUrl: initial.googleMapsEmbedUrl || '',
+    googleMapsEmbedUrl: initial.googleMapsEmbedUrl || BUSINESS_SETTINGS.googleMapsEmbedUrl,
     googleBusinessProfileUrl: initial.googleBusinessProfileUrl || '',
     serviceAreas: initial.serviceAreas || [],
     gtmId: initial.gtmId || '',
@@ -55,7 +55,19 @@ export function ServiceCoverageFields({
   const addArea = () => {
     const clean = name.trim();
     if (!clean || areas.some((a) => a.name.toLowerCase() === clean.toLowerCase())) return;
-    onChange([...areas, { name: clean, district: district.trim(), state: state.trim(), status: CONTENT_STATUS.DRAFT, isPrimary: false }]);
+    onChange([
+      ...areas,
+      {
+        name: clean,
+        mandal: '',
+        district: district.trim(),
+        state: state.trim(),
+        aliases: [],
+        geoNote: '',
+        status: CONTENT_STATUS.DRAFT,
+        isPrimary: false,
+      },
+    ]);
     setName('');
     setDistrict('');
     setState('');

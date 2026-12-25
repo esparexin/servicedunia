@@ -38,12 +38,16 @@ test('Public About Us and Contact Us routes exist without customer login/booking
   assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/about/page.tsx')));
   assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/contact/page.tsx')));
   assert.ok(readFrontend('app/about/page.tsx').includes('buildFaqJsonLd'));
-  assert.ok(readFrontend('app/contact/page.tsx').includes('buildFaqJsonLd'));
+  assert.ok(readFrontend('app/contact/page.tsx').includes('buildLocalBusinessJsonLd'));
+  assert.ok(!readFrontend('app/contact/page.tsx').includes('FaqSection'));
   assert.ok(readFrontend('components/public/AboutView.tsx').includes('ServiceProcessTimeline'));
-  assert.ok(readFrontend('components/public/ContactView.tsx').includes('Quick response'));
+  const contactView = readFrontend('components/public/ContactView.tsx');
+  assert.ok(contactView.includes('Visit Our Service Center'));
+  assert.ok(contactView.includes('biz.whatsappDisplay') && contactView.includes('biz.phoneHref'));
+  assert.ok(!contactView.includes('FaqSection') && !/Workshop|WhatsApp Desk/i.test(contactView));
   assert.ok(readFrontend('components/public/LocationDetailView.tsx').includes('CategoryCardGrid'));
   assert.ok(readFrontend('components/public/BrandDetailView.tsx').includes('ServiceProcessTimeline'));
-  assert.ok(!readFrontend('components/public/ContactView.tsx').includes('PHONE_CALL_CLICK'));
+  assert.ok(!contactView.includes('PHONE_CALL_CLICK'));
   assert.ok(!fs.existsSync(path.join(FRONTEND_ROOT, 'app/book/page.tsx')));
   assert.ok(!fs.existsSync(path.join(FRONTEND_ROOT, 'app/login/page.tsx')));
   assert.ok(!fs.existsSync(path.join(FRONTEND_ROOT, 'app/register/page.tsx')));
@@ -83,13 +87,20 @@ test('LaptopCatalogueView and ServiceDetailView support mobile-first service and
   const catalogueLib = readFrontend('lib/laptopCatalogue.ts');
 
   assert.ok(catView.includes('Common Laptop Repairs'));
+  assert.ok(catView.includes('View all laptop repairs'));
+  assert.ok(catView.includes('full-laptop-catalogue'));
   assert.ok(catView.includes('Browse by Brand'));
   assert.ok(catView.includes('/services/laptop-repair?brand='));
   assert.ok(catView.includes('min-h-[44px]') && catView.includes('grid-cols-1'));
   assert.ok(catalogueLib.includes("id: 'gaming'"), 'Gaming & Workstation Laptops group must reuse overlapping laptop services');
   assert.ok(catalogueLib.includes("b.slug !== 'apple'"), 'Laptop brand browser must keep Apple under MacBook Repair');
 
-  assert.ok(detailView.includes('WhatsApp Free Diagnosis'));
+  const divisionView = readFrontend('components/public/DivisionCatalogueView.tsx');
+  const categoryPage = readFrontend('app/services/[category]/page.tsx');
+  assert.ok(divisionView.includes('ServiceGroupDirectory'), 'DivisionCatalogueView must reuse ServiceGroupDirectory');
+  assert.ok(categoryPage.includes('DivisionCatalogueView'), 'CategoryPage must render DivisionCatalogueView for MacBook, Desktop, and Data Recovery');
+
+  assert.ok(detailView.includes('Talk to a Technician'));
   assert.ok(!detailView.includes('PHONE_CALL_CLICK'), 'Public service detail must omit phone call CTAs');
   assert.ok(detailView.includes('ServiceProcessTimeline'));
   assert.ok(!detailView.includes('/logo.png'), 'ServiceDetailView must not use logo.png as a service photograph');
@@ -97,12 +108,16 @@ test('LaptopCatalogueView and ServiceDetailView support mobile-first service and
   const ctaBanner = readFrontend('components/public/DiagnosisCtaBanner.tsx');
   const floatingWa = readFrontend('components/WhatsAppButton.tsx');
   assert.ok(ctaBanner.includes('sd-desktop-cta') && ctaBanner.includes('hidden sm:block'), 'DiagnosisCtaBanner must hide on mobile');
-  assert.ok(ctaBanner.includes('Quick response') && !ctaBanner.includes('PHONE_CALL_CLICK'));
+  assert.ok(ctaBanner.includes('Talk to a Technician') && ctaBanner.includes('Quick response') && !ctaBanner.includes('PHONE_CALL_CLICK'));
+  assert.ok(floatingWa.includes('Talk to a Technician'));
   assert.ok(ctaBanner.includes('biz.whatsappUrl') && floatingWa.includes('biz.whatsappUrl'), 'Desktop and mobile WhatsApp CTAs must share centralized biz.whatsappUrl');
+  assert.ok(readFrontend('components/public/HeroBanner.tsx').includes('Talk to a Technician'));
+  assert.ok(readFrontend('app/globals.css').includes('#008cbb') && readFrontend('app/globals.css').includes('#27bb36'));
   assert.ok(!readFrontend('components/Header.tsx').includes('PHONE_CALL_CLICK'), 'Header must not expose phone call CTA');
   assert.ok(!readFrontend('components/public/HeroBanner.tsx').includes('PHONE_CALL_CLICK'), 'HeroBanner must not expose phone call CTA');
   assert.ok(specsView.includes('Common Symptoms Covered'));
-  assert.ok(specsView.includes('What Our Technician Checks'));
+  assert.ok(specsView.includes('Possible Causes'));
+  assert.ok(specsView.includes('Technician Diagnosis &amp; Repair Options'));
   assert.ok(specsView.includes('Supported Brands, Models &amp; Parts Limits'));
   assert.ok(specsView.includes('/services/data-recovery'));
 });

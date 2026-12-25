@@ -1,6 +1,8 @@
 const Setting = require('../models/setting.model');
 const { CONTENT_STATUS, LOGO_TYPES } = require('../constants');
+const { DEFAULT_SERVICE_AREAS } = require('./defaultServiceAreasData');
 const imageService = require('./image.service');
+const { triggerFrontendRevalidation } = require('./revalidation.service');
 
 const slugifyArea = (name) =>
   String(name || '')
@@ -8,21 +10,6 @@ const slugifyArea = (name) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
-
-const DEFAULT_SERVICE_AREAS = [
-  { name: 'Macherla', slug: 'macherla', district: 'Palnadu', state: 'Andhra Pradesh', status: CONTENT_STATUS.PUBLISHED, isPrimary: true },
-  { name: 'Rentachintala', slug: 'rentachintala', district: 'Palnadu', state: 'Andhra Pradesh', status: CONTENT_STATUS.DRAFT, isPrimary: false },
-  { name: 'Gurazala', slug: 'gurazala', district: 'Palnadu', state: 'Andhra Pradesh', status: CONTENT_STATUS.DRAFT, isPrimary: false },
-  { name: 'Dachepalli', slug: 'dachepalli', district: 'Palnadu', state: 'Andhra Pradesh', status: CONTENT_STATUS.DRAFT, isPrimary: false },
-  { name: 'Durgi', slug: 'durgi', district: 'Palnadu', state: 'Andhra Pradesh', status: CONTENT_STATUS.DRAFT, isPrimary: false },
-  { name: 'Piduguralla', slug: 'piduguralla', district: 'Palnadu', state: 'Andhra Pradesh', status: CONTENT_STATUS.DRAFT, isPrimary: false },
-  { name: 'Karempudi', slug: 'karempudi', district: 'Palnadu', state: 'Andhra Pradesh', status: CONTENT_STATUS.DRAFT, isPrimary: false },
-  { name: 'Veldurthi', slug: 'veldurthi', district: 'Palnadu', state: 'Andhra Pradesh', status: CONTENT_STATUS.DRAFT, isPrimary: false },
-  { name: 'Nagarjuna Sagar', slug: 'nagarjuna-sagar', district: 'Palnadu / Nalgonda (Confirm locality & state)', state: '', status: CONTENT_STATUS.DRAFT, isPrimary: false },
-  { name: 'Narasaraopet', slug: 'narasaraopet', district: 'Palnadu', state: 'Andhra Pradesh', status: CONTENT_STATUS.DRAFT, isPrimary: false },
-  { name: 'Sattenapalle', slug: 'sattenapalle', district: 'Palnadu', state: 'Andhra Pradesh', status: CONTENT_STATUS.DRAFT, isPrimary: false },
-  { name: 'Vinukonda', slug: 'vinukonda', district: 'Palnadu', state: 'Andhra Pradesh', status: CONTENT_STATUS.DRAFT, isPrimary: false },
-];
 
 function normalizeServiceAreas(list = []) {
   if (!Array.isArray(list)) return [];
@@ -38,11 +25,17 @@ function normalizeServiceAreas(list = []) {
     const status = validStatuses.has(item?.status) ? item.status : CONTENT_STATUS.DRAFT;
     const isPrimary = Boolean(item?.isPrimary) && !hasPrimary;
     if (isPrimary) hasPrimary = true;
+    const aliases = Array.isArray(item?.aliases)
+      ? Array.from(new Set(item.aliases.map((a) => String(a || '').trim()).filter(Boolean))).slice(0, 10)
+      : [];
     out.push({
       name,
       slug,
+      mandal: String(item?.mandal || '').trim(),
       district: String(item?.district || '').trim(),
       state: String(item?.state || '').trim(),
+      aliases,
+      geoNote: String(item?.geoNote || '').trim(),
       status,
       isPrimary,
     });
@@ -107,6 +100,7 @@ const updateSettings = async (payload = {}) => {
   }
   settings.updatedAt = new Date();
   await settings.save();
+  triggerFrontendRevalidation(['/', '/contact', '/about', '/services']);
   return withDefaultAreas(settings);
 };
 
@@ -126,6 +120,7 @@ const uploadLogo = async (type, fileBuffer) => {
   settings[type] = result.secure_url;
   settings.updatedAt = new Date();
   await settings.save();
+  triggerFrontendRevalidation(['/', '/contact', '/about']);
 
   return settings;
 };

@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { BUSINESS_SETTINGS, CONTENT_STATUS, type FaqItemDto, type ServiceAreaDto } from '@servicedunia/contracts';
-import { getBlogs, getCategories, getPublicBrands, getPublicSettings, getServices, type SiteSettings } from '@/lib/api';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { BUSINESS_SETTINGS, CONTENT_STATUS } from '@servicedunia/contracts';
+import { getBlogs, getCategories, getPublicBrands, getPublicSettings, getPublicSettingsStrict, getServices } from '@/lib/api';
+import { findPublishedArea, buildLocationFaqs } from '@/lib/locationHelpers';
+import { isNotFoundError } from '@/lib/public-cache';
 import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildLocalBusinessJsonLd, buildPageMetadata } from '@/lib/seo';
 import { LocationDetailView } from '@/components/public/LocationDetailView';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
@@ -9,40 +11,29 @@ import { JsonLdScript } from '@/components/seo/JsonLdScript';
 export const revalidate = 300;
 type Props = { params: Promise<{ slug: string }> };
 
-function findPublishedArea(settings: SiteSettings, slug: string): ServiceAreaDto | null {
-  const clean = slug.trim().toLowerCase();
-  return (settings.serviceAreas || []).find((a) => a.slug === clean && a.status === CONTENT_STATUS.PUBLISHED) || null;
-}
-
-function buildLocationFaqs(city: string, district: string): FaqItemDto[] {
-  return [
-    {
-      question: `Which repair services does ServiceDunia offer in ${city}?`,
-      answer: `ServiceDunia provides laptop repair, Apple MacBook repair, desktop PC repair, and logical data recovery at our Main Road workshop in ${city}, ${district}, Andhra Pradesh.`,
-    },
-    {
-      question: `Is initial laptop and computer diagnosis free in ${city}?`,
-      answer: `Yes. Standard bench inspection is free in ${city}, and you receive a clear written quote before any paid work starts.`,
-    },
-    {
-      question: `What are ServiceDunia working hours in ${city}, ${district}?`,
-      answer: `Our ${city} service desk is open Monday to Saturday from 9 AM to 7 PM and closed on Sundays.`,
-    },
-  ];
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const area = findPublishedArea(await getPublicSettings(), slug);
-  if (!area) {
-    return buildPageMetadata({ title: 'Location Not Found', description: 'Location page not found.', path: `/locations/${slug}`, noIndex: true });
+  try {
+    const { area } = findPublishedArea(await getPublicSettingsStrict(), slug);
+    if (!area) {
+      return buildPageMetadata({ title: 'Location Not Found', description: 'Location page not found.', path: `/locations/${slug}`, noIndex: true });
+    }
+    const region = area.district || BUSINESS_SETTINGS.address.district;
+    return buildPageMetadata({
+      title: area.isPrimary
+        ? `Laptop & Computer Repair in ${area.name}, ${region} | ${BUSINESS_SETTINGS.brandName}`
+        : `Laptop & PC Repair for ${area.name} at ${BUSINESS_SETTINGS.address.city} | ${BUSINESS_SETTINGS.brandName}`,
+      description: area.isPrimary
+        ? `Independent laptop, MacBook, desktop repair & data recovery in ${area.name}, ${region}. Free bench diagnosis.`
+        : `Laptop, MacBook, desktop repair & data recovery for ${area.name}, ${region} customers at ServiceDunia ${BUSINESS_SETTINGS.address.city}.`,
+      path: `/locations/${area.slug}`,
+    });
+  } catch (err) {
+    if (isNotFoundError(err)) {
+      return buildPageMetadata({ title: 'Location Not Found', description: 'Location page not found.', path: `/locations/${slug}`, noIndex: true });
+    }
+    return buildPageMetadata({ title: `Laptop & Computer Repair in ${slug.replace(/-/g, ' ')}`, description: `Repair service in ${BUSINESS_SETTINGS.address.district}.`, path: `/locations/${slug}` });
   }
-  const region = area.district || BUSINESS_SETTINGS.address.district;
-  return buildPageMetadata({
-    title: `Laptop & Computer Repair in ${area.name}, ${region} | ${BUSINESS_SETTINGS.brandName}`,
-    description: `Independent laptop, MacBook, desktop repair & data recovery in ${area.name}, ${region}. Free diagnosis on WhatsApp.`,
-    path: `/locations/${area.slug}`,
-  });
 }
 
 export async function generateStaticParams() {
@@ -52,18 +43,19 @@ export async function generateStaticParams() {
 
 export default async function LocationDetailPage({ params }: Props) {
   const { slug } = await params;
-  const [settings, catRes, svcRes, brandRes, blogRes] = await Promise.all([
-    getPublicSettings(),
+  const settings = await getPublicSettingsStrict();
+  const { area, matchedAlias } = findPublishedArea(settings, slug);
+  if (!area) notFound();
+  if (matchedAlias) permanentRedirect(`/locations/${area.slug}`);
+
+  const [catRes, svcRes, brandRes, blogRes] = await Promise.all([
     getCategories().catch(() => ({ data: [] })),
     getServices().catch(() => ({ data: [] })),
     getPublicBrands().catch(() => ({ data: [] })),
     getBlogs().catch(() => ({ data: [] })),
   ]);
 
-  const area = findPublishedArea(settings, slug);
-  if (!area) notFound();
-
-  const faqs = buildLocationFaqs(area.name, area.district || BUSINESS_SETTINGS.address.district);
+  const faqs = buildLocationFaqs(area);
   const breadcrumbs = [{ label: 'Home', href: '/' }, { label: area.name, href: `/locations/${area.slug}` }];
 
   return (

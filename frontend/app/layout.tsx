@@ -42,7 +42,12 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: 'en_IN',
       url: BUSINESS_SETTINGS.domain,
       siteName: BUSINESS_SETTINGS.brandName,
-      images: [{ url: resolveBrandAssets(settings).headerLogo }],
+      images: [
+        {
+          url: settings.headerLogo || resolveBrandAssets(settings).fallbackLogo,
+          alt: `${BUSINESS_SETTINGS.brandName} — Laptop, MacBook & Desktop Repair in ${BUSINESS_SETTINGS.address.city}, ${BUSINESS_SETTINGS.address.district}`,
+        },
+      ],
     },
   };
 }
@@ -59,7 +64,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${plusJakarta.variable}`}>
       <head>
-        <link rel="icon" href={settings.favicon ? resolveAssetUrl(settings.favicon) : brand.favicon} />
+        <link rel="icon" href={settings.favicon ? resolveAssetUrl(settings.favicon) : brand.fallbackFavicon} />
+        <link rel="apple-touch-icon" href={settings.favicon ? resolveAssetUrl(settings.favicon) : '/apple-icon.png'} />
       </head>
       <body className="bg-[var(--brand-bg)] text-[var(--brand-text)] antialiased">
         <PublicShell settings={settings} jsonLd={JSON.stringify(jsonLd)}>

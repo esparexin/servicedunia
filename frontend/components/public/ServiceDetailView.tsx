@@ -26,7 +26,7 @@ export function ServiceDetailView({
   const highlights = [
     { label: 'Inspection', value: service.price || 'Free Diagnosis' },
     { label: 'Approval', value: 'Written Quote First' },
-    { label: 'Service Desk', value: `${biz.address.city}, ${biz.address.district}` },
+    { label: 'Location', value: `${biz.address.city}, ${biz.address.district}` },
     { label: 'Hours', value: biz.openingHours.label },
   ];
 
@@ -56,16 +56,21 @@ export function ServiceDetailView({
               rel="noopener noreferrer"
               className="min-h-[44px] w-full sm:w-auto bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white px-5 py-2.5 rounded-lg font-semibold transition-colors text-sm sm:text-base inline-flex items-center justify-center"
             >
-              WhatsApp Free Diagnosis
+              Talk to a Technician
             </TrackedActionLink>
-            <span className="hidden sm:inline text-xs sm:text-sm font-medium text-[var(--brand-muted)]">Quick response</span>
+            <span className="hidden sm:inline text-xs sm:text-sm font-medium text-[var(--brand-muted)]">Quick response · Free diagnosis</span>
           </div>
         </div>
 
         <div className="lg:col-span-4 space-y-3 min-w-0">
           {imageSrc && (
             <div className="h-[180px] bg-[var(--brand-bg)] border border-[var(--brand-border)] rounded-xl p-3 flex items-center justify-center">
-              <img src={imageSrc} alt={`${service.title} — ${biz.brandName} ${biz.address.city}`} className="max-h-full w-auto object-contain rounded-lg" />
+              <img
+                src={imageSrc}
+                alt={`${service.title} at ${biz.brandName} ${biz.address.city}, ${biz.address.district}`}
+                decoding="async"
+                className="max-h-full w-auto object-contain rounded-lg"
+              />
             </div>
           )}
           <dl className="grid grid-cols-2 gap-2.5 bg-[var(--brand-bg)] border border-[var(--brand-border)] rounded-xl p-3.5 text-xs">

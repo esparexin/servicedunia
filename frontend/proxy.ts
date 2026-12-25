@@ -26,6 +26,7 @@ export function proxy(request: NextRequest) {
     pathname === '/favicon.ico' ||
     pathname === '/icon.png' ||
     pathname === '/logo.png' ||
+    pathname === '/logo.webp' ||
     pathname === '/robots.txt'
   ) {
     return NextResponse.next();

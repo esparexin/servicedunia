@@ -8,7 +8,7 @@ import { JsonLdScript } from '@/components/seo/JsonLdScript';
 export const revalidate = 300;
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'About ServiceDunia — Computer Repair Workshop in Macherla',
+  title: 'About ServiceDunia — Computer Repair Center in Macherla',
   description:
     'Learn about ServiceDunia in Macherla, Palnadu, Andhra Pradesh — independent laptop, MacBook, desktop repair & data recovery.',
   path: '/about',
@@ -18,7 +18,7 @@ const ABOUT_FAQS: FaqItemDto[] = [
   {
     question: 'Where is ServiceDunia located?',
     answer:
-      'ServiceDunia operates locally on Main Road in Macherla, Palnadu District, Andhra Pradesh (522426), serving Macherla and surrounding towns.',
+      'ServiceDunia operates locally at Main Road, ICICI Bank Building, NMR Plaza in Macherla, Palnadu District, Andhra Pradesh (522426).',
   },
   {
     question: 'Which devices does ServiceDunia service in Macherla, Palnadu?',
@@ -28,7 +28,7 @@ const ABOUT_FAQS: FaqItemDto[] = [
   {
     question: 'Is initial device inspection free before repair?',
     answer:
-      'Yes. Standard physical and bench diagnosis is free at our Macherla workshop, and you receive an itemized written quote before any paid work begins.',
+      'Yes. Standard physical and bench diagnosis is free at our Macherla service center, and you receive an itemized written quote before any paid work begins.',
   },
   {
     question: 'How does ServiceDunia protect customer data during repair?',

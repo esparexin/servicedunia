@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  --brand-primary: #006BB6;
-  --brand-primary-hover: #005594;
-  --brand-primary-light: #EFF6FF;
-  --brand-secondary: #0077C8;
-  --brand-green-accent: #7EC22B;
-  --brand-green: #2E6F00;
-  --brand-green-hover: #235700;
-  --brand-accent: #2E6F00;
-  --brand-accent-hover: #235700;
-  --brand-accent-light: #F4FAEB;
+  --brand-primary: #006d91;
+  --brand-primary-hover: #005470;
+  --brand-primary-light: #EFF8FB;
+  --brand-secondary: #008cbb;
+  --brand-green-accent: #27bb36;
+  --brand-green: #177820;
+  --brand-green-hover: #115C18;
+  --brand-accent: #177820;
+  --brand-accent-hover: #115C18;
+  --brand-accent-light: #EEFBF0;
   --brand-surface: #FFFFFF;
   --brand-bg: #F8FAFC;
   --brand-text: #0F172A;
   --brand-muted: #475569;
   --brand-border: #E2E8F0;
-  --brand-focus: #006BB6;
+  --brand-focus: #006d91;
   --target-size: 24px;
 }
 
@@ -78,11 +78,6 @@ body {
   outline-offset: 2px;
 }
 
-:where(button, select, textarea, input:not([type="checkbox"], [type="radio"]), [role="button"], nav:not([aria-label="Breadcrumb"]) a, label:has(input[type="checkbox"], input[type="radio"])) {
-  min-block-size: var(--target-size);
-  min-inline-size: var(--target-size);
-}
-
 :where(nav, nav ul, nav ol, .sd-toolbar) {
   flex-wrap: wrap;
 }
@@ -92,6 +87,11 @@ body {
 }
 
 @layer base {
+  :where(button, select, textarea, input:not([type="checkbox"], [type="radio"]), [role="button"], nav:not([aria-label="Breadcrumb"]) a, label:has(input[type="checkbox"], input[type="radio"])) {
+    min-block-size: var(--target-size);
+    min-inline-size: var(--target-size);
+  }
+
   img, video {
     max-inline-size: 100%;
     block-size: auto;
@@ -104,12 +104,17 @@ body {
 }
 
 .card-glow {
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
   background-color: var(--brand-surface);
 }
 
 .card-glow:hover {
-  border-color: var(--brand-primary);
+  border-color: var(--brand-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .card-glow { transition: none; }
 }
 
 .section-pad {
@@ -204,39 +209,19 @@ dialog.sd-dialog::backdrop {
 }
 
 /* Typography */
-h1, h2, h3, h4 {
-  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
-  text-wrap: balance;
-}
-
-h1 {
-  font-size: clamp(1.625rem, 1.2rem + 2vw, 2.5rem);
-  line-height: 1.18;
-  letter-spacing: -0.02em;
-  font-weight: 800;
-}
-
-h2 {
-  font-size: clamp(1.3125rem, 1.1rem + 1vw, 1.75rem);
-  line-height: 1.28;
-  letter-spacing: -0.01em;
-}
-
-h3 {
-  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.375rem);
-  line-height: 1.4;
-}
-
-p, li {
-  text-wrap: pretty;
-  line-height: 1.6;
+@layer base {
+  h1, h2, h3, h4 {
+    font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+    text-wrap: balance;
+  }
+  h1 { font-size: clamp(1.625rem, 1.2rem + 2vw, 2.5rem); line-height: 1.18; letter-spacing: -0.02em; font-weight: 800; }
+  h2 { font-size: clamp(1.3125rem, 1.1rem + 1vw, 1.75rem); line-height: 1.28; letter-spacing: -0.01em; }
+  h3 { font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.375rem); line-height: 1.4; }
+  p, li { text-wrap: pretty; line-height: 1.6; }
 }
 
 @media (max-width: 639px) {
-  :has(> .sd-desktop-cta:last-child) > :nth-last-child(2) {
-    margin-block-end: 0;
-    margin-bottom: 0;
-  }
+  :has(> .sd-desktop-cta:last-child) > :nth-last-child(2) { margin-block-end: 0; margin-bottom: 0; }
 }
 
 @media print {

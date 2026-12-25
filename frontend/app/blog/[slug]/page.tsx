@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { resolveBusinessSettings } from '@servicedunia/contracts';
 import { getBlogBySlug, getBlogs, getPublicSettings, getServices, resolveAssetUrl } from '@/lib/api';
+import { isNotFoundError } from '@/lib/public-cache';
 import { buildArticleJsonLd, buildBreadcrumbJsonLd, buildFaqJsonLd, buildPageMetadata } from '@/lib/seo';
 import { matchRelatedServices } from '@/lib/relatedServices';
 import { BreadcrumbNav } from '@/components/ui/Card';
@@ -11,6 +12,7 @@ import { FaqSection } from '@/components/public/FaqSection';
 import { RelatedServicesSection } from '@/components/public/RelatedServicesSection';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
+export const revalidate = 300;
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -27,8 +29,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ogImage: blog.image,
       noIndex: isHidden,
     });
-  } catch {
-    return buildPageMetadata({ title: 'Article Not Found', description: 'Article not found.', path: `/blog/${slug}`, noIndex: true });
+  } catch (err) {
+    if (isNotFoundError(err)) return buildPageMetadata({ title: 'Article Not Found', description: 'Article not found.', path: `/blog/${slug}`, noIndex: true });
+    return buildPageMetadata({ title: `${slug.replace(/-/g, ' ')}`, description: 'ServiceDunia repair guide.', path: `/blog/${slug}` });
   }
 }
 
@@ -42,12 +45,9 @@ export async function generateStaticParams() {
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
-  const [settings, blogRes, servicesRes] = await Promise.all([
-    getPublicSettings(),
-    getBlogBySlug(slug).catch(() => null),
-    getServices().catch(() => ({ data: [] })),
-  ]);
-  const blog = blogRes?.data || null;
+  let blog: Awaited<ReturnType<typeof getBlogBySlug>>['data'] | null = null;
+  try { blog = (await getBlogBySlug(slug)).data; } catch (err) { if (isNotFoundError(err)) notFound(); throw err; }
+  const [settings, servicesRes] = await Promise.all([getPublicSettings(), getServices().catch(() => ({ data: [] }))]);
   const isPublished = blog && (blog.status ? blog.status === 'PUBLISHED' : blog.isPublished !== false);
   if (!blog || !isPublished) notFound();
   const relatedServices = matchRelatedServices(servicesRes.data || [], blog);
@@ -71,7 +71,13 @@ export default async function BlogPostPage({ params }: Props) {
               {blog.tags.map((tag) => `#${tag}`).join(' · ')}
             </p>
           )}
-          {blog.image && <img src={resolveAssetUrl(blog.image)} alt={blog.title} className="w-full max-h-96 object-cover rounded-xl" />}
+          {blog.image && (
+            <img
+              src={resolveAssetUrl(blog.image)}
+              alt={`${blog.title} — ${biz.brandName} Repair Guide`}
+              className="w-full max-h-96 object-cover rounded-xl"
+            />
+          )}
           {blog.excerpt && <p className="text-slate-700 text-sm sm:text-base border-l-4 border-[var(--brand-green)] pl-4 font-medium">{blog.excerpt}</p>}
         </header>
         <div className="prose prose-slate max-w-none text-slate-800 leading-relaxed whitespace-pre-wrap text-sm sm:text-base">{blog.content}</div>

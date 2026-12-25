@@ -11,7 +11,7 @@ test('launch catalogue strictly defaults every category and service to DRAFT wit
   const { categories, services, blogs } = buildLaunchCatalogPayload();
   assert.ok(categories.length >= 12, 'Expected categories covering all 12 business divisions');
   assert.ok(services.length >= 16, 'Expected comprehensive Draft services across divisions');
-  assert.ok(blogs.length >= 8, 'Expected Draft public content archive articles');
+  assert.ok(blogs.length >= 18, 'Expected expanded Draft public content archive articles');
 
   const divisions = categories.map((c) => c.division.toLowerCase());
   const requiredDivisionFragments = [
@@ -140,22 +140,27 @@ test('seedLaunchCatalogue executes idempotently without deletes or overwriting e
   assert.equal(models.Blog.rows[0].status, CONTENT_STATUS.ARCHIVED);
 });
 
-test('laptop-repair seed catalogue preserves existing slugs, SSOT brands, model families, and symptoms', () => {
+test('laptop-repair seed catalogue uses canonical slugs, SSOT brands, model families, and symptoms', () => {
   const { services } = buildLaunchCatalogPayload();
   const laptopServices = services.filter((s) => s.categorySlug === 'laptop-repair');
-  assert.equal(laptopServices.length, 13, 'Expected 13 grouped Laptop Repair seed entries');
+  assert.equal(laptopServices.length, 16, 'Expected 16 grouped Laptop Repair seed entries');
 
-  const preservedSlugs = [
+  const canonicalSlugs = [
     'chip-level-laptop-motherboard-repair-macherla',
     'laptop-screen-display-replacement-macherla',
     'laptop-battery-charger-dc-jack-repair',
-    'laptop-keyboard-trackpad-hinge-repair',
-    'laptop-overheating-fan-liquid-spill-service',
+    'laptop-keyboard-trackpad-repair-macherla',
+    'laptop-overheating-fan-cooling-service-macherla',
+    'laptop-gaming-gpu-thermal-repair-macherla',
+    'laptop-bios-firmware-boot-recovery-macherla',
+    'laptop-touchscreen-digitizer-repair-macherla',
   ];
   const slugSet = new Set(laptopServices.map((s) => s.slug));
-  for (const slug of preservedSlugs) {
-    assert.ok(slugSet.has(slug), `Preserved legacy slug missing: ${slug}`);
+  for (const slug of canonicalSlugs) {
+    assert.ok(slugSet.has(slug), `Canonical slug missing: ${slug}`);
   }
+  assert.ok(!slugSet.has('laptop-keyboard-trackpad-hinge-repair'), 'Legacy hinge-keyboard slug must be replaced');
+  assert.ok(!slugSet.has('laptop-overheating-fan-liquid-spill-service'), 'Legacy overheating-spill slug must be replaced');
 
   const brandBySlug = new Map(DEFAULT_DEVICE_BRANDS.map((b) => [buildBrandSlug(b.name), b]));
   const presetKeys = new Set(DEFAULT_COMMON_PROBLEM_PRESETS.map((p) => p.key));
@@ -191,9 +196,19 @@ test('expanded MacBook, Desktop, and Data Recovery catalogue uses unique slugs a
     seenSlugs.add(svc.slug);
   }
 
-  assert.equal(services.filter((s) => s.categorySlug === 'macbook-repair').length, 7);
+  assert.equal(services.filter((s) => s.categorySlug === 'macbook-repair').length, 10);
   assert.equal(services.filter((s) => s.categorySlug === 'desktop-repair').length, 6);
   assert.equal(services.filter((s) => s.categorySlug === 'data-recovery').length, 5);
+
+  const expectedLaptopBrands = [
+    'huawei', 'infinix', 'avita', 'alienware', 'dynabook', 'vaio', 'redmi', 'compaq',
+    'dell', 'hp', 'lenovo', 'asus', 'acer', 'msi', 'samsung', 'lg', 'microsoft',
+    'toshiba-dynabook', 'sony-vaio', 'fujitsu', 'razer', 'gigabyte', 'honor', 'xiaomi-redmi', 'realme',
+  ];
+  const brandSlugSet = new Set(DEFAULT_DEVICE_BRANDS.map((b) => buildBrandSlug(b.name)));
+  for (const bs of expectedLaptopBrands) {
+    assert.ok(brandSlugSet.has(bs), `Missing expected laptop brand: ${bs}`);
+  }
 
   const brandBySlug = new Map(DEFAULT_DEVICE_BRANDS.map((b) => [buildBrandSlug(b.name), b]));
   const presetKeys = new Set(DEFAULT_COMMON_PROBLEM_PRESETS.map((p) => p.key));

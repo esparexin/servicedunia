@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { BUSINESS_SETTINGS } from '@servicedunia/contracts';
 import { getBlogs, getPublicSettings, getServiceBySlug, getServices } from '@/lib/api';
+import { isNotFoundError } from '@/lib/public-cache';
 import {
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
@@ -11,6 +13,7 @@ import {
 import { ServiceDetailView } from '@/components/public/ServiceDetailView';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
+export const revalidate = 300;
 type Props = { params: Promise<{ category: string; slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -26,8 +29,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ogImage: svc.image?.secure_url,
       noIndex: isHidden,
     });
-  } catch {
-    return buildPageMetadata({ title: 'Service Not Found', description: 'Service not found.', path: `/services/${category}/${slug}`, noIndex: true });
+  } catch (err) {
+    if (isNotFoundError(err)) {
+      return buildPageMetadata({ title: 'Service Not Found', description: 'Service not found.', path: `/services/${category}/${slug}`, noIndex: true });
+    }
+    return buildPageMetadata({ title: `${slug.replace(/-/g, ' ')}`, description: `Repair service in ${BUSINESS_SETTINGS.address.city}.`, path: `/services/${category}/${slug}` });
   }
 }
 
@@ -44,12 +50,14 @@ export async function generateStaticParams() {
 
 export default async function ServiceDetailPage({ params }: Props) {
   const { category, slug } = await params;
-  const settings = await getPublicSettings();
-  const [serviceRes, blogsRes] = await Promise.all([
-    getServiceBySlug(slug).catch(() => null),
-    getBlogs().catch(() => ({ data: [] })),
-  ]);
-  const service = serviceRes?.data || null;
+  let service: Awaited<ReturnType<typeof getServiceBySlug>>['data'] | null = null;
+  try {
+    service = (await getServiceBySlug(slug)).data;
+  } catch (err) {
+    if (isNotFoundError(err)) notFound();
+    throw err;
+  }
+  const [settings, blogsRes] = await Promise.all([getPublicSettings(), getBlogs().catch(() => ({ data: [] }))]);
   if (!service) notFound();
   const relatedGuides = matchRelatedGuides(blogsRes.data || [], service, category);
   const cat = service && typeof service.category === 'object' ? service.category : null;

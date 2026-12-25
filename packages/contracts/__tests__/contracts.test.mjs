@@ -15,7 +15,13 @@ test('CJS and ESM builds expose identical canonical enums and endpoints', () => 
 
 test('WhatsApp builder and business settings return canonical values', () => {
   const url = esmContracts.buildWhatsAppUrl('Free diagnosis please');
-  assert.match(url, /^https:\/\/wa\.me\/919030787819\?text=Free%20diagnosis%20please$/);
+  assert.match(url, /^https:\/\/wa\.me\/917901546167\?text=Free%20diagnosis%20please$/);
+  assert.equal(esmContracts.BUSINESS_SETTINGS.phoneDisplay, '+91 79015 46167');
+  assert.equal(esmContracts.BUSINESS_SETTINGS.phoneHref, 'tel:+917901546167');
+  assert.equal(esmContracts.BUSINESS_SETTINGS.whatsappNumber, '917901546167');
+  assert.equal(esmContracts.BUSINESS_SETTINGS.geo.latitude, 16.470440762015613);
+  assert.equal(esmContracts.BUSINESS_SETTINGS.geo.longitude, 79.43290008632346);
+  assert.ok(esmContracts.BUSINESS_SETTINGS.googleMapsEmbedUrl.includes('16.470440762015613,79.43290008632346'));
   assert.equal(esmContracts.BUSINESS_SETTINGS.domain, 'https://servicedunia.com');
   assert.equal(esmContracts.API_ENDPOINTS.PUBLIC.ABOUT, '/public/about');
 
@@ -25,13 +31,17 @@ test('WhatsApp builder and business settings return canonical values', () => {
     city: 'Macherla',
   });
   assert.equal(resolved.phoneHref, 'tel:+919000011111');
+  assert.equal(resolved.whatsappDisplay, '+91 90000 11111');
   assert.match(resolved.whatsappUrl, /^https:\/\/wa\.me\/919000011111\?/);
 
   const brand = esmContracts.resolveBrandAssets({});
   assert.ok(brand.headerLogo.includes('servicedunia/branding/'));
   assert.equal(brand.fallbackLogo, '/logo.png');
-  assert.equal(esmContracts.BRAND_ASSETS.palette.primaryBlue, '#006BB6');
-  assert.equal(esmContracts.BRAND_ASSETS.palette.accessibleGreen, '#2E6F00');
+  assert.equal(brand.favicon, '/icon.png');
+  assert.equal(brand.fallbackFavicon, '/icon.png');
+  assert.equal(esmContracts.BRAND_ASSETS.palette.primaryBlue, '#008cbb');
+  assert.equal(esmContracts.BRAND_ASSETS.palette.greenAccent, '#27bb36');
+  assert.equal(esmContracts.BRAND_ASSETS.palette.accessibleGreen, '#177820');
 });
 
 test('shared Zod schemas validate valid payloads and reject invalid inputs', () => {

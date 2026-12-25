@@ -98,6 +98,20 @@ test('serviceService validates supportedBrands, modelFamilies, and DeskConfig sy
     assert.deepEqual(created.supportedModelFamilies, ['Latitude', 'XPS']);
     assert.deepEqual(created.symptomKeys, ['no_display']);
     assert.equal(created.isSpecialist, true);
+
+    const unrestricted = await serviceService.create(
+      {
+        title: 'Unrestricted Model Family Service',
+        categoryId: '507f1f77bcf86cd799439011',
+        deviceTypes: ['LAPTOP'],
+        supportedBrands: ['507f1f77bcf86cd799439012'],
+        supportedModelFamilies: [],
+        symptomKeys: ['no_display'],
+      },
+      'adm1',
+      { _id: 'adm1', role: 'ADMIN' },
+    );
+    assert.deepEqual(unrestricted.supportedModelFamilies, []);
   } finally {
     DeviceBrand.find = origBrandFind;
     DeskConfig.findOne = origConfigFindOne;

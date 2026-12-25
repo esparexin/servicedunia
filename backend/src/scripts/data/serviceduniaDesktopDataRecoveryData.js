@@ -1,10 +1,13 @@
 const { CONTENT_STATUS, DEVICE_TYPES } = require('../../constants');
 const { LOCATION } = require('./serviceduniaCategoriesData');
 const { CATEGORY_FAQS } = require('./serviceduniaCategoryFaqsData');
+const { ALL_LAPTOP_BRANDS } = require('./serviceduniaLaptopServicesData');
 
-const DESKTOP_BRANDS = ['dell', 'hp', 'lenovo', 'asus', 'acer', 'msi', 'gigabyte', 'asrock', 'intel', 'amd', 'apple'];
-const DESKTOP_FAMILIES = ['OptiPlex', 'Inspiron Desktop', 'ProDesk', 'All-in-One', 'ThinkCentre', 'iMac', 'Mac mini'];
+const DESKTOP_BRANDS = ['dell', 'alienware', 'hp', 'compaq', 'lenovo', 'asus', 'acer', 'msi', 'gigabyte', 'asrock', 'intel', 'amd', 'apple'];
+const MONITOR_BRANDS = [...DESKTOP_BRANDS, 'lg', 'samsung'];
+const DESKTOP_FAMILIES = ['OptiPlex', 'Inspiron Desktop', 'Alienware Aurora', 'ProDesk', 'All-in-One', 'ThinkCentre', 'iMac', 'Mac mini'];
 const STORAGE_BRANDS = ['western-digital-wd', 'seagate', 'sandisk', 'kingston', 'crucial', 'samsung', 'intel'];
+const DEVICE_STORAGE_BRANDS = [...new Set([...STORAGE_BRANDS, ...ALL_LAPTOP_BRANDS, 'apple', 'asrock', 'amd'])];
 
 const dsk = ({ metaTitle, metaDescription, keywords, ...cfg }) => ({
   categorySlug: 'desktop-repair',
@@ -38,7 +41,7 @@ const DESKTOP_SERVICES_SEED = [
   dsk({
     title: 'Desktop Motherboard, BIOS & Graphics Card Repair',
     slug: 'desktop-motherboard-bios-gpu-repair-macherla',
-    symptomKeys: ['no_power', 'no_display', 'frequent_restart'],
+    symptomKeys: ['no_power', 'no_display', 'frequent_restart', 'bios_firmware_error', 'gaming_gpu_issue'],
     isSpecialist: true,
     shortDescription: 'Motherboard troubleshooting, CMOS/BIOS recovery, RAM slot checks, and GPU no-signal diagnosis.',
     description:
@@ -90,6 +93,7 @@ const DESKTOP_SERVICES_SEED = [
     title: 'Desktop Ports, Display Output & Monitor Check',
     slug: 'desktop-monitor-ports-peripherals-repair-macherla',
     deviceTypes: [DEVICE_TYPES.DESKTOP, DEVICE_TYPES.MONITOR],
+    brandSlugs: MONITOR_BRANDS,
     symptomKeys: ['no_display', 'hinge_body_port', 'wireless_fault'],
     shortDescription: 'HDMI/VGA/DP no-signal fixes, front USB/audio panel repair, LAN port checks, and monitor testing.',
     description:
@@ -130,6 +134,7 @@ const DATA_RECOVERY_SERVICES_SEED = [
   dr({
     title: 'Deleted Files, RAW & Formatted Partition Recovery',
     slug: 'deleted-files-formatted-partition-recovery-macherla',
+    brandSlugs: DEVICE_STORAGE_BRANDS,
     symptomKeys: ['data_loss'],
     shortDescription: 'Safe logical scan and recovery for accidentally formatted drives and RAW Windows partitions.',
     description:
@@ -142,16 +147,17 @@ const DATA_RECOVERY_SERVICES_SEED = [
   dr({
     title: 'Unbootable Laptop & Damaged Computer Data Extraction',
     slug: 'dead-laptop-desktop-storage-extraction-macherla',
+    brandSlugs: DEVICE_STORAGE_BRANDS,
     symptomKeys: ['data_loss', 'boot_failure', 'no_power'],
     isPopular: true,
     shortDescription: 'Extract Tally data, photos, and documents safely from dead, liquid-damaged, or non-booting PCs.',
     description:
       'Even if a laptop motherboard fails or Windows enters an infinite boot loop, your NVMe SSD or SATA drive may still be readable. ' +
-      'We remove and image healthy storage safely to back up critical Tally, school, and family files onto your target drive.',
+      'We remove and image healthy storage safely (checking BitLocker, FileVault, or T2/Apple Silicon soldered-SSD limits upfront) to back up critical Tally, school, and family files.',
     metaTitle: 'Dead Laptop & PC Data Extraction Macherla | ServiceDunia',
-    metaDescription: 'Safe data extraction from dead or unbootable laptops and desktop computers in Macherla, Palnadu.',
+    metaDescription: 'Safe data extraction from dead or unbootable laptops, MacBooks, and desktops in Macherla, Palnadu.',
     keywords: ['dead laptop data recovery macherla', 'unbootable pc file extraction palnadu'],
   }),
 ];
 
-module.exports = { DESKTOP_SERVICES_SEED, DATA_RECOVERY_SERVICES_SEED };
+module.exports = { DESKTOP_SERVICES_SEED, DATA_RECOVERY_SERVICES_SEED, DEVICE_STORAGE_BRANDS };

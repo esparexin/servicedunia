@@ -1,6 +1,7 @@
 const { CONTENT_STATUS, DEVICE_TYPES } = require('../../constants');
 const { LOCATION } = require('./serviceduniaCategoriesData');
 const { CATEGORY_FAQS } = require('./serviceduniaCategoryFaqsData');
+const { DEVICE_STORAGE_BRANDS } = require('./serviceduniaDesktopDataRecoveryData');
 
 const REPAIR_SERVICES_SEED = [
   {
@@ -37,9 +38,9 @@ const REPAIR_SERVICES_SEED = [
     slug: 'desktop-pc-repair-smps-upgrade-macherla',
     categorySlug: 'desktop-repair',
     deviceTypes: [DEVICE_TYPES.DESKTOP],
-    brandSlugs: ['dell', 'hp', 'lenovo', 'asus', 'acer', 'msi', 'gigabyte', 'asrock', 'intel', 'amd', 'apple'],
-    supportedModelFamilies: ['OptiPlex', 'Inspiron Desktop', 'ProDesk', 'All-in-One', 'ThinkCentre', 'iMac', 'Mac mini'],
-    symptomKeys: ['no_power', 'no_display', 'frequent_restart', 'boot_failure'],
+    brandSlugs: ['dell', 'alienware', 'hp', 'compaq', 'lenovo', 'asus', 'acer', 'msi', 'gigabyte', 'asrock', 'intel', 'amd', 'apple'],
+    supportedModelFamilies: ['OptiPlex', 'Inspiron Desktop', 'Alienware Aurora', 'ProDesk', 'All-in-One', 'ThinkCentre', 'iMac', 'Mac mini'],
+    symptomKeys: ['no_power', 'no_display', 'frequent_restart', 'boot_failure', 'power_button_fault'],
     shortDescription: 'Bench diagnosis for no-power desktops, SMPS PSU testing, and unexpected shutdown troubleshooting.',
     description:
       'Complete bench testing for office, billing, and home desktops in Macherla and surrounding towns: ' +
@@ -82,12 +83,13 @@ const REPAIR_SERVICES_SEED = [
     slug: 'hard-drive-ssd-data-recovery-macherla',
     categorySlug: 'data-recovery',
     deviceTypes: [DEVICE_TYPES.STORAGE, DEVICE_TYPES.LAPTOP, DEVICE_TYPES.DESKTOP, DEVICE_TYPES.MACBOOK],
-    brandSlugs: ['western-digital-wd', 'seagate', 'sandisk', 'kingston', 'crucial', 'samsung', 'intel'],
+    brandSlugs: DEVICE_STORAGE_BRANDS,
     symptomKeys: ['data_loss', 'storage_not_detected'],
     isSpecialist: true,
     shortDescription: 'Confidential logical file recovery assessment from internal 2.5/3.5-inch HDDs and M.2 NVMe or SATA SSDs.',
     description:
-      'Stop writing new files if an internal drive stops mounting or asks to format. ServiceDunia clones readable sectors safely from desktop and laptop HDDs or NVMe/SATA SSDs and recovers photos, Tally data, documents, and project files with strict privacy.',
+      'Stop writing new files if an internal drive stops mounting or asks to format. ' +
+      'ServiceDunia clones readable sectors safely from desktop and laptop HDDs or NVMe/SATA SSDs and recovers photos, Tally data, documents, and project files with strict privacy.',
     price: 'Free Diagnosis',
     isPopular: true,
     status: CONTENT_STATUS.DRAFT,

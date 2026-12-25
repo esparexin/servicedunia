@@ -19,6 +19,9 @@ const deviceBrandSchema = new mongoose.Schema(
       validate: [(arr) => Array.isArray(arr) && arr.length > 0, 'At least one device type is required'],
     },
     modelFamilies: { type: [modelFamilySchema], default: [] },
+    parentBrandSlug: { type: String, trim: true, lowercase: true, default: '' },
+    aliases: { type: [String], default: [] },
+    relationshipNote: { type: String, trim: true, default: '' },
     deskEnabled: { type: Boolean, default: true, index: true },
     publicStatus: {
       type: String,

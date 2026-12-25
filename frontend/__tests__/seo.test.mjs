@@ -74,6 +74,11 @@ test('centralized seo.ts provides Organization, WebSite, LocalBusiness, Service,
   const detailViewSrc = readFrontend('components/public/ServiceDetailView.tsx');
   assert.ok(detailViewSrc.includes('relatedGuides'), 'ServiceDetailView must render contextual guides instead of generic /blog link');
 
+  assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/icon.png')), 'Favicon app/icon.png must exist');
+  assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/apple-icon.png')), 'Apple touch icon app/apple-icon.png must exist');
+  assert.ok(readFrontend('app/layout.tsx').includes('fallbackFavicon'), 'RootLayout must use fallbackFavicon when no DB custom favicon is set');
+  assert.ok(readFrontend('components/Header.tsx').includes('biz.address.city'), 'Header logo alt text must include business city for SEO');
+
   for (const rel of ['app/layout.tsx', 'app/page.tsx', 'app/about/page.tsx', 'app/services/page.tsx']) {
     const src = readFrontend(rel);
     assert.ok(!/chip[- ]level|\bBGA\b/i.test(src), `${rel} must not contain unverified chip-level/BGA claims`);

@@ -1,16 +1,29 @@
 import { CONTENT_STATUS } from './enums.js';
 import type { SiteSettingsDto } from './schemas/content.js';
 
+const OFFICIAL_CONTACT_DIGITS = '917901546167';
+
+export function formatWhatsAppDisplay(whatsappNumber: string = OFFICIAL_CONTACT_DIGITS): string {
+  const digits = whatsappNumber.replace(/\D/g, '') || OFFICIAL_CONTACT_DIGITS;
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
+  }
+  if (digits.length === 10) {
+    return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+  }
+  return `+${digits}`;
+}
+
 export const BUSINESS_SETTINGS = {
   brandName: 'ServiceDunia',
   domain: 'https://servicedunia.com',
-  phoneDisplay: '+91 90307 87819',
-  phoneHref: 'tel:+919030787819',
-  whatsappNumber: '919030787819',
+  phoneDisplay: formatWhatsAppDisplay(OFFICIAL_CONTACT_DIGITS),
+  phoneHref: `tel:+${OFFICIAL_CONTACT_DIGITS}`,
+  whatsappNumber: OFFICIAL_CONTACT_DIGITS,
   whatsappDiagnosisMessage: 'Hi ServiceDunia, I would like a free device diagnosis.',
   email: 'support@servicedunia.com',
   address: {
-    street: 'Main Road',
+    street: 'Main Road, ICICI Bank Building, NMR Plaza',
     city: 'Macherla',
     district: 'Palnadu',
     state: 'Andhra Pradesh',
@@ -19,10 +32,11 @@ export const BUSINESS_SETTINGS = {
     country: 'IN',
   },
   geo: {
-    latitude: 16.4789,
-    longitude: 79.4357,
+    latitude: 16.470440762015613,
+    longitude: 79.43290008632346,
   },
-  googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=16.4789,79.4357',
+  googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=16.470440762015613,79.43290008632346',
+  googleMapsEmbedUrl: 'https://maps.google.com/maps?q=16.470440762015613,79.43290008632346&z=16&output=embed',
   openingHours: {
     label: 'Mon - Sat: 9 AM - 7 PM',
     days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const,
@@ -35,13 +49,14 @@ export const BUSINESS_SETTINGS = {
 export const BRAND_ASSETS = {
   cloudinaryFolder: 'servicedunia/branding',
   logoUrl: 'https://res.cloudinary.com/x5lea85k/image/upload/v1796903004/servicedunia/branding/lq00u7p5gss9rhjhadle.png',
-  faviconUrl: 'https://res.cloudinary.com/x5lea85k/image/upload/v1796903005/servicedunia/branding/scw0fsfkd8unj6nciqry.png',
+  faviconUrl: '/icon.png',
   localLogo: '/logo.png',
   localFavicon: '/icon.png',
   palette: {
-    primaryBlue: '#006BB6',
-    greenAccent: '#7EC22B',
-    accessibleGreen: '#2E6F00',
+    primaryBlue: '#008cbb',
+    accessibleBlue: '#006d91',
+    greenAccent: '#27bb36',
+    accessibleGreen: '#177820',
   },
 } as const;
 
@@ -108,6 +123,7 @@ export function resolveBusinessSettings(siteSettings?: SiteSettingsDto | null) {
     phoneDisplay,
     phoneHref: phoneDigits ? `tel:${phoneDigits}` : BUSINESS_SETTINGS.phoneHref,
     whatsappNumber,
+    whatsappDisplay: formatWhatsAppDisplay(whatsappNumber),
     whatsappDiagnosisMessage,
     whatsappUrl: buildWhatsAppUrl(whatsappDiagnosisMessage, whatsappNumber),
     email: siteSettings?.email || BUSINESS_SETTINGS.email,
@@ -128,7 +144,7 @@ export function resolveBusinessSettings(siteSettings?: SiteSettingsDto | null) {
       closes: BUSINESS_SETTINGS.openingHours.closes,
     },
     googleMapsUrl: siteSettings?.googleMapsUrl || BUSINESS_SETTINGS.googleMapsUrl,
-    googleMapsEmbedUrl: siteSettings?.googleMapsEmbedUrl || '',
+    googleMapsEmbedUrl: siteSettings?.googleMapsEmbedUrl || BUSINESS_SETTINGS.googleMapsEmbedUrl,
     googleBusinessProfileUrl: siteSettings?.googleBusinessProfileUrl || '',
     serviceAreas,
   };

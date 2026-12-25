@@ -18,7 +18,7 @@ export default function GlobalError({
             <button
               type="button"
               onClick={() => reset()}
-              className="bg-[#006BB6] hover:bg-[#005594] text-white px-6 py-3 rounded-lg font-semibold transition-colors text-base"
+              className="bg-[#007299] hover:bg-[#005878] text-white px-6 py-3 rounded-lg font-semibold transition-colors text-base"
             >
               Refresh Page
             </button>

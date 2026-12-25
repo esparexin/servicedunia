@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ANALYTICS_EVENTS, resolveBusinessSettings, type FaqItemDto } from '@servicedunia/contracts';
 import type { Blog, Brand, Service, SiteSettings } from '@/lib/api';
+import { getBrandRepairProfile } from '@/lib/brandKnowledge';
 import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { ServiceCardGrid } from '@/components/public/ServiceCardGrid';
@@ -20,6 +21,7 @@ const TYPE_LABELS: Record<string, string> = {
 export function BrandDetailView({
   brand,
   services,
+  relatedBrands = [],
   guides,
   faqs,
   settings,
@@ -27,12 +29,14 @@ export function BrandDetailView({
 }: {
   brand: Brand;
   services: Service[];
+  relatedBrands?: Brand[];
   guides: Blog[];
   faqs: FaqItemDto[];
   settings: SiteSettings;
   breadcrumbs: Array<{ label: string; href: string }>;
 }) {
   const biz = resolveBusinessSettings(settings);
+  const profile = getBrandRepairProfile(brand);
   const families = brand.modelFamilies || [];
   const typeLabels = (brand.deviceTypes || []).map((t) => TYPE_LABELS[t] || t);
   const primaryArea = settings.serviceAreas?.find((a) => a.status === 'PUBLISHED' && a.isPrimary);
@@ -45,12 +49,11 @@ export function BrandDetailView({
         <p className="text-xs font-semibold uppercase tracking-wide text-[var(--brand-green)]">
           {typeLabels.length > 0 ? typeLabels.join(' · ') : 'Supported Brand'} · {biz.address.city}
         </p>
-        <h1 className="font-extrabold text-[var(--brand-text)]">
-          {brand.name} Repair &amp; Diagnostics in {biz.address.city}
-        </h1>
+        <h1 className="font-extrabold text-[var(--brand-text)]">{brand.name} Repair &amp; Diagnostics in {biz.address.city}</h1>
         <p className="text-sm sm:text-base text-[var(--brand-muted)] max-w-3xl leading-relaxed">
           Independent {brand.name} inspection, parts replacement, and troubleshooting at {biz.brandName} in {biz.address.city}, {biz.address.district}, {biz.address.state}.
         </p>
+        {brand.relationshipNote && <p className="text-xs sm:text-sm text-[var(--brand-muted)]">{brand.relationshipNote}</p>}
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
           <TrackedActionLink
             eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK}
@@ -61,18 +64,28 @@ export function BrandDetailView({
             rel="noopener noreferrer"
             className="min-h-[44px] w-full sm:w-auto bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white px-5 py-2.5 rounded-lg font-semibold transition-colors text-sm sm:text-base inline-flex items-center justify-center"
           >
-            WhatsApp Free Diagnosis
+            Talk to a Technician
           </TrackedActionLink>
-          <span className="hidden sm:inline text-xs sm:text-sm font-medium text-[var(--brand-muted)]">Quick response</span>
+          <span className="hidden sm:inline text-xs sm:text-sm font-medium text-[var(--brand-muted)]">Quick response · Free diagnosis</span>
         </div>
-        {primaryArea && (
-          <p className="text-xs sm:text-sm text-[var(--brand-muted)]">
-            Local workshop:{' '}
-            <Link href={`/locations/${primaryArea.slug}`} className="font-semibold text-[var(--brand-primary)] hover:underline">
-              {primaryArea.name}, {primaryArea.district} →
-            </Link>
-          </p>
-        )}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-[var(--brand-muted)]">
+          {primaryArea && (
+            <span>Repair Centre: <Link href={`/locations/${primaryArea.slug}`} className="font-semibold text-[var(--brand-primary)] hover:underline">{primaryArea.name}, {primaryArea.district} →</Link></span>
+          )}
+          {relatedBrands.map((rb) => (
+            <span key={rb._id}>Related: <Link href={`/brands/${rb.slug}`} className="font-semibold text-[var(--brand-primary)] hover:underline">{rb.name} →</Link></span>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="brand-issues-heading" className="bg-white border border-[var(--brand-border)] rounded-xl p-5 sm:p-6 space-y-3">
+        <h2 id="brand-issues-heading" className="font-bold text-[var(--brand-text)]">Common {brand.name} Issues &amp; Model Compatibility</h2>
+        <ul className="space-y-2 text-sm text-[var(--brand-muted)]">
+          {profile.commonIssues.map((issue) => (
+            <li key={issue} className="flex items-start gap-2.5"><span className="font-bold text-[var(--brand-primary)] shrink-0" aria-hidden="true">•</span><span>{issue}</span></li>
+          ))}
+        </ul>
+        <p className="text-xs sm:text-sm text-[var(--brand-muted)] border-t border-[var(--brand-border)] pt-3">{profile.modelGuidance}</p>
       </section>
 
       {families.length > 0 && (
@@ -98,8 +111,7 @@ export function BrandDetailView({
           <ServiceCardGrid services={services} />
         ) : (
           <p className="bg-white border border-[var(--brand-border)] rounded-xl p-5 text-sm text-[var(--brand-muted)]">
-            Message our {biz.address.city} desk on WhatsApp or visit{' '}
-            <Link href="/services" className="font-semibold text-[var(--brand-primary)] hover:underline">all repair services</Link> for compatible inspection options.
+            Message our {biz.address.city} team on WhatsApp or visit <Link href="/services" className="font-semibold text-[var(--brand-primary)] hover:underline">all repair services</Link> for compatible inspection options.
           </p>
         )}
       </section>
@@ -116,8 +128,7 @@ export function BrandDetailView({
                 href={`/blog/${guide.slug}`}
                 className="min-h-[44px] flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-[var(--brand-bg)] border border-[var(--brand-border)] hover:border-[var(--brand-primary)] font-semibold text-[var(--brand-primary)]"
               >
-                <span>{guide.title}</span>
-                <span aria-hidden="true">→</span>
+                <span>{guide.title}</span><span aria-hidden="true">→</span>
               </Link>
             ))}
           </div>
@@ -125,13 +136,7 @@ export function BrandDetailView({
       )}
 
       <FaqSection items={faqs} />
-
-      <DiagnosisCtaBanner
-        settings={settings}
-        title={`Need ${brand.name} Service in ${biz.address.city}?`}
-        subtitle="Share your device model and symptom on WhatsApp for a free initial diagnosis before paid work."
-        contained
-      />
+      <DiagnosisCtaBanner settings={settings} title={`Need ${brand.name} Service in ${biz.address.city}?`} subtitle="Share your device model and symptom on WhatsApp for a free initial diagnosis before paid work." contained />
     </div>
   );
 }

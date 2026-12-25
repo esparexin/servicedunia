@@ -29,7 +29,7 @@ export function DiagnosisCtaBanner({
           rel="noopener noreferrer"
           className="bg-white text-[var(--brand-green)] px-6 py-3 rounded-lg font-semibold text-base hover:bg-[var(--brand-accent-light)] transition-colors inline-flex items-center justify-center"
         >
-          WhatsApp Free Diagnosis
+          Talk to a Technician
         </TrackedActionLink>
         <span className="text-xs sm:text-sm font-medium text-blue-100 whitespace-nowrap">Quick response</span>
       </div>

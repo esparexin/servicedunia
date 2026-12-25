@@ -45,7 +45,7 @@ export function buildPageMetadata(input: PageSeoInput): Metadata {
       : rawCanonical
     : fallbackCanonical;
   const brand = resolveBrandAssets();
-  const imageUrl = resolveAbsoluteUrl(input.ogImage, brand.headerLogo, BUSINESS_SETTINGS.domain);
+  const imageUrl = resolveAbsoluteUrl(input.ogImage, brand.fallbackLogo, BUSINESS_SETTINGS.domain);
 
   return {
     title,
@@ -60,7 +60,7 @@ export function buildPageMetadata(input: PageSeoInput): Metadata {
       siteName: BUSINESS_SETTINGS.brandName,
       locale: 'en_IN',
       type: 'website',
-      images: [{ url: imageUrl }],
+      images: [{ url: imageUrl, alt: title }],
     },
     twitter: {
       card: 'summary_large_image',
@@ -74,7 +74,7 @@ export function buildPageMetadata(input: PageSeoInput): Metadata {
 export function buildOrganizationJsonLd(settings?: SiteSettingsDto | null) {
   const biz = resolveBusinessSettings(settings);
   const brand = resolveBrandAssets(settings);
-  const logo = resolveAbsoluteUrl(settings?.headerLogo, brand.headerLogo, biz.domain);
+  const logo = resolveAbsoluteUrl(settings?.headerLogo, brand.fallbackLogo, biz.domain);
 
   return {
     '@context': 'https://schema.org',
@@ -82,14 +82,8 @@ export function buildOrganizationJsonLd(settings?: SiteSettingsDto | null) {
     '@id': `${biz.domain}/#organization`,
     name: biz.brandName,
     url: biz.domain,
-    logo: { '@type': 'ImageObject', url: logo },
-    contactPoint: {
-      '@type': 'ContactPoint',
-      telephone: biz.phoneDisplay,
-      email: biz.email,
-      contactType: 'customer service',
-      areaServed: biz.serviceAreas,
-    },
+    logo: { '@type': 'ImageObject', url: logo, caption: `${biz.brandName} — Computer & Laptop Repair in ${biz.address.city}` },
+    contactPoint: { '@type': 'ContactPoint', telephone: biz.phoneDisplay, email: biz.email, contactType: 'customer service', areaServed: biz.serviceAreas },
     ...(biz.googleBusinessProfileUrl ? { sameAs: [biz.googleBusinessProfileUrl] } : {}),
   };
 }
@@ -110,7 +104,7 @@ export function buildWebSiteJsonLd(settings?: SiteSettingsDto | null) {
 export function buildLocalBusinessJsonLd(settings?: SiteSettingsDto | null) {
   const biz = resolveBusinessSettings(settings);
   const brand = resolveBrandAssets(settings);
-  const logo = resolveAbsoluteUrl(settings?.headerLogo, brand.headerLogo, biz.domain);
+  const logo = resolveAbsoluteUrl(settings?.headerLogo, brand.fallbackLogo, biz.domain);
 
   return {
     '@context': 'https://schema.org',
@@ -221,7 +215,7 @@ export function buildArticleJsonLd(blog: BlogDto, settings?: SiteSettingsDto | n
   const biz = resolveBusinessSettings(settings);
   const brand = resolveBrandAssets(settings);
   const url = `${biz.domain}/blog/${blog.slug}`;
-  const articleImage = resolveAbsoluteUrl(blog.image, brand.headerLogo, biz.domain);
+  const articleImage = resolveAbsoluteUrl(blog.image, brand.fallbackLogo, biz.domain);
 
   return {
     '@context': 'https://schema.org',
@@ -238,7 +232,7 @@ export function buildArticleJsonLd(blog: BlogDto, settings?: SiteSettingsDto | n
       '@id': `${biz.domain}/#organization`,
       name: biz.brandName,
       url: biz.domain,
-      logo: { '@type': 'ImageObject', url: resolveAbsoluteUrl(settings?.headerLogo, brand.headerLogo, biz.domain) },
+      logo: { '@type': 'ImageObject', url: resolveAbsoluteUrl(settings?.headerLogo, brand.fallbackLogo, biz.domain) },
     },
     ...(blog.tags && blog.tags.length > 0 ? { keywords: blog.tags.join(', ') } : {}),
     image: [articleImage],

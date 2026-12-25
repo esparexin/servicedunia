@@ -5,6 +5,7 @@ const {
   assertCanUpdateContent,
   resolveCreateStatus,
 } = require('./publication.guard');
+const { triggerFrontendRevalidation } = require('./revalidation.service');
 
 const ABOUT_ALLOWED = Object.values(ABOUT_STATUS);
 
@@ -28,7 +29,9 @@ const updateAbout = async (data, actor) => {
     return await About.create({ ...data, status });
   }
   assertCanUpdateContent(about, data, actor, ABOUT_ALLOWED);
-  return await About.findByIdAndUpdate(about._id, data, { new: true });
+  const updated = await About.findByIdAndUpdate(about._id, data, { new: true });
+  triggerFrontendRevalidation(['/about']);
+  return updated;
 };
 
 const updateAboutStatus = async (status, actor) => {
@@ -36,10 +39,12 @@ const updateAboutStatus = async (status, actor) => {
   let about = await About.findOne();
   if (!about) {
     about = await About.create({ description: 'Welcome to ServiceDunia', status: nextStatus });
+    triggerFrontendRevalidation(['/about']);
     return about;
   }
   about.status = nextStatus;
   await about.save();
+  triggerFrontendRevalidation(['/about']);
   return about;
 };
 
