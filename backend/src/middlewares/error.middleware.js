@@ -6,7 +6,16 @@ const DB_NETWORK_ERRORS = new Set([
   'MongoServerSelectionError',
   'MongoTimeoutError',
   'MongooseServerSelectionError',
+  'MongoNotConnectedError',
+  'MongoTopologyClosedError',
+  'MongoWaitQueueTimeoutError',
+  'MongoPoolClearedError',
 ]);
+
+function isDbConnectivityError(err) {
+  if (DB_NETWORK_ERRORS.has(err?.name)) return true;
+  return err?.name === 'MongooseError' && /buffering timed out/i.test(String(err?.message || ''));
+}
 
 function extractMongooseFieldErrors(errors = {}) {
   const fieldErrors = {};
@@ -89,7 +98,7 @@ const errorHandler = (err, req, res, _next) => {
     });
   }
 
-  if (DB_NETWORK_ERRORS.has(err?.name)) {
+  if (isDbConnectivityError(err)) {
     logServerError(err, req, 503);
     return sendError(res, 'Database service is temporarily unavailable. Please try again shortly.', 503, req.originalUrl, {
       code: ERROR_CODES.SERVICE_UNAVAILABLE,
