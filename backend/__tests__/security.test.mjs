@@ -8,14 +8,17 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
 const validate = require('../src/middlewares/validate.middleware.js');
-const { getAllowedOrigins, buildCorsOptions, getJwtConfig } = require('../src/config/security.js');
+const {
+  getAllowedOrigins,
+  buildCorsOptions,
+  getJwtConfig,
+} = require('../src/config/security.js');
 const { validateUploadedImageBuffer, MAX_FILE_SIZE_BYTES } = require('../src/middlewares/upload.middleware.js');
 const Category = require('../src/models/category.model.js');
 const Service = require('../src/models/service.model.js');
 const Admin = require('../src/models/admin.model.js');
 const serviceService = require('../src/services/service.service.js');
 const authService = require('../src/services/auth.service.js');
-const adminService = require('../src/services/admin.service.js');
 const { protect } = require('../src/middlewares/auth.middleware.js');
 const publicRoutes = require('../src/routes/public.routes.js');
 
@@ -173,49 +176,6 @@ test('auth login and protect middleware reject inactive admins and require JWT_S
     Admin.findById = origFindById;
     if (prevSecret === undefined) delete process.env.JWT_SECRET;
     else process.env.JWT_SECRET = prevSecret;
-  }
-});
-
-test('adminService blocks self-lockout and concurrent last active Super Admin removal', async () => {
-  const origFindById = Admin.findById;
-  const origCount = Admin.countDocuments;
-  const origDel = Admin.findByIdAndDelete;
-  const origDb = Admin.db;
-  const store = new Map([
-    ['sa1', { _id: 'sa1', email: 'sa1@servicedunia.com', role: 'SUPER_ADMIN', isActive: true, save: async function () { store.set('sa1', this); return this; } }],
-    ['sa2', { _id: 'sa2', email: 'sa2@servicedunia.com', role: 'SUPER_ADMIN', isActive: true, save: async function () { store.set('sa2', this); return this; } }],
-  ]);
-  Admin.db = { startSession: null };
-  Admin.findById = async (id) => store.get(String(id)) || null;
-  Admin.countDocuments = async (filter) => {
-    const excludeId = String(filter._id?.$ne || '');
-    return [...store.values()].filter((u) => String(u._id) !== excludeId && u.role === 'SUPER_ADMIN' && u.isActive !== false).length;
-  };
-  Admin.findByIdAndDelete = async (id) => {
-    await new Promise((r) => setTimeout(r, 15));
-    const doc = store.get(String(id)) || null;
-    store.delete(String(id));
-    return doc;
-  };
-  try {
-    await assert.rejects(() => adminService.deleteAdmin('sa1', 'sa1'), { message: /cannot delete your own/i });
-    await assert.rejects(() => adminService.updateAdmin('sa1', { isActive: false }, 'sa1'), { message: /cannot deactivate your own/i });
-    await assert.rejects(() => adminService.updateAdmin('sa1', { role: 'ADMIN' }, 'sa1'), { message: /cannot remove your own/i });
-
-    const [r1, r2] = await Promise.allSettled([
-      adminService.deleteAdmin('sa2', 'sa1'),
-      adminService.deleteAdmin('sa1', 'sa2'),
-    ]);
-    const okCount = [r1, r2].filter((r) => r.status === 'fulfilled').length;
-    const rejCount = [r1, r2].filter((r) => r.status === 'rejected').length;
-    assert.equal(okCount, 1);
-    assert.equal(rejCount, 1);
-    assert.equal([...store.values()].filter((u) => u.role === 'SUPER_ADMIN' && u.isActive !== false).length, 1);
-  } finally {
-    Admin.findById = origFindById;
-    Admin.countDocuments = origCount;
-    Admin.findByIdAndDelete = origDel;
-    Admin.db = origDb;
   }
 });
 

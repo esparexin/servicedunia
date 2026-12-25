@@ -33,6 +33,12 @@ test('Service Desk routes, DeskShell, host proxy, sticky action bar, and backend
   const proxy = readFrontend('proxy.ts');
   assert.ok(proxy.includes('desk.servicedunia.com'));
   assert.ok(proxy.includes("'/desk/job-sheets'"));
+  assert.ok(proxy.includes('LOCAL_HOSTS'), 'proxy must preserve localhost /desk/* while isolating production domains');
+
+  const nextConfig = readFrontend('next.config.ts');
+  assert.ok(nextConfig.includes('Content-Security-Policy'));
+  assert.ok(nextConfig.includes('X-Frame-Options'));
+  assert.ok(nextConfig.includes("source: '/admin/:path*'"));
 
   const publicShell = readFrontend('components/layout/PublicShell.tsx');
   assert.ok(publicShell.includes("pathname.startsWith('/desk')"));

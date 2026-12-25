@@ -1,24 +1,40 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 const DESK_HOSTS = new Set(['desk.servicedunia.com', 'desk.localhost']);
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1']);
 const BLOCKED_ON_DESK_PREFIXES = ['/admin', '/services', '/about', '/contact', '/blog', '/jobsheet'];
 
+function getHostname(hostHeader: string | null): string {
+  return (hostHeader || '').split(':')[0].toLowerCase();
+}
+
 function isDeskHost(hostHeader: string | null): boolean {
-  if (!hostHeader) return false;
-  const hostname = hostHeader.split(':')[0].toLowerCase();
-  return DESK_HOSTS.has(hostname) || hostname.startsWith('desk.');
+  const hostname = getHostname(hostHeader);
+  return Boolean(hostname) && (DESK_HOSTS.has(hostname) || hostname.startsWith('desk.'));
 }
 
 /**
- * Host-based routing for desk.servicedunia.com so Service Desk stays isolated
- * from public marketing routes and CMS /admin routes.
+ * Host-based routing isolating desk.servicedunia.com from public/CMS routes,
+ * while preventing direct /desk/* access on non-localhost public domains.
  */
 export function proxy(request: NextRequest) {
-  if (!isDeskHost(request.headers.get('host'))) {
+  const hostHeader = request.headers.get('host');
+  const hostname = getHostname(hostHeader);
+  const { pathname } = request.nextUrl;
+
+  if (!isDeskHost(hostHeader)) {
+    if (!LOCAL_HOSTS.has(hostname) && (pathname === '/desk' || pathname.startsWith('/desk/'))) {
+      const deskOrigin = (process.env.NEXT_PUBLIC_DESK_ORIGIN || '').trim().replace(/\/+$/, '');
+      if (deskOrigin) {
+        const subPath = pathname === '/desk' ? '/' : pathname.slice(5);
+        return NextResponse.redirect(new URL(`${subPath}${request.nextUrl.search}`, deskOrigin));
+      }
+      const target = request.nextUrl.clone();
+      target.pathname = '/';
+      return NextResponse.redirect(target);
+    }
     return NextResponse.next();
   }
-
-  const { pathname } = request.nextUrl;
 
   if (
     pathname.startsWith('/_next') ||

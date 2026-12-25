@@ -1,5 +1,29 @@
 import type { NextConfig } from 'next';
 
+function resolveApiOrigin(): string {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api').origin;
+  } catch {
+    return 'http://localhost:5000';
+  }
+}
+
+const API_ORIGIN = resolveApiOrigin();
+const IS_DEV = process.env.NODE_ENV !== 'production';
+const CSP_HEADER = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${IS_DEV ? " 'unsafe-eval'" : ''} https://www.googletagmanager.com https://www.google-analytics.com`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://res.cloudinary.com https://www.google-analytics.com",
+  "font-src 'self' data:",
+  'frame-src https://www.google.com',
+  `connect-src 'self' ${API_ORIGIN} https://api.servicedunia.com https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com`,
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+
 const nextConfig: NextConfig = {
   transpilePackages: ['@servicedunia/contracts'],
   images: {
@@ -25,31 +49,26 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
+    const privateNoStoreHeaders = [
+      { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+      { key: 'Cache-Control', value: 'no-store, no-cache, must-revalidate, private' },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+    ];
     return [
       {
-        source: '/admin/:path*',
-        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
-      },
-      {
-        source: '/desk/:path*',
+        source: '/:path*',
         headers: [
-          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
-          { key: 'Cache-Control', value: 'no-store, no-cache, must-revalidate, private' },
-          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'Content-Security-Policy', value: CSP_HEADER },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
         ],
       },
-      {
-        source: '/api/:path*',
-        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
-      },
-      {
-        source: '/jobsheet/:path*',
-        headers: [
-          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
-          { key: 'Cache-Control', value: 'no-store, no-cache, must-revalidate, private' },
-          { key: 'Referrer-Policy', value: 'no-referrer' },
-        ],
-      },
+      { source: '/admin/:path*', headers: privateNoStoreHeaders },
+      { source: '/desk/:path*', headers: privateNoStoreHeaders },
+      { source: '/jobsheet/:path*', headers: privateNoStoreHeaders },
+      { source: '/api/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
     ];
   },
 };
