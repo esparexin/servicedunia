@@ -114,4 +114,13 @@ test('branded electronics error views, route error boundaries, and clean public 
   assert.ok(banner.includes("'warning'"), 'StateBanner must support warning tone');
   const button = readFrontend('components/ui/Button.tsx');
   assert.ok(button.includes('aria-busy'), 'Button must expose aria-busy during loading');
+
+  const globalErr = readFrontend('app/global-error.tsx');
+  assert.ok(globalErr.includes("import './globals.css'"), 'global-error.tsx must import centralized globals.css');
+  assert.ok(globalErr.includes('ErrorView'), 'global-error.tsx must reuse ErrorView instead of duplicating SVG/UI');
+  assert.ok(globalErr.includes('resolveBoundaryError'), 'global-error.tsx must resolve boundary digest/status safely');
+  for (const rel of ['app/error.tsx', 'app/admin/error.tsx', 'app/desk/error.tsx', 'app/jobsheet/[token]/error.tsx']) {
+    const src = readFrontend(rel);
+    assert.ok(src.includes('resolveBoundaryError'), `${rel} must use resolveBoundaryError instead of hardcoding 500/INTERNAL_ERROR`);
+  }
 });

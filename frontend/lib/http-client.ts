@@ -5,6 +5,7 @@ import {
   resolveErrorDescriptor,
   statusToErrorCode,
   type ApiError,
+  type ErrorAudience,
   type ErrorCode,
 } from '@servicedunia/contracts';
 
@@ -70,6 +71,7 @@ export function resolveAssetUrl(path: string): string {
 
 export interface RequestJsonOptions extends RequestInit {
   timeoutMs?: number;
+  audience?: ErrorAudience;
 }
 
 /**
@@ -77,6 +79,7 @@ export interface RequestJsonOptions extends RequestInit {
  * safe non-JSON proxy response handling, and session-expiry notification.
  */
 export async function requestJson<T>(path: string, options?: RequestJsonOptions): Promise<T> {
+  const audience = options?.audience ?? 'staff';
   const isFormData = typeof FormData !== 'undefined' && options?.body instanceof FormData;
   const timeoutMs = options?.timeoutMs ?? (isFormData ? UPLOAD_REQUEST_TIMEOUT_MS : DEFAULT_REQUEST_TIMEOUT_MS);
   const headers: HeadersInit = isFormData
@@ -84,7 +87,7 @@ export async function requestJson<T>(path: string, options?: RequestJsonOptions)
     : { 'Content-Type': 'application/json', ...options?.headers };
 
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-    const desc = resolveErrorDescriptor(ERROR_CODES.NETWORK_ERROR, 'staff', undefined, 0);
+    const desc = resolveErrorDescriptor(ERROR_CODES.NETWORK_ERROR, audience, undefined, 0);
     throw new AppApiError({ message: desc.message, status: 0, code: ERROR_CODES.NETWORK_ERROR, isOffline: true });
   }
 
@@ -129,7 +132,7 @@ export async function requestJson<T>(path: string, options?: RequestJsonOptions)
 
     if (!res.ok) {
       const code = parsed?.code || statusToErrorCode(res.status);
-      const desc = resolveErrorDescriptor(code, 'staff', parsed?.error || parsed?.message, res.status);
+      const desc = resolveErrorDescriptor(code, audience, parsed?.error || parsed?.message, res.status);
       const retryHeader = res.status === 429 ? res.headers.get('Retry-After') : null;
       const retrySec = retryHeader && /^\d+$/.test(retryHeader.trim()) ? Number(retryHeader.trim()) : 0;
       const finalMessage = retrySec > 0
@@ -154,9 +157,10 @@ export async function requestJson<T>(path: string, options?: RequestJsonOptions)
     }
 
     if (!parsed) {
+      const desc = resolveErrorDescriptor(ERROR_CODES.BAD_GATEWAY, audience, undefined, 502);
       throw new AppApiError({
-        message: 'Server returned a malformed response. Please retry.',
-        status: res.status || 502,
+        message: desc.message,
+        status: 502,
         code: ERROR_CODES.BAD_GATEWAY,
         retryable: true,
       });
@@ -175,16 +179,18 @@ export async function requestJson<T>(path: string, options?: RequestJsonOptions)
       });
     }
     if (timedOut || (err instanceof Error && err.name === 'TimeoutError')) {
+      const desc = resolveErrorDescriptor(ERROR_CODES.TIMEOUT, audience, undefined, 408);
       throw new AppApiError({
-        message: 'Request timed out. Please check your connection and try again.',
+        message: desc.message,
         status: 408,
         code: ERROR_CODES.TIMEOUT,
         isTimeout: true,
         retryable: true,
       });
     }
+    const desc = resolveErrorDescriptor(ERROR_CODES.NETWORK_ERROR, audience, undefined, 0);
     throw new AppApiError({
-      message: 'Unable to reach ServiceDunia servers. Check your connection and retry.',
+      message: desc.message,
       status: 0,
       code: ERROR_CODES.NETWORK_ERROR,
       isOffline: true,

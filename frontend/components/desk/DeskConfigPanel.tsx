@@ -84,7 +84,7 @@ export function DeskConfigPanel() {
   const isSuperAdmin = admin?.role === ROLES.SUPER_ADMIN;
 
   if (loading) return <StateBanner tone="loading" message="Loading Service Desk configuration..." />;
-  if (error || !bootstrap) return <StateBanner tone="error" message={error || 'Unable to load configuration.'} />;
+  if (error || !bootstrap) return <StateBanner tone="error" message={error || 'Unable to load configuration.'} onRetry={reload} />;
 
   return (
     <div className="space-y-6">

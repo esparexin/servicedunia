@@ -74,7 +74,7 @@ export function AboutEditorPanel() {
         <Button variant="accent" loading={busy} disabled={isLockedForAdmin} onClick={handleSubmit}>Save Changes</Button>
       </div>
 
-      {error && <StateBanner tone="error" message={error} />}
+      {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
       <SectionCard>

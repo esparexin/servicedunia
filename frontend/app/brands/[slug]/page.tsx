@@ -9,7 +9,7 @@ import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildLocalBusinessJsonLd, buildP
 import { BrandDetailView } from '@/components/public/BrandDetailView';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -44,6 +44,12 @@ export async function generateStaticParams() {
 
 export default async function BrandDetailPage({ params }: Props) {
   const { slug } = await params;
+  const relatedPromise = Promise.all([
+    getServices().catch(() => ({ data: [] })),
+    getBlogs().catch(() => ({ data: [] })),
+    getPublicBrands().catch(() => ({ data: [] })),
+    getPublicSettings(),
+  ]);
   let brand: Awaited<ReturnType<typeof getPublicBrandBySlug>>['data'] | null = null;
   try {
     brand = (await getPublicBrandBySlug(slug)).data;
@@ -54,12 +60,7 @@ export default async function BrandDetailPage({ params }: Props) {
   if (!brand || brand.publicStatus !== CONTENT_STATUS.PUBLISHED) notFound();
   if (brand.slug !== slug.trim().toLowerCase()) permanentRedirect(`/brands/${brand.slug}`);
 
-  const [servicesRes, blogsRes, allBrandsRes, settings] = await Promise.all([
-    getServices().catch(() => ({ data: [] })),
-    getBlogs().catch(() => ({ data: [] })),
-    getPublicBrands().catch(() => ({ data: [] })),
-    getPublicSettings(),
-  ]);
+  const [servicesRes, blogsRes, allBrandsRes, settings] = await relatedPromise;
 
   const matchingServices = filterServicesByBrand(servicesRes.data || [], brand.slug);
   const needle = brand.name.toLowerCase();

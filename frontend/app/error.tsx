@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { ERROR_CODES } from '@servicedunia/contracts';
+import { resolveBoundaryError } from '@servicedunia/contracts';
 import { ErrorView } from '@/components/ui/ErrorView';
 
 export default function Error({
@@ -11,15 +11,17 @@ export default function Error({
   error: Error & { digest?: string; status?: number; code?: string };
   reset: () => void;
 }) {
+  const { status, code } = resolveBoundaryError(error);
+
   useEffect(() => {
-    console.error('[RouteError]', error?.digest || error?.message || 'Unexpected error');
+    console.error('[RouteError]', error?.digest || 'Unexpected route error');
   }, [error]);
 
   return (
     <ErrorView
       audience="public"
-      code={ERROR_CODES.INTERNAL_ERROR}
-      status={typeof error?.status === 'number' ? error.status : 500}
+      code={code}
+      status={status}
       primaryHref="/"
       primaryLabel="Return Home"
       secondaryHref="/services"

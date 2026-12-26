@@ -76,35 +76,40 @@ const adminJson = <T>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', path:
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   });
 
-async function publicGet<T>(path: string, tags: string[] = []): Promise<T> {
+const isRecord = (v: unknown): v is Record<string, unknown> => Boolean(v && typeof v === 'object' && !Array.isArray(v));
+
+async function publicGet<T>(path: string, tags: string[] = [], validateData?: (data: unknown) => boolean): Promise<T> {
   const { payload } = await fetchPublicResource<T>(`${API_BASE}${path}`, {
     cacheKey: path,
     tags,
+    validatePayload: (raw) =>
+      isRecord(raw) && 'data' in raw && (validateData ? validateData(raw.data) : true),
   });
   return payload;
 }
 
 // Public API (LKG-backed on transient outages; 404s propagate cleanly)
-export const getCategories = () => publicGet<ApiSuccess<Category[]>>(API_ENDPOINTS.PUBLIC.CATEGORIES, ['categories']);
+export const getCategories = () => publicGet<ApiSuccess<Category[]>>(API_ENDPOINTS.PUBLIC.CATEGORIES, ['categories'], Array.isArray);
 export const getCategoryBySlug = (slug: string) =>
-  publicGet<ApiSuccess<Category>>(API_ENDPOINTS.PUBLIC.CATEGORY_BY_SLUG(slug), ['categories']);
+  publicGet<ApiSuccess<Category>>(API_ENDPOINTS.PUBLIC.CATEGORY_BY_SLUG(slug), ['categories'], isRecord);
 export const getPublicBrands = (deviceType?: string) =>
   publicGet<ApiSuccess<Brand[]>>(
     `${API_ENDPOINTS.PUBLIC.BRANDS}${deviceType ? `?deviceType=${encodeURIComponent(deviceType)}` : ''}`,
     ['brands'],
+    Array.isArray,
   );
 export const getPublicBrandBySlug = (slug: string) =>
-  publicGet<ApiSuccess<Brand>>(API_ENDPOINTS.PUBLIC.BRAND_BY_SLUG(slug), ['brands']);
+  publicGet<ApiSuccess<Brand>>(API_ENDPOINTS.PUBLIC.BRAND_BY_SLUG(slug), ['brands'], isRecord);
 export const getServices = (params?: string) =>
-  publicGet<ApiSuccess<Service[]>>(`${API_ENDPOINTS.PUBLIC.SERVICES}${params ? `?${params}` : ''}`, ['services']);
+  publicGet<ApiSuccess<Service[]>>(`${API_ENDPOINTS.PUBLIC.SERVICES}${params ? `?${params}` : ''}`, ['services'], Array.isArray);
 export const getServiceBySlug = (slug: string) =>
-  publicGet<ApiSuccess<Service>>(API_ENDPOINTS.PUBLIC.SERVICE_BY_SLUG(slug), ['services']);
+  publicGet<ApiSuccess<Service>>(API_ENDPOINTS.PUBLIC.SERVICE_BY_SLUG(slug), ['services'], isRecord);
 export const getBlogs = (params?: string) =>
-  publicGet<ApiSuccess<Blog[]>>(`${API_ENDPOINTS.PUBLIC.BLOGS}${params ? `?${params}` : ''}`, ['blogs']);
+  publicGet<ApiSuccess<Blog[]>>(`${API_ENDPOINTS.PUBLIC.BLOGS}${params ? `?${params}` : ''}`, ['blogs'], Array.isArray);
 export const getBlogBySlug = (slug: string) =>
-  publicGet<ApiSuccess<Blog>>(API_ENDPOINTS.PUBLIC.BLOG_BY_SLUG(slug), ['blogs']);
-export const getLogos = () => publicGet<ApiSuccess<SiteSettings>>(API_ENDPOINTS.PUBLIC.SETTINGS_LOGO, ['settings']);
-export const getPublicAbout = () => publicGet<ApiSuccess<AboutData | null>>(API_ENDPOINTS.PUBLIC.ABOUT, ['about']);
+  publicGet<ApiSuccess<Blog>>(API_ENDPOINTS.PUBLIC.BLOG_BY_SLUG(slug), ['blogs'], isRecord);
+export const getLogos = () => publicGet<ApiSuccess<SiteSettings>>(API_ENDPOINTS.PUBLIC.SETTINGS_LOGO, ['settings'], isRecord);
+export const getPublicAbout = () => publicGet<ApiSuccess<AboutData | null>>(API_ENDPOINTS.PUBLIC.ABOUT, ['about'], (d) => d === null || isRecord(d));
 
 export async function getPublicSettingsStrict(): Promise<SiteSettings> {
   return (await getLogos()).data || {};

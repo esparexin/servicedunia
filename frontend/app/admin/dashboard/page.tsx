@@ -24,7 +24,7 @@ const INITIAL_STATS: DashboardStatsDto = {
 
 export default function AdminDashboardPage() {
   const { token } = useAdminAuth();
-  const { data: stats, loading, error } = useAsyncResource(
+  const { data: stats, loading, error, reload } = useAsyncResource(
     () => adminGetDashboardStats(token || '').then((res) => res.data),
     INITIAL_STATS,
     [token],
@@ -48,7 +48,7 @@ export default function AdminDashboardPage() {
         <p className="text-slate-600 text-sm sm:text-base">Manage customers, devices, Job Sheets, website content, and settings.</p>
       </div>
 
-      {error && <StateBanner tone="error" message={error} />}
+      {error && <StateBanner tone="error" message={error} onRetry={reload} />}
 
       {loading ? <StateBanner tone="loading" message="Loading dashboard metrics..." /> : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

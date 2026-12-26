@@ -47,7 +47,7 @@ export function BrandManagerSection({
   const pq = usePaginatedQuery({ initialFilters: { publicStatus: 'all' }, initialSortBy: 'sortOrder', initialSortOrder: 'asc' });
   const sel = useBulkSelection();
 
-  const { data, loading, reload } = useAsyncResource(
+  const { data, loading, error, reload } = useAsyncResource(
     () => adminListBrands(token, { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, publicStatus: pq.filters.publicStatus, sortBy: pq.sortBy, sortOrder: pq.sortOrder }).then((res) => res.data),
     { items: [] as DeviceBrandDto[], pagination: EMPTY_PAGINATION },
     [token, pq.page, pq.limit, pq.debouncedQuery, pq.filters.publicStatus, pq.sortBy, pq.sortOrder],
@@ -101,6 +101,7 @@ export function BrandManagerSection({
         <h2 className="text-lg font-bold text-[var(--brand-text)]">Centralized Brand Registry</h2>
         <p className="text-xs text-[var(--brand-muted)]">Service Desk availability and public website publication are independently controlled.</p>
       </div>
+      {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
       {isSuperAdmin && (

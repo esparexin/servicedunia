@@ -45,6 +45,18 @@ test('errorHandler sanitizes 500 internal errors and maps DB/Multer/VersionError
     assert.equal(resNet.body.code, ERROR_CODES.SERVICE_UNAVAILABLE);
     assert.equal(resNet.body.retryable, true);
 
+    const resBuf = createMockRes(req);
+    const bufErr = Object.assign(new Error('Operation `categories.find()` buffering timed out after 10000ms'), { name: 'MongooseError' });
+    errorHandler(bufErr, req, resBuf, () => {});
+    assert.equal(resBuf.statusCode, 503);
+    assert.equal(resBuf.body.code, ERROR_CODES.SERVICE_UNAVAILABLE);
+
+    const resUnrelatedMongoose = createMockRes(req);
+    const otherMongooseErr = Object.assign(new Error('Schema path invalid'), { name: 'MongooseError' });
+    errorHandler(otherMongooseErr, req, resUnrelatedMongoose, () => {});
+    assert.equal(resUnrelatedMongoose.statusCode, 500);
+    assert.equal(resUnrelatedMongoose.body.code, ERROR_CODES.INTERNAL_ERROR);
+
     const resDup = createMockRes(req);
     errorHandler({ code: 11000, keyPattern: { email: 1 }, message: 'E11000 duplicate key' }, req, resDup, () => {});
     assert.equal(resDup.statusCode, 409);

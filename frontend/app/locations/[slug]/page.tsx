@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { BUSINESS_SETTINGS, CONTENT_STATUS } from '@servicedunia/contracts';
-import { getBlogs, getCategories, getPublicBrands, getPublicSettings, getPublicSettingsStrict, getServices } from '@/lib/api';
+import { getBlogs, getCategories, getPublicBrands, getPublicSettings, getPublicSettingsStrict, getServices, tryFetchPublicList } from '@/lib/api';
 import { findPublishedArea, buildLocationFaqs } from '@/lib/locationHelpers';
 import { matchLocationGuides } from '@/lib/relatedServices';
 import { isNotFoundError } from '@/lib/public-cache';
@@ -9,7 +9,7 @@ import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildLocalBusinessJsonLd, buildP
 import { LocationDetailView } from '@/components/public/LocationDetailView';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -44,17 +44,17 @@ export async function generateStaticParams() {
 
 export default async function LocationDetailPage({ params }: Props) {
   const { slug } = await params;
-  const settings = await getPublicSettingsStrict();
+  const [settings, catRes, svcRes, brandRes, blogRes] = await Promise.all([
+    getPublicSettingsStrict(),
+    tryFetchPublicList(getCategories),
+    tryFetchPublicList(getServices),
+    tryFetchPublicList(getPublicBrands),
+    tryFetchPublicList(getBlogs),
+  ]);
   const { area, matchedAlias } = findPublishedArea(settings, slug);
   if (!area) notFound();
   if (matchedAlias) permanentRedirect(`/locations/${area.slug}`);
-
-  const [catRes, svcRes, brandRes, blogRes] = await Promise.all([
-    getCategories().catch(() => ({ data: [] })),
-    getServices().catch(() => ({ data: [] })),
-    getPublicBrands().catch(() => ({ data: [] })),
-    getBlogs().catch(() => ({ data: [] })),
-  ]);
+  const sectionsUnavailable = catRes.unavailable || svcRes.unavailable || brandRes.unavailable || blogRes.unavailable;
 
   const faqs = buildLocationFaqs(area);
   const breadcrumbs = [{ label: 'Home', href: '/' }, { label: area.name, href: `/locations/${area.slug}` }];
@@ -71,6 +71,7 @@ export default async function LocationDetailPage({ params }: Props) {
         faqs={faqs}
         settings={settings}
         breadcrumbs={breadcrumbs}
+        sectionsUnavailable={sectionsUnavailable}
       />
     </>
   );

@@ -73,7 +73,7 @@ export function ErrorView({
         <ElectronicsIllustration kind={resolveIllustration(code)} />
 
         <p className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold tracking-wider uppercase bg-[var(--brand-primary-light)] text-[var(--brand-primary)] border border-[var(--brand-info-border)]">
-          {status ? `${status} · ` : ''}
+          {typeof status === 'number' && status > 0 ? `${status} · ` : ''}
           {code.replace(/_/g, ' ')}
         </p>
 
@@ -83,7 +83,7 @@ export function ErrorView({
           </h1>
           <p className="text-sm sm:text-base text-[var(--brand-muted)] leading-relaxed">{displayMessage}</p>
           {displayTitleTe && displayMessageTe && (
-            <div className="pt-2 border-t border-slate-100 text-xs sm:text-sm text-[var(--brand-muted)] space-y-0.5">
+            <div lang="te" className="pt-2 border-t border-slate-100 text-xs sm:text-sm text-[var(--brand-muted)] space-y-0.5">
               <p className="font-bold text-[var(--brand-text)]">{displayTitleTe}</p>
               <p className="leading-relaxed">{displayMessageTe}</p>
             </div>

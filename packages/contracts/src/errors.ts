@@ -34,6 +34,14 @@ const STATUS_TO_CODE: Record<number, ErrorCode> = {
   502: ERROR_CODES.BAD_GATEWAY,
   503: ERROR_CODES.SERVICE_UNAVAILABLE,
   504: ERROR_CODES.GATEWAY_TIMEOUT,
+  520: ERROR_CODES.BAD_GATEWAY,
+  521: ERROR_CODES.SERVICE_UNAVAILABLE,
+  522: ERROR_CODES.GATEWAY_TIMEOUT,
+  523: ERROR_CODES.SERVICE_UNAVAILABLE,
+  524: ERROR_CODES.GATEWAY_TIMEOUT,
+  525: ERROR_CODES.BAD_GATEWAY,
+  526: ERROR_CODES.BAD_GATEWAY,
+  530: ERROR_CODES.SERVICE_UNAVAILABLE,
 };
 
 const RETRYABLE_CODES = new Set<ErrorCode>([
@@ -164,6 +172,41 @@ export const STAFF_ERROR_TITLES: Record<ErrorCode, string> = {
   REQUEST_CANCELLED: 'Request Cancelled',
 };
 
+const JOBSHEET_OVERRIDES: Partial<Record<ErrorCode, { message: string; messageTe: string }>> = {
+  INTERNAL_ERROR: {
+    message: 'Something went wrong on our server. Please try again or call ServiceDunia support.',
+    messageTe: 'మా సర్వర్‌లో తాత్కాలిక సమస్య ఏర్పడింది. దయచేసి కాసేపటి తర్వాత మళ్లీ ప్రయత్నించండి లేదా ఫోన్ ద్వారా సంప్రదించండి.',
+  },
+  SERVICE_UNAVAILABLE: {
+    message: 'ServiceDunia is undergoing maintenance or high load. Please try again shortly or call support.',
+    messageTe: 'మా సిస్టమ్ తాత్కాలికంగా బిజీగా ఉంది. తక్షణ సహాయం కోసం దయచేసి ఫోన్ ద్వారా సంప్రదించండి.',
+  },
+};
+
+const ERROR_DIGEST_PREFIX = 'SD_ERR:';
+const VALID_ERROR_CODES = new Set<string>(Object.values(ERROR_CODES));
+
+export function formatErrorDigest(status: number, code: ErrorCode): string {
+  const safeStatus = Number.isInteger(status) && status >= 0 && status <= 599 ? status : 500;
+  return `${ERROR_DIGEST_PREFIX}${safeStatus}:${code}`;
+}
+
+export function parseErrorDigest(digest?: string): { status: number; code: ErrorCode } | null {
+  if (typeof digest !== 'string' || !digest.startsWith(ERROR_DIGEST_PREFIX)) return null;
+  const [rawStatus, code, extra] = digest.slice(ERROR_DIGEST_PREFIX.length).split(':');
+  const status = Number(rawStatus);
+  if (extra !== undefined || !Number.isInteger(status) || status < 0 || status > 599 || !VALID_ERROR_CODES.has(code)) return null;
+  return { status, code: code as ErrorCode };
+}
+
+export function resolveBoundaryError(error?: { digest?: string; status?: number; code?: string }): { status: number; code: ErrorCode } {
+  const fromDigest = parseErrorDigest(error?.digest);
+  if (fromDigest) return fromDigest;
+  const status = typeof error?.status === 'number' && error.status >= 0 && error.status <= 599 ? error.status : 500;
+  const code = error?.code && VALID_ERROR_CODES.has(error.code) ? (error.code as ErrorCode) : statusToErrorCode(status);
+  return { status, code };
+}
+
 export function statusToErrorCode(status?: number): ErrorCode {
   if (!status || status <= 0) return ERROR_CODES.NETWORK_ERROR;
   if (STATUS_TO_CODE[status]) return STATUS_TO_CODE[status];
@@ -192,13 +235,14 @@ export function resolveErrorDescriptor(
       message: serverMessage?.trim() || pub.message,
     };
   }
+  const override = audience === 'jobsheet' ? JOBSHEET_OVERRIDES[code] : undefined;
   return {
     code,
     status,
     retryable: isRetryableErrorCode(code),
     title: pub.title,
-    message: serverMessage?.trim() && status >= 400 && status < 500 ? serverMessage.trim() : pub.message,
+    message: serverMessage?.trim() && status >= 400 && status < 500 ? serverMessage.trim() : (override?.message || pub.message),
     titleTe: pub.titleTe,
-    messageTe: pub.messageTe,
+    messageTe: override?.messageTe || pub.messageTe,
   };
 }

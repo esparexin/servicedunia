@@ -128,3 +128,26 @@ test('useAdminAuth clears in-memory drafts on logout/account switch and layouts 
   const adminShell = fs.readFileSync(path.join(FRONTEND_ROOT, 'components/admin/AdminShell.tsx'), 'utf-8');
   assert.ok(!adminShell.includes('admin?.name'));
 });
+
+test('requestJson with jobsheet audience sanitizes 5xx messages and PublicJobSheetView preserves status=0 transport state', async () => {
+  const origFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = async () =>
+      new Response(JSON.stringify({ success: false, error: 'Database connection pool error', code: 'SERVICE_UNAVAILABLE' }), {
+        status: 503,
+      });
+    await assert.rejects(
+      () => requestJson('/public/jobsheets/tok-1', { audience: 'jobsheet' }),
+      (err) =>
+        err instanceof AppApiError &&
+        err.status === 503 &&
+        err.code === 'SERVICE_UNAVAILABLE' &&
+        !err.message.includes('Database connection pool error'),
+    );
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+
+  const jobSheetView = fs.readFileSync(path.join(FRONTEND_ROOT, 'components/public/PublicJobSheetView.tsx'), 'utf-8');
+  assert.ok(!jobSheetView.includes('errorStatus || 410'), 'status=0 network error must never coerce to 410');
+});

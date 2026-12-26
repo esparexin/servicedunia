@@ -54,11 +54,13 @@ export interface StateBannerProps {
   message: string;
   submessage?: string;
   action?: ReactNode;
+  onRetry?: () => void;
+  retryLabel?: string;
   onDismiss?: () => void;
 }
 
 /** Standardized accessible status, loading, empty, warning, success, and error feedback panel. */
-export function StateBanner({ tone, message, submessage, action, onDismiss }: StateBannerProps) {
+export function StateBanner({ tone, message, submessage, action, onRetry, retryLabel = 'Retry', onDismiss }: StateBannerProps) {
   const role = tone === 'error' ? 'alert' : 'status';
   const liveMode = tone === 'error' ? 'assertive' : 'polite';
 
@@ -77,9 +79,18 @@ export function StateBanner({ tone, message, submessage, action, onDismiss }: St
           {submessage && <p className="text-xs font-medium opacity-90 mt-0.5 leading-snug">{submessage}</p>}
         </div>
       </div>
-      {(action || onDismiss) && (
+      {(action || onRetry || onDismiss) && (
         <div className="flex items-center gap-2 shrink-0">
           {action}
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="text-xs underline font-bold px-2.5 py-1 rounded hover:opacity-80 min-h-[36px]"
+            >
+              {retryLabel}
+            </button>
+          )}
           {onDismiss && (
             <button
               type="button"

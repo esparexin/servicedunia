@@ -13,6 +13,19 @@ function isDeskHost(hostHeader: string | null): boolean {
   return Boolean(hostname) && (DESK_HOSTS.has(hostname) || hostname.startsWith('desk.'));
 }
 
+function resolveSafeDeskOrigin(): string | null {
+  const raw = (process.env.NEXT_PUBLIC_DESK_ORIGIN || '').trim().replace(/\/+$/, '');
+  if (!raw) return null;
+  try {
+    const parsed = new URL(raw);
+    const isSafeProtocol =
+      parsed.protocol === 'https:' || (parsed.protocol === 'http:' && LOCAL_HOSTS.has(parsed.hostname));
+    return isSafeProtocol ? parsed.origin : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Host-based routing isolating desk.servicedunia.com from public/CMS routes,
  * while preventing direct /desk/* access on non-localhost public domains.
@@ -24,7 +37,7 @@ export function proxy(request: NextRequest) {
 
   if (!isDeskHost(hostHeader)) {
     if (!LOCAL_HOSTS.has(hostname) && (pathname === '/desk' || pathname.startsWith('/desk/'))) {
-      const deskOrigin = (process.env.NEXT_PUBLIC_DESK_ORIGIN || '').trim().replace(/\/+$/, '');
+      const deskOrigin = resolveSafeDeskOrigin();
       if (deskOrigin) {
         const subPath = pathname === '/desk' ? '/' : pathname.slice(5);
         return NextResponse.redirect(new URL(`${subPath}${request.nextUrl.search}`, deskOrigin));
