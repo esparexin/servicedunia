@@ -16,7 +16,7 @@ const CSP_HEADER = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://res.cloudinary.com https://www.google-analytics.com",
   "font-src 'self' data:",
-  'frame-src https://www.google.com',
+  'frame-src https://www.google.com https://maps.google.com',
   `connect-src 'self' ${API_ORIGIN} https://api.servicedunia.com https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com`,
   "object-src 'none'",
   "base-uri 'self'",

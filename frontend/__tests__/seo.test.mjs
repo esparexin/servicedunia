@@ -63,6 +63,7 @@ test('centralized seo.ts provides Organization, WebSite, LocalBusiness, Service,
   assert.ok(seoSrc.includes('buildBreadcrumbJsonLd'));
   assert.ok(seoSrc.includes('buildFaqJsonLd'));
   assert.ok(seoSrc.includes('resolveBrandAssets'), 'SEO builders should consume centralized BRAND_ASSETS');
+  assert.ok(seoSrc.includes('hasMap'), 'LocalBusiness JSON-LD should include centralized hasMap link');
   assert.ok(seoSrc.includes('blog.tags'), 'Article JSON-LD should include centralized blog tags as keywords');
   assert.ok(!seoSrc.includes('AggregateRating'), 'Do not inject synthetic review/rating structured data');
   assert.ok(seoSrc.includes('isPermittedCanonicalUrl'), 'Metadata canonical override must enforce domain safety');
