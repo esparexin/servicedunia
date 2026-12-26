@@ -43,8 +43,13 @@ test('Public About Us and Contact Us routes exist without customer login/booking
   assert.ok(readFrontend('components/public/AboutView.tsx').includes('ServiceProcessTimeline'));
   const contactView = readFrontend('components/public/ContactView.tsx');
   assert.ok(contactView.includes('Visit Our Service Center'));
+  assert.ok(contactView.includes('MapEmbedFrame'));
   assert.ok(contactView.includes('biz.whatsappDisplay') && contactView.includes('biz.phoneHref'));
+  assert.ok(contactView.includes('hidden sm:block'), 'Inline WhatsApp CTA must hide on mobile where global FAB exists');
+  assert.ok(!contactView.includes('Free initial diagnosis'), 'ContactView must omit promotional diagnosis text');
   assert.ok(!contactView.includes('FaqSection') && !/Workshop|WhatsApp Desk/i.test(contactView));
+  const mapFrame = readFrontend('components/public/MapEmbedFrame.tsx');
+  assert.ok(mapFrame.includes('isTrustedGoogleMapsEmbedUrl') && mapFrame.includes('Open location in Google Maps'));
   assert.ok(readFrontend('components/public/LocationDetailView.tsx').includes('CategoryCardGrid'));
   assert.ok(readFrontend('components/public/BrandDetailView.tsx').includes('ServiceProcessTimeline'));
   assert.ok(!contactView.includes('PHONE_CALL_CLICK'));
