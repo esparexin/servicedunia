@@ -77,6 +77,7 @@ test('statusToErrorCode and resolveErrorDescriptor return bilingual public/jobsh
   assert.ok(!pub500.message.includes('MongoError'), 'Public 500 descriptor must sanitize internal message');
 
   const jobsheet503 = esm.resolveErrorDescriptor('SERVICE_UNAVAILABLE', 'jobsheet', 'Raw DB error', 503);
+  assert.ok(!jobsheet503.message.includes('WhatsApp'), 'JobSheet English copy should not mention WhatsApp');
   assert.ok(!jobsheet503.messageTe.includes('WhatsApp'), 'JobSheet Telugu copy should direct to phone support instead of WhatsApp');
 
   const jobsheet410 = esm.resolveErrorDescriptor('LINK_EXPIRED', 'jobsheet', 'Link expired', 410);
