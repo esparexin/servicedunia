@@ -30,7 +30,7 @@ export function buildSettingsFormState(initial: SiteSettingsDto): UpdateSiteSett
     openingHoursLabel: initial.openingHoursLabel || BUSINESS_SETTINGS.openingHours.label,
     googleMapsUrl: initial.googleMapsUrl || BUSINESS_SETTINGS.googleMapsUrl,
     googleMapsEmbedUrl: initial.googleMapsEmbedUrl || BUSINESS_SETTINGS.googleMapsEmbedUrl,
-    googleBusinessProfileUrl: initial.googleBusinessProfileUrl || '',
+    googleBusinessProfileUrl: initial.googleBusinessProfileUrl || BUSINESS_SETTINGS.googleBusinessProfileUrl,
     serviceAreas: initial.serviceAreas || [],
     gtmId: initial.gtmId || '',
     ga4MeasurementId: initial.ga4MeasurementId || '',

@@ -21,7 +21,10 @@ test('WhatsApp builder and business settings return canonical values', () => {
   assert.equal(esmContracts.BUSINESS_SETTINGS.whatsappNumber, '917901546167');
   assert.equal(esmContracts.BUSINESS_SETTINGS.geo.latitude, 16.470440762015613);
   assert.equal(esmContracts.BUSINESS_SETTINGS.geo.longitude, 79.43290008632346);
-  assert.ok(esmContracts.BUSINESS_SETTINGS.googleMapsEmbedUrl.includes('16.470440762015613,79.43290008632346'));
+  assert.ok(esmContracts.BUSINESS_SETTINGS.googleMapsUrl.startsWith('https://www.google.com/maps/dir/?api=1&destination='));
+  assert.ok(esmContracts.BUSINESS_SETTINGS.googleMapsEmbedUrl.startsWith('https://www.google.com/maps/embed?pb='));
+  assert.ok(esmContracts.BUSINESS_SETTINGS.googleMapsEmbedUrl.includes('ServiceDunia'));
+  assert.equal(esmContracts.BUSINESS_SETTINGS.googleBusinessProfileUrl, 'https://www.google.com/maps?cid=14225844540203593514');
   assert.equal(esmContracts.BUSINESS_SETTINGS.domain, 'https://servicedunia.com');
   assert.equal(esmContracts.API_ENDPOINTS.PUBLIC.ABOUT, '/public/about');
 
