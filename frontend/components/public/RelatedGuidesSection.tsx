@@ -13,22 +13,23 @@ export function RelatedGuidesSection({
   if (guides.length === 0) return null;
 
   return (
-    <section aria-labelledby={headingId} className="bg-white border border-[var(--brand-border)] rounded-xl p-5 sm:p-6 space-y-3">
-      <h2 id={headingId} className="text-lg font-bold text-[var(--brand-text)]">
+    <section aria-labelledby={headingId} className="border-t border-[var(--brand-border)] pt-6 space-y-2">
+      <h2 id={headingId} className="text-lg sm:text-xl font-bold text-[var(--brand-text)]">
         {title}
       </h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+      <ul className="divide-y divide-[var(--brand-border)]">
         {guides.map((guide) => (
-          <Link
-            key={guide._id}
-            href={`/blog/${guide.slug}`}
-            className="min-h-[44px] flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-[var(--brand-bg)] border border-[var(--brand-border)] hover:border-[var(--brand-primary)] font-semibold text-[var(--brand-primary)]"
-          >
-            <span>{guide.title}</span>
-            <span aria-hidden="true">→</span>
-          </Link>
+          <li key={guide._id}>
+            <Link
+              href={`/blog/${guide.slug}`}
+              className="group min-h-[44px] py-3 flex items-baseline justify-between gap-3 text-sm sm:text-base font-semibold text-[var(--brand-text)] hover:text-[var(--brand-primary)] transition-colors"
+            >
+              <span className="group-hover:underline underline-offset-4">{guide.title}</span>
+              <span aria-hidden="true" className="text-[var(--brand-primary)] shrink-0">→</span>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }

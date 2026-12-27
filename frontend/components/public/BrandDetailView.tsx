@@ -46,23 +46,19 @@ export function BrandDetailView({
   });
   const profile = getBrandRepairProfile(brand);
   const families = brand.modelFamilies || [];
-  const typeLabels = (brand.deviceTypes || []).map((t) => TYPE_LABELS[t] || t);
   const primaryArea = settings.serviceAreas?.find((a) => a.status === 'PUBLISHED' && a.isPrimary);
 
   return (
     <div className="section-pad max-w-6xl mx-auto px-4 sm:px-6 space-y-6 sm:space-y-8">
       <BreadcrumbNav items={breadcrumbs} />
 
-      <section className="bg-white border border-[var(--brand-border)] rounded-2xl p-5 sm:p-7 space-y-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[var(--brand-green)]">
-          {typeLabels.length > 0 ? typeLabels.join(' · ') : 'Supported Brand'} · {biz.address.city}
-        </p>
+      <section className="space-y-4">
         <h1 className="font-extrabold text-[var(--brand-text)]">{brand.name} Repair &amp; Diagnostics in {biz.address.city}</h1>
         <p className="text-sm sm:text-base text-[var(--brand-muted)] max-w-3xl leading-relaxed">
           Independent {brand.name} inspection, parts replacement, and troubleshooting at {biz.brandName} in {biz.address.city}, {biz.address.district}, {biz.address.state}.
         </p>
         {brand.relationshipNote && <p className="text-xs sm:text-sm text-[var(--brand-muted)]">{brand.relationshipNote}</p>}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
+        <div className="hidden sm:flex items-center gap-3 pt-1">
           <TrackedActionLink
             eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK}
             placement="brand_hero"
@@ -70,11 +66,10 @@ export function BrandDetailView({
             href={biz.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[44px] w-full sm:w-auto bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white px-5 py-2.5 rounded-lg font-semibold transition-colors text-sm sm:text-base inline-flex items-center justify-center"
+            className="min-h-[44px] bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white px-5 py-2.5 rounded-lg font-semibold transition-colors text-sm sm:text-base inline-flex items-center justify-center"
           >
             Talk to a Technician
           </TrackedActionLink>
-          <span className="hidden sm:inline text-xs sm:text-sm font-medium text-[var(--brand-muted)]">Quick response · Free diagnosis</span>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-[var(--brand-muted)]">
           {primaryArea && (
@@ -89,18 +84,18 @@ export function BrandDetailView({
         )}
       </section>
 
-      <section aria-labelledby="brand-issues-heading" className="bg-white border border-[var(--brand-border)] rounded-xl p-5 sm:p-6 space-y-3">
+      <section aria-labelledby="brand-issues-heading" className="border-t border-[var(--brand-border)] pt-6 space-y-3">
         <h2 id="brand-issues-heading" className="font-bold text-[var(--brand-text)]">Common {brand.name} Issues &amp; Model Compatibility</h2>
         <ul className="space-y-2 text-sm text-[var(--brand-muted)]">
           {profile.commonIssues.map((issue) => (
             <li key={issue} className="flex items-start gap-2.5"><span className="font-bold text-[var(--brand-primary)] shrink-0" aria-hidden="true">•</span><span>{issue}</span></li>
           ))}
         </ul>
-        <p className="text-xs sm:text-sm text-[var(--brand-muted)] border-t border-[var(--brand-border)] pt-3">{profile.modelGuidance}</p>
+        <p className="text-xs sm:text-sm text-[var(--brand-muted)] pt-1">{profile.modelGuidance}</p>
       </section>
 
       {families.length > 0 && (
-        <section aria-labelledby="brand-families-heading" className="bg-white border border-[var(--brand-border)] rounded-xl p-5 sm:p-6 space-y-3">
+        <section aria-labelledby="brand-families-heading" className="border-t border-[var(--brand-border)] pt-6 space-y-3">
           <h2 id="brand-families-heading" className="font-bold text-[var(--brand-text)]">Supported {brand.name} Model Series</h2>
           <ul className="grid grid-cols-2 md:grid-cols-3 gap-2.5 text-xs sm:text-sm">
             {families.map((fam) => (
@@ -132,7 +127,7 @@ export function BrandDetailView({
       <RelatedGuidesSection guides={guides} title="Helpful Repair Guides" headingId="brand-guides-heading" />
 
       <FaqSection items={faqs} />
-      <DiagnosisCtaBanner settings={settings} title={`Need ${brand.name} Service in ${biz.address.city}?`} subtitle="Share your device model and symptom on WhatsApp for a free initial diagnosis before paid work." contained />
+      <DiagnosisCtaBanner settings={settings} title={`Need ${brand.name} Service in ${biz.address.city}?`} subtitle="Share your device model and symptom on WhatsApp for bench inspection before paid work." contained />
     </div>
   );
 }

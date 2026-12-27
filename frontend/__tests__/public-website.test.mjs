@@ -113,7 +113,7 @@ test('LaptopCatalogueView and ServiceDetailView support mobile-first service and
   const ctaBanner = readFrontend('components/public/DiagnosisCtaBanner.tsx');
   const floatingWa = readFrontend('components/WhatsAppButton.tsx');
   assert.ok(ctaBanner.includes('sd-desktop-cta') && ctaBanner.includes('hidden sm:block'), 'DiagnosisCtaBanner must hide on mobile');
-  assert.ok(ctaBanner.includes('Talk to a Technician') && ctaBanner.includes('Quick response') && !ctaBanner.includes('PHONE_CALL_CLICK'));
+  assert.ok(ctaBanner.includes('Talk to a Technician') && !ctaBanner.includes('Quick response') && !ctaBanner.includes('PHONE_CALL_CLICK'));
   assert.ok(floatingWa.includes('Talk to a Technician'));
   assert.ok(ctaBanner.includes('biz.whatsappUrl') && floatingWa.includes('biz.whatsappUrl'), 'Desktop and mobile WhatsApp CTAs must share centralized biz.whatsappUrl');
   assert.ok(readFrontend('components/public/HeroBanner.tsx').includes('Talk to a Technician'));

@@ -42,7 +42,6 @@ export function LocationDetailView({
   });
   const popularServices = (services.some((s) => s.isPopular) ? services.filter((s) => s.isPopular) : services).slice(0, 6);
   const isHub = Boolean(area.isPrimary);
-  const locationLabel = [area.mandal ? `${area.mandal} Mandal` : '', area.district || biz.address.district, area.state || biz.address.state].filter(Boolean).join(', ');
   const hubAddress = `${biz.address.street}, ${biz.address.city}, ${biz.address.district}, ${biz.address.stateCode} ${biz.address.postalCode}`;
 
   return (
@@ -51,22 +50,21 @@ export function LocationDetailView({
       {sectionsUnavailable && (
         <StateBanner tone="warning" message="Some repair divisions or guides are temporarily refreshing. Contact us on WhatsApp for quick help." submessage="కొన్ని సర్వీసుల వివరాలు తాత్కాలికంగా లోడ్ అవ్వడం లేదు. తక్షణ సహాయం కోసం WhatsApp లో మెసేజ్ చేయండి." />
       )}
-      <section className="bg-white border border-[var(--brand-border)] rounded-2xl p-5 sm:p-7 space-y-4">
+      <section className="space-y-4">
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--brand-green)]">{locationLabel}</p>
           <h1 className="font-extrabold text-[var(--brand-text)]">
             {isHub ? `Laptop, MacBook, Desktop Repair & Data Recovery in ${area.name}` : `Laptop, MacBook, Desktop Repair & Data Recovery for ${area.name}`}
           </h1>
           <p className="text-sm sm:text-base text-[var(--brand-muted)] max-w-3xl leading-relaxed">
             {isHub
-              ? `${biz.brandName} provides honest bench diagnostics, hardware repairs, SSD/RAM upgrades, and logical data recovery at our ${biz.address.city} repair centre.`
-              : `Customers from ${area.name} can visit ${biz.brandName}'s primary repair centre in ${biz.address.city} for free bench diagnosis, transparent repair quotes, hardware service, and data recovery.`}
+              ? `${biz.brandName} provides diagnostics, hardware repairs, upgrades, and logical data recovery at our ${biz.address.city} repair centre.`
+              : `Customers from ${area.name} can visit ${biz.brandName}'s primary repair centre in ${biz.address.city} for device inspection, transparent quotes, hardware service, and data recovery.`}
           </p>
           {area.geoNote && <p className="text-xs sm:text-sm text-[var(--brand-muted)] max-w-3xl">{area.geoNote}</p>}
           {area.aliases && area.aliases.length > 0 && <p className="text-xs text-[var(--brand-muted)]">Also searched as: {area.aliases.join(', ')}</p>}
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="hidden sm:flex items-center gap-3">
           <TrackedActionLink
             eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK}
             placement="location_hero"
@@ -74,11 +72,10 @@ export function LocationDetailView({
             href={biz.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[44px] w-full sm:w-auto bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white px-5 py-2.5 rounded-lg font-semibold transition-colors text-sm sm:text-base inline-flex items-center justify-center"
+            className="min-h-[44px] bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white px-5 py-2.5 rounded-lg font-semibold transition-colors text-sm sm:text-base inline-flex items-center justify-center"
           >
             Talk to a Technician
           </TrackedActionLink>
-          <span className="hidden sm:inline text-xs sm:text-sm font-medium text-[var(--brand-muted)]">Quick response · Free diagnosis</span>
         </div>
         {centerImages.length > 0 && (
           <ImageGallery images={centerImages} label={`${biz.brandName} ${biz.address.city} Service Center`} aspect="feature" sizes="(max-width: 768px) 100vw, 800px" />
@@ -121,7 +118,7 @@ export function LocationDetailView({
       <ServiceProcessTimeline />
 
       {brands.length > 0 && (
-        <section aria-labelledby="location-brands-heading" className="bg-white border border-[var(--brand-border)] rounded-xl p-5 sm:p-6 space-y-3">
+        <section aria-labelledby="location-brands-heading" className="border-t border-[var(--brand-border)] pt-6 space-y-3">
           <h2 id="location-brands-heading" className="font-bold text-[var(--brand-text)]">Supported Device Brands</h2>
           <div className="flex flex-wrap gap-2">
             {brands.map((b) => (

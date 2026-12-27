@@ -72,3 +72,42 @@ export function GalleryNavButtons({
     </div>
   );
 }
+
+/** Shared accessible dot selector for inline and full-screen gallery viewers. */
+export function GalleryDots({
+  total,
+  activeIndex,
+  label,
+  onSelect,
+  variant = 'surface',
+}: {
+  total: number;
+  activeIndex: number;
+  label: string;
+  onSelect: (index: number) => void;
+  variant?: 'surface' | 'dark';
+}) {
+  if (total <= 1) return null;
+  const activeClass = variant === 'dark' ? 'w-5 bg-white' : 'w-5 bg-[var(--brand-primary)]';
+  const idleClass = variant === 'dark' ? 'w-2 bg-white/40 hover:bg-white/65' : 'w-2 bg-slate-300 hover:bg-slate-400';
+
+  return (
+    <nav aria-label={label} className="flex items-center justify-center gap-1.5">
+      {Array.from({ length: total }, (_, idx) => {
+        const active = idx === activeIndex;
+        return (
+          <button
+            key={idx}
+            type="button"
+            aria-label={`View image ${idx + 1} of ${total}`}
+            aria-current={active ? 'true' : undefined}
+            onClick={() => onSelect(idx)}
+            className="touch-manipulation min-w-[24px] min-h-[24px] inline-flex items-center justify-center"
+          >
+            <span className={`block h-2 rounded-full transition-all ${active ? activeClass : idleClass}`} />
+          </button>
+        );
+      })}
+    </nav>
+  );
+}

@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${BUSINESS_SETTINGS.brandName}`,
     },
     description:
-      'ServiceDunia offers trusted laptop repair, MacBook repair, desktop service, and data recovery in Macherla, Palnadu. Free diagnosis on WhatsApp.',
+      'ServiceDunia offers trusted laptop repair, MacBook repair, desktop service, and data recovery in Macherla, Palnadu. Share symptoms on WhatsApp before visiting.',
     keywords: [
       'laptop repair Macherla',
       'MacBook repair Palnadu',
@@ -55,6 +55,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const settings = await getPublicSettings();
   const brand = resolveBrandAssets(settings);
+  const hasCloudinaryMedia = [
+    settings.headerLogo,
+    settings.footerLogo,
+    ...(settings.heroGallery || []).map((g) => g.secure_url),
+    ...(settings.centerGallery || []).map((g) => g.secure_url),
+  ].some((u) => typeof u === 'string' && u.includes('res.cloudinary.com'));
   const jsonLd = [
     buildOrganizationJsonLd(settings),
     buildLocalBusinessJsonLd(settings),
@@ -64,6 +70,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${plusJakarta.variable}`}>
       <head>
+        {hasCloudinaryMedia ? (
+          <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />
+        ) : (
+          <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+        )}
         <link rel="icon" href={settings.favicon ? resolveAssetUrl(settings.favicon) : brand.fallbackFavicon} />
         <link rel="apple-touch-icon" href={settings.favicon ? resolveAssetUrl(settings.favicon) : '/apple-icon.png'} />
       </head>

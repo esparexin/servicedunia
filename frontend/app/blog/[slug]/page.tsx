@@ -5,12 +5,13 @@ import { resolveBusinessSettings } from '@servicedunia/contracts';
 import { getBlogBySlug, getBlogs, getPublicSettings, getServices } from '@/lib/api';
 import { isNotFoundError } from '@/lib/public-cache';
 import { buildArticleJsonLd, buildBreadcrumbJsonLd, buildFaqJsonLd, buildPageMetadata } from '@/lib/seo';
-import { matchRelatedServices } from '@/lib/relatedServices';
+import { matchRelatedGuidesForArticle, matchRelatedServices } from '@/lib/relatedServices';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { BlogArticleHeader } from '@/components/public/BlogArticleHeader';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
 import { FaqSection } from '@/components/public/FaqSection';
 import { GuideContentRenderer } from '@/components/public/GuideContentRenderer';
+import { RelatedGuidesSection } from '@/components/public/RelatedGuidesSection';
 import { RelatedServicesSection } from '@/components/public/RelatedServicesSection';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
@@ -47,35 +48,40 @@ export async function generateStaticParams() {
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
-  const sideDataPromise = Promise.all([getPublicSettings(), getServices().catch(() => ({ data: [] }))]);
+  const sideDataPromise = Promise.all([getPublicSettings(), getServices().catch(() => ({ data: [] })), getBlogs().catch(() => ({ data: [] }))]);
   let blog: Awaited<ReturnType<typeof getBlogBySlug>>['data'] | null = null;
   try { blog = (await getBlogBySlug(slug)).data; } catch (err) { if (isNotFoundError(err)) notFound(); throw err; }
-  const [settings, servicesRes] = await sideDataPromise;
+  const [settings, servicesRes, blogsRes] = await sideDataPromise;
   const isPublished = blog && (blog.status ? blog.status === 'PUBLISHED' : blog.isPublished !== false);
   if (!blog || !isPublished) notFound();
+
   const relatedServices = matchRelatedServices(servicesRes.data || [], blog);
+  const relatedGuides = matchRelatedGuidesForArticle(blogsRes.data || [], blog, 3);
   const biz = resolveBusinessSettings(settings);
-  const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Knowledge Base & Blog', href: '/blog' }, { label: blog.title, href: `/blog/${slug}` }];
+  const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Guides', href: '/blog' }, { label: blog.title, href: `/blog/${slug}` }];
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 section-pad space-y-6 sm:space-y-8">
-      <JsonLdScript data={[buildArticleJsonLd(blog, settings), buildBreadcrumbJsonLd(breadcrumbs), buildFaqJsonLd(blog.faqItems)]} />
-      <BreadcrumbNav items={breadcrumbs} />
-      <article className="bg-white border border-[var(--brand-border)] rounded-2xl p-5 sm:p-7 space-y-5">
-        <BlogArticleHeader blog={blog} city={biz.address.city} />
-        <GuideContentRenderer quickAnswer={blog.quickAnswer} content={blog.content} />
-      </article>
-      <FaqSection items={blog.faqItems} />
-      <RelatedServicesSection services={relatedServices} city={biz.address.city} />
-      <div className="flex flex-wrap items-center justify-between gap-3 text-sm pt-2">
-        <Link href="/services" className="font-semibold text-[var(--brand-primary)] hover:underline">
-          Explore Repair &amp; IT Services →
-        </Link>
-        <Link href="/blog" className="text-[var(--brand-muted)] hover:text-[var(--brand-primary)] hover:underline">
-          All Knowledge Base Guides
-        </Link>
+    <div className="bg-white">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 section-pad space-y-8">
+        <JsonLdScript data={[buildArticleJsonLd(blog, settings), buildBreadcrumbJsonLd(breadcrumbs), buildFaqJsonLd(blog.faqItems)]} />
+        <BreadcrumbNav items={breadcrumbs} />
+        <article className="space-y-6">
+          <BlogArticleHeader blog={blog} city={biz.address.city} />
+          <GuideContentRenderer quickAnswer={blog.quickAnswer} content={blog.content} />
+        </article>
+        <FaqSection items={blog.faqItems} />
+        <RelatedServicesSection services={relatedServices} city={biz.address.city} />
+        <RelatedGuidesSection guides={relatedGuides} title="Related Guides" headingId="article-related-guides" />
+        <div className="flex flex-wrap items-center justify-between gap-3 text-sm border-t border-[var(--brand-border)] pt-4">
+          <Link href="/services" className="min-h-[44px] inline-flex items-center font-semibold text-[var(--brand-primary)] hover:underline">
+            Explore Repair Services →
+          </Link>
+          <Link href="/blog" className="min-h-[44px] inline-flex items-center text-[var(--brand-muted)] hover:text-[var(--brand-primary)] hover:underline">
+            All Guides
+          </Link>
+        </div>
+        <DiagnosisCtaBanner settings={settings} contained title="Need Technical Help?" />
       </div>
-      <DiagnosisCtaBanner settings={settings} contained title="Need Technical Help?" />
     </div>
   );
 }

@@ -34,17 +34,14 @@ export function CategoryCardGrid({
         <Link
           key={cat._id}
           href={`/services/${cat.slug}`}
-          className="card-glow group min-w-0 border border-[var(--brand-border)] rounded-xl p-3.5 sm:p-5 flex flex-col gap-1.5 sm:gap-2"
+          className="card-glow group min-w-0 border border-[var(--brand-border)] rounded-xl p-3.5 sm:p-5 flex flex-col gap-1.5"
         >
           <Heading className="text-sm sm:text-lg font-bold text-[var(--brand-text)] group-hover:text-[var(--brand-primary)] transition-colors leading-tight">
             {cat.name}
           </Heading>
-          <p className="text-[var(--brand-muted)] text-xs sm:text-sm leading-relaxed line-clamp-3">
+          <p className="text-[var(--brand-muted)] text-xs sm:text-sm leading-relaxed line-clamp-2 sm:line-clamp-3">
             {cat.description}
           </p>
-          <span className="text-[var(--brand-primary)] text-xs sm:text-sm font-semibold mt-auto pt-1 group-hover:underline">
-            Explore services →
-          </span>
         </Link>
       ))}
     </div>

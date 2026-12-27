@@ -20,11 +20,8 @@ export function CategoryHeroSection({ category }: { category: Category }) {
   }
 
   return (
-    <section className="bg-white border border-[var(--brand-border)] rounded-2xl p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-      <div className="lg:col-span-7 space-y-2 min-w-0">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[var(--brand-green)]">
-          {BUSINESS_SETTINGS.address.city}, {BUSINESS_SETTINGS.address.district}
-        </p>
+    <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <div className="lg:col-span-7 space-y-2.5 min-w-0">
         <h1 className="font-extrabold text-[var(--brand-text)]">{category.name}</h1>
         <p className="text-[var(--brand-muted)] text-sm sm:text-base leading-relaxed">{category.description}</p>
       </div>
