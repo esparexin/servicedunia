@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { PAGINATION_DEFAULTS, SEO_LIMITS } from '../enums.js';
-import { isPermittedCanonicalUrl } from '../settings.js';
+import { isPermittedCanonicalUrl, normalizeCanonicalUrl } from '../canonical-url.js';
 
 export const objectIdSchema = z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid ID');
 
@@ -24,8 +24,9 @@ export const seoSchema = z
       .string()
       .trim()
       .refine((v) => isPermittedCanonicalUrl(v), {
-        message: 'Canonical URL must reference a valid public servicedunia.com path',
+        message: 'Canonical URL must reference a valid public www.servicedunia.com path',
       })
+      .transform((v) => (v ? (normalizeCanonicalUrl(v) ?? v) : v))
       .optional(),
     ogTitle: z.string().trim().max(SEO_LIMITS.TITLE_MAX).optional(),
     ogDescription: z.string().trim().max(SEO_LIMITS.DESCRIPTION_MAX).optional(),

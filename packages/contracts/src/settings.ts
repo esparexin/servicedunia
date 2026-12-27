@@ -1,4 +1,9 @@
 import { CONTENT_STATUS } from './enums.js';
+import {
+  CANONICAL_SITE_URL,
+  DESK_SITE_URL,
+  isPermittedCanonicalUrl,
+} from './canonical-url.js';
 import type { SiteSettingsDto } from './schemas/content.js';
 
 const OFFICIAL_CONTACT_DIGITS = '917901546167';
@@ -16,7 +21,8 @@ export function formatWhatsAppDisplay(whatsappNumber: string = OFFICIAL_CONTACT_
 
 export const BUSINESS_SETTINGS = {
   brandName: 'ServiceDunia',
-  domain: 'https://servicedunia.com',
+  domain: CANONICAL_SITE_URL,
+  deskDomain: DESK_SITE_URL,
   phoneDisplay: formatWhatsAppDisplay(OFFICIAL_CONTACT_DIGITS),
   phoneHref: `tel:+${OFFICIAL_CONTACT_DIGITS}`,
   whatsappNumber: OFFICIAL_CONTACT_DIGITS,
@@ -196,21 +202,7 @@ export function isValidGoogleMapsLink(value?: string | null): boolean {
   }
 }
 
-export function isPermittedCanonicalUrl(value?: string | null): boolean {
-  if (!value) return true;
-  const trimmed = value.trim();
-  if (!trimmed || trimmed.startsWith('//')) return false;
-  const domain = BUSINESS_SETTINGS.domain;
-  let pathOnly = '';
-  if (trimmed.startsWith('/')) {
-    pathOnly = trimmed;
-  } else if (trimmed.startsWith(`${domain}/`) || trimmed === domain) {
-    pathOnly = trimmed.slice(domain.length) || '/';
-  } else {
-    return false;
-  }
-  return !/^\/(admin|desk|jobsheet|api)(\/|$)/i.test(pathOnly);
-}
+export { isPermittedCanonicalUrl };
 
 const GTM_ID_RE = /^GTM-[A-Z0-9]{4,16}$/;
 const GA4_ID_RE = /^G-[A-Z0-9]{4,16}$/;

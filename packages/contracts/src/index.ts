@@ -1,5 +1,6 @@
 export * from './enums.js';
 export * from './endpoints.js';
+export * from './canonical-url.js';
 export * from './settings.js';
 export * from './responses.js';
 export * from './errors.js';

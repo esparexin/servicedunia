@@ -25,7 +25,7 @@ test('WhatsApp builder and business settings return canonical values', () => {
   assert.ok(esmContracts.BUSINESS_SETTINGS.googleMapsEmbedUrl.startsWith('https://www.google.com/maps/embed?pb='));
   assert.ok(esmContracts.BUSINESS_SETTINGS.googleMapsEmbedUrl.includes('ServiceDunia'));
   assert.equal(esmContracts.BUSINESS_SETTINGS.googleBusinessProfileUrl, 'https://www.google.com/maps?cid=14225844540203593514');
-  assert.equal(esmContracts.BUSINESS_SETTINGS.domain, 'https://servicedunia.com');
+  assert.equal(esmContracts.BUSINESS_SETTINGS.domain, 'https://www.servicedunia.com');
   assert.equal(esmContracts.API_ENDPOINTS.PUBLIC.ABOUT, '/public/about');
 
   const resolved = esmContracts.resolveBusinessSettings({
@@ -109,7 +109,10 @@ test('shared Zod schemas validate valid payloads and reject invalid inputs', () 
   });
   assert.deepEqual(resolvedLocation.serviceAreas, ['Macherla', 'Palnadu']);
   assert.equal(esmContracts.seoSchema.safeParse({ canonicalUrl: '/services/laptop-repair' }).success, true);
-  assert.equal(esmContracts.seoSchema.safeParse({ canonicalUrl: 'https://servicedunia.com/services/laptop-repair' }).success, true);
+  assert.equal(esmContracts.seoSchema.safeParse({ canonicalUrl: 'https://www.servicedunia.com/services/laptop-repair' }).success, true);
+  const apexParsed = esmContracts.seoSchema.safeParse({ canonicalUrl: 'https://servicedunia.com/services/laptop-repair' });
+  assert.equal(apexParsed.success, true);
+  assert.equal(apexParsed.data.canonicalUrl, 'https://www.servicedunia.com/services/laptop-repair');
   assert.equal(esmContracts.seoSchema.safeParse({ canonicalUrl: 'https://evil.example.com/phish' }).success, false);
   assert.equal(esmContracts.seoSchema.safeParse({ canonicalUrl: '/admin/dashboard' }).success, false);
 
