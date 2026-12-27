@@ -4,8 +4,9 @@ import { notFound } from 'next/navigation';
 import { BUSINESS_SETTINGS } from '@servicedunia/contracts';
 import { getBlogs, getCategories, getCategoryBySlug, getPublicSettings } from '@/lib/api';
 import { isNotFoundError } from '@/lib/public-cache';
+import { pickPrimaryImageUrl } from '@/lib/media';
 import { matchDivisionGuides } from '@/lib/relatedServices';
-import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildPageMetadata } from '@/lib/seo';
+import { buildBreadcrumbJsonLd, buildCollectionJsonLd, buildFaqJsonLd, buildPageMetadata } from '@/lib/seo';
 import { DIVISION_CATALOGUES, loadCategoryCatalogueData } from '@/lib/categoryCatalogue';
 import { getPublishedLaptopBrands } from '@/lib/laptopCatalogue';
 import { BreadcrumbNav } from '@/components/ui/Card';
@@ -33,6 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: cat.seo?.metaDescription || `${cat.description} Book service at ${BUSINESS_SETTINGS.brandName}.`,
       path: `/services/${category}`,
       canonicalUrl: cat.seo?.canonicalUrl,
+      ogImage: pickPrimaryImageUrl(cat.images),
       noIndex: isHidden,
     });
   } catch (err) {
@@ -62,15 +64,13 @@ export default async function CategoryPage({ params }: Props) {
   const divisionGuides = matchDivisionGuides(blogsRes.data || [], category, 4);
   const laptopBrands = getPublishedLaptopBrands(publishedBrands);
   const divisionConfig = DIVISION_CATALOGUES[category];
-  const breadcrumbs = [
-    { label: 'Home', href: '/' },
-    { label: 'Services', href: '/services' },
-    { label: cat.name, href: `/services/${category}` },
-  ];
+  const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }, { label: cat.name, href: `/services/${category}` }];
+  const catImages = [pickPrimaryImageUrl(cat.images), ...services.slice(0, 4).map((s) => pickPrimaryImageUrl(s.images, s.image?.secure_url))];
+  const catLd = buildCollectionJsonLd({ name: cat.name, description: cat.seo?.metaDescription || cat.description, path: `/services/${category}`, imageUrls: catImages, settings });
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 section-pad space-y-6">
-      <JsonLdScript data={[buildBreadcrumbJsonLd(breadcrumbs), buildFaqJsonLd(cat.faqItems)]} />
+      <JsonLdScript data={[catLd, buildBreadcrumbJsonLd(breadcrumbs), buildFaqJsonLd(cat.faqItems)]} />
       <BreadcrumbNav items={breadcrumbs} />
       <CategoryHeroSection category={cat} />
       {servicesUnavailable && services.length === 0 && (

@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { resolveAssetUrl, type Blog } from '@/lib/api';
-import { buildResponsiveImageProps, resolveGalleryImages } from '@/lib/media';
+import type { Blog } from '@/lib/api';
 import { filterPublishedGuides } from '@/lib/relatedServices';
+import { CardMediaThumb } from '@/components/public/CardMediaThumb';
 import { StateBanner } from '@/components/ui/StateBanner';
 
 const TYPE_LABELS: Record<string, string> = {
@@ -104,21 +104,19 @@ export function BlogArchiveView({ initialBlogs, unavailable = false }: { initial
         </div>
       ) : (
         <ul className="divide-y divide-[var(--brand-border)]">
-          {filtered.map((blog) => {
-            const thumb = resolveGalleryImages({
-              images: blog.images, legacyUrl: blog.image, legacyAlt: blog.imageAlt,
-              fallbackAlt: `${blog.title} — ServiceDunia Repair Guide`, resolveUrl: resolveAssetUrl,
-            })[0];
-            const imgProps = thumb ? buildResponsiveImageProps(thumb.secure_url, [480, 768], '(max-width: 640px) 100vw, 224px') : null;
-            return (
-              <li key={blog._id}>
-                <Link href={`/blog/${blog.slug}`} className="group py-5 sm:py-6 flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-6">
-                  {imgProps && thumb && (
-                    <div className="w-full sm:w-48 md:w-56 shrink-0 aspect-[16/10] overflow-hidden rounded-lg bg-[var(--brand-bg)]">
-                      <img {...imgProps} alt={thumb.alt} width={thumb.width || 640} height={thumb.height || 400} loading="lazy" decoding="async" className="w-full h-full object-cover" />
-                    </div>
-                  )}
-                  <div className="min-w-0 flex-1 space-y-1.5">
+          {filtered.map((blog) => (
+            <li key={blog._id}>
+              <Link href={`/blog/${blog.slug}`} className="group py-5 sm:py-6 flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-6">
+                <CardMediaThumb
+                  images={blog.images}
+                  legacyUrl={blog.image}
+                  legacyAlt={blog.imageAlt}
+                  fallbackAlt={`${blog.title} — ServiceDunia Repair Guide`}
+                  widths={[480, 768]}
+                  sizes="(max-width: 640px) 100vw, 224px"
+                  containerClass="w-full sm:w-48 md:w-56 shrink-0 aspect-[16/10] overflow-hidden rounded-lg bg-[var(--brand-bg)] border border-[var(--brand-border)]/70"
+                />
+                <div className="min-w-0 flex-1 space-y-1.5">
                     <p className="text-xs font-medium text-[var(--brand-muted)] flex flex-wrap items-center gap-x-2">
                       <span className="font-semibold text-[var(--brand-primary)]">{TYPE_LABELS[blog.contentType || 'blog'] || 'Guide'}</span>
                       <span aria-hidden="true">·</span>
@@ -131,10 +129,9 @@ export function BlogArchiveView({ initialBlogs, unavailable = false }: { initial
                       <p className="text-[var(--brand-muted)] text-sm sm:text-[15px] leading-relaxed line-clamp-2 text-pretty">{blog.excerpt}</p>
                     )}
                   </div>
-                </Link>
-              </li>
-            );
-          })}
+              </Link>
+            </li>
+          ))}
         </ul>
       )}
     </div>

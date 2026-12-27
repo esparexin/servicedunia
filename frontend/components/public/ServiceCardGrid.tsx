@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import type { ServiceDto } from '@servicedunia/contracts';
+import { resolveBusinessSettings, type ServiceDto } from '@servicedunia/contracts';
+import { CardMediaThumb } from '@/components/public/CardMediaThumb';
 
 export function ServiceCardGrid({
   services,
@@ -16,6 +17,8 @@ export function ServiceCardGrid({
     );
   }
 
+  const city = resolveBusinessSettings().address.city;
+
   return (
     <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-5">
       {services.map((svc) => {
@@ -26,8 +29,14 @@ export function ServiceCardGrid({
           <Link
             key={svc._id}
             href={`/services/${catSlug}/${svc.slug}`}
-            className="card-glow min-w-0 border border-[var(--brand-border)] rounded-xl p-3.5 sm:p-5 flex flex-col gap-1.5 group"
+            className="card-glow min-w-0 border border-[var(--brand-border)] rounded-xl p-3.5 sm:p-5 flex flex-col gap-2 group"
           >
+            <CardMediaThumb
+              images={svc.images}
+              legacyUrl={svc.image?.secure_url}
+              fallbackAlt={`${svc.title} service in ${city}`}
+              sizes="(max-width: 1024px) 50vw, 360px"
+            />
             <h3 className="text-sm sm:text-lg font-bold text-[var(--brand-text)] group-hover:text-[var(--brand-primary)] transition-colors leading-snug line-clamp-2">
               {svc.title}
             </h3>

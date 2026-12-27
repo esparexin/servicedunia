@@ -63,6 +63,8 @@ test('centralized seo.ts provides Organization, WebSite, LocalBusiness, Service,
   assert.ok(seoSrc.includes('BlogPosting'));
   assert.ok(seoSrc.includes('buildBreadcrumbJsonLd'));
   assert.ok(seoSrc.includes('buildFaqJsonLd'));
+  assert.ok(seoSrc.includes('buildCollectionJsonLd'));
+  assert.ok(seoSrc.includes("ogType?: 'website' | 'article'"));
   assert.ok(seoSrc.includes('resolveBrandAssets'), 'SEO builders should consume centralized BRAND_ASSETS');
   assert.ok(seoSrc.includes('hasMap'), 'LocalBusiness JSON-LD should include centralized hasMap link');
   assert.ok(seoSrc.includes('blog.tags'), 'Article JSON-LD should include centralized blog tags as keywords');
@@ -103,5 +105,21 @@ test('centralized seo.ts provides Organization, WebSite, LocalBusiness, Service,
   for (const rel of ['app/layout.tsx', 'app/page.tsx', 'app/about/page.tsx', 'app/services/page.tsx']) {
     const src = readFrontend(rel);
     assert.ok(!/chip[- ]level|\bBGA\b/i.test(src), `${rel} must not contain unverified chip-level/BGA claims`);
+  }
+
+  for (const pageRel of [
+    'app/page.tsx',
+    'app/about/page.tsx',
+    'app/contact/page.tsx',
+    'app/services/page.tsx',
+    'app/services/[category]/page.tsx',
+    'app/services/[category]/[slug]/page.tsx',
+    'app/locations/[slug]/page.tsx',
+    'app/brands/[slug]/page.tsx',
+    'app/blog/page.tsx',
+    'app/blog/[slug]/page.tsx',
+  ]) {
+    const src = readFrontend(pageRel);
+    assert.ok(src.includes('ogImage'), `${pageRel} must pass page-specific ogImage metadata`);
   }
 });

@@ -4,6 +4,7 @@ import { BUSINESS_SETTINGS, CONTENT_STATUS } from '@servicedunia/contracts';
 import { getBlogs, getCategories, getPublicBrands, getPublicSettings, getPublicSettingsStrict, getServices, tryFetchPublicList } from '@/lib/api';
 import { findPublishedArea, buildLocationFaqs } from '@/lib/locationHelpers';
 import { matchLocationGuides } from '@/lib/relatedServices';
+import { pickPrimaryImageUrl } from '@/lib/media';
 import { isNotFoundError } from '@/lib/public-cache';
 import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildLocalBusinessJsonLd, buildPageMetadata } from '@/lib/seo';
 import { LocationDetailView } from '@/components/public/LocationDetailView';
@@ -15,7 +16,8 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   try {
-    const { area } = findPublishedArea(await getPublicSettingsStrict(), slug);
+    const settings = await getPublicSettingsStrict();
+    const { area } = findPublishedArea(settings, slug);
     if (!area) {
       return buildPageMetadata({ title: 'Location Not Found', description: 'Location page not found.', path: `/locations/${slug}`, noIndex: true });
     }
@@ -28,6 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         ? `Independent laptop, MacBook, desktop repair & data recovery in ${area.name}, ${region}.`
         : `Laptop, MacBook, desktop repair & data recovery for ${area.name}, ${region} customers at ServiceDunia ${BUSINESS_SETTINGS.address.city}.`,
       path: `/locations/${area.slug}`,
+      ogImage: pickPrimaryImageUrl(settings.centerGallery) || pickPrimaryImageUrl(settings.heroGallery),
     });
   } catch (err) {
     if (isNotFoundError(err)) {

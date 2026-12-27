@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import type { Category } from '@/lib/api';
+import { resolveBusinessSettings } from '@servicedunia/contracts';
 import { StateBanner } from '@/components/ui/StateBanner';
+import { CardMediaThumb } from '@/components/public/CardMediaThumb';
 
 export function CategoryCardGrid({
   categories,
@@ -27,6 +29,7 @@ export function CategoryCardGrid({
   }
 
   const Heading = headingLevel;
+  const city = resolveBusinessSettings().address.city;
 
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
@@ -34,8 +37,13 @@ export function CategoryCardGrid({
         <Link
           key={cat._id}
           href={`/services/${cat.slug}`}
-          className="card-glow group min-w-0 border border-[var(--brand-border)] rounded-xl p-3.5 sm:p-5 flex flex-col gap-1.5"
+          className="card-glow group min-w-0 border border-[var(--brand-border)] rounded-xl p-3.5 sm:p-5 flex flex-col gap-2"
         >
+          <CardMediaThumb
+            images={cat.images}
+            fallbackAlt={`${cat.name} at ServiceDunia ${city}`}
+            sizes="(max-width: 1024px) 50vw, 280px"
+          />
           <Heading className="text-sm sm:text-lg font-bold text-[var(--brand-text)] group-hover:text-[var(--brand-primary)] transition-colors leading-tight">
             {cat.name}
           </Heading>

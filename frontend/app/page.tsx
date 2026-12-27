@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { unstable_noStore as noStore } from 'next/cache';
 import Link from 'next/link';
 import { getCategories, getPublicSettings, tryFetchPublicList } from '@/lib/api';
+import { pickPrimaryImageUrl } from '@/lib/media';
 import { isBuildPhase } from '@/lib/public-cache';
 import { buildPageMetadata } from '@/lib/seo';
 import { HeroBanner } from '@/components/public/HeroBanner';
@@ -11,12 +12,16 @@ import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
 
 export const revalidate = 300;
 
-export const metadata: Metadata = buildPageMetadata({
-  title: 'ServiceDunia | Laptop, MacBook & Desktop Repair in Macherla, Palnadu',
-  description:
-    'Laptop repair, MacBook repair, desktop service & data recovery in Macherla, Palnadu. Message on WhatsApp for assistance.',
-  path: '/',
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getPublicSettings();
+  return buildPageMetadata({
+    title: 'ServiceDunia | Laptop, MacBook & Desktop Repair in Macherla, Palnadu',
+    description:
+      'Laptop repair, MacBook repair, desktop service & data recovery in Macherla, Palnadu. Message on WhatsApp for assistance.',
+    path: '/',
+    ogImage: pickPrimaryImageUrl(settings.heroGallery) || pickPrimaryImageUrl(settings.centerGallery),
+  });
+}
 
 export default async function HomePage() {
   const settings = await getPublicSettings();

@@ -1,18 +1,23 @@
 import type { Metadata } from 'next';
 import type { FaqItemDto } from '@servicedunia/contracts';
 import { getCategories, getPublicAbout, getPublicSettings, tryFetchPublicList } from '@/lib/api';
-import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildLocalBusinessJsonLd, buildPageMetadata } from '@/lib/seo';
+import { pickPrimaryImageUrl } from '@/lib/media';
+import { buildBreadcrumbJsonLd, buildCollectionJsonLd, buildFaqJsonLd, buildLocalBusinessJsonLd, buildPageMetadata } from '@/lib/seo';
 import { AboutView } from '@/components/public/AboutView';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
 export const revalidate = 300;
 
-export const metadata: Metadata = buildPageMetadata({
-  title: 'About ServiceDunia — Computer Repair Center in Macherla',
-  description:
-    'Learn about ServiceDunia in Macherla, Palnadu, Andhra Pradesh — independent laptop, MacBook, desktop repair & data recovery.',
-  path: '/about',
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const [aboutRes, settings] = await Promise.all([getPublicAbout().catch(() => null), getPublicSettings()]);
+  return buildPageMetadata({
+    title: 'About ServiceDunia — Computer Repair Center in Macherla',
+    description:
+      'Learn about ServiceDunia in Macherla, Palnadu, Andhra Pradesh — independent laptop, MacBook, desktop repair & data recovery.',
+    path: '/about',
+    ogImage: pickPrimaryImageUrl(aboutRes?.data?.images) || pickPrimaryImageUrl(settings.centerGallery),
+  });
+}
 
 const ABOUT_FAQS: FaqItemDto[] = [
   {
@@ -50,9 +55,15 @@ export default async function AboutPage() {
   const categories = catRes.data.filter((c) => c.navVisible !== false).slice(0, 4);
   const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'About Us', href: '/about' }];
 
+  const aboutImages = (aboutSettled.data?.images || []).map((i) => i.secure_url);
+  const aboutPageLd = buildCollectionJsonLd({
+    name: 'About ServiceDunia', description: 'Independent laptop, MacBook, desktop repair & data recovery in Macherla, Palnadu.',
+    path: '/about', imageUrls: aboutImages, settings, type: 'AboutPage',
+  });
+
   return (
     <>
-      <JsonLdScript data={[buildLocalBusinessJsonLd(settings), buildBreadcrumbJsonLd(breadcrumbs), buildFaqJsonLd(ABOUT_FAQS)]} />
+      <JsonLdScript data={[buildLocalBusinessJsonLd(settings), aboutPageLd, buildBreadcrumbJsonLd(breadcrumbs), buildFaqJsonLd(ABOUT_FAQS)]} />
       <AboutView about={aboutSettled.data} categories={categories} faqs={ABOUT_FAQS} settings={settings} breadcrumbs={breadcrumbs} unavailable={unavailable} />
     </>
   );
