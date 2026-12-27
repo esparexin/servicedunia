@@ -56,14 +56,23 @@ test('CORS_ORIGINS rejects wildcard and unauthorized origins while honoring env 
     assert.deepEqual(getAllowedOrigins(), ['http://localhost:3000', 'http://desk.localhost:3000']);
 
     process.env.NODE_ENV = 'production';
-    assert.deepEqual(getAllowedOrigins(), ['https://servicedunia.com', 'https://desk.servicedunia.com']);
+    assert.deepEqual(getAllowedOrigins(), ['https://www.servicedunia.com', 'https://desk.servicedunia.com']);
+
+    const defaultProdCors = buildCorsOptions();
+    defaultProdCors.origin('https://www.servicedunia.com', (err, ok) => {
+      assert.equal(err, null);
+      assert.equal(ok, true);
+    });
+    defaultProdCors.origin('https://servicedunia.vercel.app', (err) => {
+      assert.equal(err.status, 403);
+    });
 
     process.env.CORS_ORIGINS = '*';
     assert.throws(() => getAllowedOrigins(), /prohibited/);
 
-    process.env.CORS_ORIGINS = 'https://servicedunia.com,https://www.servicedunia.com';
+    process.env.CORS_ORIGINS = 'https://www.servicedunia.com,https://desk.servicedunia.com';
     const opts = buildCorsOptions();
-    opts.origin('https://servicedunia.com', (err, ok) => {
+    opts.origin('https://www.servicedunia.com', (err, ok) => {
       assert.equal(err, null);
       assert.equal(ok, true);
     });

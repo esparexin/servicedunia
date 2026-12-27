@@ -34,6 +34,7 @@ test('Service Desk routes, DeskShell, host proxy, sticky action bar, and backend
   assert.ok(proxy.includes('desk.servicedunia.com'));
   assert.ok(proxy.includes("'/desk/job-sheets'"));
   assert.ok(proxy.includes('LOCAL_HOSTS'), 'proxy must preserve localhost /desk/* while isolating production domains');
+  assert.ok(proxy.includes('.vercel.app') && proxy.includes('X-Robots-Tag'), 'proxy must apply X-Robots-Tag noindex to Vercel and desk hosts');
 
   const nextConfig = readFrontend('next.config.ts');
   assert.ok(nextConfig.includes('Content-Security-Policy'));

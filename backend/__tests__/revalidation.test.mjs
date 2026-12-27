@@ -3,7 +3,28 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { triggerFrontendRevalidation } = require('../src/services/revalidation.service.js');
+const { resolveRevalidateEndpoint, triggerFrontendRevalidation } = require('../src/services/revalidation.service.js');
+
+test('resolveRevalidateEndpoint normalizes legacy apex URLs to canonical www origin and preserves localhost', () => {
+  const prevUrl = process.env.FRONTEND_REVALIDATE_URL;
+  const prevOrigin = process.env.PUBLIC_APP_ORIGIN;
+  try {
+    process.env.FRONTEND_REVALIDATE_URL = 'https://servicedunia.com/api/revalidate';
+    assert.equal(resolveRevalidateEndpoint(), 'https://www.servicedunia.com/api/revalidate');
+
+    process.env.FRONTEND_REVALIDATE_URL = 'https://www.servicedunia.com/api/revalidate';
+    assert.equal(resolveRevalidateEndpoint(), 'https://www.servicedunia.com/api/revalidate');
+
+    delete process.env.FRONTEND_REVALIDATE_URL;
+    process.env.PUBLIC_APP_ORIGIN = 'http://localhost:3000/';
+    assert.equal(resolveRevalidateEndpoint(), 'http://localhost:3000/api/revalidate');
+  } finally {
+    if (prevUrl === undefined) delete process.env.FRONTEND_REVALIDATE_URL;
+    else process.env.FRONTEND_REVALIDATE_URL = prevUrl;
+    if (prevOrigin === undefined) delete process.env.PUBLIC_APP_ORIGIN;
+    else process.env.PUBLIC_APP_ORIGIN = prevOrigin;
+  }
+});
 
 test('triggerFrontendRevalidation no-ops safely when unconfigured and posts deduplicated paths when forced', async () => {
   let calls = 0;

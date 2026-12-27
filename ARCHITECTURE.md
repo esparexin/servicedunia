@@ -6,9 +6,9 @@
 
 | Component | Path | Stack | Canonical Responsibility |
 |---|---|---|---|
-| **Frontend Web, Admin, Desk & Customer Job Sheet** | `frontend/` | Next.js 16, React 19, TS 5, Tailwind v4 | Public website (`servicedunia.com`), Staff Admin (`/admin/*`), isolated Service Desk (`desk.servicedunia.com` → `/desk/*`), isolated Customer Job Sheet (`/jobsheet/[token]`) |
+| **Frontend Web, Admin, Desk & Customer Job Sheet** | `frontend/` | Next.js 16, React 19, TS 5, Tailwind v4 | Public website (`www.servicedunia.com`), Staff Admin (`/admin/*`), isolated Service Desk (`desk.servicedunia.com` → `/desk/*`), isolated Customer Job Sheet (`/jobsheet/[token]`) |
 | **Backend API** | `backend/` | Node.js, Express 4, Mongoose 8, Zod 4, JWT, Cloudinary | `/api/public/*` & `/api/admin/*` REST API + MSG91 HTTP v5 transactional email integration |
-| **Reverse Proxy** | `nginx/nginx.conf` | Nginx | Routes `/api/` and `/` for `servicedunia.com` and `desk.servicedunia.com`; zero Cloudflare dependency |
+| **Reverse Proxy** | `nginx/nginx.conf` | Nginx | Routes `/api/` and `/` for `www.servicedunia.com` and `desk.servicedunia.com`; zero Cloudflare dependency |
 | **Shared Contracts** | `packages/contracts/` | TypeScript + Zod (`@servicedunia/contracts`) | SSOT schemas, Zod rules, enums, endpoints, DTOs, business & analytics helpers |
 | **Governance & CI** | `scripts/`, `.github/`, `dangerfile.ts` | Bash, Node.js, DangerJS | Permanent Zero-Baseline Lock (`100/150/150/200/250`), secret scan, lint, type-check, tests, build |
 

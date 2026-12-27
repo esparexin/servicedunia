@@ -1,10 +1,10 @@
 # ServiceDunia — Business, UI/UX, Accessibility & Search Requirements
 
-> **Domain:** `https://servicedunia.com` | **Market:** Macherla & Palnadu District, Andhra Pradesh
+> **Domain:** `https://www.servicedunia.com` | **Market:** Macherla & Palnadu District, Andhra Pradesh
 
 ## 1. Core Business Requirements
 
-1. **Public Website (`servicedunia.com`):**
+1. **Public Website (`www.servicedunia.com`):**
    - Primary navigation menus strictly remain: **Home**, **Services**, **About Us**, and **Contact Us** (`Blogs` is hidden from primary navigation and footer without affecting direct `/blog` and `/blog/[slug]` URLs, contextual links from repair services, or `sitemap.xml` indexing; no `Archive` menu item; no search bar inside navigation menus).
    - **Initial Public Catalogue & Candidate Divisions:** Initial public launch catalogue is scoped to **Laptop Repair**, **Desktop Repair**, **MacBook Repair**, and **Data Recovery**. Additional researched divisions (Printer & scanner repair, Networking & IT support, Doorstep repair, Pickup & delivery, Spare parts, AMC, CCTV, Mobile phone repair, Laptop rentals) remain `DRAFT` candidates until owner verification and publication.
    - **Confirmed Service Coverage:** **Macherla, Palnadu, Andhra Pradesh** is the confirmed public service location in `Setting.serviceAreas`; adjacent researched Palnadu towns and Nagarjuna Sagar remain `DRAFT` candidates until verified.

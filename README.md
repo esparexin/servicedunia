@@ -49,7 +49,7 @@ npm run dev
 ```
 
 Set `NEXT_PUBLIC_API_URL=http://localhost:5000/api` in `frontend/.env.local`.
-For on-demand SEO/sitemap cache revalidation, configure the same server-side `REVALIDATION_SECRET` in both `backend/.env` and `frontend/.env.local`, and set `FRONTEND_REVALIDATE_URL` in `backend/.env` (e.g. `https://servicedunia.com/api/revalidate` in production). Never expose `REVALIDATION_SECRET` as a `NEXT_PUBLIC_*` variable.
+For on-demand SEO/sitemap cache revalidation, configure the same server-side `REVALIDATION_SECRET` in both `backend/.env` and `frontend/.env.local`, and set `FRONTEND_REVALIDATE_URL` in `backend/.env` (e.g. `https://www.servicedunia.com/api/revalidate` in production). Never expose `REVALIDATION_SECRET` as a `NEXT_PUBLIC_*` variable.
 
 Frontend default URL: `http://localhost:3000`
 Admin login URL: `http://localhost:3000/admin/login`
