@@ -1,9 +1,13 @@
+const { normalizeConfiguredSiteUrl } = require('@servicedunia/contracts');
+
 const DEFAULT_REVALIDATE_TIMEOUT_MS = 2000;
 
 function resolveRevalidateEndpoint() {
   const explicit = (process.env.FRONTEND_REVALIDATE_URL || '').trim();
-  if (explicit && /^https?:\/\//i.test(explicit)) return explicit;
-  const origin = (process.env.PUBLIC_APP_ORIGIN || '').trim().replace(/\/+$/, '');
+  if (explicit && /^https?:\/\//i.test(explicit)) {
+    return normalizeConfiguredSiteUrl(explicit, explicit);
+  }
+  const origin = normalizeConfiguredSiteUrl(process.env.PUBLIC_APP_ORIGIN, '');
   return origin && origin.startsWith('http://localhost') ? `${origin}/api/revalidate` : '';
 }
 

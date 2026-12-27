@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import {
   BUSINESS_SETTINGS,
   SEO_LIMITS,
-  isPermittedCanonicalUrl,
   resolveBrandAssets,
   resolveBusinessSettings,
+  resolveCanonicalUrl,
   type BlogDto,
   type FaqItemDto,
   type ServiceDto,
@@ -36,14 +36,7 @@ export interface PageSeoInput {
 export function buildPageMetadata(input: PageSeoInput): Metadata {
   const title = clampText(input.title, SEO_LIMITS.TITLE_MAX);
   const description = clampText(input.description, SEO_LIMITS.DESCRIPTION_MAX);
-  const normalizedPath = input.path === '/' ? '/' : `/${input.path.replace(/^\/+/, '')}`;
-  const fallbackCanonical = `${BUSINESS_SETTINGS.domain}${normalizedPath}`;
-  const rawCanonical = input.canonicalUrl && isPermittedCanonicalUrl(input.canonicalUrl) ? input.canonicalUrl.trim() : '';
-  const canonicalUrl = rawCanonical
-    ? rawCanonical.startsWith('/')
-      ? `${BUSINESS_SETTINGS.domain}${rawCanonical}`
-      : rawCanonical
-    : fallbackCanonical;
+  const canonicalUrl = resolveCanonicalUrl(input.path, input.canonicalUrl);
   const brand = resolveBrandAssets();
   const imageUrl = resolveAbsoluteUrl(input.ogImage, brand.fallbackLogo, BUSINESS_SETTINGS.domain);
 
