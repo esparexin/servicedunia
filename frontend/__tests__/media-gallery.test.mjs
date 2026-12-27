@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { buildCloudinaryUrl, buildResponsiveImageProps, resolveGalleryImages } from '../lib/media.ts';
+
+const FRONTEND_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+
+test('media.ts optimizes Cloudinary URLs and normalizes gallery arrays safely', () => {
+  const raw = 'https://res.cloudinary.com/demo/image/upload/v1700000000/servicedunia/hero/bench.jpg';
+  assert.equal(
+    buildCloudinaryUrl(raw, 768),
+    'https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,c_limit,w_768/v1700000000/servicedunia/hero/bench.jpg',
+  );
+
+  const responsive = buildResponsiveImageProps(raw, [480, 768]);
+  assert.ok(responsive.srcSet?.includes('w_480') && responsive.srcSet?.includes('w_768'));
+  assert.deepEqual(buildResponsiveImageProps('/logo.webp'), { src: '/logo.webp' });
+
+  const sorted = resolveGalleryImages({
+    images: [
+      { secure_url: 'https://res.cloudinary.com/demo/image/upload/b.jpg', alt: 'Second', order: 3 },
+      { secure_url: 'https://res.cloudinary.com/demo/image/upload/a.jpg', alt: 'First', order: 1 },
+    ],
+    fallbackAlt: 'Fallback',
+  });
+  assert.equal(sorted[0].alt, 'First');
+  assert.equal(sorted[0].order, 0);
+  assert.equal(sorted[1].order, 1);
+
+  assert.deepEqual(resolveGalleryImages({ fallbackAlt: 'None' }), []);
+});
+
+test('ImageGallery and ImageLightbox follow single/multi rules, native dialog, and zero thumbnails', () => {
+  const gallerySrc = fs.readFileSync(path.join(FRONTEND_ROOT, 'components/public/ImageGallery.tsx'), 'utf-8');
+  const lightboxSrc = fs.readFileSync(path.join(FRONTEND_ROOT, 'components/public/ImageLightbox.tsx'), 'utf-8');
+  const hookSrc = fs.readFileSync(path.join(FRONTEND_ROOT, 'hooks/useImageGallery.ts'), 'utf-8');
+
+  assert.ok(gallerySrc.includes('if (images.length === 0) return null'));
+  assert.ok(gallerySrc.includes('aria-roledescription={multi ? \'carousel\' : undefined}'));
+  assert.ok(gallerySrc.includes('fetchPriority={fetchPriority}'));
+  assert.ok(!gallerySrc.includes('setInterval'), 'Gallery must never auto-slide');
+  assert.ok(!gallerySrc.toLowerCase().includes('thumbnail'), 'Gallery must not render thumbnails');
+  assert.ok(lightboxSrc.includes('<dialog') && !lightboxSrc.includes('role="dialog"'));
+  assert.ok(lightboxSrc.includes('ArrowLeft') && lightboxSrc.includes('ArrowRight'));
+  assert.ok(hookSrc.includes('prefers-reduced-motion'));
+});
