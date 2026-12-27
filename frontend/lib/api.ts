@@ -217,6 +217,11 @@ export const adminUploadMedia = (token: string, file: File, target: MediaTarget,
     body: formData,
   });
 };
+
+export const adminCleanupMedia = (token: string, publicId: string) =>
+  adminJson<{ deleted: boolean; reason?: string }>('POST', API_ENDPOINTS.ADMIN.MEDIA_CLEANUP, token, {
+    public_id: publicId,
+  });
 export const adminGetSettings = (token: string) => adminJson<SiteSettings>('GET', API_ENDPOINTS.ADMIN.SETTINGS, token);
 export const adminUpdateSettings = (token: string, data: UpdateSiteSettingsInput) => adminJson<SiteSettings>('PUT', API_ENDPOINTS.ADMIN.SETTINGS, token, data);
 export const adminUploadLogo = (token: string, type: string, file: File) => adminUploadFile(token, file, API_ENDPOINTS.ADMIN.SETTINGS_UPLOAD(type));

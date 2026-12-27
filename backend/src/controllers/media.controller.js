@@ -2,6 +2,7 @@ const { MEDIA_TARGETS, ROLES, mediaUploadResultSchema } = require('@servicedunia
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
 const imageService = require('../services/image.service');
+const mediaLifecycle = require('../services/mediaLifecycle.service');
 
 const SUPER_ADMIN_ONLY_TARGETS = new Set([MEDIA_TARGETS.HERO, MEDIA_TARGETS.LOCATIONS]);
 
@@ -21,4 +22,9 @@ exports.uploadImage = asyncHandler(async (req, res) => {
     ...(typeof result.height === 'number' && result.height > 0 ? { height: Math.round(result.height) } : {}),
   });
   return sendSuccess(res, payload);
+});
+
+exports.cleanupOrphanedImage = asyncHandler(async (req, res) => {
+  const result = await mediaLifecycle.deleteOrphanedMedia(req.body.public_id, req.admin);
+  return sendSuccess(res, result);
 });

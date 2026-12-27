@@ -1,7 +1,7 @@
 const slugify = require('slugify');
 const Blog = require('../models/blog.model');
-const imageService = require('./image.service');
-const { collectGalleryPublicIds, normalizeGalleryInput } = require('../models/shared/gallery.schema');
+const mediaLifecycle = require('./mediaLifecycle.service');
+const { normalizeGalleryInput } = require('../models/shared/gallery.schema');
 const { CONTENT_STATUS, CONTENT_TYPES, PUBLICATION_ENTITY_TYPES } = require('../constants');
 const { escapeRegex, paginateModel } = require('../utils/pagination');
 const { recordPublicationAudit } = require('./publication.service');
@@ -96,9 +96,11 @@ const updateBlog = async (id, data, actor) => {
 
   const payload = stripLegacyFlags(data);
   if (payload.title) payload.slug = slugify(payload.title, { lower: true, strict: true });
+  const previousImages = Array.isArray(payload.images)
+    ? [...(blog.images || []), ...(blog.image ? [blog.image] : [])]
+    : [];
   if (Array.isArray(payload.images)) {
     payload.images = normalizeGalleryInput(payload.images);
-    await imageService.cleanupRemovedAssets(blog.images, payload.images);
     if (payload.images.length === 0) {
       payload.image = '';
       payload.imageAlt = undefined;
@@ -112,6 +114,9 @@ const updateBlog = async (id, data, actor) => {
 
   Object.assign(blog, payload);
   await blog.save();
+  if (previousImages.length > 0) {
+    await mediaLifecycle.cleanupStaleGalleryAssets(previousImages, blog.images);
+  }
   triggerFrontendRevalidation(blogRevalidationPaths(blog));
   return blog;
 };
@@ -140,12 +145,9 @@ const deleteBlog = async (id, actor) => {
   const blog = await Blog.findById(id);
   if (!blog) throw Object.assign(new Error('Blog post not found'), { status: 404 });
   assertCanUpdateContent(blog, {}, actor);
-  const staleIds = [
-    ...collectGalleryPublicIds(blog.images),
-    imageService.extractCloudinaryPublicId(blog.image),
-  ].filter(Boolean);
-  await imageService.deleteImages(staleIds);
+  const previousImages = [...(blog.images || []), ...(blog.image ? [blog.image] : [])];
   const deleted = await Blog.findByIdAndDelete(id);
+  await mediaLifecycle.cleanupStaleGalleryAssets(previousImages, []);
   triggerFrontendRevalidation(blogRevalidationPaths(blog));
   return deleted;
 };

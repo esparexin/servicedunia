@@ -71,13 +71,15 @@ export function ServiceDetailView({
         </div>
 
         <div className="lg:col-span-4 space-y-3 min-w-0">
-          <ImageGallery
-            images={galleryImages}
-            label={service.title}
-            aspect="card"
-            priorityFirst
-            sizes="(max-width: 1024px) 100vw, 360px"
-          />
+          {galleryImages.length > 0 && (
+            <ImageGallery
+              images={galleryImages}
+              label={service.title}
+              aspect="card"
+              priorityFirst
+              sizes="(max-width: 1024px) 100vw, 360px"
+            />
+          )}
           <dl className="grid grid-cols-2 gap-2.5 bg-[var(--brand-bg)] border border-[var(--brand-border)] rounded-xl p-3.5 text-xs">
             {highlights.map((item) => (
               <div key={item.label} className="min-w-0">

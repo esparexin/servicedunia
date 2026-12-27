@@ -13,7 +13,13 @@ const {
   mapSiteSettingsDto,
 } = require('../src/mappers/content.mapper.js');
 const imageService = require('../src/services/image.service.js');
+const mediaLifecycle = require('../src/services/mediaLifecycle.service.js');
 const mediaController = require('../src/controllers/media.controller.js');
+const About = require('../src/models/about.model.js');
+const Blog = require('../src/models/blog.model.js');
+const Category = require('../src/models/category.model.js');
+const Service = require('../src/models/service.model.js');
+const Setting = require('../src/models/setting.model.js');
 const {
   buildAboutImagePatch,
   buildBlogImagePatch,
@@ -88,7 +94,7 @@ test('content.mapper enforces Schema.parse symmetry, strips nullish optional fie
   assert.equal(settings.heroGallery.length, 1);
 });
 
-test('image.service resolves folders, SEO filename hints, and deletes only removed public_ids', async () => {
+test('image.service and mediaLifecycle preserve shared references and delete only unreferenced stale assets', async () => {
   assert.equal(imageService.resolveMediaFolder('hero'), 'servicedunia/hero');
   assert.equal(imageService.resolveMediaFolder('services'), 'servicedunia/services');
   assert.equal(imageService.sanitizeFilenameHint('MacBook Screen Repair!'), 'macbook-screen-repair');
@@ -99,18 +105,30 @@ test('image.service resolves folders, SEO filename hints, and deletes only remov
 
   const destroyed = [];
   const origDestroy = cloudinary.uploader.destroy;
+  const origExists = [Service.exists, Category.exists, Blog.exists, About.exists, Setting.exists];
   cloudinary.uploader.destroy = async (id) => {
     destroyed.push(id);
     return { result: 'ok' };
   };
+  Service.exists = async (q) => JSON.stringify(q).includes('shared-1');
+  Category.exists = async () => null;
+  Blog.exists = async () => null;
+  About.exists = async () => null;
+  Setting.exists = async () => null;
+
   try {
-    await imageService.cleanupRemovedAssets(
-      [{ public_id: 'keep-1' }, { public_id: 'drop-1' }],
+    await mediaLifecycle.cleanupStaleGalleryAssets(
+      [{ public_id: 'keep-1' }, { public_id: 'shared-1' }, { public_id: 'drop-1' }],
       [{ public_id: 'keep-1' }],
     );
     assert.deepEqual(destroyed, ['drop-1']);
+
+    const skippedOrphan = await mediaLifecycle.deleteOrphanedMedia('servicedunia/services/shared-1', { role: 'ADMIN' });
+    assert.deepEqual(skippedOrphan, { deleted: false, reason: 'referenced' });
+    await assert.rejects(() => mediaLifecycle.deleteOrphanedMedia('servicedunia/hero/h1', { role: 'ADMIN' }), { status: 403 });
   } finally {
     cloudinary.uploader.destroy = origDestroy;
+    [Service.exists, Category.exists, Blog.exists, About.exists, Setting.exists] = origExists;
   }
 });
 

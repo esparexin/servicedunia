@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { MEDIA_LIMITS, type GalleryImageDto, type MediaTarget } from '@servicedunia/contracts';
-import { adminUploadMedia, resolveAssetUrl } from '@/lib/api';
+import { adminCleanupMedia, adminUploadMedia, resolveAssetUrl } from '@/lib/api';
 import { validateImageFile } from '@/lib/media';
 import { Button } from './Button';
 
@@ -37,6 +37,7 @@ export function GalleryManagerField({
   const [uploading, setUploading] = useState(false);
   const [localError, setLocalError] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
+  const sessionUploadsRef = useRef<Set<string>>(new Set());
 
   const handleUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
@@ -58,6 +59,7 @@ export function GalleryManagerField({
         if (err) { setLocalError(err); onError(err); continue; }
         const res = await adminUploadMedia(token, file, target, filenameHint || file.name);
         if (res.success && res.data.url) {
+          sessionUploadsRef.current.add(res.data.public_id);
           const fallbackAlt = (defaultAlt || filenameHint || file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ')).trim();
           next = reindex([
             ...next,
@@ -91,18 +93,22 @@ export function GalleryManagerField({
     onChange(reindex(copy));
   };
 
+  const removeItem = (idx: number) => {
+    const targetItem = images[idx];
+    onChange(reindex(images.filter((_, i) => i !== idx)));
+    if (targetItem?.public_id && sessionUploadsRef.current.has(targetItem.public_id) && token) {
+      sessionUploadsRef.current.delete(targetItem.public_id);
+      adminCleanupMedia(token, targetItem.public_id).catch(() => {});
+    }
+  };
+
   return (
     <div className="bg-slate-50 p-4 rounded-xl border border-[var(--brand-border)] space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-bold text-[var(--brand-primary)] uppercase tracking-wider">
-          {label} ({images.length}/{maxItems})
-        </p>
+        <p className="text-xs font-bold text-[var(--brand-primary)] uppercase tracking-wider">{label} ({images.length}/{maxItems})</p>
         <input ref={inputRef} type="file" multiple accept=".jpg,.jpeg,.png,.webp,.ico,image/jpeg,image/png,image/webp,image/x-icon" className="hidden" onChange={handleUpload} />
-        <Button type="button" variant="secondary" size="sm" loading={uploading} disabled={disabled || images.length >= maxItems} onClick={() => inputRef.current?.click()}>
-          + Upload Image
-        </Button>
+        <Button type="button" variant="secondary" size="sm" loading={uploading} disabled={disabled || images.length >= maxItems} onClick={() => inputRef.current?.click()}>+ Upload Image</Button>
       </div>
-
       {localError && <p role="alert" className="text-xs font-semibold text-[var(--brand-error)]">{localError}</p>}
       {images.length === 0 ? (
         <p className="text-xs text-slate-500">No images uploaded. Public view uses a clean text-first layout.</p>
@@ -112,26 +118,20 @@ export function GalleryManagerField({
             <li key={`${img.secure_url}-${idx}`} className="bg-white border border-slate-200 rounded-lg p-3 space-y-2">
               <div className="flex items-center gap-3">
                 <img src={resolveAssetUrl(img.secure_url)} alt={img.alt} className="w-20 h-14 object-cover rounded border border-slate-200 shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                    #{idx + 1} Alt Text (Required)
-                    <input
-                      type="text"
-                      required
-                      disabled={disabled}
-                      maxLength={MEDIA_LIMITS.ALT_MAX}
-                      value={img.alt}
-                      onChange={(e) => onChange(images.map((item, i) => (i === idx ? { ...item, alt: e.target.value } : item)))}
-                      placeholder="Describe the device, repair, or Macherla workshop view"
-                      className="mt-1 w-full min-h-[38px] px-2.5 py-1.5 rounded-md border border-slate-300 text-xs text-slate-900"
-                    />
-                  </label>
-                </div>
+                <label className="min-w-0 flex-1 block text-[11px] font-semibold text-slate-600">
+                  #{idx + 1} Alt Text (Required)
+                  <input
+                    type="text" required disabled={disabled} maxLength={MEDIA_LIMITS.ALT_MAX} value={img.alt}
+                    onChange={(e) => onChange(images.map((item, i) => (i === idx ? { ...item, alt: e.target.value } : item)))}
+                    placeholder="Describe the device, repair, or Macherla workshop view"
+                    className="mt-1 w-full min-h-[38px] px-2.5 py-1.5 rounded-md border border-slate-300 text-xs text-slate-900"
+                  />
+                </label>
               </div>
               <div className="flex flex-wrap items-center justify-end gap-2">
                 <Button type="button" size="sm" variant="ghost" disabled={disabled || idx === 0} onClick={() => moveItem(idx, -1)}>Move Up</Button>
                 <Button type="button" size="sm" variant="ghost" disabled={disabled || idx === images.length - 1} onClick={() => moveItem(idx, 1)}>Move Down</Button>
-                <Button type="button" size="sm" variant="danger" disabled={disabled} onClick={() => onChange(reindex(images.filter((_, i) => i !== idx)))}>Remove</Button>
+                <Button type="button" size="sm" variant="danger" disabled={disabled} onClick={() => removeItem(idx)}>Remove</Button>
               </div>
             </li>
           ))}

@@ -80,17 +80,13 @@ export function LocationDetailView({
           </TrackedActionLink>
           <span className="hidden sm:inline text-xs sm:text-sm font-medium text-[var(--brand-muted)]">Quick response · Free diagnosis</span>
         </div>
-
-        <ImageGallery images={centerImages} label={`${biz.brandName} ${biz.address.city} Service Center`} aspect="feature" sizes="(max-width: 768px) 100vw, 800px" />
-
+        {centerImages.length > 0 && (
+          <ImageGallery images={centerImages} label={`${biz.brandName} ${biz.address.city} Service Center`} aspect="feature" sizes="(max-width: 768px) 100vw, 800px" />
+        )}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm bg-[var(--brand-bg)] border border-[var(--brand-border)] rounded-xl p-4">
           <div className="min-w-0">
             <p className="font-semibold text-[var(--brand-text)]">
-              {isHub ? 'Repair Centre Address' : (
-                <Link href="/locations/macherla" className="text-[var(--brand-primary)] hover:underline">
-                  Primary Repair Centre ({biz.address.city}) →
-                </Link>
-              )}
+              {isHub ? 'Repair Centre Address' : <Link href="/locations/macherla" className="text-[var(--brand-primary)] hover:underline">Primary Repair Centre ({biz.address.city}) →</Link>}
             </p>
             <p className="text-[var(--brand-muted)] mt-0.5">{hubAddress}</p>
           </div>

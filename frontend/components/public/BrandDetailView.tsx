@@ -84,7 +84,9 @@ export function BrandDetailView({
             <span key={rb._id}>Related: <Link href={`/brands/${rb.slug}`} className="font-semibold text-[var(--brand-primary)] hover:underline">{rb.name} →</Link></span>
           ))}
         </div>
-        <ImageGallery images={centerImages} label={`${brand.name} Service Center Gallery`} aspect="feature" sizes="(max-width: 768px) 100vw, 800px" />
+        {centerImages.length > 0 && (
+          <ImageGallery images={centerImages} label={`${brand.name} Service Center Gallery`} aspect="feature" sizes="(max-width: 768px) 100vw, 800px" />
+        )}
       </section>
 
       <section aria-labelledby="brand-issues-heading" className="bg-white border border-[var(--brand-border)] rounded-xl p-5 sm:p-6 space-y-3">

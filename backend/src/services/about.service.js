@@ -1,5 +1,5 @@
 const About = require('../models/about.model');
-const imageService = require('./image.service');
+const mediaLifecycle = require('./mediaLifecycle.service');
 const { normalizeGalleryInput } = require('../models/shared/gallery.schema');
 const { ABOUT_STATUS } = require('../constants');
 const {
@@ -36,10 +36,13 @@ const updateAbout = async (data, actor) => {
     return await About.create({ ...payload, status });
   }
   assertCanUpdateContent(about, payload, actor, ABOUT_ALLOWED);
-  if (Array.isArray(payload.images)) {
-    await imageService.cleanupRemovedAssets(about.images, payload.images);
-  }
+  const previousImages = Array.isArray(payload.images)
+    ? [...(about.images || []), ...(about.image ? [about.image] : [])]
+    : [];
   const updated = await About.findByIdAndUpdate(about._id, payload, { new: true });
+  if (previousImages.length > 0) {
+    await mediaLifecycle.cleanupStaleGalleryAssets(previousImages, updated?.images || []);
+  }
   triggerFrontendRevalidation(['/about']);
   return updated;
 };

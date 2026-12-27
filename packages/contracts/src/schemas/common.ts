@@ -34,6 +34,15 @@ export const mediaUploadResultSchema = z.object({
   height: z.number().int().min(1).max(10000).optional(),
 });
 
+export const mediaCleanupSchema = z.object({
+  public_id: z
+    .string()
+    .trim()
+    .min(1, 'public_id is required')
+    .max(240)
+    .refine((v) => v.startsWith('servicedunia/'), 'Only ServiceDunia media assets can be cleaned up'),
+});
+
 export const paginationMetaSchema = z.object({
   page: z.number().int().min(1),
   limit: z.number().int().min(1),

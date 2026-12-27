@@ -72,18 +72,6 @@ const deleteImages = async (publicIds = []) => {
   return await Promise.allSettled(unique.map((id) => deleteImage(id)));
 };
 
-const cleanupRemovedAssets = async (previousImages = [], nextImages = []) => {
-  const nextIds = new Set(
-    (Array.isArray(nextImages) ? nextImages : [])
-      .map((item) => (typeof item?.public_id === 'string' ? item.public_id.trim() : ''))
-      .filter(Boolean),
-  );
-  const removed = (Array.isArray(previousImages) ? previousImages : [])
-    .map((item) => (typeof item?.public_id === 'string' ? item.public_id.trim() : extractCloudinaryPublicId(item?.secure_url)))
-    .filter((id) => id && !nextIds.has(id));
-  return await deleteImages(removed);
-};
-
 module.exports = {
   resolveMediaFolder,
   sanitizeFilenameHint,
@@ -91,5 +79,4 @@ module.exports = {
   uploadFromBuffer,
   deleteImage,
   deleteImages,
-  cleanupRemovedAssets,
 };

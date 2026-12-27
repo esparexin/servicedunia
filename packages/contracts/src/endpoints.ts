@@ -38,6 +38,7 @@ export const API_ENDPOINTS = {
     BLOG_PREVIEW: (id: string) => `/admin/blog/${id}/preview`,
     BLOG_UPLOAD: '/admin/blog/upload',
     MEDIA_UPLOAD: '/admin/media/upload',
+    MEDIA_CLEANUP: '/admin/media/cleanup',
     CATEGORIES: '/admin/categories',
     CATEGORIES_BULK_STATUS: '/admin/categories/bulk-status',
     CATEGORY_BY_ID: (id: string) => `/admin/categories/${id}`,
