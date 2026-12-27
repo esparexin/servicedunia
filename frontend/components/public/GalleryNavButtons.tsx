@@ -33,7 +33,11 @@ export function GalleryNavButtons({
     : 'hidden md:flex absolute inset-x-3 top-1/2 -translate-y-1/2 justify-between pointer-events-none z-10';
   const btnClass = isDark
     ? 'touch-manipulation pointer-events-auto min-w-[44px] min-h-[44px] rounded-full bg-slate-900/75 hover:bg-slate-900 text-white border border-white/20 inline-flex items-center justify-center disabled:opacity-35 transition-opacity'
-    : 'touch-manipulation pointer-events-auto min-w-[44px] min-h-[44px] rounded-full bg-white/95 hover:bg-white text-[var(--brand-text)] border border-[var(--brand-border)] shadow-sm inline-flex items-center justify-center disabled:opacity-40 transition-opacity';
+    : [
+        'touch-manipulation pointer-events-auto min-w-[44px] min-h-[44px] rounded-full',
+        'bg-white/95 hover:bg-white text-[var(--brand-text)] border border-[var(--brand-border)]',
+        'shadow-sm inline-flex items-center justify-center disabled:opacity-40 transition-opacity',
+      ].join(' ');
   const iconSize = isDark ? 'w-6 h-6' : 'w-4 h-4';
 
   const handleStep = (targetIdx: number, oppositeRef: React.RefObject<HTMLButtonElement | null>) => {

@@ -44,7 +44,11 @@ export function HeroBanner({ settings }: { settings?: SiteSettings }) {
             </TrackedActionLink>
             <Link
               href="/services"
-              className="min-h-[44px] px-5 py-3 rounded-lg font-semibold text-sm sm:text-base text-[var(--brand-primary)] border border-[var(--brand-border)] bg-white hover:border-[var(--brand-primary)] inline-flex items-center justify-center transition-colors"
+              className={[
+                'min-h-[44px] px-5 py-3 rounded-lg font-semibold text-sm sm:text-base',
+                'text-[var(--brand-primary)] border border-[var(--brand-border)] bg-white',
+                'hover:border-[var(--brand-primary)] inline-flex items-center justify-center transition-colors',
+              ].join(' ')}
             >
               Explore Services →
             </Link>

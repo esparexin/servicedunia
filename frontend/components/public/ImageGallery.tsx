@@ -91,7 +91,11 @@ export function ImageGallery({
           type="button"
           onClick={() => openLightbox(activeIndex)}
           aria-label={`View full-screen preview of ${images[activeIndex]?.alt || label}`}
-          className="touch-manipulation absolute bottom-2.5 right-2.5 z-10 min-w-[44px] min-h-[44px] px-3 rounded-lg bg-slate-900/75 hover:bg-slate-900 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 backdrop-blur-xs transition-colors"
+          className={[
+            'touch-manipulation absolute bottom-2.5 right-2.5 z-10 min-w-[44px] min-h-[44px] px-3 rounded-lg',
+            'bg-slate-900/75 hover:bg-slate-900 text-white text-xs font-semibold',
+            'inline-flex items-center justify-center gap-1.5 backdrop-blur-xs transition-colors',
+          ].join(' ')}
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />

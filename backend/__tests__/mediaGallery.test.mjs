@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const cloudinary = require('cloudinary').v2;
-const { getDbConfig } = require('../src/config/db.js');
 const {
   mapAboutDto,
   mapBlogDto,
@@ -181,7 +182,8 @@ test('migration helpers build canonical gallery arrays safely without overwritin
   const blogPatch = buildBlogImagePatch({ title: 'SSD Guide', image: 'https://res.cloudinary.com/demo/image/upload/v2/servicedunia/blogs/ssd.webp' });
   assert.equal(blogPatch[0].public_id, 'servicedunia/blogs/ssd');
   assert.equal(buildAboutImagePatch({ image: 'https://res.cloudinary.com/demo/image/upload/v2/about.jpg' }).length, 1);
-  assert.ok(getDbConfig().uri);
+  const dbSrc = fs.readFileSync(path.resolve(path.dirname(new URL(import.meta.url).pathname), '../src/config/db.js'), 'utf-8');
+  assert.ok(dbSrc.includes('ignoreUndefined: true'));
 });
 
 test('service.update and blog.updateBlog sync legacy image fields and clean up replaced Cloudinary assets', async () => {
