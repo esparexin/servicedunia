@@ -32,6 +32,8 @@ export function buildSettingsFormState(initial: SiteSettingsDto): UpdateSiteSett
     googleMapsEmbedUrl: initial.googleMapsEmbedUrl || BUSINESS_SETTINGS.googleMapsEmbedUrl,
     googleBusinessProfileUrl: initial.googleBusinessProfileUrl || BUSINESS_SETTINGS.googleBusinessProfileUrl,
     serviceAreas: initial.serviceAreas || [],
+    heroGallery: initial.heroGallery || [],
+    centerGallery: initial.centerGallery || [],
     gtmId: initial.gtmId || '',
     ga4MeasurementId: initial.ga4MeasurementId || '',
     gscVerification: initial.gscVerification || '',

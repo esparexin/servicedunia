@@ -1,17 +1,10 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { API_ENDPOINTS, MEDIA_LIMITS } from '@servicedunia/contracts';
 import { adminUploadFile, resolveAssetUrl } from '@/lib/api';
+import { ALLOWED_IMAGE_TYPES, validateImageFile } from '@/lib/media';
 import { Button } from './Button';
-
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
-const ALLOWED_IMAGE_TYPES = new Set([
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/x-icon',
-  'image/vnd.microsoft.icon',
-]);
 
 export interface ImageUploadFieldProps {
   label: string;
@@ -23,14 +16,14 @@ export interface ImageUploadFieldProps {
   alt?: string;
 }
 
-/** Shared admin image uploader with client-side size/format guard, live preview, and remove action. */
+/** Shared admin single-image uploader with client-side size/format guard, live preview, and remove action. */
 export function ImageUploadField({
   label,
   token,
   value,
   onChange,
   onError,
-  endpoint = '/admin/blog/upload',
+  endpoint = API_ENDPOINTS.ADMIN.MEDIA_UPLOAD,
   alt = 'Uploaded preview',
 }: ImageUploadFieldProps) {
   const [uploading, setUploading] = useState(false);
@@ -42,18 +35,10 @@ export function ImageUploadField({
     if (!file || !token) return;
     setLocalError('');
 
-    if (file.size > MAX_UPLOAD_BYTES) {
-      const msg = 'Image exceeds the 5 MB limit. Choose a smaller JPG, PNG, WebP, or ICO file.';
-      setLocalError(msg);
-      onError(msg);
-      if (inputRef.current) inputRef.current.value = '';
-      return;
-    }
-
-    if (file.type && !ALLOWED_IMAGE_TYPES.has(file.type)) {
-      const msg = 'Unsupported image format. Allowed: JPEG, PNG, WebP, ICO.';
-      setLocalError(msg);
-      onError(msg);
+    const validationError = validateImageFile(file, MEDIA_LIMITS.MAX_UPLOAD_BYTES, ALLOWED_IMAGE_TYPES);
+    if (validationError) {
+      setLocalError(validationError);
+      onError(validationError);
       if (inputRef.current) inputRef.current.value = '';
       return;
     }

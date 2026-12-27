@@ -1,20 +1,23 @@
 'use client';
 
 import type { FormEvent } from 'react';
-import type { ContentStatus } from '@servicedunia/contracts';
+import { MEDIA_TARGETS, type ContentStatus, type GalleryImageDto } from '@servicedunia/contracts';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
 import { FormInput, FormSelect } from '@/components/ui/FormField';
+import { GalleryManagerField } from '@/components/ui/GalleryManagerField';
 
 export interface CategoryFormState {
   name: string;
   description: string;
   icon: string;
+  images: GalleryImageDto[];
   status: ContentStatus;
   navVisible: boolean;
 }
 
 export function CategoryFormCard({
+  token,
   editId,
   isSuperAdmin,
   form,
@@ -22,9 +25,11 @@ export function CategoryFormCard({
   onClearError,
   busy,
   onChange,
+  onUploadError,
   onSubmit,
   onCancel,
 }: {
+  token: string;
   editId: string | null;
   isSuperAdmin: boolean;
   form: CategoryFormState;
@@ -32,6 +37,7 @@ export function CategoryFormCard({
   onClearError?: (field: string) => void;
   busy: boolean;
   onChange: (updater: (prev: CategoryFormState) => CategoryFormState) => void;
+  onUploadError: (message: string) => void;
   onSubmit: (event: FormEvent) => void;
   onCancel: () => void;
 }) {
@@ -43,6 +49,18 @@ export function CategoryFormCard({
         <FormInput label="Icon (Optional)" placeholder="e.g. Laptop" value={form.icon} onChange={(e) => onChange((f) => ({ ...f, icon: e.target.value }))} />
         <div className="col-span-full">
           <FormInput label="Description" placeholder="Brief description of this category" value={form.description} onChange={(e) => onChange((f) => ({ ...f, description: e.target.value }))} />
+        </div>
+        <div className="col-span-full">
+          <GalleryManagerField
+            label="Category Gallery Images"
+            token={token}
+            target={MEDIA_TARGETS.CATEGORIES}
+            filenameHint={form.name}
+            defaultAlt={form.name ? `${form.name} in Macherla` : ''}
+            images={form.images}
+            onChange={(images) => onChange((f) => ({ ...f, images }))}
+            onError={onUploadError}
+          />
         </div>
         {isSuperAdmin && (
           <div className="col-span-full grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">

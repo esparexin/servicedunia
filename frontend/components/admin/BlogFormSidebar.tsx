@@ -1,9 +1,10 @@
 'use client';
 
+import { MEDIA_TARGETS } from '@servicedunia/contracts';
 import type { ContentStatus, ContentType } from '@/lib/api';
 import type { BlogFormValues } from './BlogFormPanel';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
-import { ImageUploadField } from '@/components/ui/ImageUploadField';
+import { GalleryManagerField } from '@/components/ui/GalleryManagerField';
 
 export function BlogFormSidebar({
   token,
@@ -52,13 +53,22 @@ export function BlogFormSidebar({
         <FormInput label="SEO Tags (comma-separated)" placeholder="laptop-repair, no-power, macherla" value={form.tagsText} onChange={(e) => onChange((f) => ({ ...f, tagsText: e.target.value }))} />
       </div>
 
-      <ImageUploadField label="Feature Image" token={token} value={form.image} alt={form.imageAlt || 'Feature preview'} onChange={(url) => onChange((f) => ({ ...f, image: url }))} onError={onUploadError} />
-      <FormInput
-        label="Image Alt Text (accessible description)"
-        maxLength={180}
-        placeholder="e.g. Broken brass hinge mounts on a laptop lid inspected on bench"
-        value={form.imageAlt}
-        onChange={(e) => onChange((f) => ({ ...f, imageAlt: e.target.value }))}
+      <GalleryManagerField
+        label="Article Gallery Images"
+        token={token}
+        target={MEDIA_TARGETS.BLOGS}
+        filenameHint={form.title}
+        defaultAlt={form.imageAlt || (form.title ? `${form.title} — ServiceDunia Macherla` : '')}
+        images={form.images}
+        onChange={(images) =>
+          onChange((f) => ({
+            ...f,
+            images,
+            image: images[0]?.secure_url || '',
+            imageAlt: images[0]?.alt || '',
+          }))
+        }
+        onError={onUploadError}
       />
 
       <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100 space-y-3">

@@ -1,14 +1,16 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { adminGetAbout, adminUpdateAbout, type AboutStatus } from '@/lib/api';
+import { MEDIA_TARGETS, type GalleryImageDto } from '@servicedunia/contracts';
+import { adminGetAbout, adminUpdateAbout, resolveAssetUrl, type AboutStatus } from '@/lib/api';
+import { resolveGalleryImages } from '@/lib/media';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { Button } from '@/components/ui/Button';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
-import { ImageUploadField } from '@/components/ui/ImageUploadField';
+import { GalleryManagerField } from '@/components/ui/GalleryManagerField';
 import { SectionCard } from '@/components/ui/Card';
 import { StateBanner } from '@/components/ui/StateBanner';
 
@@ -18,10 +20,11 @@ type AboutFormState = {
   vision: string;
   serviceArea: string;
   image: string;
+  images: GalleryImageDto[];
   status: AboutStatus;
 };
 
-const EMPTY_FORM: AboutFormState = { description: '', mission: '', vision: '', serviceArea: '', image: '', status: 'DRAFT' };
+const EMPTY_FORM: AboutFormState = { description: '', mission: '', vision: '', serviceArea: '', image: '', images: [], status: 'DRAFT' };
 
 export function AboutEditorPanel() {
   const { token, admin } = useAdminAuth();
@@ -47,6 +50,12 @@ export function AboutEditorPanel() {
         vision: data.vision || '',
         serviceArea: data.serviceArea || '',
         image: data.image || '',
+        images: resolveGalleryImages({
+          images: data.images,
+          legacyUrl: data.image,
+          fallbackAlt: 'ServiceDunia repair center in Macherla, Palnadu',
+          resolveUrl: resolveAssetUrl,
+        }),
         status: data.status || 'DRAFT',
       });
     });
@@ -107,12 +116,15 @@ export function AboutEditorPanel() {
                 </p>
               )}
             </div>
-            <ImageUploadField
-              label="Company Image"
+            <GalleryManagerField
+              label="Center Gallery Images"
               token={token || ''}
-              value={form.image}
-              alt="About ServiceDunia preview"
-              onChange={(url) => setForm((f) => ({ ...f, image: url }))}
+              target={MEDIA_TARGETS.ABOUT}
+              filenameHint="servicedunia-macherla-about"
+              defaultAlt="ServiceDunia repair center in Macherla, Palnadu"
+              images={form.images}
+              disabled={isLockedForAdmin}
+              onChange={(images) => setForm((f) => ({ ...f, images, image: images[0]?.secure_url || '' }))}
               onError={(msg) => setNotice({ tone: 'error', message: msg })}
             />
           </div>

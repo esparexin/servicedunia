@@ -44,4 +44,18 @@ test('ImageGallery and ImageLightbox follow single/multi rules, native dialog, a
   assert.ok(lightboxSrc.includes('<dialog') && !lightboxSrc.includes('role="dialog"'));
   assert.ok(lightboxSrc.includes('ArrowLeft') && lightboxSrc.includes('ArrowRight'));
   assert.ok(hookSrc.includes('prefers-reduced-motion'));
+
+  const heroSrc = fs.readFileSync(path.join(FRONTEND_ROOT, 'components/public/HeroBanner.tsx'), 'utf-8');
+  assert.ok(heroSrc.includes('ImageGallery') && heroSrc.includes('priorityFirst'));
+
+  for (const rel of [
+    'components/admin/ServiceFormPanel.tsx',
+    'components/admin/CategoryFormCard.tsx',
+    'components/admin/BlogFormSidebar.tsx',
+    'components/admin/AboutEditorPanel.tsx',
+    'components/admin/BusinessSettingsForm.tsx',
+  ]) {
+    const src = fs.readFileSync(path.join(FRONTEND_ROOT, rel), 'utf-8');
+    assert.ok(src.includes('GalleryManagerField'), `${rel} must reuse GalleryManagerField`);
+  }
 });

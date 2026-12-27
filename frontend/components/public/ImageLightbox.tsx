@@ -34,9 +34,16 @@ export function ImageLightbox({
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    else if (!open && dialog.open) dialog.close();
-  }, [open]);
+    if (open && !dialog.open) {
+      dialog.showModal();
+      const track = trackRef.current;
+      if (track && track.clientWidth > 0) {
+        track.scrollTo({ left: activeIndex * track.clientWidth, behavior: 'auto' });
+      }
+    } else if (!open && dialog.open) {
+      dialog.close();
+    }
+  }, [open, activeIndex, trackRef]);
 
   useEffect(() => {
     if (!open || !multi) return;
@@ -56,9 +63,9 @@ export function ImageLightbox({
     <dialog ref={dialogRef} aria-labelledby={headingId} onClose={onClose} className="sd-lightbox">
       <div className="flex flex-col h-full w-full">
         <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-white/10">
-          <h2 id={headingId} className="text-sm sm:text-base font-semibold text-white truncate">
-            {title}
-            {multi && <span className="ml-2 text-xs text-slate-300 font-normal">({activeIndex + 1} / {images.length})</span>}
+          <h2 id={headingId} className="text-sm sm:text-base font-semibold text-white truncate flex items-center gap-2">
+            <span className="truncate">{title}</span>
+            {multi && <span className="text-xs text-slate-300 font-normal shrink-0">({activeIndex + 1} / {images.length})</span>}
           </h2>
           <button
             type="button"

@@ -1,4 +1,26 @@
-import type { GalleryImageDto } from '@servicedunia/contracts';
+import { MEDIA_LIMITS, type GalleryImageDto } from '@servicedunia/contracts';
+
+export const ALLOWED_IMAGE_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/x-icon',
+  'image/vnd.microsoft.icon',
+]);
+
+export function validateImageFile(
+  file: File,
+  maxBytes: number = MEDIA_LIMITS.MAX_UPLOAD_BYTES,
+  allowedTypes: Set<string> = ALLOWED_IMAGE_TYPES,
+): string | null {
+  if (file.size > maxBytes) {
+    return 'Image exceeds the 5 MB limit. Choose a smaller JPG, PNG, WebP, or ICO file.';
+  }
+  if (file.type && !allowedTypes.has(file.type)) {
+    return 'Unsupported image format. Allowed: JPEG, PNG, WebP, ICO.';
+  }
+  return null;
+}
 
 export const GALLERY_ASPECT_CLASSES = {
   hero: 'aspect-[16/10]',

@@ -1,12 +1,12 @@
 'use client';
 
-import type { CommonProblemPresetDto, DeviceBrandDto } from '@servicedunia/contracts';
+import { MEDIA_TARGETS, type CommonProblemPresetDto, type DeviceBrandDto } from '@servicedunia/contracts';
 import type { Category, ContentStatus } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
 import { FaqItemsEditor } from '@/components/ui/FaqItemsEditor';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
-import { ImageUploadField } from '@/components/ui/ImageUploadField';
+import { GalleryManagerField } from '@/components/ui/GalleryManagerField';
 import { ServiceCompatibilityFields } from './ServiceCompatibilityFields';
 import type { ServiceFormValues } from './serviceFormHelpers';
 
@@ -83,12 +83,14 @@ export function ServiceFormPanel({
         </div>
 
         <div className="space-y-4">
-          <ImageUploadField
-            label="Service Image"
+          <GalleryManagerField
+            label="Service Gallery Images"
             token={token}
-            value={form.imageUrl}
-            alt="Service image preview"
-            onChange={(url, publicId) => onChange((f) => ({ ...f, imageUrl: url, imagePublicId: publicId || '' }))}
+            target={MEDIA_TARGETS.SERVICES}
+            filenameHint={form.title}
+            defaultAlt={form.title ? `${form.title} at ServiceDunia Macherla` : ''}
+            images={form.images}
+            onChange={(images) => onChange((f) => ({ ...f, images }))}
             onError={onUploadError}
           />
           <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100 space-y-3">
