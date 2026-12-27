@@ -1,43 +1,21 @@
-const { CONTENT_STATUS, DEVICE_TYPES, FULFILLMENT_MODES, NON_GST_NOTICE, PAYMENT_METHODS } = require('../constants');
-const { DEFAULT_DEVICE_BRANDS } = require('./defaultBrandsData');
-
 const {
-  LAPTOP,
-  DESKTOP,
-  MACBOOK,
-  STORAGE,
-  MONITOR,
-  PRINTER,
-  NETWORKING,
-  MOBILE_PHONE,
-} = DEVICE_TYPES;
+  CONTENT_STATUS,
+  DEFAULT_SYMPTOM_CATALOG,
+  DEVICE_TYPES,
+  FULFILLMENT_MODES,
+  NON_GST_NOTICE,
+  PAYMENT_METHODS,
+} = require('@servicedunia/contracts');
+const { DEFAULT_DEVICE_BRANDS } = require('./defaultBrandsData');
+const { DEFAULT_BRAND_PROFILES } = require('./defaultBrandProfilesData');
 
 const VALID_DEVICE_TYPE_SET = new Set(Object.values(DEVICE_TYPES));
 
-const DEFAULT_COMMON_PROBLEM_PRESETS = [
-  { key: 'no_power', label: 'Device not turning on', deviceTypes: [LAPTOP, DESKTOP, MACBOOK, MONITOR, PRINTER] },
-  { key: 'not_charging', label: 'Battery not charging', deviceTypes: [LAPTOP, MACBOOK, MOBILE_PHONE] },
-  { key: 'no_display', label: 'Black screen or no display', deviceTypes: [LAPTOP, DESKTOP, MACBOOK, MONITOR] },
-  { key: 'display_damage', label: 'Cracked or flickering screen', deviceTypes: [LAPTOP, MACBOOK, MONITOR, MOBILE_PHONE] },
-  { key: 'slow_performance', label: 'Slow performance', deviceTypes: [LAPTOP, DESKTOP, MACBOOK] },
-  { key: 'frequent_restart', label: 'Frequent restart', deviceTypes: [LAPTOP, DESKTOP, MACBOOK] },
-  { key: 'overheating', label: 'Overheating', deviceTypes: [LAPTOP, DESKTOP, MACBOOK] },
-  { key: 'keyboard_fault', label: 'Keyboard not working', deviceTypes: [LAPTOP, MACBOOK] },
-  { key: 'battery_drain', label: 'Battery draining quickly', deviceTypes: [LAPTOP, MACBOOK, MOBILE_PHONE] },
-  { key: 'storage_not_detected', label: 'Storage not detected', deviceTypes: [STORAGE, LAPTOP, DESKTOP, MACBOOK] },
-  { key: 'data_loss', label: 'Data loss / accidental format', deviceTypes: [STORAGE, LAPTOP, DESKTOP, MACBOOK] },
-  { key: 'liquid_damage', label: 'Liquid damage', deviceTypes: [LAPTOP, MACBOOK, MOBILE_PHONE] },
-  { key: 'boot_failure', label: 'Boot failure / OS error', deviceTypes: [LAPTOP, DESKTOP, MACBOOK] },
-  { key: 'wireless_fault', label: 'Wi-Fi or Bluetooth failure', deviceTypes: [LAPTOP, DESKTOP, MACBOOK, NETWORKING] },
-  { key: 'hinge_body_port', label: 'Hinge, body or port damage', deviceTypes: [LAPTOP, MACBOOK, DESKTOP, MOBILE_PHONE] },
-  { key: 'audio_webcam_fault', label: 'Speaker, microphone or webcam issue', deviceTypes: [LAPTOP, MACBOOK, DESKTOP] },
-  { key: 'windows_software_issue', label: 'Windows error, update or malware issue', deviceTypes: [LAPTOP, DESKTOP] },
-  { key: 'charging_ic_port', label: 'Charging port, DC jack or USB-C PD failure', deviceTypes: [LAPTOP, MACBOOK, MOBILE_PHONE] },
-  { key: 'touchscreen_fault', label: 'Touchscreen not working or ghost touch', deviceTypes: [LAPTOP] },
-  { key: 'bios_firmware_error', label: 'BIOS, UEFI or firmware corruption', deviceTypes: [LAPTOP, DESKTOP, MACBOOK] },
-  { key: 'gaming_gpu_issue', label: 'Graphics glitch, GPU crash or gaming lag', deviceTypes: [LAPTOP, DESKTOP, MACBOOK] },
-  { key: 'power_button_fault', label: 'Power button unresponsive or intermittent power', deviceTypes: [LAPTOP, DESKTOP, MACBOOK] },
-];
+const DEFAULT_COMMON_PROBLEM_PRESETS = DEFAULT_SYMPTOM_CATALOG.map(({ key, label, deviceTypes }) => ({
+  key,
+  label,
+  deviceTypes: [...deviceTypes],
+}));
 
 function normalizeCommonProblemPresets(list = []) {
   if (!Array.isArray(list)) return [];
@@ -123,16 +101,21 @@ function normalizeAliases(list = []) {
 }
 
 function mapSeedBrandsForInsert() {
-  return DEFAULT_DEVICE_BRANDS.map((b) => ({
-    ...b,
-    modelFamilies: normalizeModelFamilies(b.modelFamilies || []),
-    parentBrandSlug: String(b.parentBrandSlug || '').trim().toLowerCase(),
-    aliases: normalizeAliases(b.aliases || []),
-    relationshipNote: String(b.relationshipNote || '').trim(),
-    slug: buildBrandSlug(b.name),
-    deskEnabled: true,
-    publicStatus: CONTENT_STATUS.DRAFT,
-  }));
+  return DEFAULT_DEVICE_BRANDS.map((b) => {
+    const slug = buildBrandSlug(b.name);
+    const repairProfile = b.repairProfile || DEFAULT_BRAND_PROFILES[slug];
+    return {
+      ...b,
+      modelFamilies: normalizeModelFamilies(b.modelFamilies || []),
+      parentBrandSlug: String(b.parentBrandSlug || '').trim().toLowerCase(),
+      aliases: normalizeAliases(b.aliases || []),
+      relationshipNote: String(b.relationshipNote || '').trim(),
+      ...(repairProfile ? { repairProfile } : {}),
+      slug,
+      deskEnabled: true,
+      publicStatus: CONTENT_STATUS.DRAFT,
+    };
+  });
 }
 
 module.exports = {

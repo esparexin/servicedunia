@@ -121,4 +121,11 @@ test('customer Job Sheet financials and printable documents never expose private
   assert.ok(!publicFin.includes('expenses'));
   assert.ok(publicFin.includes('nonGstNotice'));
   assert.ok(publicFin.includes('refundableCredit'));
+
+  const deskPanel = readFrontend('components/desk/DeskConfigPanel.tsx');
+  const modelMgr = readFrontend('components/desk/DeviceModelManagerSection.tsx');
+  const modelForm = readFrontend('components/desk/DeviceModelForm.tsx');
+  assert.ok(deskPanel.includes('DeviceModelManagerSection'));
+  assert.ok(modelMgr.includes('adminListModels') && modelMgr.includes('adminUpdateModelStatus') && modelMgr.includes('isSuperAdmin'));
+  assert.ok(modelForm.includes('HARDWARE_ARCHITECTURES') && modelForm.includes('UPGRADE_COMPATIBILITY'));
 });

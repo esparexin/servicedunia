@@ -67,6 +67,15 @@ export const serviceBrandSummaryDtoSchema = z.object({
 
 export type ServiceBrandSummaryDto = z.infer<typeof serviceBrandSummaryDtoSchema>;
 
+export const serviceTechnicalGuideSchema = z.object({
+  possibleCauses: z.array(z.string().trim().min(1).max(220)).max(8).default([]),
+  diagnosisOptions: z.array(z.string().trim().min(1).max(220)).max(8).default([]),
+  repairVsReplace: z.string().trim().max(400).default(''),
+  limitations: z.array(z.string().trim().min(1).max(260)).max(8).default([]),
+});
+
+export type ServiceTechnicalGuideDto = z.infer<typeof serviceTechnicalGuideSchema>;
+
 const servicePayloadSchema = z.object({
   title: z.string().min(1, 'Title is required'),
   category: objectIdSchema.optional(),
@@ -91,6 +100,7 @@ const servicePayloadSchema = z.object({
   supportedBrands: z.array(objectIdSchema).max(40).optional(),
   supportedModelFamilies: z.array(z.string().trim().min(1).max(60)).max(60).optional(),
   symptomKeys: z.array(z.string().trim().min(1).max(80)).max(30).optional(),
+  technicalGuide: serviceTechnicalGuideSchema.optional(),
   isSpecialist: z.boolean().optional(),
   navVisible: z.boolean().optional(),
   status: CONTENT_STATUS_ENUM.optional(),
@@ -130,6 +140,7 @@ export const serviceDtoSchema = z.object({
   supportedBrands: z.array(z.union([serviceBrandSummaryDtoSchema, z.string()])).optional(),
   supportedModelFamilies: z.array(z.string()).optional(),
   symptomKeys: z.array(z.string()).optional(),
+  technicalGuide: serviceTechnicalGuideSchema.optional(),
   isSpecialist: z.boolean().optional(),
   navVisible: z.boolean().optional(),
   status: CONTENT_STATUS_ENUM,

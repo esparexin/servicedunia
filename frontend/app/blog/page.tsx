@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { unstable_noStore as noStore } from 'next/cache';
-import { getBlogs, tryFetchPublicList } from '@/lib/api';
+import { EMPTY_PAGINATION, getBlogsPaginated } from '@/lib/api';
 import { pickPrimaryImageUrl } from '@/lib/media';
-import { isBuildPhase } from '@/lib/public-cache';
+import { isBuildPhase, isNotFoundError } from '@/lib/public-cache';
 import { buildBreadcrumbJsonLd, buildCollectionJsonLd, buildPageMetadata } from '@/lib/seo';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { BlogArchiveView } from '@/components/public/BlogArchiveView';
@@ -10,9 +10,19 @@ import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
 export const revalidate = 300;
 
+async function fetchInitialGuides() {
+  try {
+    const res = await getBlogsPaginated({ page: 1, limit: 20 });
+    return { items: res.data.items || [], pagination: res.data.pagination || EMPTY_PAGINATION, unavailable: false };
+  } catch (err) {
+    if (isNotFoundError(err)) return { items: [], pagination: EMPTY_PAGINATION, unavailable: false };
+    return { items: [], pagination: EMPTY_PAGINATION, unavailable: true };
+  }
+}
+
 export async function generateMetadata(): Promise<Metadata> {
-  const { data: blogs } = await tryFetchPublicList(getBlogs);
-  const ogImage = blogs.map((b) => pickPrimaryImageUrl(b.images, b.image)).find(Boolean);
+  const { items } = await fetchInitialGuides();
+  const ogImage = items.map((b) => pickPrimaryImageUrl(b.images, b.image)).find(Boolean);
   return buildPageMetadata({
     title: 'Knowledge Base, Guides & Tech Blog — ServiceDunia',
     description: 'Search repair guides, troubleshooting articles, and ServiceDunia technical updates in Macherla, Palnadu.',
@@ -23,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function BlogPage() {
   const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Guides', href: '/blog' }];
-  const { data: blogs, unavailable } = await tryFetchPublicList(getBlogs);
+  const { items: blogs, pagination, unavailable } = await fetchInitialGuides();
   if (unavailable && !isBuildPhase()) noStore();
 
   const collectionLd = buildCollectionJsonLd({
@@ -45,7 +55,7 @@ export default async function BlogPage() {
             Practical checks, care tips, and repair guides from ServiceDunia.
           </p>
         </header>
-        <BlogArchiveView initialBlogs={blogs} unavailable={unavailable} />
+        <BlogArchiveView initialBlogs={blogs} initialPagination={pagination} unavailable={unavailable} />
       </div>
     </div>
   );

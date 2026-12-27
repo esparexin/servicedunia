@@ -3,6 +3,7 @@ const {
   aboutDtoSchema,
   blogDtoSchema,
   categoryDtoSchema,
+  deviceModelDtoSchema,
   paginatedListSchema,
   serviceDtoSchema,
   siteSettingsDtoSchema,
@@ -138,6 +139,11 @@ function mapSiteSettingsDto(doc) {
   });
 }
 
+function mapDeviceModelDto(doc) {
+  const plain = toPlain(doc) || {};
+  return deviceModelDtoSchema.parse(plain);
+}
+
 function mapPaginatedDto(result, itemSchema, itemMapper) {
   const items = (result?.items || []).map(itemMapper);
   return paginatedListSchema(itemSchema).parse({
@@ -154,5 +160,6 @@ module.exports = {
   mapBlogDto,
   mapAboutDto,
   mapSiteSettingsDto,
+  mapDeviceModelDto,
   mapPaginatedDto,
 };

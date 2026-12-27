@@ -70,12 +70,12 @@ function syncSlugLockOnStatus(doc, prevStatus, nextStatus) {
 /**
  * Verify no other document uses the target slug; throws structured 409 Conflict if taken.
  */
-async function assertNoSlugConflict({ Model, slug, excludeId, fieldName = 'title' }) {
+async function assertNoSlugConflict({ Model, slug, excludeId, fieldName = 'title', scopeFilter = {} }) {
   if (!Model || typeof Model.findOne !== 'function') return;
   if (Model.findOne === mongoose.Model.findOne && mongoose.connection.readyState !== 1) {
     return;
   }
-  const query = excludeId ? { slug, _id: { $ne: excludeId } } : { slug };
+  const query = excludeId ? { ...scopeFilter, slug, _id: { $ne: excludeId } } : { ...scopeFilter, slug };
   const existing = await Model.findOne(query);
   if (existing) {
     throw createSlugError(
@@ -96,9 +96,10 @@ async function resolveSlugForCreate({
   Model,
   fieldName = 'title',
   slugBuilder,
+  scopeFilter = {},
 }) {
   const slug = generateCanonicalSlug(requestedSlug ?? sourceText, { fieldName, slugBuilder });
-  await assertNoSlugConflict({ Model, slug, fieldName });
+  await assertNoSlugConflict({ Model, slug, fieldName, scopeFilter });
   return slug;
 }
 
@@ -110,6 +111,7 @@ async function resolveSlugForUpdate({
   fieldName = 'title',
   Model,
   slugBuilder,
+  scopeFilter = {},
   auditModel = PublicationAuditLog,
 }) {
   const locked = await hasEverBeenPublished(doc, { statusField, auditModel });
@@ -135,7 +137,7 @@ async function resolveSlugForUpdate({
     return { slug: doc.slug, slugChanged: false, slugLocked: false };
   }
 
-  await assertNoSlugConflict({ Model, slug: nextSlug, excludeId: doc._id, fieldName });
+  await assertNoSlugConflict({ Model, slug: nextSlug, excludeId: doc._id, fieldName, scopeFilter });
   return { slug: nextSlug, slugChanged: true, slugLocked: false };
 }
 
@@ -171,6 +173,7 @@ async function applySlugUpdateToPayload({
   statusField = 'status',
   Model,
   slugBuilder,
+  scopeFilter = {},
   auditModel = PublicationAuditLog,
 }) {
   const nextSourceText =
@@ -185,6 +188,7 @@ async function applySlugUpdateToPayload({
     fieldName: sourceField,
     Model,
     slugBuilder,
+    scopeFilter,
     auditModel,
   });
   if (slugChanged) payload.slug = resolvedSlug;

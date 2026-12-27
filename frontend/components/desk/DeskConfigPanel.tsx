@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { FormInput, FormTextarea } from '@/components/ui/FormField';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { BrandManagerSection } from './BrandManagerSection';
+import { DeviceModelManagerSection } from './DeviceModelManagerSection';
 
 function ConfigFormInner({
   token,
@@ -95,6 +96,7 @@ export function DeskConfigPanel() {
       {!isSuperAdmin && <StateBanner tone="info" message="View only: only Super Admin can modify Desk configuration or publish brands." />}
       <ConfigFormInner key={bootstrap.config.updatedAt || 'init'} token={token || ''} isSuperAdmin={isSuperAdmin} bootstrap={bootstrap} onSaved={reload} />
       <BrandManagerSection token={token || ''} isSuperAdmin={isSuperAdmin} onChanged={reload} />
+      <DeviceModelManagerSection token={token || ''} isSuperAdmin={isSuperAdmin} />
     </div>
   );
 }

@@ -10,6 +10,14 @@ const modelFamilySchema = new mongoose.Schema(
   { _id: false },
 );
 
+const repairProfileSchema = new mongoose.Schema(
+  {
+    commonIssues: { type: [String], default: [] },
+    modelGuidance: { type: String, trim: true, default: '' },
+  },
+  { _id: false },
+);
+
 const deviceBrandSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
@@ -23,6 +31,7 @@ const deviceBrandSchema = new mongoose.Schema(
     parentBrandSlug: { type: String, trim: true, lowercase: true, default: '' },
     aliases: { type: [String], default: [] },
     relationshipNote: { type: String, trim: true, default: '' },
+    repairProfile: { type: repairProfileSchema, default: undefined },
     deskEnabled: { type: Boolean, default: true, index: true },
     publicStatus: {
       type: String,

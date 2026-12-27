@@ -150,6 +150,7 @@ router.patch(
   validate(updateBrandPublicStatusSchema),
   deskConfigController.updateBrandPublicStatus,
 );
+router.use('/models', require('./deviceModel.routes'));
 
 router.get('/job-sheets', jobSheetController.listJobSheets);
 router.get('/job-sheets/:id', jobSheetController.getJobSheet);

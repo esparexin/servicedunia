@@ -3,6 +3,8 @@ const {
   updateDeviceBrandSchema,
   updateBrandPublicStatusSchema,
   updateDeskConfigSchema,
+  createDeviceModelSchema,
+  updateDeviceModelSchema,
 } = require('@servicedunia/contracts');
 
 module.exports = {
@@ -10,4 +12,6 @@ module.exports = {
   updateDeviceBrandSchema,
   updateBrandPublicStatusSchema,
   updateDeskConfigSchema,
+  createDeviceModelSchema,
+  updateDeviceModelSchema,
 };

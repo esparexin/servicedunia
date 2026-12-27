@@ -127,4 +127,25 @@ test('LaptopCatalogueView and ServiceDetailView support mobile-first service and
   assert.ok(specsView.includes('/services/data-recovery'));
   assert.ok(readFrontend('components/public/BlogArchiveView.tsx').includes('FILTER_OPTIONS'), 'BlogArchiveView must support compact guide type filtering');
   assert.ok(readFrontend('app/services/[category]/page.tsx').includes('RelatedGuidesSection'), 'CategoryPage must link division repair guides');
+
+  const brandKnowledge = readFrontend('lib/brandKnowledge.ts');
+  const serviceKnowledge = readFrontend('lib/serviceKnowledge.ts');
+  assert.ok(!brandKnowledge.includes('BRAND_PROFILES') && brandKnowledge.includes('resolveBrandRepairProfile'));
+  assert.ok(!serviceKnowledge.includes('SLUG_GUIDES') && serviceKnowledge.includes('resolveServiceTechnicalGuide'));
+  assert.ok(!catalogueLib.includes("no_power: 'Device not turning on'") && catalogueLib.includes('@servicedunia/contracts'));
+
+  const blogPage = readFrontend('app/blog/page.tsx');
+  const archive = readFrontend('components/public/BlogArchiveView.tsx');
+  assert.ok(blogPage.includes('getBlogsPaginated'));
+  assert.ok(archive.includes('getBlogsPaginated') && archive.includes('KNOWLEDGE_TOPIC_LABELS'));
+
+  const brandPage = readFrontend('app/brands/[slug]/page.tsx');
+  const brandView = readFrontend('components/public/BrandDetailView.tsx');
+  const modelsSection = readFrontend('components/public/BrandModelsSection.tsx');
+  assert.ok(brandPage.includes('getPublicModels'));
+  assert.ok(brandView.includes('BrandModelsSection'));
+  assert.ok(modelsSection.includes('UPGRADE_COMPATIBILITY_LABELS') && modelsSection.includes('verificationSources'));
+
+  const guideRenderer = readFrontend('components/public/GuideContentRenderer.tsx');
+  assert.ok(guideRenderer.includes('dataPreservationNotice') && guideRenderer.includes('verificationSources'));
 });

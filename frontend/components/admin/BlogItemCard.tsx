@@ -48,9 +48,14 @@ export function BlogItemCard({
           <Button variant="ghost" size="sm" onClick={onPreview}>Preview</Button>
           <Button variant="secondary" size="sm" disabled={!canEdit} onClick={() => onEdit(status)}>Edit</Button>
           {isSuperAdmin && (
-            <Button variant="ghost" size="sm" onClick={() => onToggleStatus(status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED')}>
-              {status === 'PUBLISHED' ? 'Unpublish' : 'Publish'}
-            </Button>
+            <>
+              <Button variant="ghost" size="sm" onClick={() => onToggleStatus(status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED')}>
+                {status === 'PUBLISHED' ? 'Unpublish' : 'Publish'}
+              </Button>
+              {status !== 'ARCHIVED' && (
+                <Button variant="ghost" size="sm" onClick={() => onToggleStatus('ARCHIVED')}>Archive</Button>
+              )}
+            </>
           )}
           <Button variant="danger" size="sm" disabled={!canEdit} onClick={onDelete}>Delete</Button>
         </div>

@@ -29,9 +29,14 @@ test('CMS workflows expose knowledge base, troubleshooting, preview, FAQs, and b
   assert.ok(catManager.includes('adminUpdateCategoryStatus'));
 
   const blogManager = readFrontend('components/admin/BlogManagerPanel.tsx');
+  const blogCard = readFrontend('components/admin/BlogItemCard.tsx');
+  const blogMeta = readFrontend('components/admin/BlogMetadataFields.tsx');
   assert.ok(blogManager.includes('adminGetBlogPreview'));
   assert.ok(blogManager.includes('adminUpdateBlogStatus'));
   assert.ok(blogManager.includes('ModalDialog'));
+  assert.ok(blogManager.includes('GuideContentRenderer'));
+  assert.ok(blogCard.includes('Archive'));
+  assert.ok(blogMeta.includes('safetyScope') && blogMeta.includes('dataPreservationNotice') && blogMeta.includes('verificationSources'));
 
   const settingsForm = readFrontend('components/admin/BusinessSettingsForm.tsx');
   assert.ok(settingsForm.includes('adminUpdateSettings'));

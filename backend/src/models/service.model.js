@@ -52,6 +52,16 @@ const serviceSchema = new mongoose.Schema(
     supportedBrands: [{ type: mongoose.Schema.Types.ObjectId, ref: 'DeviceBrand' }],
     supportedModelFamilies: { type: [String], default: [] },
     symptomKeys: { type: [String], default: [] },
+    technicalGuide: {
+      type: {
+        possibleCauses: { type: [String], default: [] },
+        diagnosisOptions: { type: [String], default: [] },
+        repairVsReplace: { type: String, trim: true, default: '' },
+        limitations: { type: [String], default: [] },
+      },
+      _id: false,
+      default: undefined,
+    },
     isSpecialist: { type: Boolean, default: false },
     isPopular: { type: Boolean, default: false },
     navVisible: { ...NAV_VISIBLE_FIELD },
@@ -110,6 +120,8 @@ serviceSchema.index({ category: 1 });
 serviceSchema.index({ isPopular: 1 });
 serviceSchema.index({ slug: 1, status: 1, isDeleted: 1 });
 serviceSchema.index({ status: 1, createdAt: -1 });
+serviceSchema.index({ status: 1, category: 1, isPopular: -1 });
+serviceSchema.index({ status: 1, symptomKeys: 1 });
 
 serviceSchema.pre(/^find/, function (next) {
   this.where({ isDeleted: false });

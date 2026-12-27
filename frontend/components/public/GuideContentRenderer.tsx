@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import type { VerificationSourceDto } from '@servicedunia/contracts';
 import { parseGuideBlocks, parseInlineTokens } from '@/lib/guideMarkdown';
 
 function renderInline(text: string): ReactNode[] {
@@ -36,7 +37,17 @@ function renderInline(text: string): ReactNode[] {
   });
 }
 
-export function GuideContentRenderer({ quickAnswer, content }: { quickAnswer?: string; content: string }) {
+export function GuideContentRenderer({
+  quickAnswer,
+  dataPreservationNotice,
+  verificationSources,
+  content,
+}: {
+  quickAnswer?: string;
+  dataPreservationNotice?: string;
+  verificationSources?: VerificationSourceDto[];
+  content: string;
+}) {
   const blocks = parseGuideBlocks(content);
 
   return (
@@ -47,34 +58,24 @@ export function GuideContentRenderer({ quickAnswer, content }: { quickAnswer?: s
           <p className="text-base sm:text-[17px] text-[var(--brand-text)] leading-relaxed text-pretty">{quickAnswer}</p>
         </aside>
       )}
+      {dataPreservationNotice && (
+        <aside aria-label="Data preservation notice" className="border-l-2 border-amber-600 pl-4 py-0.5 space-y-1">
+          <p className="text-xs font-bold uppercase tracking-wide text-amber-700">Data Safety Notice</p>
+          <p className="text-sm sm:text-[15px] text-[var(--brand-text)] leading-relaxed text-pretty">{dataPreservationNotice}</p>
+        </aside>
+      )}
       {blocks.map((block, idx) => {
         if (block.kind === 'h2') {
-          return (
-            <h2 key={idx} className="text-xl sm:text-2xl font-bold text-[var(--brand-text)] pt-4 scroll-mt-20 text-balance">
-              {block.text}
-            </h2>
-          );
+          return <h2 key={idx} className="text-xl sm:text-2xl font-bold text-[var(--brand-text)] pt-4 scroll-mt-20 text-balance">{block.text}</h2>;
         }
         if (block.kind === 'h3') {
-          return (
-            <h3 key={idx} className="text-base sm:text-lg font-bold text-[var(--brand-text)] pt-2 scroll-mt-20 text-balance">
-              {block.text}
-            </h3>
-          );
+          return <h3 key={idx} className="text-base sm:text-lg font-bold text-[var(--brand-text)] pt-2 scroll-mt-20 text-balance">{block.text}</h3>;
         }
         if (block.kind === 'h4') {
-          return (
-            <h4 key={idx} className="text-sm sm:text-base font-bold text-[var(--brand-text)] pt-1">
-              {block.text}
-            </h4>
-          );
+          return <h4 key={idx} className="text-sm sm:text-base font-bold text-[var(--brand-text)] pt-1">{block.text}</h4>;
         }
         if (block.kind === 'blockquote') {
-          return (
-            <blockquote key={idx} className="border-l-2 border-[var(--brand-border-strong)] pl-4 text-sm sm:text-base text-[var(--brand-muted)] leading-relaxed text-pretty">
-              {renderInline(block.text)}
-            </blockquote>
-          );
+          return <blockquote key={idx} className="border-l-2 border-[var(--brand-border-strong)] pl-4 text-sm sm:text-base text-[var(--brand-muted)] leading-relaxed text-pretty">{renderInline(block.text)}</blockquote>;
         }
         if (block.kind === 'table') {
           return (
@@ -121,6 +122,20 @@ export function GuideContentRenderer({ quickAnswer, content }: { quickAnswer?: s
           </p>
         );
       })}
+      {verificationSources && verificationSources.length > 0 && (
+        <aside aria-label="Reference sources" className="border-t border-[var(--brand-border)] pt-4 space-y-1.5 text-xs text-[var(--brand-muted)]">
+          <p className="font-semibold text-[var(--brand-text)]">Manufacturer &amp; Technical References</p>
+          <ul className="space-y-1">
+            {verificationSources.map((src) => (
+              <li key={src.url}>
+                <a href={src.url} target="_blank" rel="noopener noreferrer" className="text-[var(--brand-primary)] hover:underline">
+                  {src.label} ↗
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
     </div>
   );
 }

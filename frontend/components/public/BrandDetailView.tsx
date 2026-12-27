@@ -6,6 +6,7 @@ import { getBrandRepairProfile } from '@/lib/brandKnowledge';
 import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { ImageGallery } from '@/components/public/ImageGallery';
+import { BrandModelsSection } from '@/components/public/BrandModelsSection';
 import { ServiceCardGrid } from '@/components/public/ServiceCardGrid';
 import { ServiceProcessTimeline } from '@/components/public/ServiceProcessTimeline';
 import { RelatedGuidesSection } from '@/components/public/RelatedGuidesSection';
@@ -23,6 +24,7 @@ const TYPE_LABELS: Record<string, string> = {
 
 export function BrandDetailView({
   brand,
+  models = [],
   services,
   relatedBrands = [],
   guides,
@@ -31,6 +33,7 @@ export function BrandDetailView({
   breadcrumbs,
 }: {
   brand: Brand;
+  models?: import('@/lib/api').DeviceModel[];
   services: Service[];
   relatedBrands?: Brand[];
   guides: Blog[];
@@ -110,6 +113,8 @@ export function BrandDetailView({
           </ul>
         </section>
       )}
+
+      <BrandModelsSection brandName={brand.name} models={models} />
 
       <section aria-labelledby="brand-services-heading" className="space-y-4">
         <h2 id="brand-services-heading" className="font-bold text-[var(--brand-text)]">Available {brand.name} Services</h2>

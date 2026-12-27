@@ -6,6 +6,10 @@ const imageService = require('../services/image.service');
 const { mapBlogDto, mapPaginatedDto } = require('../mappers/content.mapper');
 
 exports.getPublicBlogs = asyncHandler(async (req, res) => {
+  if (req.query.page !== undefined || req.query.limit !== undefined || req.query.paginated === 'true') {
+    const result = await blogService.listPublicPaginated(req.query);
+    return sendSuccess(res, mapPaginatedDto(result, blogDtoSchema, mapBlogDto));
+  }
   const blogs = await blogService.getAllBlogs(req.query);
   return sendSuccess(res, blogs.map(mapBlogDto));
 });

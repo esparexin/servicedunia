@@ -1,4 +1,5 @@
 export * from './enums.js';
+export * from './knowledge.js';
 export * from './endpoints.js';
 export * from './canonical-url.js';
 export * from './settings.js';
@@ -12,3 +13,4 @@ export * from './schemas/site-settings.js';
 export * from './schemas/operations.js';
 export * from './schemas/billing.js';
 export * from './schemas/desk.js';
+export * from './schemas/models.js';

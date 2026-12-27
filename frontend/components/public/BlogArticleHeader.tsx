@@ -1,3 +1,4 @@
+import { SAFETY_SCOPE_LABELS } from '@servicedunia/contracts';
 import { resolveAssetUrl, type Blog } from '@/lib/api';
 import { resolveGalleryImages } from '@/lib/media';
 import { ImageGallery } from './ImageGallery';
@@ -24,6 +25,12 @@ export function BlogArticleHeader({ blog, city }: { blog: Blog; city: string }) 
         <span className="font-semibold text-[var(--brand-primary)]">
           {TYPE_LABELS[blog.contentType || 'blog'] || 'Guide'}
         </span>
+        {blog.safetyScope && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>{SAFETY_SCOPE_LABELS[blog.safetyScope] || blog.safetyScope}</span>
+          </>
+        )}
         <span aria-hidden="true">·</span>
         <time dateTime={blog.createdAt}>
           {new Date(blog.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
@@ -37,6 +44,12 @@ export function BlogArticleHeader({ blog, city }: { blog: Blog; city: string }) 
                 {new Date(blog.updatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
               </time>
             </span>
+          </>
+        )}
+        {blog.lastVerifiedAt && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>Verified {new Date(blog.lastVerifiedAt).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</span>
           </>
         )}
         <span aria-hidden="true">·</span>

@@ -1,31 +1,15 @@
 'use client';
 
-import { resolveAssetUrl, type Blog, type ContentStatus, type ContentType } from '@/lib/api';
-import type { FaqItemDto, GalleryImageDto } from '@servicedunia/contracts';
-import { resolveGalleryImages } from '@/lib/media';
+import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
 import { FaqItemsEditor } from '@/components/ui/FaqItemsEditor';
 import { FormInput, FormTextarea } from '@/components/ui/FormField';
 import { BlogFormSidebar } from './BlogFormSidebar';
+import { BlogMetadataFields } from './BlogMetadataFields';
+import type { BlogFormValues } from './blogFormHelpers';
 
-export interface BlogFormValues {
-  title: string;
-  content: string;
-  excerpt: string;
-  quickAnswer: string;
-  seoTitle: string;
-  seoDescription: string;
-  author: string;
-  image: string;
-  imageAlt: string;
-  images: GalleryImageDto[];
-  contentType: ContentType;
-  navVisible: boolean;
-  status: ContentStatus;
-  tagsText: string;
-  faqItems: FaqItemDto[];
-}
+export { buildBlogSubmitPayload, toBlogFormValues, type BlogFormValues } from './blogFormHelpers';
 
 export const EMPTY_BLOG_FORM: BlogFormValues = {
   title: '',
@@ -39,37 +23,17 @@ export const EMPTY_BLOG_FORM: BlogFormValues = {
   imageAlt: '',
   images: [],
   contentType: 'blog',
+  osPlatforms: [],
+  dataPreservationNotice: '',
+  relatedBrandSlugsText: '',
+  relatedServiceSlugsText: '',
+  lastVerifiedAt: '',
+  verificationSourcesText: '',
   navVisible: true,
   status: 'DRAFT',
   tagsText: '',
   faqItems: [],
 };
-
-export function toBlogFormValues(b: Blog, status: ContentStatus): BlogFormValues {
-  return {
-    title: b.title,
-    content: b.content,
-    excerpt: b.excerpt || '',
-    quickAnswer: b.quickAnswer || '',
-    seoTitle: b.seoTitle || '',
-    seoDescription: b.seoDescription || '',
-    author: b.author || 'ServiceDunia Team',
-    image: b.image || '',
-    imageAlt: b.imageAlt || '',
-    images: resolveGalleryImages({
-      images: b.images,
-      legacyUrl: b.image,
-      legacyAlt: b.imageAlt,
-      fallbackAlt: `${b.title} — ServiceDunia Macherla`,
-      resolveUrl: resolveAssetUrl,
-    }),
-    contentType: b.contentType || 'blog',
-    navVisible: b.navVisible !== false,
-    status,
-    tagsText: (b.tags || []).join(', '),
-    faqItems: b.faqItems || [],
-  };
-}
 
 export function BlogFormPanel({
   token,
@@ -91,7 +55,7 @@ export function BlogFormPanel({
   fieldErrors?: Record<string, string>;
   onClearError?: (field: string) => void;
   onChange: (updater: (prev: BlogFormValues) => BlogFormValues) => void;
-  onSubmit: (event: React.FormEvent) => void;
+  onSubmit: (event: FormEvent) => void;
   onCancel: () => void;
   saving: boolean;
   onUploadError: (message: string) => void;
@@ -124,6 +88,7 @@ export function BlogFormPanel({
               value={form.content}
               onChange={(e) => { onClearError?.('content'); onChange((f) => ({ ...f, content: e.target.value })); }}
             />
+            <BlogMetadataFields form={form} onChange={onChange} />
             <FaqItemsEditor items={form.faqItems} onChange={(faqItems) => onChange((f) => ({ ...f, faqItems }))} />
           </div>
 

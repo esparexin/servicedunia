@@ -21,7 +21,7 @@ const DEFAULT_DEVICE_BRANDS = [
   {
     name: 'Apple',
     deviceTypes: [MACBOOK, DESKTOP, MOBILE_PHONE],
-    modelFamilies: [...fam(MACBOOK, ['MacBook Air', 'MacBook Pro']), ...fam(DESKTOP, ['iMac', 'Mac mini'])],
+    modelFamilies: [...fam(MACBOOK, ['MacBook Air', 'MacBook Pro']), ...fam(DESKTOP, ['iMac', 'Mac mini', 'Mac Studio'])],
     aliases: ['Apple MacBook', 'MacBook'],
     sortOrder: 10,
   },
@@ -29,8 +29,8 @@ const DEFAULT_DEVICE_BRANDS = [
     name: 'Dell',
     deviceTypes: [LAPTOP, DESKTOP, MONITOR],
     modelFamilies: [
-      ...fam(LAPTOP, ['Inspiron', 'Latitude', 'Vostro', 'XPS', 'Precision', 'Alienware']),
-      ...fam(DESKTOP, ['OptiPlex', 'Inspiron Desktop']),
+      ...fam(LAPTOP, ['Inspiron', 'Latitude', 'Vostro', 'XPS', 'Precision', 'G-Series', 'Alienware']),
+      ...fam(DESKTOP, ['OptiPlex', 'Inspiron Desktop', 'Vostro Desktop']),
     ],
     aliases: ['Dell Alienware'],
     sortOrder: 20,
@@ -50,14 +50,14 @@ const DEFAULT_DEVICE_BRANDS = [
     deviceTypes: [LAPTOP, DESKTOP, MONITOR, MOBILE_PHONE],
     modelFamilies: [
       ...fam(LAPTOP, ['IdeaPad', 'ThinkPad', 'ThinkBook', 'Yoga', 'Legion', 'LOQ']),
-      ...fam(DESKTOP, ['ThinkCentre']),
+      ...fam(DESKTOP, ['ThinkCentre', 'ThinkStation']),
     ],
     sortOrder: 40,
   },
   {
     name: 'Asus',
     deviceTypes: [LAPTOP, DESKTOP, MOTHERBOARD, MONITOR, NETWORKING],
-    modelFamilies: fam(LAPTOP, ['VivoBook', 'ZenBook', 'ROG', 'TUF Gaming', 'ExpertBook']),
+    modelFamilies: fam(LAPTOP, ['VivoBook', 'ZenBook', 'ROG', 'TUF Gaming', 'ExpertBook', 'ProArt']),
     aliases: ['ASUS'],
     sortOrder: 50,
   },

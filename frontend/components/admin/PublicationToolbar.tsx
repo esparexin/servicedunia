@@ -28,6 +28,12 @@ export const ADMIN_SORT_OPTIONS: Record<string, FilterOption[]> = {
     { label: 'Status', value: 'publicStatus' },
     { label: 'Newest', value: 'createdAt' },
   ],
+  DEVICE_MODEL: [
+    { label: 'Model Name', value: 'modelName' },
+    { label: 'Family', value: 'modelFamily' },
+    { label: 'Year', value: 'releaseYear' },
+    { label: 'Status', value: 'status' },
+  ],
   CUSTOMER: [
     { label: 'Newest', value: 'createdAt' },
     { label: 'Name', value: 'name' },

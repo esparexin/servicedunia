@@ -6,9 +6,11 @@ const Category = require('../models/category.model');
 const Service = require('../models/service.model');
 const Blog = require('../models/blog.model');
 const DeviceBrand = require('../models/deviceBrand.model');
+const DeviceModel = require('../models/deviceModel.model');
 const Setting = require('../models/setting.model');
 const { DEFAULT_SERVICE_AREAS } = require('../services/setting.service');
 const { mapSeedBrandsForInsert } = require('../services/deskConfigDefaults');
+const { VERIFIED_DEVICE_MODELS_SEED } = require('./data/serviceduniaVerifiedModelsData');
 const { SERVICEDUNIA_CATEGORIES } = require('./data/serviceduniaCategoriesData');
 const { LAPTOP_SERVICES_SEED } = require('./data/serviceduniaLaptopExtraServicesData');
 const { MACBOOK_SERVICES_SEED } = require('./data/serviceduniaMacbookServicesData');
@@ -80,7 +82,7 @@ async function ensureInitialSuperAdmin({ adminModel = Admin, env = process.env }
 async function seedLaunchCatalogue({
   dryRun = false,
   env = process.env,
-  models = { Admin, Category, Service, Blog, DeviceBrand, Setting },
+  models = { Admin, Category, Service, Blog, DeviceBrand, DeviceModel, Setting },
   connect = connectDB,
   disconnect = disconnectDB,
 } = {}) {
@@ -91,6 +93,8 @@ async function seedLaunchCatalogue({
     settingsInitialized: false,
     brandsCreated: 0,
     brandsSkipped: 0,
+    modelsCreated: 0,
+    modelsSkipped: 0,
     categoriesCreated: 0,
     categoriesSkipped: 0,
     servicesCreated: 0,
@@ -104,6 +108,7 @@ async function seedLaunchCatalogue({
     return {
       ...summary,
       brandsPrepared: defaultBrands.length,
+      modelsPrepared: VERIFIED_DEVICE_MODELS_SEED.length,
       serviceAreasPrepared: DEFAULT_SERVICE_AREAS.length,
       categoriesPrepared: categories.length,
       servicesPrepared: services.length,
@@ -136,6 +141,21 @@ async function seedLaunchCatalogue({
         const createdBrand = await models.DeviceBrand.create({ ...brandData, publicStatus: CONTENT_STATUS.DRAFT });
         brandIdBySlug.set(brandData.slug, createdBrand._id);
         summary.brandsCreated += 1;
+      }
+    }
+    if (models.DeviceModel) {
+      for (const modelData of VERIFIED_DEVICE_MODELS_SEED) {
+        const brandId = brandIdBySlug.get(modelData.brandSlug);
+        if (!brandId) continue;
+        const existingModel = await models.DeviceModel.findOne({ brand: brandId, slug: modelData.slug }).select('_id');
+        if (existingModel) {
+          summary.modelsSkipped += 1;
+          continue;
+        }
+        const payload = { ...modelData, brand: brandId, status: CONTENT_STATUS.DRAFT };
+        delete payload.brandSlug;
+        await models.DeviceModel.create(payload);
+        summary.modelsCreated += 1;
       }
     }
     const categoryIdBySlug = new Map();

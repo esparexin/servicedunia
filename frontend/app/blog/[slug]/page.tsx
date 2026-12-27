@@ -69,7 +69,7 @@ export default async function BlogPostPage({ params }: Props) {
         <BreadcrumbNav items={breadcrumbs} />
         <article className="space-y-6">
           <BlogArticleHeader blog={blog} city={biz.address.city} />
-          <GuideContentRenderer quickAnswer={blog.quickAnswer} content={blog.content} />
+          <GuideContentRenderer quickAnswer={blog.quickAnswer} dataPreservationNotice={blog.dataPreservationNotice} verificationSources={blog.verificationSources} content={blog.content} />
         </article>
         <FaqSection items={blog.faqItems} />
         <RelatedServicesSection services={relatedServices} city={biz.address.city} />

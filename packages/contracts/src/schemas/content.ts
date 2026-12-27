@@ -14,12 +14,24 @@ import {
   objectIdSchema,
   reviewSummarySchema,
   seoSchema,
+  verificationSourceSchema,
 } from './common.js';
+import {
+  KNOWLEDGE_TOPICS,
+  OS_PLATFORMS,
+  SAFETY_SCOPES,
+  type KnowledgeTopic,
+  type OsPlatform,
+  type SafetyScope,
+} from '../knowledge.js';
 import type { PaginationMeta } from '../responses.js';
 
 const CONTENT_STATUS_ENUM = z.enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED]);
 const CONTENT_TYPE_ENUM = z.enum([CONTENT_TYPES.BLOG, CONTENT_TYPES.KNOWLEDGE_BASE, CONTENT_TYPES.TROUBLESHOOTING]);
 const ABOUT_STATUS_ENUM = z.enum([ABOUT_STATUS.DRAFT, ABOUT_STATUS.PUBLISHED]);
+const KNOWLEDGE_TOPIC_ENUM = z.enum(Object.values(KNOWLEDGE_TOPICS) as [KnowledgeTopic, ...KnowledgeTopic[]]);
+const OS_PLATFORM_ENUM = z.enum(Object.values(OS_PLATFORMS) as [OsPlatform, ...OsPlatform[]]);
+const SAFETY_SCOPE_ENUM = z.enum(Object.values(SAFETY_SCOPES) as [SafetyScope, ...SafetyScope[]]);
 
 export const createBlogSchema = z.object({
   title: z.string().trim().min(1, 'Blog title is required').max(200),
@@ -30,6 +42,10 @@ export const createBlogSchema = z.object({
   imageAlt: z.string().trim().max(180).optional(),
   images: galleryListSchema.optional(),
   contentType: CONTENT_TYPE_ENUM.optional(),
+  topic: KNOWLEDGE_TOPIC_ENUM.optional(),
+  osPlatforms: z.array(OS_PLATFORM_ENUM).max(3).optional(),
+  safetyScope: SAFETY_SCOPE_ENUM.optional(),
+  dataPreservationNotice: z.string().trim().max(400).optional(),
   navVisible: z.boolean().optional(),
   status: CONTENT_STATUS_ENUM.optional(),
   seoTitle: z.string().trim().max(SEO_LIMITS.TITLE_MAX).optional(),
@@ -39,6 +55,9 @@ export const createBlogSchema = z.object({
   tags: z.array(z.string().trim().min(1).max(40)).max(15).optional(),
   relatedServiceSlugs: z.array(z.string().trim().min(1).max(120)).max(8).optional(),
   relatedBrandSlugs: z.array(z.string().trim().min(1).max(80)).max(25).optional(),
+  relatedModelIds: z.array(objectIdSchema).max(25).optional(),
+  lastVerifiedAt: z.string().trim().max(40).optional(),
+  verificationSources: z.array(verificationSourceSchema).max(6).optional(),
   author: z.string().trim().max(100).optional(),
 });
 
@@ -57,6 +76,10 @@ export const blogDtoSchema = z.object({
   imageAlt: z.string().optional(),
   images: galleryListSchema.optional(),
   contentType: CONTENT_TYPE_ENUM.optional(),
+  topic: KNOWLEDGE_TOPIC_ENUM.optional(),
+  osPlatforms: z.array(OS_PLATFORM_ENUM).optional(),
+  safetyScope: SAFETY_SCOPE_ENUM.optional(),
+  dataPreservationNotice: z.string().optional(),
   navVisible: z.boolean().optional(),
   status: CONTENT_STATUS_ENUM,
   isPublished: z.boolean().optional(),
@@ -67,6 +90,9 @@ export const blogDtoSchema = z.object({
   tags: z.array(z.string()).optional(),
   relatedServiceSlugs: z.array(z.string()).optional(),
   relatedBrandSlugs: z.array(z.string()).optional(),
+  relatedModelIds: z.array(z.string()).optional(),
+  lastVerifiedAt: z.string().optional(),
+  verificationSources: z.array(verificationSourceSchema).optional(),
   reviewSummary: reviewSummarySchema,
   author: z.string().default('ServiceDunia Team'),
   createdAt: z.string(),

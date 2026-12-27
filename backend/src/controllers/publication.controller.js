@@ -2,6 +2,7 @@ const Service = require('../models/service.model');
 const Category = require('../models/category.model');
 const Blog = require('../models/blog.model');
 const DeviceBrand = require('../models/deviceBrand.model');
+const DeviceModel = require('../models/deviceModel.model');
 const { PUBLICATION_ENTITY_TYPES } = require('../constants');
 const publicationService = require('../services/publication.service');
 const asyncHandler = require('../utils/asyncHandler');
@@ -27,6 +28,9 @@ exports.bulkUpdateBlogs = createBulkHandler(Blog, PUBLICATION_ENTITY_TYPES.BLOG)
 exports.bulkUpdateBrands = createBulkHandler(DeviceBrand, PUBLICATION_ENTITY_TYPES.BRAND, {
   statusField: 'publicStatus',
   titleField: 'name',
+});
+exports.bulkUpdateModels = createBulkHandler(DeviceModel, PUBLICATION_ENTITY_TYPES.DEVICE_MODEL, {
+  titleField: 'modelName',
 });
 
 exports.listPublicationAudit = asyncHandler(async (req, res) => {

@@ -191,6 +191,7 @@ async function updateBrand(id, payload, actor) {
   if (payload.parentBrandSlug !== undefined) brand.parentBrandSlug = String(payload.parentBrandSlug || '').trim().toLowerCase();
   if (payload.aliases !== undefined) brand.aliases = normalizeAliases(payload.aliases);
   if (payload.relationshipNote !== undefined) brand.relationshipNote = String(payload.relationshipNote || '').trim();
+  if (payload.repairProfile !== undefined) brand.repairProfile = payload.repairProfile;
   if (payload.deskEnabled !== undefined) brand.deskEnabled = Boolean(payload.deskEnabled);
   if (payload.sortOrder !== undefined) brand.sortOrder = payload.sortOrder;
   if (payload.publicStatus !== undefined && payload.publicStatus !== brand.publicStatus) {

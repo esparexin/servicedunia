@@ -1,0 +1,142 @@
+'use client';
+
+import { useState, type FormEvent } from 'react';
+import {
+  CONTENT_STATUS,
+  UPGRADE_COMPATIBILITY_LABELS,
+  type ContentStatus,
+  type DeviceBrandDto,
+  type DeviceModelDto,
+} from '@servicedunia/contracts';
+import { EMPTY_PAGINATION } from '@/lib/api';
+import {
+  adminBulkUpdateModelsStatus,
+  adminCreateModel,
+  adminListBrands,
+  adminListModels,
+  adminUpdateModel,
+  adminUpdateModelStatus,
+} from '@/lib/operations-api';
+import { useAsyncResource } from '@/hooks/useAsyncResource';
+import { useBulkSelection } from '@/hooks/useBulkSelection';
+import { useMutationFeedback } from '@/hooks/useMutationFeedback';
+import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
+import { formatBulkPublicationNotice } from '@/components/admin/BulkPublicationBar';
+import { PublicationToolbar } from '@/components/admin/PublicationToolbar';
+import { Button } from '@/components/ui/Button';
+import { PaginationBar } from '@/components/ui/PaginationBar';
+import { StateBanner } from '@/components/ui/StateBanner';
+import { StatusBadge } from '@/components/ui/StatusBadge';
+import { DeviceModelForm } from './DeviceModelForm';
+import { buildModelSubmitPayload, EMPTY_MODEL_FORM, toModelFormValues, type ModelFormValues } from './deviceModelFormHelpers';
+
+export function DeviceModelManagerSection({ token, isSuperAdmin }: { token: string; isSuperAdmin: boolean }) {
+  const [showForm, setShowForm] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [form, setForm] = useState<ModelFormValues>(EMPTY_MODEL_FORM);
+  const { busy, notice, fieldErrors, setNotice, clearNotice, runMutation } = useMutationFeedback();
+  const pq = usePaginatedQuery({ initialFilters: { status: 'all' }, initialSortBy: 'modelName', initialSortOrder: 'asc' });
+  const sel = useBulkSelection();
+
+  const brandsRes = useAsyncResource(
+    () => adminListBrands(token, { page: 1, limit: 100 }).then((r) => r.data.items),
+    [] as DeviceBrandDto[],
+    [token],
+    Boolean(token),
+  );
+  const { data, loading, error, reload } = useAsyncResource(
+    () => adminListModels(token, { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, status: pq.filters.status, sortBy: pq.sortBy, sortOrder: pq.sortOrder }).then((r) => r.data),
+    { items: [] as DeviceModelDto[], pagination: EMPTY_PAGINATION },
+    [token, pq.page, pq.limit, pq.debouncedQuery, pq.filters.status, pq.sortBy, pq.sortOrder],
+    Boolean(token),
+  );
+  const models = data.items;
+
+  const resetForm = () => { setForm(EMPTY_MODEL_FORM); setEditId(null); setShowForm(false); };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    const payload = buildModelSubmitPayload(form, isSuperAdmin, Boolean(editId));
+    const saved = await runMutation(
+      () => (editId ? adminUpdateModel(token, editId, payload) : adminCreateModel(token, payload)),
+      `Model ${editId ? 'updated' : 'created as DRAFT'}.`,
+    );
+    if (saved) { resetForm(); reload(); }
+  };
+
+  const handleStatus = async (id: string, status: ContentStatus) => {
+    const res = await runMutation(() => adminUpdateModelStatus(token, id, status), `Model moved to ${status}.`);
+    if (res) reload();
+  };
+
+  const handleBulk = async (status: ContentStatus) => {
+    if (sel.selectedIds.length === 0) return;
+    const res = await runMutation(() => adminBulkUpdateModelsStatus(token, sel.selectedIds, status));
+    if (res?.data) {
+      setNotice({ tone: res.data.failed.length > 0 ? 'error' : 'success', message: formatBulkPublicationNotice(res.data) });
+      sel.clearSelection();
+      reload();
+    }
+  };
+
+  return (
+    <section className="bg-white border border-[var(--brand-border)] rounded-xl p-5 space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-bold text-[var(--brand-text)]">Verified Device Models Registry</h2>
+          <p className="text-xs text-[var(--brand-muted)]">Models start as DRAFT and appear on public brand pages only after Super Admin publication.</p>
+        </div>
+        <Button size="sm" variant={showForm ? 'ghost' : 'secondary'} onClick={() => (showForm ? resetForm() : setShowForm(true))}>
+          {showForm ? 'Close Form' : '+ Add Draft Model'}
+        </Button>
+      </div>
+      {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
+      {error && <StateBanner tone="error" message={error} onRetry={reload} />}
+      {showForm && (
+        <DeviceModelForm brands={brandsRes.data} editId={editId} form={form} fieldErrors={fieldErrors} saving={busy} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm} />
+      )}
+      <PublicationToolbar
+        token={token} entityType="DEVICE_MODEL" isSuperAdmin={isSuperAdmin} pq={pq} sel={sel} statusKey="status"
+        searchPlaceholder="Search model, identifier (A2337, G8)..." searchLabel="Search verified device models" pageIds={models.map((m) => m._id)} busy={busy} onBulkUpdate={handleBulk}
+      />
+      {loading ? <StateBanner tone="loading" message="Loading device models..." /> : models.length === 0 ? <StateBanner tone="empty" message="No device models found." /> : (
+        <ul className="divide-y divide-[var(--brand-border)]">
+          {models.map((m) => {
+            const brandName = typeof m.brand === 'string' ? m.brand : m.brand?.name || '';
+            const canEdit = isSuperAdmin || m.status === CONTENT_STATUS.DRAFT;
+            return (
+              <li key={m._id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <div className="flex items-start gap-2 min-w-0">
+                  {isSuperAdmin && <input type="checkbox" aria-label={`Select ${m.modelName}`} checked={sel.isSelected(m._id)} onChange={() => sel.toggleId(m._id)} className="mt-1" />}
+                  <div className="min-w-0">
+                    <p className="font-semibold text-[var(--brand-text)] text-sm">
+                      {brandName ? `${brandName} · ` : ''}{m.modelName} <span className="font-normal text-xs text-[var(--brand-muted)]">({m.modelFamily})</span>
+                    </p>
+                    <p className="text-[var(--brand-muted)]">
+                      {m.modelIdentifiers.join(', ') || 'No model code'} · RAM: {UPGRADE_COMPATIBILITY_LABELS[m.ramCompatibility]} · SSD: {UPGRADE_COMPATIBILITY_LABELS[m.storageCompatibility]}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <StatusBadge tone={m.status === 'PUBLISHED' ? 'success' : m.status === 'ARCHIVED' ? 'warning' : 'neutral'}>{m.status}</StatusBadge>
+                  <Button size="sm" variant="secondary" disabled={!canEdit} onClick={() => { setEditId(m._id); setForm(toModelFormValues(m)); setShowForm(true); }}>Edit</Button>
+                  {isSuperAdmin && (
+                    <>
+                      <Button size="sm" variant="ghost" onClick={() => handleStatus(m._id, m.status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED')}>
+                        {m.status === 'PUBLISHED' ? 'Unpublish' : 'Publish'}
+                      </Button>
+                      {m.status !== 'ARCHIVED' && (
+                        <Button size="sm" variant="ghost" onClick={() => handleStatus(m._id, 'ARCHIVED')}>Archive</Button>
+                      )}
+                    </>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {!loading && <PaginationBar {...data.pagination} onPageChange={(p) => { sel.clearSelection(); pq.setPage(p); }} onLimitChange={(l) => { sel.clearSelection(); pq.setLimit(l); }} itemLabel="models" />}
+    </section>
+  );
+}

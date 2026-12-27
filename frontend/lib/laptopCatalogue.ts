@@ -1,29 +1,12 @@
-import type { DeviceBrandDto, ServiceBrandSummaryDto, ServiceDto } from '@servicedunia/contracts';
+import {
+  SYMPTOM_LABELS,
+  formatSymptomLabel,
+  type DeviceBrandDto,
+  type ServiceBrandSummaryDto,
+  type ServiceDto,
+} from '@servicedunia/contracts';
 
-export const SYMPTOM_LABELS: Record<string, string> = {
-  no_power: 'Device not turning on',
-  not_charging: 'Battery not charging',
-  no_display: 'Black screen or no display',
-  display_damage: 'Cracked or flickering screen',
-  slow_performance: 'Slow performance',
-  frequent_restart: 'Frequent restart / shutdown',
-  overheating: 'Overheating / fan noise',
-  keyboard_fault: 'Keyboard or key issue',
-  battery_drain: 'Battery draining quickly',
-  storage_not_detected: 'Storage not detected',
-  data_loss: 'Data loss / accidental format',
-  liquid_damage: 'Liquid spill / moisture',
-  boot_failure: 'Boot failure / OS error',
-  wireless_fault: 'Wi-Fi or Bluetooth issue',
-  hinge_body_port: 'Hinge, body or port damage',
-  audio_webcam_fault: 'Speaker, mic or webcam issue',
-  windows_software_issue: 'Windows, driver or malware issue',
-  charging_ic_port: 'Charging port, DC jack or USB-C PD failure',
-  touchscreen_fault: 'Touchscreen not working or ghost touch',
-  bios_firmware_error: 'BIOS, UEFI or firmware corruption',
-  gaming_gpu_issue: 'Graphics glitch, GPU crash or gaming lag',
-  power_button_fault: 'Power button unresponsive or intermittent power',
-};
+export { SYMPTOM_LABELS, formatSymptomLabel };
 
 export interface LaptopRepairGroup {
   id: string;
@@ -63,10 +46,6 @@ export const LAPTOP_REPAIR_GROUPS: LaptopRepairGroup[] = [
     ],
   },
 ];
-
-export function formatSymptomLabel(key: string): string {
-  return SYMPTOM_LABELS[key] || key.replace(/_/g, ' ');
-}
 
 export function getPublishedServiceBrands(service: ServiceDto): ServiceBrandSummaryDto[] {
   return (service.supportedBrands || []).filter(
