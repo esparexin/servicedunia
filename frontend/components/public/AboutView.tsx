@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { resolveBusinessSettings, type FaqItemDto } from '@servicedunia/contracts';
 import { resolveAssetUrl, type AboutData, type Category, type SiteSettings } from '@/lib/api';
+import { resolveGalleryImages } from '@/lib/media';
 import { BreadcrumbNav } from '@/components/ui/Card';
+import { ImageGallery } from '@/components/public/ImageGallery';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { CategoryCardGrid } from '@/components/public/CategoryCardGrid';
 import { ServiceProcessTimeline } from '@/components/public/ServiceProcessTimeline';
@@ -31,6 +33,12 @@ export function AboutView({
   unavailable?: boolean;
 }) {
   const biz = resolveBusinessSettings(settings);
+  const aboutImages = resolveGalleryImages({
+    images: about?.images,
+    legacyUrl: about?.image,
+    fallbackAlt: `${biz.brandName} service center in ${biz.address.city}, ${biz.address.district}`,
+    resolveUrl: resolveAssetUrl,
+  });
   const serviceAreaText =
     about?.serviceArea || `Serving ${biz.address.city}, ${biz.address.district}, ${biz.address.state}`;
   const storyText =
@@ -60,11 +68,13 @@ export function AboutView({
         </div>
 
         <div className="lg:col-span-5 min-w-0">
-          {about?.image ? (
-            <img
-              src={resolveAssetUrl(about.image)}
-              alt={`${biz.brandName} service center in ${biz.address.city}, ${biz.address.district}`}
-              className="w-full max-h-64 object-cover rounded-xl border border-[var(--brand-border)]"
+          {aboutImages.length > 0 ? (
+            <ImageGallery
+              images={aboutImages}
+              label={`Inside ${biz.brandName} ${biz.address.city}`}
+              aspect="feature"
+              priorityFirst
+              sizes="(max-width: 1024px) 100vw, 460px"
             />
           ) : (
             <div className="grid grid-cols-2 gap-3 bg-[var(--brand-bg)] border border-[var(--brand-border)] rounded-xl p-4">

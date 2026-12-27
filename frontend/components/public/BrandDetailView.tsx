@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { ANALYTICS_EVENTS, resolveBusinessSettings, type FaqItemDto } from '@servicedunia/contracts';
-import type { Blog, Brand, Service, SiteSettings } from '@/lib/api';
+import { resolveAssetUrl, type Blog, type Brand, type Service, type SiteSettings } from '@/lib/api';
+import { resolveGalleryImages } from '@/lib/media';
 import { getBrandRepairProfile } from '@/lib/brandKnowledge';
 import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
 import { BreadcrumbNav } from '@/components/ui/Card';
+import { ImageGallery } from '@/components/public/ImageGallery';
 import { ServiceCardGrid } from '@/components/public/ServiceCardGrid';
 import { ServiceProcessTimeline } from '@/components/public/ServiceProcessTimeline';
 import { RelatedGuidesSection } from '@/components/public/RelatedGuidesSection';
@@ -37,6 +39,11 @@ export function BrandDetailView({
   breadcrumbs: Array<{ label: string; href: string }>;
 }) {
   const biz = resolveBusinessSettings(settings);
+  const centerImages = resolveGalleryImages({
+    images: settings.centerGallery,
+    fallbackAlt: `${brand.name} repair bench at ${biz.brandName} ${biz.address.city}`,
+    resolveUrl: resolveAssetUrl,
+  });
   const profile = getBrandRepairProfile(brand);
   const families = brand.modelFamilies || [];
   const typeLabels = (brand.deviceTypes || []).map((t) => TYPE_LABELS[t] || t);
@@ -77,6 +84,7 @@ export function BrandDetailView({
             <span key={rb._id}>Related: <Link href={`/brands/${rb.slug}`} className="font-semibold text-[var(--brand-primary)] hover:underline">{rb.name} →</Link></span>
           ))}
         </div>
+        <ImageGallery images={centerImages} label={`${brand.name} Service Center Gallery`} aspect="feature" sizes="(max-width: 768px) 100vw, 800px" />
       </section>
 
       <section aria-labelledby="brand-issues-heading" className="bg-white border border-[var(--brand-border)] rounded-xl p-5 sm:p-6 space-y-3">

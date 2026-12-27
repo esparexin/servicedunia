@@ -2,11 +2,12 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { resolveBusinessSettings } from '@servicedunia/contracts';
-import { getBlogBySlug, getBlogs, getPublicSettings, getServices, resolveAssetUrl } from '@/lib/api';
+import { getBlogBySlug, getBlogs, getPublicSettings, getServices } from '@/lib/api';
 import { isNotFoundError } from '@/lib/public-cache';
 import { buildArticleJsonLd, buildBreadcrumbJsonLd, buildFaqJsonLd, buildPageMetadata } from '@/lib/seo';
 import { matchRelatedServices } from '@/lib/relatedServices';
 import { BreadcrumbNav } from '@/components/ui/Card';
+import { BlogArticleHeader } from '@/components/public/BlogArticleHeader';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
 import { FaqSection } from '@/components/public/FaqSection';
 import { GuideContentRenderer } from '@/components/public/GuideContentRenderer';
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       path: `/blog/${slug}`,
       canonicalUrl: blog.seo?.canonicalUrl,
       keywords: blog.tags?.length ? blog.tags : blog.seo?.keywords,
-      ogImage: blog.image,
+      ogImage: blog.images?.[0]?.secure_url || blog.image,
       noIndex: isHidden,
     });
   } catch (err) {
@@ -61,27 +62,7 @@ export default async function BlogPostPage({ params }: Props) {
       <JsonLdScript data={[buildArticleJsonLd(blog, settings), buildBreadcrumbJsonLd(breadcrumbs), buildFaqJsonLd(blog.faqItems)]} />
       <BreadcrumbNav items={breadcrumbs} />
       <article className="bg-white border border-[var(--brand-border)] rounded-2xl p-5 sm:p-7 space-y-5">
-        <header className="space-y-3 border-b border-[var(--brand-border)] pb-4">
-          <p className="text-xs sm:text-sm text-[var(--brand-muted)]">
-            {new Date(blog.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
-            {blog.updatedAt && blog.updatedAt !== blog.createdAt && ` · Updated ${new Date(blog.updatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`}
-            {` · By ${blog.author}`}
-          </p>
-          <h1 className="font-extrabold leading-tight text-[var(--brand-text)]">{blog.title}</h1>
-          {blog.tags && blog.tags.length > 0 && (
-            <p aria-label="Article tags" className="text-xs text-[var(--brand-muted)]">
-              {blog.tags.map((tag) => `#${tag}`).join(' · ')}
-            </p>
-          )}
-          {blog.image && (
-            <img
-              src={resolveAssetUrl(blog.image)}
-              alt={blog.imageAlt?.trim() || `${blog.title} inspection at ${biz.brandName} ${biz.address.city}`}
-              className="w-full max-h-96 object-cover rounded-xl"
-            />
-          )}
-          {blog.excerpt && <p className="text-slate-700 text-sm sm:text-base border-l-4 border-[var(--brand-green)] pl-4 font-medium">{blog.excerpt}</p>}
-        </header>
+        <BlogArticleHeader blog={blog} city={biz.address.city} />
         <GuideContentRenderer quickAnswer={blog.quickAnswer} content={blog.content} />
       </article>
       <FaqSection items={blog.faqItems} />

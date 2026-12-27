@@ -10,6 +10,7 @@ import { DIVISION_CATALOGUES, loadCategoryCatalogueData } from '@/lib/categoryCa
 import { getPublishedLaptopBrands } from '@/lib/laptopCatalogue';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { StateBanner } from '@/components/ui/StateBanner';
+import { CategoryHeroSection } from '@/components/public/CategoryHeroSection';
 import { DivisionCatalogueView } from '@/components/public/DivisionCatalogueView';
 import { LaptopCatalogueClient } from '@/components/public/LaptopCatalogueClient';
 import { LaptopCatalogueView } from '@/components/public/LaptopCatalogueView';
@@ -71,10 +72,7 @@ export default async function CategoryPage({ params }: Props) {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 section-pad space-y-6">
       <JsonLdScript data={[buildBreadcrumbJsonLd(breadcrumbs), buildFaqJsonLd(cat.faqItems)]} />
       <BreadcrumbNav items={breadcrumbs} />
-      <div className="section-heading max-w-2xl">
-        <h1 className="font-extrabold mb-2 text-[var(--brand-text)]">{cat.name}</h1>
-        <p className="text-[var(--brand-muted)] text-sm sm:text-base">{cat.description}</p>
-      </div>
+      <CategoryHeroSection category={cat} />
       {servicesUnavailable && services.length === 0 && (
         <StateBanner tone="warning" message="Service list is temporarily refreshing. Contact us on WhatsApp for instant help." submessage="సర్వీసుల వివరాలు తాత్కాలికంగా లోడ్ అవ్వడం లేదు. సహాయం కోసం WhatsApp లో మెసేజ్ చేయండి." />
       )}

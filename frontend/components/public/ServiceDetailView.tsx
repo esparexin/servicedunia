@@ -8,7 +8,9 @@ import { FaqSection } from '@/components/public/FaqSection';
 import { RelatedGuidesSection } from '@/components/public/RelatedGuidesSection';
 import { ServiceProcessTimeline } from '@/components/public/ServiceProcessTimeline';
 import { ServiceSpecsSection } from '@/components/public/ServiceSpecsSection';
+import { ImageGallery } from '@/components/public/ImageGallery';
 import { resolveAssetUrl } from '@/lib/api';
+import { resolveGalleryImages } from '@/lib/media';
 
 export function ServiceDetailView({
   service,
@@ -23,7 +25,12 @@ export function ServiceDetailView({
 }) {
   const biz = resolveBusinessSettings(settings);
   const cat = typeof service.category === 'object' ? service.category : null;
-  const imageSrc = service.image?.secure_url ? resolveAssetUrl(service.image.secure_url) : '';
+  const galleryImages = resolveGalleryImages({
+    images: service.images,
+    legacyUrl: service.image?.secure_url,
+    fallbackAlt: `${service.title} at ${biz.brandName} ${biz.address.city}, ${biz.address.district}`,
+    resolveUrl: resolveAssetUrl,
+  });
   const highlights = [
     { label: 'Inspection', value: service.price || 'Free Diagnosis' },
     { label: 'Approval', value: 'Written Quote First' },
@@ -64,16 +71,13 @@ export function ServiceDetailView({
         </div>
 
         <div className="lg:col-span-4 space-y-3 min-w-0">
-          {imageSrc && (
-            <div className="h-[180px] bg-[var(--brand-bg)] border border-[var(--brand-border)] rounded-xl p-3 flex items-center justify-center">
-              <img
-                src={imageSrc}
-                alt={`${service.title} at ${biz.brandName} ${biz.address.city}, ${biz.address.district}`}
-                decoding="async"
-                className="max-h-full w-auto object-contain rounded-lg"
-              />
-            </div>
-          )}
+          <ImageGallery
+            images={galleryImages}
+            label={service.title}
+            aspect="card"
+            priorityFirst
+            sizes="(max-width: 1024px) 100vw, 360px"
+          />
           <dl className="grid grid-cols-2 gap-2.5 bg-[var(--brand-bg)] border border-[var(--brand-border)] rounded-xl p-3.5 text-xs">
             {highlights.map((item) => (
               <div key={item.label} className="min-w-0">

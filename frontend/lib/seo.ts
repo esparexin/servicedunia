@@ -18,6 +18,13 @@ function resolveAbsoluteUrl(src: string | undefined, fallback: string, domain: s
   return `${domain}${raw.startsWith('/') ? raw : `/${raw}`}`;
 }
 
+function collectImageUrls(images: Array<{ secure_url?: string }> | undefined, domain: string): string[] {
+  return (images || [])
+    .map((img) => img.secure_url?.trim())
+    .filter((u): u is string => Boolean(u))
+    .map((u) => resolveAbsoluteUrl(u, u, domain));
+}
+
 function clampText(value: string, maxLength: number): string {
   const clean = value.trim().replace(/\s+/g, ' ');
   return clean.length > maxLength ? `${clean.slice(0, maxLength - 1).trimEnd()}…` : clean;
@@ -47,20 +54,10 @@ export function buildPageMetadata(input: PageSeoInput): Metadata {
     alternates: { canonical: canonicalUrl },
     robots: input.noIndex ? { index: false, follow: false } : { index: true, follow: true },
     openGraph: {
-      title,
-      description,
-      url: canonicalUrl,
-      siteName: BUSINESS_SETTINGS.brandName,
-      locale: 'en_IN',
-      type: 'website',
-      images: [{ url: imageUrl, alt: title }],
+      title, description, url: canonicalUrl, siteName: BUSINESS_SETTINGS.brandName,
+      locale: 'en_IN', type: 'website', images: [{ url: imageUrl, alt: title }],
     },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: [imageUrl],
-    },
+    twitter: { card: 'summary_large_image', title, description, images: [imageUrl] },
   };
 }
 
@@ -98,6 +95,8 @@ export function buildLocalBusinessJsonLd(settings?: SiteSettingsDto | null) {
   const biz = resolveBusinessSettings(settings);
   const brand = resolveBrandAssets(settings);
   const logo = resolveAbsoluteUrl(settings?.headerLogo, brand.fallbackLogo, biz.domain);
+  const gallery = collectImageUrls([...(settings?.heroGallery || []), ...(settings?.centerGallery || [])], biz.domain);
+  const images = gallery.length > 0 ? Array.from(new Set([logo, ...gallery])) : logo;
 
   return {
     '@context': 'https://schema.org',
@@ -106,7 +105,7 @@ export function buildLocalBusinessJsonLd(settings?: SiteSettingsDto | null) {
     parentOrganization: { '@id': `${biz.domain}/#organization` },
     name: biz.brandName,
     url: biz.domain,
-    image: logo,
+    image: images,
     telephone: biz.phoneDisplay,
     email: biz.email,
     address: {
@@ -117,19 +116,13 @@ export function buildLocalBusinessJsonLd(settings?: SiteSettingsDto | null) {
       postalCode: biz.address.postalCode,
       addressCountry: biz.address.country,
     },
-    geo: {
-      '@type': 'GeoCoordinates',
-      latitude: biz.geo.latitude,
-      longitude: biz.geo.longitude,
-    },
-    openingHoursSpecification: [
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: biz.openingHours.days,
-        opens: biz.openingHours.opens,
-        closes: biz.openingHours.closes,
-      },
-    ],
+    geo: { '@type': 'GeoCoordinates', latitude: biz.geo.latitude, longitude: biz.geo.longitude },
+    openingHoursSpecification: [{
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: biz.openingHours.days,
+      opens: biz.openingHours.opens,
+      closes: biz.openingHours.closes,
+    }],
     areaServed: biz.serviceAreas,
     hasMap: biz.googleMapsUrl,
     ...(biz.googleBusinessProfileUrl ? { sameAs: [biz.googleBusinessProfileUrl] } : {}),
@@ -152,17 +145,13 @@ export function buildBreadcrumbJsonLd(items: Array<{ label: string; href?: strin
 export function buildFaqJsonLd(faqItems?: FaqItemDto[] | null) {
   const valid = (faqItems || []).filter((item) => item.question?.trim() && item.answer?.trim());
   if (valid.length === 0) return null;
-
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     mainEntity: valid.map((item) => ({
       '@type': 'Question',
       name: item.question.trim(),
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: item.answer.trim(),
-      },
+      acceptedAnswer: { '@type': 'Answer', text: item.answer.trim() },
     })),
   };
 }
@@ -173,9 +162,10 @@ export function buildServiceJsonLd(service: ServiceDto, categorySlug: string, se
   const publishedBrands = (service.supportedBrands || [])
     .filter((b): b is Exclude<typeof b, string> => typeof b === 'object' && (!b.publicStatus || b.publicStatus === 'PUBLISHED'))
     .map((b) => ({ '@type': 'Brand', name: b.name }));
-  const areaServed = Array.from(
-    new Set([...(service.location?.city ? [service.location.city] : []), ...biz.serviceAreas]),
-  );
+  const areaServed = Array.from(new Set([...(service.location?.city ? [service.location.city] : []), ...biz.serviceAreas]));
+  const svcImages = collectImageUrls(service.images, biz.domain);
+  const fallbackImg = service.image?.secure_url ? [resolveAbsoluteUrl(service.image.secure_url, service.image.secure_url, biz.domain)] : [];
+  const images = svcImages.length > 0 ? svcImages : fallbackImg;
 
   return {
     '@context': 'https://schema.org',
@@ -183,6 +173,7 @@ export function buildServiceJsonLd(service: ServiceDto, categorySlug: string, se
     name: service.title,
     description: service.seoDescription || service.shortDescription,
     url,
+    ...(images.length > 0 ? { image: images } : {}),
     provider: {
       '@type': 'LocalBusiness',
       '@id': `${biz.domain}/#localbusiness`,
@@ -209,7 +200,8 @@ export function buildArticleJsonLd(blog: BlogDto, settings?: SiteSettingsDto | n
   const biz = resolveBusinessSettings(settings);
   const brand = resolveBrandAssets(settings);
   const url = `${biz.domain}/blog/${blog.slug}`;
-  const articleImage = resolveAbsoluteUrl(blog.image, brand.fallbackLogo, biz.domain);
+  const galleryImages = collectImageUrls(blog.images, biz.domain);
+  const articleImages = galleryImages.length > 0 ? galleryImages : [resolveAbsoluteUrl(blog.image, brand.fallbackLogo, biz.domain)];
   const authorName = (blog.author || '').trim() || `${biz.brandName} Team`;
   const isOrgAuthor = /team|servicedunia/i.test(authorName);
   const about = (blog.tags || []).slice(0, 5).map((tag) => ({ '@type': 'Thing', name: tag.replace(/-/g, ' ') }));
@@ -236,7 +228,7 @@ export function buildArticleJsonLd(blog: BlogDto, settings?: SiteSettingsDto | n
     ...(about.length > 0 ? { about } : {}),
     ...(mentions.length > 0 ? { mentions } : {}),
     ...(blog.tags && blog.tags.length > 0 ? { keywords: blog.tags.join(', ') } : {}),
-    image: [articleImage],
+    image: articleImages,
   };
 }
 
