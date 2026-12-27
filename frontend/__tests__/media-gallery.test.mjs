@@ -37,16 +37,21 @@ test('media.ts optimizes Cloudinary URLs and normalizes gallery arrays safely', 
 
 test('ImageGallery and ImageLightbox follow single/multi rules, native dialog, and zero thumbnails', () => {
   const gallerySrc = fs.readFileSync(path.join(FRONTEND_ROOT, 'components/public/ImageGallery.tsx'), 'utf-8');
+  const interactiveSrc = fs.readFileSync(path.join(FRONTEND_ROOT, 'components/public/ImageGalleryInteractive.tsx'), 'utf-8');
   const lightboxSrc = fs.readFileSync(path.join(FRONTEND_ROOT, 'components/public/ImageLightbox.tsx'), 'utf-8');
   const hookSrc = fs.readFileSync(path.join(FRONTEND_ROOT, 'hooks/useImageGallery.ts'), 'utf-8');
 
+  assert.ok(!gallerySrc.includes("'use client'"), 'ImageGallery must remain a Server Component for static image markup');
   assert.ok(gallerySrc.includes('if (images.length === 0) return null'));
   assert.ok(gallerySrc.includes('aria-roledescription={multi ? \'carousel\' : undefined}'));
   assert.ok(gallerySrc.includes('fetchPriority={fetchPriority}'));
-  assert.ok(!gallerySrc.includes('setInterval'), 'Gallery must never auto-slide');
-  assert.ok(!gallerySrc.toLowerCase().includes('thumbnail'), 'Gallery must not render thumbnails');
+  assert.ok(interactiveSrc.includes('dynamic(') && interactiveSrc.includes('ssr: false'), 'Lightbox must be dynamically loaded');
+  assert.ok(interactiveSrc.includes('cursor-zoom-in'), 'Users must be able to tap/click images to open lightbox');
+  assert.ok(!gallerySrc.includes('setInterval') && !interactiveSrc.includes('setInterval'), 'Gallery must never auto-slide');
+  assert.ok(!gallerySrc.toLowerCase().includes('thumbnail') && !interactiveSrc.toLowerCase().includes('thumbnail'), 'Gallery must not render thumbnails');
   assert.ok(lightboxSrc.includes('<dialog') && !lightboxSrc.includes('role="dialog"'));
   assert.ok(lightboxSrc.includes('{open && ('), 'Lightbox must defer rendering images until opened');
+  assert.ok(lightboxSrc.includes('GalleryDots') && lightboxSrc.includes('aria-live="polite"'));
   assert.ok(lightboxSrc.includes('ArrowLeft') && lightboxSrc.includes('ArrowRight'));
   assert.ok(hookSrc.includes('prefers-reduced-motion'));
   const navSrc = fs.readFileSync(path.join(FRONTEND_ROOT, 'components/public/GalleryNavButtons.tsx'), 'utf-8');
@@ -54,6 +59,10 @@ test('ImageGallery and ImageLightbox follow single/multi rules, native dialog, a
 
   const heroSrc = fs.readFileSync(path.join(FRONTEND_ROOT, 'components/public/HeroBanner.tsx'), 'utf-8');
   assert.ok(heroSrc.includes('ImageGallery') && heroSrc.includes('priorityFirst'));
+  assert.ok(heroSrc.includes('sd-hero-rise'), 'Hero must use lightweight reduced-motion-safe reveal animation');
+
+  const layoutSrc = fs.readFileSync(path.join(FRONTEND_ROOT, 'app/layout.tsx'), 'utf-8');
+  assert.ok(layoutSrc.includes('res.cloudinary.com') && layoutSrc.includes('preconnect'));
 
   for (const rel of [
     'components/admin/ServiceFormPanel.tsx',

@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, type RefObject } from 'react';
 import type { GalleryImageDto } from '@servicedunia/contracts';
 import { resolveAssetUrl } from '@/lib/api';
 import { buildResponsiveImageProps } from '@/lib/media';
-import { GalleryNavButtons } from './GalleryNavButtons';
+import { GalleryDots, GalleryNavButtons } from './GalleryNavButtons';
 
 /** Accessible full-screen native top-layer lightbox with swipe gestures and keyboard navigation. */
 export function ImageLightbox({
@@ -113,9 +113,19 @@ export function ImageLightbox({
             </div>
           </div>
 
-          <p className="px-4 sm:px-6 py-3 text-xs sm:text-sm text-slate-200 text-center border-t border-white/10">
-            {current.alt}
-          </p>
+          <div className="px-4 sm:px-6 py-3 border-t border-white/10 space-y-2">
+            <p className="text-xs sm:text-sm text-slate-200 text-center">{current.alt}</p>
+            <GalleryDots
+              total={images.length}
+              activeIndex={activeIndex}
+              label={`${title} full-screen slide selector`}
+              onSelect={onSelect}
+              variant="dark"
+            />
+            <p className="visually-hidden" role="status" aria-live="polite">
+              {multi ? `Image ${activeIndex + 1} of ${images.length}: ${current.alt}` : ''}
+            </p>
+          </div>
         </div>
       )}
     </dialog>

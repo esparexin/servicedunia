@@ -12,10 +12,12 @@
   --brand-accent-hover: #115C18;
   --brand-accent-light: #EEFBF0;
   --brand-surface: #FFFFFF;
+  --brand-surface-elevated: #F1F8FB;
   --brand-bg: #F8FAFC;
   --brand-text: #0F172A;
   --brand-muted: #475569;
   --brand-border: #E2E8F0;
+  --brand-border-strong: #CBD5E1;
   --brand-focus: #006d91;
   --brand-error: #B91C1C;
   --brand-error-bg: #FEF2F2;
@@ -31,9 +33,15 @@
   --brand-success-border: #BBF7D0;
   --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -14px rgba(0, 109, 145, 0.14);
   --shadow-hero: 0 20px 44px -22px rgba(0, 109, 145, 0.24);
+  --shadow-elevated: 0 18px 40px -20px rgba(15, 23, 42, 0.22);
+  --radius-card: 0.75rem;
+  --radius-hero: 1rem;
+  --space-section: clamp(1.75rem, 1.3rem + 2vw, 3rem);
   --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --duration-fast: 180ms;
   --duration-base: 260ms;
+  --duration-slow: 420ms;
   --target-size: 24px;
 }
 
@@ -120,12 +128,16 @@ body {
 .card-glow {
   transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
   background-color: var(--brand-surface);
+  border-radius: var(--radius-card);
 }
-.card-glow:hover { border-color: var(--brand-secondary); box-shadow: var(--shadow-card); }
+.card-glow:hover, .card-glow:focus-within { border-color: var(--brand-secondary); box-shadow: var(--shadow-card); transform: translateY(-2px); }
 .sd-hero-surface {
-  background: radial-gradient(circle at 88% 12%, rgba(39, 187, 54, 0.08), transparent 42%),
+  background: radial-gradient(circle at 86% 14%, rgba(39, 187, 54, 0.11), transparent 42%),
+    radial-gradient(circle at 12% 84%, rgba(0, 140, 187, 0.09), transparent 46%),
     linear-gradient(180deg, var(--brand-primary-light) 0%, #FFFFFF 100%);
 }
+.sd-gallery-media { border-radius: var(--radius-hero); transition: transform var(--duration-base) var(--ease-out-expo); }
+@keyframes sd-rise { from { transform: translateY(6px); } to { transform: translateY(0); } }
 .sd-gallery-track {
   display: flex;
   overflow-x: auto;
@@ -153,16 +165,20 @@ dialog.sd-lightbox::backdrop { background: rgba(15, 23, 42, 0.88); overflow: hid
 
 @media (prefers-reduced-motion: no-preference) {
   .sd-gallery-track { scroll-behavior: smooth; }
+  .sd-hero-rise { animation: sd-rise var(--duration-slow) var(--ease-out-expo) both; }
+  dialog.sd-lightbox[open] { transition: opacity var(--duration-fast) var(--ease-standard); opacity: 1; }
+  @starting-style { dialog.sd-lightbox[open] { opacity: 0; } }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .card-glow { transition: none; }
+  .card-glow, .sd-gallery-media { transition: none; transform: none; }
+  .card-glow:hover, .card-glow:focus-within { transform: none; }
+  .sd-hero-rise { animation: none; }
   .sd-skeleton { animation: none; background: #E2E8F0; }
   .animate-pulse, .animate-spin { animation: none !important; }
 }
 
-.section-pad { padding-block: 2.5rem; }
-@media (max-width: 768px) { .section-pad { padding-block: 1.75rem; } }
+.section-pad { padding-block: var(--space-section); }
 .section-heading { margin-bottom: 1.25rem; }
 @media (min-width: 640px) { .section-heading { margin-bottom: 1.75rem; } }
 
