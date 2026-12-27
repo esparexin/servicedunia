@@ -1,5 +1,7 @@
 const Category = require('../models/category.model');
 const slugify = require('slugify');
+const imageService = require('./image.service');
+const { collectGalleryPublicIds, normalizeGalleryInput } = require('../models/shared/gallery.schema');
 const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES } = require('../constants');
 const { escapeRegex, paginateModel } = require('../utils/pagination');
 const { recordPublicationAudit } = require('./publication.service');
@@ -47,6 +49,7 @@ const get = async (slug, isAdmin = false) => {
 const create = async (data, actor) => {
   const status = resolveCreateStatus(data, actor);
   const payload = stripLegacyFlags(data);
+  if (Array.isArray(payload.images)) payload.images = normalizeGalleryInput(payload.images);
   const slug = slugify(payload.name, { lower: true, strict: true });
   const existing = await Category.findOne({ slug });
   if (existing) throw Object.assign(new Error('Category already exists'), { status: 409 });
@@ -61,6 +64,10 @@ const update = async (id, data, actor) => {
   const payload = stripLegacyFlags(data);
   if (payload.name) {
     payload.slug = slugify(payload.name, { lower: true, strict: true });
+  }
+  if (Array.isArray(payload.images)) {
+    payload.images = normalizeGalleryInput(payload.images);
+    await imageService.cleanupRemovedAssets(category.images, payload.images);
   }
   if (payload.seo && typeof payload.seo === 'object') {
     category.seo = { ...(category.seo?.toObject ? category.seo.toObject() : category.seo || {}), ...payload.seo };
@@ -97,6 +104,7 @@ const deleteCategory = async (id, actor) => {
   const category = await Category.findById(id);
   if (!category) throw Object.assign(new Error('Category not found'), { status: 404 });
   assertCanUpdateContent(category, {}, actor);
+  await imageService.deleteImages(collectGalleryPublicIds(category.images));
   const deleted = await Category.findByIdAndDelete(id);
   triggerFrontendRevalidation(['/', '/services', `/services/${category.slug}`]);
   return deleted;

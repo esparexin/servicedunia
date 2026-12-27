@@ -2,6 +2,7 @@ const Category = require('../models/category.model');
 const Service = require('../models/service.model');
 const slugify = require('slugify');
 const imageService = require('./image.service');
+const { collectGalleryPublicIds, normalizeGalleryInput } = require('../models/shared/gallery.schema');
 const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES } = require('../constants');
 const { escapeRegex, paginateModel } = require('../utils/pagination');
 const { recordPublicationAudit } = require('./publication.service');
@@ -116,6 +117,7 @@ const create = async (data, adminId, actor) => {
 
   if (payload.categoryId && !payload.category) payload.category = payload.categoryId;
   delete payload.categoryId;
+  if (Array.isArray(payload.images)) payload.images = normalizeGalleryInput(payload.images);
   await normalizeServiceCompatibility(payload);
 
   const slug = slugify(payload.title, { lower: true, strict: true });
@@ -133,6 +135,7 @@ const update = async (id, data, actor) => {
   const payload = stripLegacyFlags(data);
   if (payload.categoryId && !payload.category) payload.category = payload.categoryId;
   delete payload.categoryId;
+  if (Array.isArray(payload.images)) payload.images = normalizeGalleryInput(payload.images);
   await normalizeServiceCompatibility(payload);
 
   if (payload.title && payload.title !== service.title) {
@@ -141,7 +144,13 @@ const update = async (id, data, actor) => {
     if (existing) throw Object.assign(new Error('Service with this title already exists'), { status: 409 });
   }
 
-  if (payload.image && service.image && payload.image.public_id !== service.image.public_id) {
+  if (Array.isArray(payload.images)) {
+    payload.images = normalizeGalleryInput(payload.images);
+    await imageService.cleanupRemovedAssets(service.images, payload.images);
+    if (payload.images.length === 0) {
+      service.image = undefined;
+    }
+  } else if (payload.image && service.image && payload.image.public_id !== service.image.public_id) {
     await imageService.deleteImage(service.image.public_id);
   }
   if (payload.seo && typeof payload.seo === 'object') {
@@ -186,9 +195,8 @@ const softDelete = async (id, actor) => {
 
   service.isDeleted = true;
   service.deletedAt = new Date();
-  if (service.image && service.image.public_id) {
-    await imageService.deleteImage(service.image.public_id);
-  }
+  const staleIds = [service.image?.public_id, ...collectGalleryPublicIds(service.images)].filter(Boolean);
+  await imageService.deleteImages(staleIds);
   const saved = await service.save();
   triggerFrontendRevalidation(['/services']);
   return saved;

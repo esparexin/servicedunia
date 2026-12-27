@@ -4,17 +4,22 @@ import {
   BOOKING_STATUS,
   CONTENT_STATUS,
   CONTENT_TYPES,
-  PUBLICATION_ENTITY_TYPES,
   SEO_LIMITS,
-  type AboutStatus,
   type BookingStatus,
-  type ContentStatus,
-  type ContentType,
   type PublicationEntityType,
 } from '../enums.js';
-import { faqItemSchema, objectIdSchema, seoSchema, type FaqItemDto, type ReviewSummaryDto, type SeoDto } from './common.js';
-import { isTrustedGoogleMapsEmbedUrl, isValidGoogleMapsLink } from '../settings.js';
+import {
+  faqItemSchema,
+  galleryListSchema,
+  objectIdSchema,
+  reviewSummarySchema,
+  seoSchema,
+} from './common.js';
 import type { PaginationMeta } from '../responses.js';
+
+const CONTENT_STATUS_ENUM = z.enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED]);
+const CONTENT_TYPE_ENUM = z.enum([CONTENT_TYPES.BLOG, CONTENT_TYPES.KNOWLEDGE_BASE, CONTENT_TYPES.TROUBLESHOOTING]);
+const ABOUT_STATUS_ENUM = z.enum([ABOUT_STATUS.DRAFT, ABOUT_STATUS.PUBLISHED]);
 
 export const createBlogSchema = z.object({
   title: z.string().trim().min(1, 'Blog title is required').max(200),
@@ -23,9 +28,10 @@ export const createBlogSchema = z.object({
   quickAnswer: z.string().trim().max(400).optional(),
   image: z.string().trim().max(500).optional(),
   imageAlt: z.string().trim().max(180).optional(),
-  contentType: z.enum([CONTENT_TYPES.BLOG, CONTENT_TYPES.KNOWLEDGE_BASE, CONTENT_TYPES.TROUBLESHOOTING]).optional(),
+  images: galleryListSchema.optional(),
+  contentType: CONTENT_TYPE_ENUM.optional(),
   navVisible: z.boolean().optional(),
-  status: z.enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED]).optional(),
+  status: CONTENT_STATUS_ENUM.optional(),
   seoTitle: z.string().trim().max(SEO_LIMITS.TITLE_MAX).optional(),
   seoDescription: z.string().trim().max(SEO_LIMITS.DESCRIPTION_MAX).optional(),
   seo: seoSchema.optional(),
@@ -37,35 +43,37 @@ export const createBlogSchema = z.object({
 });
 
 export const updateBlogSchema = createBlogSchema.partial();
-
 export type CreateBlogInput = z.infer<typeof createBlogSchema>;
 export type UpdateBlogInput = z.infer<typeof updateBlogSchema>;
 
-export interface BlogDto {
-  _id: string;
-  title: string;
-  slug: string;
-  excerpt: string;
-  quickAnswer?: string;
-  content: string;
-  image: string;
-  imageAlt?: string;
-  contentType?: ContentType;
-  navVisible?: boolean;
-  status: ContentStatus;
-  isPublished?: boolean;
-  seoTitle: string;
-  seoDescription: string;
-  seo?: SeoDto;
-  faqItems?: FaqItemDto[];
-  tags?: string[];
-  relatedServiceSlugs?: string[];
-  relatedBrandSlugs?: string[];
-  reviewSummary?: ReviewSummaryDto;
-  author: string;
-  createdAt: string;
-  updatedAt?: string;
-}
+export const blogDtoSchema = z.object({
+  _id: z.string(),
+  title: z.string(),
+  slug: z.string(),
+  excerpt: z.string().default(''),
+  quickAnswer: z.string().optional(),
+  content: z.string(),
+  image: z.string().default(''),
+  imageAlt: z.string().optional(),
+  images: galleryListSchema.optional(),
+  contentType: CONTENT_TYPE_ENUM.optional(),
+  navVisible: z.boolean().optional(),
+  status: CONTENT_STATUS_ENUM,
+  isPublished: z.boolean().optional(),
+  seoTitle: z.string().default(''),
+  seoDescription: z.string().default(''),
+  seo: seoSchema.optional(),
+  faqItems: z.array(faqItemSchema).optional(),
+  tags: z.array(z.string()).optional(),
+  relatedServiceSlugs: z.array(z.string()).optional(),
+  relatedBrandSlugs: z.array(z.string()).optional(),
+  reviewSummary: reviewSummarySchema,
+  author: z.string().default('ServiceDunia Team'),
+  createdAt: z.string(),
+  updatedAt: z.string().optional(),
+});
+
+export type BlogDto = z.infer<typeof blogDtoSchema>;
 
 export const updateAboutSchema = z.object({
   description: z.string().trim().min(1, 'Description is required'),
@@ -73,22 +81,31 @@ export const updateAboutSchema = z.object({
   vision: z.string().trim().max(2000).optional(),
   serviceArea: z.string().trim().max(500).optional(),
   image: z.string().trim().max(500).optional(),
-  status: z.enum([ABOUT_STATUS.DRAFT, ABOUT_STATUS.PUBLISHED]).optional(),
+  images: galleryListSchema.optional(),
+  status: ABOUT_STATUS_ENUM.optional(),
 });
 
 export type UpdateAboutInput = z.infer<typeof updateAboutSchema>;
 
-export const updatePublicationStatusSchema = z.object({
-  status: z.enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED]),
+export const aboutDtoSchema = z.object({
+  _id: z.string().optional(),
+  description: z.string(),
+  mission: z.string().optional(),
+  vision: z.string().optional(),
+  serviceArea: z.string().optional(),
+  image: z.string().optional(),
+  images: galleryListSchema.optional(),
+  status: ABOUT_STATUS_ENUM,
+  updatedAt: z.string().optional(),
 });
 
-export const updateAboutStatusSchema = z.object({
-  status: z.enum([ABOUT_STATUS.DRAFT, ABOUT_STATUS.PUBLISHED]),
-});
+export type AboutDto = z.infer<typeof aboutDtoSchema>;
 
+export const updatePublicationStatusSchema = z.object({ status: CONTENT_STATUS_ENUM });
+export const updateAboutStatusSchema = z.object({ status: ABOUT_STATUS_ENUM });
 export const bulkPublicationStatusSchema = z.object({
   ids: z.array(objectIdSchema).min(1, 'Select at least one record').max(100),
-  status: z.enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED]),
+  status: CONTENT_STATUS_ENUM,
 });
 
 export type UpdatePublicationStatusInput = z.infer<typeof updatePublicationStatusSchema>;
@@ -96,7 +113,7 @@ export type UpdateAboutStatusInput = z.infer<typeof updateAboutStatusSchema>;
 export type BulkPublicationStatusInput = z.infer<typeof bulkPublicationStatusSchema>;
 
 export interface BulkPublicationResultDto {
-  status: ContentStatus;
+  status: z.infer<typeof CONTENT_STATUS_ENUM>;
   updatedCount: number;
   unchangedCount: number;
   failed: Array<{ id: string; reason: string }>;
@@ -113,16 +130,6 @@ export interface PublicationAuditLogDto {
   mode: 'SINGLE' | 'BULK';
   actorEmail?: string;
   createdAt: string;
-}
-
-export interface AboutDto {
-  _id?: string;
-  description: string;
-  mission?: string;
-  vision?: string;
-  serviceArea?: string;
-  image?: string;
-  status: AboutStatus;
 }
 
 export const updateBookingStatusSchema = z.object({
@@ -150,86 +157,4 @@ export interface HistoricalBookingDto {
 export interface HistoricalBookingsListDto {
   bookings: HistoricalBookingDto[];
   pagination: PaginationMeta;
-}
-
-export const serviceAreaSchema = z.object({
-  name: z.string().trim().min(1, 'Area name is required').max(80),
-  slug: z.string().trim().max(90).optional(),
-  mandal: z.string().trim().max(80).default(''),
-  district: z.string().trim().max(80).default(''),
-  state: z.string().trim().max(80).default(''),
-  aliases: z.array(z.string().trim().min(1).max(80)).max(10).default([]),
-  geoNote: z.string().trim().max(240).default(''),
-  status: z
-    .enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED])
-    .default(CONTENT_STATUS.DRAFT),
-  isPrimary: z.boolean().default(false),
-});
-
-export type ServiceAreaDto = z.infer<typeof serviceAreaSchema>;
-
-export interface SiteSettingsDto {
-  headerLogo?: string;
-  footerLogo?: string;
-  favicon?: string;
-  brandName?: string;
-  phoneDisplay?: string;
-  whatsappNumber?: string;
-  whatsappDiagnosisMessage?: string;
-  email?: string;
-  streetAddress?: string;
-  city?: string;
-  district?: string;
-  state?: string;
-  stateCode?: string;
-  postalCode?: string;
-  openingHoursLabel?: string;
-  googleMapsUrl?: string;
-  googleMapsEmbedUrl?: string;
-  googleBusinessProfileUrl?: string;
-  serviceAreas?: ServiceAreaDto[];
-  gtmId?: string;
-  ga4MeasurementId?: string;
-  gscVerification?: string;
-  bingVerification?: string;
-  updatedAt?: string;
-}
-
-export const updateSiteSettingsSchema = z.object({
-  brandName: z.string().trim().max(120).optional(),
-  phoneDisplay: z.string().trim().max(40).optional(),
-  whatsappNumber: z.string().trim().max(25).optional(),
-  whatsappDiagnosisMessage: z.string().trim().max(300).optional(),
-  email: z.string().trim().max(120).optional(),
-  streetAddress: z.string().trim().max(200).optional(),
-  city: z.string().trim().max(80).optional(),
-  district: z.string().trim().max(80).optional(),
-  state: z.string().trim().max(80).optional(),
-  stateCode: z.string().trim().max(10).optional(),
-  postalCode: z.string().trim().max(20).optional(),
-  openingHoursLabel: z.string().trim().max(120).optional(),
-  googleMapsUrl: z.string().trim().max(1000).refine(isValidGoogleMapsLink, 'Google Maps URL must be an HTTPS link on a trusted Google Maps domain.').optional(),
-  googleMapsEmbedUrl: z.string().trim().max(1500).refine(isTrustedGoogleMapsEmbedUrl, 'Google Maps Embed URL must use https://www.google.com/maps/embed or output=embed.').optional(),
-  googleBusinessProfileUrl: z.string().trim().max(500).refine(isValidGoogleMapsLink, 'Google Business Profile URL must be an HTTPS link on a trusted Google domain.').optional(),
-  serviceAreas: z.array(serviceAreaSchema).max(50).optional(),
-  gtmId: z.string().trim().max(40).optional(),
-  ga4MeasurementId: z.string().trim().max(40).optional(),
-  gscVerification: z.string().trim().max(120).optional(),
-  bingVerification: z.string().trim().max(120).optional(),
-});
-
-export type UpdateSiteSettingsInput = z.infer<typeof updateSiteSettingsSchema>;
-
-export interface DashboardStatsDto {
-  totalServices: number;
-  totalBlogs: number;
-  totalInquiries: number;
-  pendingInquiries: number;
-  completedBookings?: number;
-  monthlyBookingsChart?: Array<{ month: string; count: number }>;
-  systemStatus: string;
-  totalCustomers?: number;
-  totalJobSheets?: number;
-  pendingApprovals?: number;
-  activeRepairs?: number;
 }

@@ -1,7 +1,8 @@
 const Setting = require('../models/setting.model');
-const { CONTENT_STATUS, LOGO_TYPES } = require('../constants');
+const { CONTENT_STATUS, LOGO_TYPES, MEDIA_LIMITS } = require('../constants');
 const { DEFAULT_SERVICE_AREAS } = require('./defaultServiceAreasData');
 const imageService = require('./image.service');
+const { normalizeGalleryInput } = require('../models/shared/gallery.schema');
 const { triggerFrontendRevalidation } = require('./revalidation.service');
 
 const slugifyArea = (name) =>
@@ -98,9 +99,19 @@ const updateSettings = async (payload = {}) => {
   if (Array.isArray(payload.serviceAreas)) {
     settings.serviceAreas = normalizeServiceAreas(payload.serviceAreas);
   }
+  if (Array.isArray(payload.heroGallery)) {
+    const nextHero = normalizeGalleryInput(payload.heroGallery, MEDIA_LIMITS.MAX_HERO_IMAGES);
+    await imageService.cleanupRemovedAssets(settings.heroGallery, nextHero);
+    settings.heroGallery = nextHero;
+  }
+  if (Array.isArray(payload.centerGallery)) {
+    const nextCenter = normalizeGalleryInput(payload.centerGallery, MEDIA_LIMITS.MAX_GALLERY_IMAGES);
+    await imageService.cleanupRemovedAssets(settings.centerGallery, nextCenter);
+    settings.centerGallery = nextCenter;
+  }
   settings.updatedAt = new Date();
   await settings.save();
-  triggerFrontendRevalidation(['/', '/contact', '/about', '/services']);
+  triggerFrontendRevalidation(['/', '/contact', '/about', '/services', '/locations/macherla']);
   return withDefaultAreas(settings);
 };
 
