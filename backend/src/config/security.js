@@ -1,9 +1,9 @@
 const rateLimit = require('express-rate-limit');
-const { ERROR_CODES } = require('@servicedunia/contracts');
+const { BUSINESS_SETTINGS, ERROR_CODES } = require('@servicedunia/contracts');
 const { sendError } = require('../utils/response');
 
 const DEFAULT_DEV_ORIGINS = ['http://localhost:3000', 'http://desk.localhost:3000'];
-const DEFAULT_PROD_ORIGINS = ['https://servicedunia.com', 'https://desk.servicedunia.com'];
+const DEFAULT_PROD_ORIGINS = [BUSINESS_SETTINGS.domain, BUSINESS_SETTINGS.deskDomain];
 
 const BODY_LIMITS = {
   DEFAULT: '10kb',

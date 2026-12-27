@@ -4,13 +4,24 @@ const DESK_HOSTS = new Set(['desk.servicedunia.com', 'desk.localhost']);
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1']);
 const BLOCKED_ON_DESK_PREFIXES = ['/admin', '/services', '/about', '/contact', '/blog', '/jobsheet'];
 
-function getHostname(hostHeader: string | null): string {
-  return (hostHeader || '').split(':')[0].toLowerCase();
+function getHostname(request: NextRequest): string {
+  const raw = request.headers.get('x-forwarded-host') || request.headers.get('host') || '';
+  return raw.split(',')[0].trim().split(':')[0].toLowerCase();
 }
 
-function isDeskHost(hostHeader: string | null): boolean {
-  const hostname = getHostname(hostHeader);
+function isDeskHost(hostname: string): boolean {
   return Boolean(hostname) && (DESK_HOSTS.has(hostname) || hostname.startsWith('desk.'));
+}
+
+function isNoIndexHost(hostname: string): boolean {
+  return Boolean(hostname) && (isDeskHost(hostname) || hostname.endsWith('.vercel.app'));
+}
+
+function finalizeResponse(response: NextResponse, noIndex: boolean): NextResponse {
+  if (noIndex) {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
+  return response;
 }
 
 function resolveSafeDeskOrigin(): string | null {
@@ -28,25 +39,26 @@ function resolveSafeDeskOrigin(): string | null {
 
 /**
  * Host-based routing isolating desk.servicedunia.com from public/CMS routes,
- * while preventing direct /desk/* access on non-localhost public domains.
+ * preventing direct /desk/* access on non-localhost public domains, and applying
+ * X-Robots-Tag noindex protection to Vercel aliases and desk hosts.
  */
 export function proxy(request: NextRequest) {
-  const hostHeader = request.headers.get('host');
-  const hostname = getHostname(hostHeader);
+  const hostname = getHostname(request);
+  const noIndex = isNoIndexHost(hostname);
   const { pathname } = request.nextUrl;
 
-  if (!isDeskHost(hostHeader)) {
+  if (!isDeskHost(hostname)) {
     if (!LOCAL_HOSTS.has(hostname) && (pathname === '/desk' || pathname.startsWith('/desk/'))) {
       const deskOrigin = resolveSafeDeskOrigin();
       if (deskOrigin) {
         const subPath = pathname === '/desk' ? '/' : pathname.slice(5);
-        return NextResponse.redirect(new URL(`${subPath}${request.nextUrl.search}`, deskOrigin));
+        return finalizeResponse(NextResponse.redirect(new URL(`${subPath}${request.nextUrl.search}`, deskOrigin)), noIndex);
       }
       const target = request.nextUrl.clone();
       target.pathname = '/';
-      return NextResponse.redirect(target);
+      return finalizeResponse(NextResponse.redirect(target), noIndex);
     }
-    return NextResponse.next();
+    return finalizeResponse(NextResponse.next(), noIndex);
   }
 
   if (
@@ -58,22 +70,22 @@ export function proxy(request: NextRequest) {
     pathname === '/logo.webp' ||
     pathname === '/robots.txt'
   ) {
-    return NextResponse.next();
+    return finalizeResponse(NextResponse.next(), noIndex);
   }
 
   if (BLOCKED_ON_DESK_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
     const target = request.nextUrl.clone();
     target.pathname = '/';
-    return NextResponse.redirect(target);
+    return finalizeResponse(NextResponse.redirect(target), noIndex);
   }
 
   if (pathname === '/desk' || pathname.startsWith('/desk/')) {
-    return NextResponse.next();
+    return finalizeResponse(NextResponse.next(), noIndex);
   }
 
   const rewritten = request.nextUrl.clone();
   rewritten.pathname = pathname === '/' ? '/desk/job-sheets' : `/desk${pathname}`;
-  return NextResponse.rewrite(rewritten);
+  return finalizeResponse(NextResponse.rewrite(rewritten), noIndex);
 }
 
 export const config = {

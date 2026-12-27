@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { BUSINESS_SETTINGS, resolveCanonicalUrl } from '@servicedunia/contracts';
 
 const FRONTEND_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 
@@ -66,7 +67,23 @@ test('centralized seo.ts provides Organization, WebSite, LocalBusiness, Service,
   assert.ok(seoSrc.includes('hasMap'), 'LocalBusiness JSON-LD should include centralized hasMap link');
   assert.ok(seoSrc.includes('blog.tags'), 'Article JSON-LD should include centralized blog tags as keywords');
   assert.ok(!seoSrc.includes('AggregateRating'), 'Do not inject synthetic review/rating structured data');
-  assert.ok(seoSrc.includes('isPermittedCanonicalUrl'), 'Metadata canonical override must enforce domain safety');
+  assert.ok(seoSrc.includes('resolveCanonicalUrl'), 'Metadata canonical override must use centralized resolveCanonicalUrl');
+  assert.equal(BUSINESS_SETTINGS.domain, 'https://www.servicedunia.com');
+  assert.equal(
+    resolveCanonicalUrl('/services/laptop-repair', 'https://servicedunia.com/services/laptop-repair'),
+    'https://www.servicedunia.com/services/laptop-repair',
+  );
+  assert.equal(
+    resolveCanonicalUrl('/services/laptop-repair', 'https://servicedunia.vercel.app/services/laptop-repair'),
+    'https://www.servicedunia.com/services/laptop-repair',
+  );
+
+  const proxySrc = readFrontend('proxy.ts');
+  assert.ok(proxySrc.includes('.vercel.app'), 'Proxy must detect Vercel deployment aliases');
+  assert.ok(proxySrc.includes('X-Robots-Tag') && proxySrc.includes('noindex, nofollow'));
+  assert.ok(readFrontend('app/robots.ts').includes('BUSINESS_SETTINGS.domain'));
+  assert.ok(readFrontend('app/sitemap.ts').includes('BUSINESS_SETTINGS.domain'));
+  assert.ok(readFrontend('app/layout.tsx').includes('BUSINESS_SETTINGS.domain'));
 
   const categoryPageSrc = readFrontend('app/services/[category]/page.tsx');
   assert.ok(categoryPageSrc.includes('FaqSection'), 'CategoryPage must render visible FAQ content corresponding to FAQPage JSON-LD');

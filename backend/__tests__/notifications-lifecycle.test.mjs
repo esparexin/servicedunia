@@ -9,6 +9,7 @@ const NotificationLog = require('../src/models/notificationLog.model.js');
 const msg91Provider = require('../src/providers/msg91.provider.js');
 const notificationService = require('../src/services/notification.service.js');
 const lifecycleService = require('../src/services/lifecycle.service.js');
+const { getOperationsConfig } = require('../src/config/operations.js');
 const { buildTemplateVariables } = require('../src/templates/notifications.js');
 
 test('msg91Provider handles unconfigured env, provider acceptance, and HTTP failure cleanly', async () => {
@@ -83,12 +84,23 @@ test('notificationService rejects disabled WHATSAPP channel cleanly and strips i
         estimates: [{ version: 1, diagnosis: 'Fan seized', proposedRepair: 'Replace fan', totalEstimatedAmount: 1400 }],
       },
       customer: { name: 'Ravi' },
-      viewUrl: 'https://servicedunia.com/jobsheet/v',
-      approveUrl: 'https://servicedunia.com/jobsheet/v?decision=approve&token=a',
-      rejectUrl: 'https://servicedunia.com/jobsheet/v?decision=reject&token=r',
+      viewUrl: 'https://www.servicedunia.com/jobsheet/v',
+      approveUrl: 'https://www.servicedunia.com/jobsheet/v?decision=approve&token=a',
+      rejectUrl: 'https://www.servicedunia.com/jobsheet/v?decision=reject&token=r',
     });
     assert.equal(JSON.stringify(vars).includes('SECRET_COST_100'), false);
     assert.equal(vars.total_amount, 'INR 1400.00');
+
+    const prevOrigin = process.env.PUBLIC_APP_ORIGIN;
+    try {
+      delete process.env.PUBLIC_APP_ORIGIN;
+      assert.equal(getOperationsConfig().publicOrigin, 'https://www.servicedunia.com');
+      process.env.PUBLIC_APP_ORIGIN = 'https://servicedunia.com/';
+      assert.equal(getOperationsConfig().publicOrigin, 'https://www.servicedunia.com');
+    } finally {
+      if (prevOrigin === undefined) delete process.env.PUBLIC_APP_ORIGIN;
+      else process.env.PUBLIC_APP_ORIGIN = prevOrigin;
+    }
   } finally {
     NotificationLog.create = origLogCreate;
   }

@@ -30,20 +30,28 @@ test('code-hygiene: detects duplicate DB, duplicate contracts, hardcoded busines
         "const ROLES = { ADMIN: 'ADMIN' };",
         "mongoose.connect('mongodb://localhost/test');",
         "const phone = '9876543210';",
+        "const site = 'https://servicedunia.com';",
       ].join('\n'),
       'backend/src/scripts/seedLaunchCatalogue.js': 'await Service.deleteMany({});\n',
       'frontend/components/BadCard.tsx': [
         "const url = 'https://wa.me/12345';",
+        "const canonical = 'https://www.servicedunia.com/bad';",
         "const res = fetch('/api/admin/users');",
         "if (confirm('Delete?')) {}",
         "const txt = 'lorem ipsum dolor';",
       ].join('\n'),
+      'packages/contracts/src/canonical-url.ts': "export const CANONICAL_SITE_URL = 'https://www.servicedunia.com';\n",
+      'packages/contracts/src/bad.ts': "export const LEAK = 'https://servicedunia.com';\n",
     });
 
     const { violations } = runCodeHygiene(dir);
     assert.ok(violations.some((v) => v.includes('[duplicate-db]')));
     assert.ok(violations.some((v) => v.includes('[duplicate-contract]')));
     assert.ok(violations.some((v) => v.includes('[hardcoded-business]')));
+    assert.ok(violations.some((v) => v.includes('[hardcoded-site-url]') && v.includes('bad.service.js')));
+    assert.ok(violations.some((v) => v.includes('[hardcoded-site-url]') && v.includes('BadCard.tsx')));
+    assert.ok(violations.some((v) => v.includes('[hardcoded-site-url]') && v.includes('packages/contracts/src/bad.ts')));
+    assert.ok(!violations.some((v) => v.includes('packages/contracts/src/canonical-url.ts:')));
     assert.ok(violations.some((v) => v.includes('[destructive-seed]')));
     assert.ok(violations.some((v) => v.includes('[unused-dependency]')));
     assert.ok(violations.some((v) => v.includes('[duplicate-endpoint]')));

@@ -40,6 +40,7 @@ const DIRECT_ZOD_RE = /(?:require\(\s*['"]zod['"]\s*\)|from\s+['"]zod['"])/;
 const DB_CONNECT_RE = /(?:mongoose\.connect|mongoose\.createConnection|new\s+MongoClient)\s*\(/;
 const HARDCODED_BIZ_RE =
   /(?:https:\/\/wa\.me\/|9876543210|\+91\s*98765\s*43210|9030787819|\+91[\s-]*90307\s*87819|support@servicedunia\.com)/;
+const HARDCODED_SITE_URL_RE = /https?:\/\/(?:www\.)?servicedunia\.com\b/i;
 const DUMMY_DATA_RE = /(?:lorem\s+ipsum|TODO_REPLACE|REPLACE_ME|CHANGEME|DUMMY_SECRET|fake-jwt-secret)/i;
 const DESTRUCTIVE_SEED_RE = /\.(?:deleteMany|dropCollection|dropDatabase)\s*\(/;
 
@@ -66,6 +67,9 @@ function checkBackendRules(rootDir, violations) {
     if (!rel.startsWith('backend/src/scripts/') && HARDCODED_BIZ_RE.test(src)) {
       violations.push(`[hardcoded-business] ${rel}: reuse BUSINESS_SETTINGS from @servicedunia/contracts`);
     }
+    if (!rel.startsWith('backend/src/scripts/') && HARDCODED_SITE_URL_RE.test(src)) {
+      violations.push(`[hardcoded-site-url] ${rel}: reuse BUSINESS_SETTINGS.domain or canonical helpers from @servicedunia/contracts`);
+    }
     if (
       (rel === 'backend/src/scripts/seedLaunchCatalogue.js' || rel.startsWith('backend/src/scripts/data/')) &&
       DESTRUCTIVE_SEED_RE.test(src)
@@ -80,7 +84,10 @@ function checkBackendRules(rootDir, violations) {
 
 function checkFrontendRules(rootDir, violations) {
   const dirs = ['frontend/app', 'frontend/components', 'frontend/hooks', 'frontend/lib'];
-  const files = dirs.flatMap((d) => walkFiles(rootDir, d));
+  const rootFiles = ['frontend/proxy.ts', 'frontend/next.config.ts'].filter((rel) =>
+    fs.existsSync(path.join(rootDir, rel)),
+  );
+  const files = [...rootFiles, ...dirs.flatMap((d) => walkFiles(rootDir, d))];
 
   for (const rel of files) {
     if (isTestFile(rel)) continue;
@@ -95,6 +102,9 @@ function checkFrontendRules(rootDir, violations) {
     }
     if (HARDCODED_BIZ_RE.test(src)) {
       violations.push(`[hardcoded-business] ${rel}: reuse BUSINESS_SETTINGS / buildWhatsAppUrl from @servicedunia/contracts`);
+    }
+    if (HARDCODED_SITE_URL_RE.test(src)) {
+      violations.push(`[hardcoded-site-url] ${rel}: reuse BUSINESS_SETTINGS.domain or canonical helpers from @servicedunia/contracts`);
     }
     if (DUMMY_DATA_RE.test(src)) {
       violations.push(`[dummy-data] ${rel}: placeholder/dummy production token detected`);
@@ -128,6 +138,9 @@ function checkContractsRules(rootDir, violations) {
     const src = stripComments(rawSrc);
     if (DUMMY_DATA_RE.test(src)) {
       violations.push(`[dummy-data] ${rel}: placeholder/dummy token detected`);
+    }
+    if (rel !== 'packages/contracts/src/canonical-url.ts' && HARDCODED_SITE_URL_RE.test(src)) {
+      violations.push(`[hardcoded-site-url] ${rel}: canonical site URL must live exclusively in packages/contracts/src/canonical-url.ts`);
     }
   }
 }

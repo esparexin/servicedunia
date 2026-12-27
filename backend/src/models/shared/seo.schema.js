@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const { isPermittedCanonicalUrl } = require('@servicedunia/contracts');
+const { isPermittedCanonicalUrl, normalizeCanonicalUrl } = require('@servicedunia/contracts');
 const { SEO_LIMITS } = require('../../constants');
 
 const SEO_TITLE_MAX = SEO_LIMITS.TITLE_MAX;
@@ -25,7 +25,7 @@ const seoSchema = new mongoose.Schema(
       trim: true,
       validate: {
         validator: (value) => isPermittedCanonicalUrl(value),
-        message: 'Canonical URL must reference a valid public servicedunia.com path',
+        message: 'Canonical URL must reference a valid public www.servicedunia.com path',
       },
     },
     ogTitle: { type: String, trim: true, maxlength: SEO_TITLE_MAX },
@@ -72,6 +72,9 @@ function normalizeSeoFields(doc, { titleFallback, descriptionFallback, canonical
 
   if (canonicalPath && (!doc.seo.canonicalUrl || doc.isModified('slug'))) {
     doc.seo.canonicalUrl = canonicalPath;
+  } else if (doc.seo.canonicalUrl) {
+    const normalizedCanonical = normalizeCanonicalUrl(doc.seo.canonicalUrl);
+    if (normalizedCanonical) doc.seo.canonicalUrl = normalizedCanonical;
   }
   if (!doc.seo.ogTitle) doc.seo.ogTitle = doc.seo.metaTitle;
   if (!doc.seo.ogDescription) doc.seo.ogDescription = doc.seo.metaDescription;

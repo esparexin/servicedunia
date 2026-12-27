@@ -102,8 +102,22 @@ test('shared normalizeSeoFields trims, enforces 70/160 bounds, and deduplicates 
   const validator = Setting.schema.path('city') ? require('../src/models/shared/seo.schema.js').seoSchema.path('canonicalUrl') : null;
   if (validator) {
     assert.ok(validator.validators.some((v) => v.validator('/services/laptop-repair')));
+    assert.ok(validator.validators.some((v) => v.validator('https://www.servicedunia.com/services/laptop-repair')));
+    assert.ok(validator.validators.some((v) => !v.validator('https://servicedunia.vercel.app/test')));
     assert.ok(validator.validators.some((v) => !v.validator('https://external.example.com/test')));
   }
+
+  const apexDoc = {
+    slug: 'laptop-repair',
+    isModified: () => false,
+    seo: {
+      metaTitle: 'Laptop Repair',
+      metaDescription: 'Laptop repair in Macherla.',
+      canonicalUrl: 'https://servicedunia.com/services/laptop-repair',
+    },
+  };
+  normalizeSeoFields(apexDoc, {});
+  assert.equal(apexDoc.seo.canonicalUrl, 'https://www.servicedunia.com/services/laptop-repair');
 });
 
 test('settingService rejects invalid logo types before touching Cloudinary or DB', async () => {

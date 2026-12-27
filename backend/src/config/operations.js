@@ -1,4 +1,9 @@
-const { BUSINESS_SETTINGS, DOCUMENT_PREFIXES, NOTIFICATION_TEMPLATES } = require('@servicedunia/contracts');
+const {
+  BUSINESS_SETTINGS,
+  DOCUMENT_PREFIXES,
+  NOTIFICATION_TEMPLATES,
+  normalizeConfiguredSiteUrl,
+} = require('@servicedunia/contracts');
 
 function positiveInt(raw, fallback) {
   const parsed = Number(raw);
@@ -7,7 +12,7 @@ function positiveInt(raw, fallback) {
 
 function getOperationsConfig() {
   return {
-    publicOrigin: (process.env.PUBLIC_APP_ORIGIN || BUSINESS_SETTINGS.domain).replace(/\/+$/, ''),
+    publicOrigin: normalizeConfiguredSiteUrl(process.env.PUBLIC_APP_ORIGIN, BUSINESS_SETTINGS.domain),
     jobSheetPrefix: (process.env.JOB_SHEET_NUMBER_PREFIX || DOCUMENT_PREFIXES.JOB_SHEET).trim().toUpperCase(),
     billPrefix: (process.env.BILL_NUMBER_PREFIX || DOCUMENT_PREFIXES.BILL).trim().toUpperCase(),
     receiptPrefix: (process.env.RECEIPT_NUMBER_PREFIX || DOCUMENT_PREFIXES.RECEIPT).trim().toUpperCase(),
