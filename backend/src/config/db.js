@@ -32,6 +32,7 @@ async function connectDB() {
       minPoolSize: 1,
       serverSelectionTimeoutMS: 5000,
       socketTimeoutMS: 45000,
+      ignoreUndefined: true,
     })
     .then((conn) => conn.connection)
     .finally(() => {

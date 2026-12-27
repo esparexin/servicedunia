@@ -4,7 +4,7 @@ import {
   DESK_SITE_URL,
   isPermittedCanonicalUrl,
 } from './canonical-url.js';
-import type { SiteSettingsDto } from './schemas/content.js';
+import type { SiteSettingsDto } from './schemas/site-settings.js';
 
 const OFFICIAL_CONTACT_DIGITS = '917901546167';
 

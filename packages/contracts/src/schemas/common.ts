@@ -1,8 +1,64 @@
 import { z } from 'zod';
-import { PAGINATION_DEFAULTS, SEO_LIMITS } from '../enums.js';
+import { MEDIA_LIMITS, PAGINATION_DEFAULTS, SEO_LIMITS } from '../enums.js';
 import { isPermittedCanonicalUrl, normalizeCanonicalUrl } from '../canonical-url.js';
 
 export const objectIdSchema = z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid ID');
+
+const IMAGE_URL_RE = /^(?:https?:\/\/|\/)/i;
+
+export const galleryImageSchema = z.object({
+  public_id: z.string().trim().min(1).max(240).optional(),
+  secure_url: z
+    .string()
+    .trim()
+    .min(1, 'Image URL is required')
+    .max(500)
+    .refine((value) => IMAGE_URL_RE.test(value), 'Image URL must be an HTTP(S) URL or site-relative path'),
+  alt: z
+    .string()
+    .trim()
+    .min(1, 'Descriptive alt text is required')
+    .max(MEDIA_LIMITS.ALT_MAX, `Alt text must be ${MEDIA_LIMITS.ALT_MAX} characters or fewer`),
+  order: z.number().int().min(0).max(100).default(0),
+  width: z.number().int().min(1).max(10000).optional(),
+  height: z.number().int().min(1).max(10000).optional(),
+});
+
+export const galleryListSchema = z.array(galleryImageSchema).max(MEDIA_LIMITS.MAX_GALLERY_IMAGES);
+export const heroGalleryListSchema = z.array(galleryImageSchema).max(MEDIA_LIMITS.MAX_HERO_IMAGES);
+
+export const mediaUploadResultSchema = z.object({
+  url: z.string().trim().min(1).max(500),
+  public_id: z.string().trim().min(1).max(240),
+  width: z.number().int().min(1).max(10000).optional(),
+  height: z.number().int().min(1).max(10000).optional(),
+});
+
+export const mediaCleanupSchema = z.object({
+  public_id: z
+    .string()
+    .trim()
+    .min(1, 'public_id is required')
+    .max(240)
+    .refine((v) => v.startsWith('servicedunia/'), 'Only ServiceDunia media assets can be cleaned up'),
+});
+
+export const paginationMetaSchema = z.object({
+  page: z.number().int().min(1),
+  limit: z.number().int().min(1),
+  total: z.number().int().min(0),
+  pages: z.number().int().min(1),
+});
+
+export function paginatedListSchema<T extends z.ZodTypeAny>(itemSchema: T) {
+  return z.object({
+    items: z.array(itemSchema),
+    pagination: paginationMetaSchema,
+  });
+}
+
+export type GalleryImageDto = z.infer<typeof galleryImageSchema>;
+export type MediaUploadResultDto = z.infer<typeof mediaUploadResultSchema>;
 
 export const seoSchema = z
   .object({

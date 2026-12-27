@@ -1,5 +1,7 @@
 const slugify = require('slugify');
 const Blog = require('../models/blog.model');
+const mediaLifecycle = require('./mediaLifecycle.service');
+const { normalizeGalleryInput } = require('../models/shared/gallery.schema');
 const { CONTENT_STATUS, CONTENT_TYPES, PUBLICATION_ENTITY_TYPES } = require('../constants');
 const { escapeRegex, paginateModel } = require('../utils/pagination');
 const { recordPublicationAudit } = require('./publication.service');
@@ -78,6 +80,11 @@ const blogRevalidationPaths = (blog) => [
 const createBlog = async (data, actor) => {
   const status = resolveCreateStatus(data, actor);
   const payload = stripLegacyFlags(data);
+  if (Array.isArray(payload.images)) {
+    payload.images = normalizeGalleryInput(payload.images);
+    payload.image = payload.images[0]?.secure_url || '';
+    payload.imageAlt = payload.images[0]?.alt || undefined;
+  }
   const slug = slugify(payload.title, { lower: true, strict: true });
   const blog = await Blog.create({ ...payload, slug, status });
   if (blog.status === CONTENT_STATUS.PUBLISHED) {
@@ -93,6 +100,14 @@ const updateBlog = async (id, data, actor) => {
 
   const payload = stripLegacyFlags(data);
   if (payload.title) payload.slug = slugify(payload.title, { lower: true, strict: true });
+  const previousImages = Array.isArray(payload.images)
+    ? [...(blog.images || []), ...(blog.image ? [blog.image] : [])]
+    : [];
+  if (Array.isArray(payload.images)) {
+    payload.images = normalizeGalleryInput(payload.images);
+    payload.image = payload.images[0]?.secure_url || '';
+    payload.imageAlt = payload.images[0]?.alt || undefined;
+  }
 
   if (payload.seo && typeof payload.seo === 'object') {
     blog.seo = { ...(blog.seo?.toObject ? blog.seo.toObject() : blog.seo || {}), ...payload.seo };
@@ -101,6 +116,9 @@ const updateBlog = async (id, data, actor) => {
 
   Object.assign(blog, payload);
   await blog.save();
+  if (previousImages.length > 0) {
+    await mediaLifecycle.cleanupStaleGalleryAssets(previousImages, blog.images);
+  }
   triggerFrontendRevalidation(blogRevalidationPaths(blog));
   return blog;
 };
@@ -129,7 +147,9 @@ const deleteBlog = async (id, actor) => {
   const blog = await Blog.findById(id);
   if (!blog) throw Object.assign(new Error('Blog post not found'), { status: 404 });
   assertCanUpdateContent(blog, {}, actor);
+  const previousImages = [...(blog.images || []), ...(blog.image ? [blog.image] : [])];
   const deleted = await Blog.findByIdAndDelete(id);
+  await mediaLifecycle.cleanupStaleGalleryAssets(previousImages, []);
   triggerFrontendRevalidation(blogRevalidationPaths(blog));
   return deleted;
 };

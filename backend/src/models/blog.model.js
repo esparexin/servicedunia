@@ -9,6 +9,7 @@ const {
   reviewSummarySchema,
   normalizeSeoFields,
 } = require('./shared/seo.schema');
+const { galleryImageSchema } = require('./shared/gallery.schema');
 
 const blogSchema = new mongoose.Schema(
   {
@@ -19,6 +20,7 @@ const blogSchema = new mongoose.Schema(
     quickAnswer: { type: String, trim: true, maxlength: 400 },
     image: { type: String, trim: true },
     imageAlt: { type: String, trim: true, maxlength: 180 },
+    images: { type: [galleryImageSchema], default: [] },
     contentType: { type: String, enum: Object.values(CONTENT_TYPES), default: CONTENT_TYPES.BLOG },
     navVisible: { ...NAV_VISIBLE_FIELD },
     status: { ...STATUS_FIELD },
@@ -54,11 +56,16 @@ blogSchema.pre('validate', function (next) {
     this.seo = { ...(this.seo?.toObject ? this.seo.toObject() : this.seo || {}), keywords: this.tags };
   }
 
+  if (Array.isArray(this.images) && this.images.length > 0 && this.images[0]?.secure_url) {
+    this.image = this.images[0].secure_url;
+    this.imageAlt = this.images[0].alt;
+  }
+
   normalizeSeoFields(this, {
     titleFallback: title,
     descriptionFallback: excerpt,
     canonicalPath: this.slug ? `/blog/${this.slug}` : '',
-    ogImageFallback: this.image || '',
+    ogImageFallback: this.images?.[0]?.secure_url || this.image || '',
     syncLegacy: true,
   });
 

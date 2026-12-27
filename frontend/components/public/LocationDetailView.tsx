@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { ANALYTICS_EVENTS, resolveBusinessSettings, type FaqItemDto, type ServiceAreaDto } from '@servicedunia/contracts';
-import type { Blog, Brand, Category, Service, SiteSettings } from '@/lib/api';
+import { resolveAssetUrl, type Blog, type Brand, type Category, type Service, type SiteSettings } from '@/lib/api';
+import { resolveGalleryImages } from '@/lib/media';
 import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
 import { BreadcrumbNav } from '@/components/ui/Card';
+import { ImageGallery } from '@/components/public/ImageGallery';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { CategoryCardGrid } from '@/components/public/CategoryCardGrid';
 import { ServiceCardGrid } from '@/components/public/ServiceCardGrid';
@@ -33,6 +35,11 @@ export function LocationDetailView({
   sectionsUnavailable?: boolean;
 }) {
   const biz = resolveBusinessSettings(settings);
+  const centerImages = resolveGalleryImages({
+    images: settings.centerGallery,
+    fallbackAlt: `${biz.brandName} computer repair center serving ${area.name}, ${biz.address.district}`,
+    resolveUrl: resolveAssetUrl,
+  });
   const popularServices = (services.some((s) => s.isPopular) ? services.filter((s) => s.isPopular) : services).slice(0, 6);
   const isHub = Boolean(area.isPrimary);
   const locationLabel = [area.mandal ? `${area.mandal} Mandal` : '', area.district || biz.address.district, area.state || biz.address.state].filter(Boolean).join(', ');
@@ -73,15 +80,13 @@ export function LocationDetailView({
           </TrackedActionLink>
           <span className="hidden sm:inline text-xs sm:text-sm font-medium text-[var(--brand-muted)]">Quick response · Free diagnosis</span>
         </div>
-
+        {centerImages.length > 0 && (
+          <ImageGallery images={centerImages} label={`${biz.brandName} ${biz.address.city} Service Center`} aspect="feature" sizes="(max-width: 768px) 100vw, 800px" />
+        )}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm bg-[var(--brand-bg)] border border-[var(--brand-border)] rounded-xl p-4">
           <div className="min-w-0">
             <p className="font-semibold text-[var(--brand-text)]">
-              {isHub ? 'Repair Centre Address' : (
-                <Link href="/locations/macherla" className="text-[var(--brand-primary)] hover:underline">
-                  Primary Repair Centre ({biz.address.city}) →
-                </Link>
-              )}
+              {isHub ? 'Repair Centre Address' : <Link href="/locations/macherla" className="text-[var(--brand-primary)] hover:underline">Primary Repair Centre ({biz.address.city}) →</Link>}
             </p>
             <p className="text-[var(--brand-muted)] mt-0.5">{hubAddress}</p>
           </div>

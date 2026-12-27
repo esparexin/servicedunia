@@ -1,7 +1,8 @@
 'use client';
 
-import type { Blog, ContentStatus, ContentType } from '@/lib/api';
-import type { FaqItemDto } from '@servicedunia/contracts';
+import { resolveAssetUrl, type Blog, type ContentStatus, type ContentType } from '@/lib/api';
+import type { FaqItemDto, GalleryImageDto } from '@servicedunia/contracts';
+import { resolveGalleryImages } from '@/lib/media';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
 import { FaqItemsEditor } from '@/components/ui/FaqItemsEditor';
@@ -18,6 +19,7 @@ export interface BlogFormValues {
   author: string;
   image: string;
   imageAlt: string;
+  images: GalleryImageDto[];
   contentType: ContentType;
   navVisible: boolean;
   status: ContentStatus;
@@ -35,6 +37,7 @@ export const EMPTY_BLOG_FORM: BlogFormValues = {
   author: 'ServiceDunia Team',
   image: '',
   imageAlt: '',
+  images: [],
   contentType: 'blog',
   navVisible: true,
   status: 'DRAFT',
@@ -53,6 +56,13 @@ export function toBlogFormValues(b: Blog, status: ContentStatus): BlogFormValues
     author: b.author || 'ServiceDunia Team',
     image: b.image || '',
     imageAlt: b.imageAlt || '',
+    images: resolveGalleryImages({
+      images: b.images,
+      legacyUrl: b.image,
+      legacyAlt: b.imageAlt,
+      fallbackAlt: `${b.title} — ServiceDunia Macherla`,
+      resolveUrl: resolveAssetUrl,
+    }),
     contentType: b.contentType || 'blog',
     navVisible: b.navVisible !== false,
     status,

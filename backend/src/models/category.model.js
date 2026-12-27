@@ -7,6 +7,7 @@ const {
   reviewSummarySchema,
   normalizeSeoFields,
 } = require('./shared/seo.schema');
+const { galleryImageSchema } = require('./shared/gallery.schema');
 
 const categorySchema = new mongoose.Schema(
   {
@@ -15,6 +16,7 @@ const categorySchema = new mongoose.Schema(
     description: { type: String, trim: true },
     icon: { type: String, trim: true },
     deviceTypes: { type: [{ type: String, enum: Object.values(DEVICE_TYPES) }], default: [] },
+    images: { type: [galleryImageSchema], default: [] },
     seo: { type: seoSchema, default: () => ({}) },
     faqItems: [faqItemSchema],
     reviewSummary: reviewSummarySchema,

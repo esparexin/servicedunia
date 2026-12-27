@@ -30,7 +30,7 @@ export function CategoryManagerPanel() {
   const { token, admin } = useAdminAuth();
   const isSuperAdmin = admin?.role === 'SUPER_ADMIN';
   const [form, setForm] = useState<CategoryFormState>({
-    name: '', description: '', icon: '', status: 'DRAFT', navVisible: true,
+    name: '', description: '', icon: '', images: [], status: 'DRAFT', navVisible: true,
   });
   const [editId, setEditId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -48,7 +48,7 @@ export function CategoryManagerPanel() {
   const categories = data.items;
 
   const resetForm = () => {
-    setForm({ name: '', description: '', icon: '', status: 'DRAFT', navVisible: true });
+    setForm({ name: '', description: '', icon: '', images: [], status: 'DRAFT', navVisible: true });
     setEditId(null);
     setShowForm(false);
   };
@@ -56,7 +56,7 @@ export function CategoryManagerPanel() {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!token) return;
-    const payload = isSuperAdmin ? form : { name: form.name, description: form.description, icon: form.icon };
+    const payload = isSuperAdmin ? form : { name: form.name, description: form.description, icon: form.icon, images: form.images };
     const saved = await runMutation(
       () => (editId ? adminUpdateCategory(token, editId, payload) : adminCreateCategory(token, payload)),
       `Category ${editId ? 'updated' : 'created as Draft'}.`,
@@ -112,7 +112,12 @@ export function CategoryManagerPanel() {
       )}
 
       {showForm && (
-        <CategoryFormCard editId={editId} isSuperAdmin={isSuperAdmin} form={form} fieldErrors={fieldErrors} onClearError={clearFieldError} busy={busy} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm} />
+        <CategoryFormCard
+          token={token || ''} editId={editId} isSuperAdmin={isSuperAdmin} form={form}
+          fieldErrors={fieldErrors} onClearError={clearFieldError} busy={busy} onChange={setForm}
+          onUploadError={(msg) => setNotice({ tone: 'error', message: msg })}
+          onSubmit={handleSubmit} onCancel={resetForm}
+        />
       )}
 
       {loading ? <StateBanner tone="loading" message="Loading categories..." /> : categories.length === 0 ? <StateBanner tone="empty" message="No categories found." /> : (
@@ -127,7 +132,7 @@ export function CategoryManagerPanel() {
               onToggleStatus={(next) => runMutation(() => adminUpdateCategoryStatus(token || '', cat._id, next), 'Status updated.').then((ok) => ok && reload())}
               onEdit={(status) => {
                 setEditId(cat._id);
-                setForm({ name: cat.name, description: cat.description, icon: cat.icon || '', status, navVisible: cat.navVisible !== false });
+                setForm({ name: cat.name, description: cat.description, icon: cat.icon || '', images: cat.images || [], status, navVisible: cat.navVisible !== false });
                 setShowForm(true);
               }}
               onDelete={() => setPendingDelete(cat)}

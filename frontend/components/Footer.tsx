@@ -38,10 +38,10 @@ export default function Footer({ settings }: { settings?: SiteSettings }) {
           <div className="grid grid-cols-3 gap-2.5 sm:gap-6 lg:col-span-3">
             <div className="min-w-0">
               <h3 className="font-semibold text-slate-900 mb-1.5 sm:mb-2 text-xs sm:text-sm">Services</h3>
-              <ul className="space-y-1 sm:space-y-1.5 text-[11px] sm:text-xs text-slate-600 leading-snug">
+              <ul className="space-y-1 text-[11px] sm:text-xs text-slate-600 leading-snug">
                 {NAVIGATION_CONFIG.footerServices.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className="hover:text-[var(--brand-primary)] transition-colors">{link.label}</Link>
+                    <Link href={link.href} className="inline-flex items-center min-h-[24px] py-0.5 hover:text-[var(--brand-primary)] transition-colors">{link.label}</Link>
                   </li>
                 ))}
               </ul>
@@ -49,10 +49,10 @@ export default function Footer({ settings }: { settings?: SiteSettings }) {
 
             <div className="min-w-0">
               <h3 className="font-semibold text-slate-900 mb-1.5 sm:mb-2 text-xs sm:text-sm">Company</h3>
-              <ul className="space-y-1 sm:space-y-1.5 text-[11px] sm:text-xs text-slate-600 leading-snug">
+              <ul className="space-y-1 text-[11px] sm:text-xs text-slate-600 leading-snug">
                 {NAVIGATION_CONFIG.footerCompany.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className="hover:text-[var(--brand-primary)] transition-colors">{link.label}</Link>
+                    <Link href={link.href} className="inline-flex items-center min-h-[24px] py-0.5 hover:text-[var(--brand-primary)] transition-colors">{link.label}</Link>
                   </li>
                 ))}
               </ul>
@@ -60,18 +60,18 @@ export default function Footer({ settings }: { settings?: SiteSettings }) {
 
             <div className="min-w-0">
               <h3 className="font-semibold text-slate-900 mb-1.5 sm:mb-2 text-xs sm:text-sm">Contact</h3>
-              <ul className="space-y-1 sm:space-y-1.5 text-[11px] sm:text-xs text-slate-600 leading-snug break-words">
+              <ul className="space-y-1 text-[11px] sm:text-xs text-slate-600 leading-snug break-words">
                 <li className="hidden sm:list-item">{biz.address.street}, {biz.address.city}, {biz.address.district}, {biz.address.stateCode} {biz.address.postalCode}</li>
-                <li><a href={biz.whatsappUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--brand-primary)] font-semibold">{biz.whatsappDisplay}</a></li>
+                <li><a href={biz.whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-[24px] py-0.5 hover:text-[var(--brand-primary)] font-semibold">{biz.whatsappDisplay}</a></li>
                 <li>
-                  <a href={`mailto:${biz.email}`} className="hover:text-[var(--brand-primary)] sm:break-all">
+                  <a href={`mailto:${biz.email}`} className="inline-flex items-center min-h-[24px] py-0.5 hover:text-[var(--brand-primary)] sm:break-all">
                     <span className="sm:hidden">Email Us</span>
                     <span className="hidden sm:inline">{biz.email}</span>
                   </a>
                 </li>
                 <li className="hidden sm:list-item">{biz.openingHours.label}</li>
                 <li>
-                  <a href={biz.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--brand-primary)] hover:underline font-semibold">
+                  <a href={biz.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-[24px] py-0.5 text-[var(--brand-primary)] hover:underline font-semibold">
                     Google Maps →
                   </a>
                 </li>

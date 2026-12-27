@@ -28,7 +28,6 @@ const {
   uploadLimiter,
 } = require('../config/security');
 const upload = require('../middlewares/upload.middleware');
-const { verifyImageUpload } = require('../middlewares/upload.middleware');
 const validate = require('../middlewares/validate.middleware');
 const { loginSchema, createAdminSchema, updateAdminSchema } = require('../validations/admin.validation');
 const { createServiceSchema, updateServiceSchema } = require('../validations/service.validation');
@@ -100,7 +99,8 @@ router.post('/blog', validate(createBlogSchema), blogController.createBlog);
 router.put('/blog/:id', validate(updateBlogSchema), blogController.updateBlog);
 router.patch('/blog/:id/status', authorize(ROLES.SUPER_ADMIN), validate(updatePublicationStatusSchema), blogController.updateBlogStatus);
 router.delete('/blog/:id', blogController.deleteBlog);
-router.post('/blog/upload', uploadLimiter, upload.single('image'), verifyImageUpload, blogController.uploadImage);
+router.post('/blog/upload', uploadLimiter, upload.single('image'), upload.verifyImageUpload, blogController.uploadImage);
+router.use('/media', require('./media.routes'));
 
 // Categories
 router.get('/categories', categoryController.getCategories);
@@ -192,7 +192,7 @@ router.post(
   uploadLimiter,
   sensitiveOpLimiter,
   upload.single('image'),
-  verifyImageUpload,
+  upload.verifyImageUpload,
   settingController.uploadLogo,
 );
 

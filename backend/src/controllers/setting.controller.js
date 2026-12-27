@@ -1,13 +1,14 @@
 const settingService = require('../services/setting.service');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
+const { mapSiteSettingsDto } = require('../mappers/content.mapper');
 
 /**
  * Get Public Settings (Published locations only)
  */
 const getPublicSettings = asyncHandler(async (_req, res) => {
   const settings = await settingService.getPublicSettings();
-  return sendSuccess(res, settings);
+  return sendSuccess(res, mapSiteSettingsDto(settings));
 });
 
 /**
@@ -15,7 +16,7 @@ const getPublicSettings = asyncHandler(async (_req, res) => {
  */
 const getSettings = asyncHandler(async (_req, res) => {
   const settings = await settingService.getSettings();
-  return sendSuccess(res, settings);
+  return sendSuccess(res, mapSiteSettingsDto(settings));
 });
 
 /**
@@ -23,7 +24,7 @@ const getSettings = asyncHandler(async (_req, res) => {
  */
 const updateSettings = asyncHandler(async (req, res) => {
   const settings = await settingService.updateSettings(req.body);
-  return sendSuccess(res, settings);
+  return sendSuccess(res, mapSiteSettingsDto(settings));
 });
 
 /**
@@ -31,7 +32,7 @@ const updateSettings = asyncHandler(async (req, res) => {
  */
 const uploadLogo = asyncHandler(async (req, res) => {
   const settings = await settingService.uploadLogo(req.params.type, req.file?.buffer);
-  return sendSuccess(res, settings);
+  return sendSuccess(res, mapSiteSettingsDto(settings));
 });
 
 module.exports = {

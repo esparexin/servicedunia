@@ -1,5 +1,7 @@
 const Category = require('../models/category.model');
 const slugify = require('slugify');
+const mediaLifecycle = require('./mediaLifecycle.service');
+const { normalizeGalleryInput } = require('../models/shared/gallery.schema');
 const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES } = require('../constants');
 const { escapeRegex, paginateModel } = require('../utils/pagination');
 const { recordPublicationAudit } = require('./publication.service');
@@ -47,6 +49,7 @@ const get = async (slug, isAdmin = false) => {
 const create = async (data, actor) => {
   const status = resolveCreateStatus(data, actor);
   const payload = stripLegacyFlags(data);
+  if (Array.isArray(payload.images)) payload.images = normalizeGalleryInput(payload.images);
   const slug = slugify(payload.name, { lower: true, strict: true });
   const existing = await Category.findOne({ slug });
   if (existing) throw Object.assign(new Error('Category already exists'), { status: 409 });
@@ -62,6 +65,10 @@ const update = async (id, data, actor) => {
   if (payload.name) {
     payload.slug = slugify(payload.name, { lower: true, strict: true });
   }
+  const previousImages = Array.isArray(payload.images) ? [...(category.images || [])] : [];
+  if (Array.isArray(payload.images)) {
+    payload.images = normalizeGalleryInput(payload.images);
+  }
   if (payload.seo && typeof payload.seo === 'object') {
     category.seo = { ...(category.seo?.toObject ? category.seo.toObject() : category.seo || {}), ...payload.seo };
     delete payload.seo;
@@ -69,6 +76,9 @@ const update = async (id, data, actor) => {
 
   Object.assign(category, payload);
   await category.save();
+  if (previousImages.length > 0) {
+    await mediaLifecycle.cleanupStaleGalleryAssets(previousImages, category.images);
+  }
   triggerFrontendRevalidation(['/', '/services', `/services/${category.slug}`]);
   return category;
 };
@@ -97,7 +107,9 @@ const deleteCategory = async (id, actor) => {
   const category = await Category.findById(id);
   if (!category) throw Object.assign(new Error('Category not found'), { status: 404 });
   assertCanUpdateContent(category, {}, actor);
+  const previousImages = [...(category.images || [])];
   const deleted = await Category.findByIdAndDelete(id);
+  await mediaLifecycle.cleanupStaleGalleryAssets(previousImages, []);
   triggerFrontendRevalidation(['/', '/services', `/services/${category.slug}`]);
   return deleted;
 };

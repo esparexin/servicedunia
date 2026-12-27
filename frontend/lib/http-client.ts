@@ -66,7 +66,8 @@ function notifyStaffSessionExpired(): void {
 
 export function resolveAssetUrl(path: string): string {
   if (!path) return '';
-  return path.startsWith('http') ? path : `${ASSET_BASE}${path}`;
+  if (path.startsWith('http')) return path;
+  return path.startsWith('/uploads/') ? `${ASSET_BASE}${path}` : path;
 }
 
 export interface RequestJsonOptions extends RequestInit {

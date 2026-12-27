@@ -1,5 +1,6 @@
-import type { DeviceType, FaqItemDto } from '@servicedunia/contracts';
-import type { ContentStatus, Service } from '@/lib/api';
+import { type DeviceType, type FaqItemDto, type GalleryImageDto } from '@servicedunia/contracts';
+import { resolveAssetUrl, type ContentStatus, type Service } from '@/lib/api';
+import { resolveGalleryImages } from '@/lib/media';
 
 export interface ServiceFormValues {
   title: string;
@@ -19,8 +20,7 @@ export interface ServiceFormValues {
   symptomKeys: string[];
   navVisible: boolean;
   status: ContentStatus;
-  imageUrl: string;
-  imagePublicId: string;
+  images: GalleryImageDto[];
   faqItems: FaqItemDto[];
 }
 
@@ -42,8 +42,7 @@ export const EMPTY_SERVICE_FORM: ServiceFormValues = {
   symptomKeys: [],
   navVisible: true,
   status: 'DRAFT',
-  imageUrl: '',
-  imagePublicId: '',
+  images: [],
   faqItems: [],
 };
 
@@ -68,8 +67,12 @@ export function toServiceFormValues(s: Service, status: ContentStatus): ServiceF
     symptomKeys: s.symptomKeys || [],
     navVisible: s.navVisible !== false,
     status,
-    imageUrl: s.image?.secure_url || '',
-    imagePublicId: s.image?.public_id || '',
+    images: resolveGalleryImages({
+      images: s.images,
+      legacyUrl: s.image?.secure_url,
+      fallbackAlt: `${s.title} at ServiceDunia Macherla`,
+      resolveUrl: resolveAssetUrl,
+    }),
     faqItems: s.faqItems || [],
   };
 }
@@ -92,8 +95,6 @@ export function buildServicePayload(form: ServiceFormValues, isSuperAdmin: boole
     ...(isSuperAdmin ? { status: form.status, navVisible: form.navVisible } : {}),
     location: { city: form.city, state: form.state },
     faqItems: form.faqItems,
-    ...(form.imageUrl && form.imagePublicId
-      ? { image: { public_id: form.imagePublicId, secure_url: form.imageUrl } }
-      : {}),
+    images: form.images,
   };
 }

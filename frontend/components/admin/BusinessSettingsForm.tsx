@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import type { UpdateSiteSettingsInput } from '@servicedunia/contracts';
+import { MEDIA_LIMITS, MEDIA_TARGETS } from '@servicedunia/contracts';
 import { adminUpdateSettings, type SiteSettings } from '@/lib/api';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
 import { FormInput } from '@/components/ui/FormField';
+import { GalleryManagerField } from '@/components/ui/GalleryManagerField';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { buildSettingsFormState, ServiceCoverageFields } from './ServiceCoverageFields';
 
@@ -20,7 +22,7 @@ export function BusinessSettingsForm({
   initial: SiteSettings;
   onSaved: () => void;
 }) {
-  const { busy, notice, fieldErrors, clearFieldError, clearNotice, runMutation } = useMutationFeedback();
+  const { busy, notice, fieldErrors, setNotice, clearFieldError, clearNotice, runMutation } = useMutationFeedback();
   const [form, setForm] = useState<UpdateSiteSettingsInput>(() => buildSettingsFormState(initial));
   const [dirty, setDirty] = useState(false);
   useUnsavedChangesGuard(dirty);
@@ -80,8 +82,31 @@ export function BusinessSettingsForm({
         <FormInput label="Bing Webmaster Token" value={form.bingVerification || ''} onChange={(e) => setField('bingVerification', e.target.value)} />
         <ServiceCoverageFields
           areas={form.serviceAreas || []}
-          onChange={(serviceAreas) => setForm((prev) => ({ ...prev, serviceAreas }))}
+          onChange={(serviceAreas) => { setDirty(true); setForm((prev) => ({ ...prev, serviceAreas })); }}
         />
+        <div className="col-span-full grid grid-cols-1 lg:grid-cols-2 gap-4 border-t border-slate-200 pt-4">
+          <GalleryManagerField
+            label="Homepage Hero Images"
+            token={token || ''}
+            target={MEDIA_TARGETS.HERO}
+            filenameHint="servicedunia-macherla-hero"
+            defaultAlt="ServiceDunia computer and laptop repair bench in Macherla, Palnadu"
+            maxItems={MEDIA_LIMITS.MAX_HERO_IMAGES}
+            images={form.heroGallery || []}
+            onChange={(heroGallery) => { setDirty(true); setForm((prev) => ({ ...prev, heroGallery })); }}
+            onError={(msg) => setNotice({ tone: 'error', message: msg })}
+          />
+          <GalleryManagerField
+            label="Macherla Service Center Gallery"
+            token={token || ''}
+            target={MEDIA_TARGETS.LOCATIONS}
+            filenameHint="servicedunia-macherla-center"
+            defaultAlt="ServiceDunia laptop and desktop repair facility in Macherla"
+            images={form.centerGallery || []}
+            onChange={(centerGallery) => { setDirty(true); setForm((prev) => ({ ...prev, centerGallery })); }}
+            onError={(msg) => setNotice({ tone: 'error', message: msg })}
+          />
+        </div>
         <div className="col-span-full pt-2">
           <Button type="submit" variant="accent" loading={busy}>Save Business Settings</Button>
         </div>

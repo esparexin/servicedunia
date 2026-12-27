@@ -46,6 +46,24 @@ export const SOURCES = {
 export const LOGO_TYPES = ['headerLogo', 'footerLogo', 'favicon'] as const;
 export type LogoType = (typeof LOGO_TYPES)[number];
 
+export const MEDIA_TARGETS = {
+  HERO: 'hero',
+  SERVICES: 'services',
+  CATEGORIES: 'categories',
+  ABOUT: 'about',
+  BLOGS: 'blogs',
+  LOCATIONS: 'locations',
+} as const;
+
+export type MediaTarget = (typeof MEDIA_TARGETS)[keyof typeof MEDIA_TARGETS];
+
+export const MEDIA_LIMITS = {
+  MAX_GALLERY_IMAGES: 10,
+  MAX_HERO_IMAGES: 6,
+  ALT_MAX: 180,
+  MAX_UPLOAD_BYTES: 5 * 1024 * 1024,
+} as const;
+
 export const SEO_LIMITS = {
   TITLE_MAX: 70,
   DESCRIPTION_MAX: 160,

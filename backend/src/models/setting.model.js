@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const { CONTENT_STATUS } = require('../constants');
+const { galleryImageSchema } = require('./shared/gallery.schema');
 
 const serviceAreaSchema = new mongoose.Schema(
   {
@@ -40,6 +41,8 @@ const settingSchema = new mongoose.Schema({
   googleMapsEmbedUrl: { type: String, default: '', trim: true },
   googleBusinessProfileUrl: { type: String, default: '', trim: true },
   serviceAreas: { type: [serviceAreaSchema], default: [] },
+  heroGallery: { type: [galleryImageSchema], default: [] },
+  centerGallery: { type: [galleryImageSchema], default: [] },
   gtmId: { type: String, default: '', trim: true },
   ga4MeasurementId: { type: String, default: '', trim: true },
   gscVerification: { type: String, default: '', trim: true },

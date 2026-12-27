@@ -1,4 +1,6 @@
 const About = require('../models/about.model');
+const mediaLifecycle = require('./mediaLifecycle.service');
+const { normalizeGalleryInput } = require('../models/shared/gallery.schema');
 const { ABOUT_STATUS } = require('../constants');
 const {
   assertCanTransitionStatus,
@@ -23,13 +25,24 @@ const getPublicAbout = async () => {
 };
 
 const updateAbout = async (data, actor) => {
+  const payload = { ...data };
+  if (Array.isArray(payload.images)) {
+    payload.images = normalizeGalleryInput(payload.images);
+    payload.image = payload.images[0]?.secure_url || '';
+  }
   const about = await About.findOne();
   if (!about) {
-    const status = resolveCreateStatus(data, actor, ABOUT_ALLOWED);
-    return await About.create({ ...data, status });
+    const status = resolveCreateStatus(payload, actor, ABOUT_ALLOWED);
+    return await About.create({ ...payload, status });
   }
-  assertCanUpdateContent(about, data, actor, ABOUT_ALLOWED);
-  const updated = await About.findByIdAndUpdate(about._id, data, { new: true });
+  assertCanUpdateContent(about, payload, actor, ABOUT_ALLOWED);
+  const previousImages = Array.isArray(payload.images)
+    ? [...(about.images || []), ...(about.image ? [about.image] : [])]
+    : [];
+  const updated = await About.findByIdAndUpdate(about._id, payload, { new: true });
+  if (previousImages.length > 0) {
+    await mediaLifecycle.cleanupStaleGalleryAssets(previousImages, updated?.images || []);
+  }
   triggerFrontendRevalidation(['/about']);
   return updated;
 };

@@ -10,6 +10,7 @@ const {
   reviewSummarySchema,
   normalizeSeoFields,
 } = require('./shared/seo.schema');
+const { galleryImageSchema } = require('./shared/gallery.schema');
 
 const locationSchema = new mongoose.Schema(
   {
@@ -46,6 +47,7 @@ const serviceSchema = new mongoose.Schema(
       public_id: { type: String },
       secure_url: { type: String },
     },
+    images: { type: [galleryImageSchema], default: [] },
     deviceTypes: { type: [{ type: String, enum: Object.values(DEVICE_TYPES) }], default: [] },
     supportedBrands: [{ type: mongoose.Schema.Types.ObjectId, ref: 'DeviceBrand' }],
     supportedModelFamilies: { type: [String], default: [] },
@@ -74,11 +76,18 @@ serviceSchema.pre('validate', async function (next) {
       canonicalPath = category && category.slug ? `/services/${category.slug}/${this.slug}` : `/services/${this.slug}`;
     }
 
+    if (Array.isArray(this.images) && this.images.length > 0 && this.images[0]?.secure_url) {
+      this.image = {
+        ...(this.images[0].public_id ? { public_id: this.images[0].public_id } : {}),
+        secure_url: this.images[0].secure_url,
+      };
+    }
+
     normalizeSeoFields(this, {
       titleFallback: title,
       descriptionFallback: descriptionSource,
       canonicalPath,
-      ogImageFallback: this.image?.secure_url || '',
+      ogImageFallback: this.images?.[0]?.secure_url || this.image?.secure_url || '',
       syncLegacy: true,
     });
 

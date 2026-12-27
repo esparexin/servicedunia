@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: svc.seoDescription || svc.seo?.metaDescription || svc.shortDescription || svc.title,
       path: `/services/${category}/${slug}`,
       canonicalUrl: svc.seo?.canonicalUrl,
-      ogImage: svc.image?.secure_url,
+      ogImage: svc.images?.[0]?.secure_url || svc.image?.secure_url,
       noIndex: isHidden,
     });
   } catch (err) {

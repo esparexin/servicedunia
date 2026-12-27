@@ -15,6 +15,9 @@ import {
   type DeviceBrandDto,
   type HistoricalBookingDto,
   type HistoricalBookingsListDto,
+  type GalleryImageDto,
+  type MediaTarget,
+  type MediaUploadResultDto,
   type PaginatedList,
   type PaginationMeta,
   type PublicationAuditLogDto,
@@ -29,7 +32,7 @@ import { fetchPublicResource, isNotFoundError } from './public-cache';
 import { API_BASE, requestJson, resolveAssetUrl } from './http-client';
 
 export { resolveAssetUrl };
-export type { AboutStatus, ContentStatus, ContentType, PaginatedList, PaginationMeta, Role };
+export type { AboutStatus, ContentStatus, ContentType, GalleryImageDto, MediaTarget, PaginatedList, PaginationMeta, Role };
 export type AdminListParams = {
   page?: number;
   limit?: number;
@@ -196,12 +199,29 @@ export const adminDeleteBlog = (token: string, id: string) => adminJson<{ messag
 export const adminUploadFile = (token: string, file: File, endpoint: string) => {
   const formData = new FormData();
   formData.append('image', file);
-  return requestJson<ApiSuccess<{ url: string; public_id?: string }>>(endpoint, {
+  return requestJson<ApiSuccess<{ url: string; public_id?: string; width?: number; height?: number }>>(endpoint, {
     method: 'POST',
     headers: adminHeaders(token),
     body: formData,
   });
 };
+
+export const adminUploadMedia = (token: string, file: File, target: MediaTarget, filename?: string) => {
+  const formData = new FormData();
+  formData.append('target', target);
+  if (filename?.trim()) formData.append('filename', filename.trim());
+  formData.append('image', file);
+  return requestJson<ApiSuccess<MediaUploadResultDto>>(API_ENDPOINTS.ADMIN.MEDIA_UPLOAD, {
+    method: 'POST',
+    headers: adminHeaders(token),
+    body: formData,
+  });
+};
+
+export const adminCleanupMedia = (token: string, publicId: string) =>
+  adminJson<{ deleted: boolean; reason?: string }>('POST', API_ENDPOINTS.ADMIN.MEDIA_CLEANUP, token, {
+    public_id: publicId,
+  });
 export const adminGetSettings = (token: string) => adminJson<SiteSettings>('GET', API_ENDPOINTS.ADMIN.SETTINGS, token);
 export const adminUpdateSettings = (token: string, data: UpdateSiteSettingsInput) => adminJson<SiteSettings>('PUT', API_ENDPOINTS.ADMIN.SETTINGS, token, data);
 export const adminUploadLogo = (token: string, type: string, file: File) => adminUploadFile(token, file, API_ENDPOINTS.ADMIN.SETTINGS_UPLOAD(type));
