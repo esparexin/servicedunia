@@ -15,6 +15,8 @@ const {
 const imageService = require('../src/services/image.service.js');
 const mediaLifecycle = require('../src/services/mediaLifecycle.service.js');
 const mediaController = require('../src/controllers/media.controller.js');
+const serviceService = require('../src/services/service.service.js');
+const blogService = require('../src/services/blog.service.js');
 const About = require('../src/models/about.model.js');
 const Blog = require('../src/models/blog.model.js');
 const Category = require('../src/models/category.model.js');
@@ -180,4 +182,66 @@ test('migration helpers build canonical gallery arrays safely without overwritin
   assert.equal(blogPatch[0].public_id, 'servicedunia/blogs/ssd');
   assert.equal(buildAboutImagePatch({ image: 'https://res.cloudinary.com/demo/image/upload/v2/about.jpg' }).length, 1);
   assert.ok(getDbConfig().uri);
+});
+
+test('service.update and blog.updateBlog sync legacy image fields and clean up replaced Cloudinary assets', async () => {
+  const destroyed = [];
+  const origDestroy = cloudinary.uploader.destroy;
+  const origFindService = Service.findById;
+  const origFindBlog = Blog.findById;
+  const origExists = [Service.exists, Category.exists, Blog.exists, About.exists, Setting.exists];
+
+  cloudinary.uploader.destroy = async (id) => { destroyed.push(id); return { result: 'ok' }; };
+  Category.exists = async () => null;
+  About.exists = async () => null;
+  Setting.exists = async () => null;
+
+  const svcDoc = {
+    _id: '650000000000000000000001',
+    title: 'Screen Repair',
+    slug: 'screen-repair',
+    status: 'DRAFT',
+    image: { public_id: 'servicedunia/services/old-svc', secure_url: 'https://res.cloudinary.com/demo/image/upload/v1/servicedunia/services/old-svc.jpg' },
+    images: [],
+    async save() { return this; },
+    async populate() { return this; },
+  };
+  Service.findById = async () => svcDoc;
+  Service.exists = async (q) => JSON.stringify(q).includes(svcDoc.image?.public_id || '__none__');
+
+  const blogDoc = {
+    _id: '650000000000000000000002',
+    title: 'SSD Care',
+    slug: 'ssd-care',
+    status: 'DRAFT',
+    image: 'https://res.cloudinary.com/demo/image/upload/v1/servicedunia/blogs/old-blog.jpg',
+    images: [],
+    async save() { return this; },
+  };
+  Blog.findById = async () => blogDoc;
+  Blog.exists = async (q) => JSON.stringify(q).includes('old-blog') && blogDoc.image.includes('old-blog');
+
+  try {
+    await serviceService.update(
+      svcDoc._id,
+      { images: [{ public_id: 'servicedunia/services/new-svc', secure_url: 'https://res.cloudinary.com/demo/image/upload/v2/servicedunia/services/new-svc.webp', alt: 'New screen photo', order: 0 }] },
+      { role: 'ADMIN' },
+    );
+    assert.equal(svcDoc.image.public_id, 'servicedunia/services/new-svc');
+    assert.ok(destroyed.includes('servicedunia/services/old-svc'));
+
+    await blogService.updateBlog(
+      blogDoc._id,
+      { images: [{ public_id: 'servicedunia/blogs/new-blog', secure_url: 'https://res.cloudinary.com/demo/image/upload/v2/servicedunia/blogs/new-blog.webp', alt: 'New blog photo', order: 0 }] },
+      { role: 'ADMIN' },
+    );
+    assert.ok(blogDoc.image.includes('new-blog'));
+    assert.equal(blogDoc.imageAlt, 'New blog photo');
+    assert.ok(destroyed.includes('servicedunia/blogs/old-blog'));
+  } finally {
+    cloudinary.uploader.destroy = origDestroy;
+    Service.findById = origFindService;
+    Blog.findById = origFindBlog;
+    [Service.exists, Category.exists, Blog.exists, About.exists, Setting.exists] = origExists;
+  }
 });

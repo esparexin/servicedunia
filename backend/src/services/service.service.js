@@ -135,7 +135,6 @@ const update = async (id, data, actor) => {
   const payload = stripLegacyFlags(data);
   if (payload.categoryId && !payload.category) payload.category = payload.categoryId;
   delete payload.categoryId;
-  if (Array.isArray(payload.images)) payload.images = normalizeGalleryInput(payload.images);
   await normalizeServiceCompatibility(payload);
 
   if (payload.title && payload.title !== service.title) {
@@ -148,9 +147,11 @@ const update = async (id, data, actor) => {
   if (Array.isArray(payload.images)) {
     previousImages = [...(service.images || []), ...(service.image?.secure_url ? [service.image] : [])];
     payload.images = normalizeGalleryInput(payload.images);
-    if (payload.images.length === 0) {
-      service.image = undefined;
-    }
+    const primary = payload.images[0];
+    service.image =
+      primary?.public_id && primary?.secure_url
+        ? { public_id: primary.public_id, secure_url: primary.secure_url }
+        : undefined;
   } else if (payload.image && service.image && payload.image.public_id !== service.image.public_id) {
     previousImages = [service.image];
   }
@@ -199,9 +200,7 @@ const softDelete = async (id, actor) => {
 
   service.isDeleted = true;
   service.deletedAt = new Date();
-  const previousImages = [...(service.images || []), ...(service.image?.secure_url ? [service.image] : [])];
   const saved = await service.save();
-  await mediaLifecycle.cleanupStaleGalleryAssets(previousImages, []);
   triggerFrontendRevalidation(['/services']);
   return saved;
 };

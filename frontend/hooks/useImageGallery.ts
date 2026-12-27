@@ -15,6 +15,7 @@ export function useImageGallery(count: number) {
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [announcement, setAnnouncement] = useState('');
   const userInteractedRef = useRef(false);
+  const pendingTargetRef = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
   const settleTimerRef = useRef<number | null>(null);
 
@@ -34,9 +35,12 @@ export function useImageGallery(count: number) {
     (idx: number) => {
       userInteractedRef.current = true;
       const next = clampIndex(idx);
+      pendingTargetRef.current = next;
       setActiveIndex(next);
       scrollTrackTo(trackRef.current, next);
       if (count > 1) setAnnouncement(`Image ${next + 1} of ${count}`);
+      if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current);
+      settleTimerRef.current = window.setTimeout(() => { pendingTargetRef.current = null; }, 450);
     },
     [clampIndex, count, scrollTrackTo],
   );
@@ -55,10 +59,15 @@ export function useImageGallery(count: number) {
 
   const handleTrackScroll = useCallback(() => {
     userInteractedRef.current = true;
-    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(() => syncFromTrack(trackRef.current, setActiveIndex, false));
+    if (pendingTargetRef.current === null) {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      rafRef.current = requestAnimationFrame(() => syncFromTrack(trackRef.current, setActiveIndex, false));
+    }
     if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current);
-    settleTimerRef.current = window.setTimeout(() => syncFromTrack(trackRef.current, setActiveIndex, true), 120);
+    settleTimerRef.current = window.setTimeout(() => {
+      pendingTargetRef.current = null;
+      syncFromTrack(trackRef.current, setActiveIndex, true);
+    }, 120);
   }, [syncFromTrack]);
 
   const openLightbox = useCallback(

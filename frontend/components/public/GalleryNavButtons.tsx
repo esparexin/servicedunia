@@ -1,5 +1,7 @@
 'use client';
 
+import { useRef } from 'react';
+
 function ArrowSvg({ dir, sizeClass }: { dir: 'prev' | 'next'; sizeClass: string }) {
   return (
     <svg className={sizeClass} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -20,6 +22,9 @@ export function GalleryNavButtons({
   onSelect: (index: number) => void;
   variant?: 'surface' | 'dark';
 }) {
+  const prevRef = useRef<HTMLButtonElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+
   if (total <= 1) return null;
 
   const isDark = variant === 'dark';
@@ -27,25 +32,34 @@ export function GalleryNavButtons({
     ? 'hidden sm:flex absolute inset-x-4 top-1/2 -translate-y-1/2 justify-between pointer-events-none z-10'
     : 'hidden md:flex absolute inset-x-3 top-1/2 -translate-y-1/2 justify-between pointer-events-none z-10';
   const btnClass = isDark
-    ? 'pointer-events-auto min-w-[44px] min-h-[44px] rounded-full bg-slate-900/75 hover:bg-slate-900 text-white border border-white/20 inline-flex items-center justify-center disabled:opacity-35 transition-opacity'
-    : 'pointer-events-auto min-w-[44px] min-h-[44px] rounded-full bg-white/95 hover:bg-white text-[var(--brand-text)] border border-[var(--brand-border)] shadow-sm inline-flex items-center justify-center disabled:opacity-40 transition-opacity';
+    ? 'touch-manipulation pointer-events-auto min-w-[44px] min-h-[44px] rounded-full bg-slate-900/75 hover:bg-slate-900 text-white border border-white/20 inline-flex items-center justify-center disabled:opacity-35 transition-opacity'
+    : 'touch-manipulation pointer-events-auto min-w-[44px] min-h-[44px] rounded-full bg-white/95 hover:bg-white text-[var(--brand-text)] border border-[var(--brand-border)] shadow-sm inline-flex items-center justify-center disabled:opacity-40 transition-opacity';
   const iconSize = isDark ? 'w-6 h-6' : 'w-4 h-4';
+
+  const handleStep = (targetIdx: number, oppositeRef: React.RefObject<HTMLButtonElement | null>) => {
+    onSelect(targetIdx);
+    if (targetIdx <= 0 || targetIdx >= total - 1) {
+      requestAnimationFrame(() => oppositeRef.current?.focus());
+    }
+  };
 
   return (
     <div className={containerClass}>
       <button
+        ref={prevRef}
         type="button"
         disabled={activeIndex === 0}
-        onClick={() => onSelect(activeIndex - 1)}
+        onClick={() => handleStep(activeIndex - 1, nextRef)}
         aria-label="Previous image"
         className={btnClass}
       >
         <ArrowSvg dir="prev" sizeClass={iconSize} />
       </button>
       <button
+        ref={nextRef}
         type="button"
         disabled={activeIndex >= total - 1}
-        onClick={() => onSelect(activeIndex + 1)}
+        onClick={() => handleStep(activeIndex + 1, prevRef)}
         aria-label="Next image"
         className={btnClass}
       >

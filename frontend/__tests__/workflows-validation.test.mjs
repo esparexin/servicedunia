@@ -56,9 +56,11 @@ test('intake, customer, CMS forms, and uploader enforce inline fieldErrors and u
     assert.ok(src.includes('fieldErrors'), `Missing inline fieldErrors wiring in ${rel}`);
   }
 
-  const uploader = readFrontend('components/ui/ImageUploadField.tsx');
-  assert.ok(uploader.includes('MAX_UPLOAD_BYTES'));
-  assert.ok(uploader.includes('ALLOWED_IMAGE_TYPES'));
+  const mediaLib = readFrontend('lib/media.ts');
+  assert.ok(mediaLib.includes('MAX_UPLOAD_BYTES'));
+  assert.ok(mediaLib.includes('ALLOWED_IMAGE_TYPES'));
+  const galleryMgr = readFrontend('components/ui/GalleryManagerField.tsx');
+  assert.ok(galleryMgr.includes('validateImageFile'));
 });
 
 test('PublicJobSheetView and public archive/category grids use branded ErrorView, SkeletonPanel, and unavailable banners', () => {

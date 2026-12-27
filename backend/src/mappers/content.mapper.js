@@ -1,4 +1,5 @@
 const {
+  MEDIA_LIMITS,
   aboutDtoSchema,
   blogDtoSchema,
   categoryDtoSchema,
@@ -6,6 +7,7 @@ const {
   serviceDtoSchema,
   siteSettingsDtoSchema,
 } = require('@servicedunia/contracts');
+const { normalizeGalleryInput } = require('../models/shared/gallery.schema');
 const { extractCloudinaryPublicId } = require('../services/image.service');
 
 function toPlain(value) {
@@ -30,24 +32,12 @@ function toPlain(value) {
   return value;
 }
 
-function normalizeGalleryList(rawImages, legacyUrl, legacyPublicId, legacyAlt, fallbackAlt) {
-  const list = Array.isArray(rawImages) ? rawImages.filter((item) => item && item.secure_url) : [];
-  if (list.length > 0) {
-    return [...list]
-      .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))
-      .map((item, idx) => {
-        const entry = {
-          secure_url: String(item.secure_url).trim(),
-          alt: String(item.alt || fallbackAlt).trim().slice(0, 180),
-          order: idx,
-        };
-        const pubId = item.public_id || extractCloudinaryPublicId(entry.secure_url);
-        if (pubId) entry.public_id = String(pubId).trim();
-        if (typeof item.width === 'number' && item.width > 0) entry.width = Math.round(item.width);
-        if (typeof item.height === 'number' && item.height > 0) entry.height = Math.round(item.height);
-        return entry;
-      });
-  }
+function normalizeGalleryList(rawImages, legacyUrl, legacyPublicId, legacyAlt, fallbackAlt, maxItems = MEDIA_LIMITS.MAX_GALLERY_IMAGES) {
+  const normalized = normalizeGalleryInput(rawImages, maxItems, {
+    fallbackAlt,
+    resolvePublicId: extractCloudinaryPublicId,
+  });
+  if (normalized.length > 0) return normalized;
 
   const url = typeof legacyUrl === 'string' ? legacyUrl.trim() : '';
   if (!url) return undefined;
@@ -56,7 +46,7 @@ function normalizeGalleryList(rawImages, legacyUrl, legacyPublicId, legacyAlt, f
     {
       ...(pubId ? { public_id: pubId } : {}),
       secure_url: url,
-      alt: String(legacyAlt || fallbackAlt).trim().slice(0, 180),
+      alt: String(legacyAlt || fallbackAlt).trim().slice(0, MEDIA_LIMITS.ALT_MAX),
       order: 0,
     },
   ];
@@ -132,7 +122,14 @@ function mapAboutDto(doc) {
 
 function mapSiteSettingsDto(doc) {
   const plain = toPlain(doc) || {};
-  const heroGallery = normalizeGalleryList(plain.heroGallery, undefined, undefined, undefined, 'ServiceDunia computer and laptop repair bench in Macherla');
+  const heroGallery = normalizeGalleryList(
+    plain.heroGallery,
+    undefined,
+    undefined,
+    undefined,
+    'ServiceDunia computer and laptop repair bench in Macherla',
+    MEDIA_LIMITS.MAX_HERO_IMAGES,
+  );
   const centerGallery = normalizeGalleryList(plain.centerGallery, undefined, undefined, undefined, 'ServiceDunia service center in Macherla, Palnadu');
   return siteSettingsDtoSchema.parse({
     ...plain,

@@ -46,8 +46,11 @@ test('ImageGallery and ImageLightbox follow single/multi rules, native dialog, a
   assert.ok(!gallerySrc.includes('setInterval'), 'Gallery must never auto-slide');
   assert.ok(!gallerySrc.toLowerCase().includes('thumbnail'), 'Gallery must not render thumbnails');
   assert.ok(lightboxSrc.includes('<dialog') && !lightboxSrc.includes('role="dialog"'));
+  assert.ok(lightboxSrc.includes('{open && ('), 'Lightbox must defer rendering images until opened');
   assert.ok(lightboxSrc.includes('ArrowLeft') && lightboxSrc.includes('ArrowRight'));
   assert.ok(hookSrc.includes('prefers-reduced-motion'));
+  const navSrc = fs.readFileSync(path.join(FRONTEND_ROOT, 'components/public/GalleryNavButtons.tsx'), 'utf-8');
+  assert.ok(navSrc.includes('touch-manipulation') && navSrc.includes('oppositeRef'));
 
   const heroSrc = fs.readFileSync(path.join(FRONTEND_ROOT, 'components/public/HeroBanner.tsx'), 'utf-8');
   assert.ok(heroSrc.includes('ImageGallery') && heroSrc.includes('priorityFirst'));

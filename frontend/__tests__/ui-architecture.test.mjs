@@ -29,7 +29,7 @@ test('centralized UI primitives and hooks exist', () => {
     'components/ui/Card.tsx',
     'components/ui/DataTable.tsx',
     'components/ui/FormField.tsx',
-    'components/ui/ImageUploadField.tsx',
+    'components/ui/GalleryManagerField.tsx',
     'components/ui/ModalDialog.tsx',
     'components/ui/SearchFilterBar.tsx',
     'components/ui/StateBanner.tsx',

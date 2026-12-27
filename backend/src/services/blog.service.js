@@ -80,7 +80,11 @@ const blogRevalidationPaths = (blog) => [
 const createBlog = async (data, actor) => {
   const status = resolveCreateStatus(data, actor);
   const payload = stripLegacyFlags(data);
-  if (Array.isArray(payload.images)) payload.images = normalizeGalleryInput(payload.images);
+  if (Array.isArray(payload.images)) {
+    payload.images = normalizeGalleryInput(payload.images);
+    payload.image = payload.images[0]?.secure_url || '';
+    payload.imageAlt = payload.images[0]?.alt || undefined;
+  }
   const slug = slugify(payload.title, { lower: true, strict: true });
   const blog = await Blog.create({ ...payload, slug, status });
   if (blog.status === CONTENT_STATUS.PUBLISHED) {
@@ -101,10 +105,8 @@ const updateBlog = async (id, data, actor) => {
     : [];
   if (Array.isArray(payload.images)) {
     payload.images = normalizeGalleryInput(payload.images);
-    if (payload.images.length === 0) {
-      payload.image = '';
-      payload.imageAlt = undefined;
-    }
+    payload.image = payload.images[0]?.secure_url || '';
+    payload.imageAlt = payload.images[0]?.alt || undefined;
   }
 
   if (payload.seo && typeof payload.seo === 'object') {
