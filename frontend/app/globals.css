@@ -132,11 +132,11 @@ body {
 }
 .card-glow:hover, .card-glow:focus-within { border-color: var(--brand-secondary); box-shadow: var(--shadow-card); transform: translateY(-2px); }
 .sd-hero-surface {
-  background: radial-gradient(circle at 86% 14%, rgba(39, 187, 54, 0.11), transparent 42%),
-    radial-gradient(circle at 12% 84%, rgba(0, 140, 187, 0.09), transparent 46%),
+  background: radial-gradient(circle at 86% 12%, rgba(39, 187, 54, 0.08), transparent 44%),
     linear-gradient(180deg, var(--brand-primary-light) 0%, #FFFFFF 100%);
 }
-.sd-gallery-media { border-radius: var(--radius-hero); transition: transform var(--duration-base) var(--ease-out-expo); }
+.sd-section-divider { border-top: 1px solid var(--brand-border); padding-top: 1.5rem; }
+.sd-gallery-media { border-radius: var(--radius-hero); transition: border-color var(--duration-fast) var(--ease-standard); }
 @keyframes sd-rise { from { transform: translateY(6px); } to { transform: translateY(0); } }
 .sd-gallery-track {
   display: flex;

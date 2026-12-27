@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { GalleryImageDto } from '@servicedunia/contracts';
 import { useImageGallery } from '@/hooks/useImageGallery';
 import { GalleryDots, GalleryNavButtons } from './GalleryNavButtons';
@@ -11,32 +11,20 @@ const LazyImageLightbox = dynamic(
   { ssr: false },
 );
 
-function ExpandIcon({ label = 'Expand' }: { label?: string }) {
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-      </svg>
-      <span className="sr-only sm:not-sr-only">{label}</span>
-    </span>
-  );
-}
-
-/** Client-side interactive wrapper for SSR gallery slides: swipe, arrows, dots, tap-to-zoom, and lazy lightbox. */
+/** Minimal interactive wrapper for SSR gallery slides: direct tap-to-lightbox, native swipe, and desktop arrows. */
 export function ImageGalleryInteractive({
   images,
   label,
-  aspectClass,
+  frameStyle,
   children,
 }: {
   images: GalleryImageDto[];
   label: string;
-  aspectClass: string;
+  frameStyle: CSSProperties;
   children: ReactNode;
 }) {
   const [lightboxMounted, setLightboxMounted] = useState(false);
-  const pointerDownXRef = useRef<number | null>(null);
-  const expandBtnRef = useRef<HTMLButtonElement>(null);
+  const pointerDownRef = useRef<{ x: number; scrollLeft: number } | null>(null);
   const {
     trackRef,
     lightboxTrackRef,
@@ -53,73 +41,78 @@ export function ImageGalleryInteractive({
   } = useImageGallery(images.length);
 
   const multi = images.length > 1;
+  const preloadLightbox = () => {
+    if (!lightboxMounted) setLightboxMounted(true);
+  };
   const triggerLightbox = (idx: number) => {
-    setLightboxMounted(true);
+    if (!lightboxMounted) setLightboxMounted(true);
     openLightbox(idx);
   };
 
-  const frameClass = `relative overflow-hidden sd-gallery-media border border-[var(--brand-border)] bg-[var(--brand-surface)] ${aspectClass}`;
+  const frameClass =
+    'relative w-full max-h-[380px] sm:max-h-[460px] mx-auto overflow-hidden sd-gallery-media bg-[var(--brand-surface)] border border-[var(--brand-border)]';
 
   return (
     <>
       {!multi ? (
-        <div className={frameClass}>
+        <div className={frameClass} style={frameStyle}>
           <button
             type="button"
+            onPointerEnter={preloadLightbox}
+            onPointerDown={preloadLightbox}
+            onTouchStart={preloadLightbox}
+            onFocus={preloadLightbox}
             onClick={() => triggerLightbox(0)}
             aria-label={`View full-screen preview of ${images[0]?.alt || label}`}
-            className="touch-manipulation group relative block w-full h-full cursor-zoom-in text-left"
+            className="touch-manipulation block w-full h-full cursor-zoom-in"
           >
             {children}
-            <span
-              className={[
-                'pointer-events-none absolute bottom-2.5 right-2.5 z-10 min-w-[44px] min-h-[44px] px-3 rounded-lg',
-                'bg-slate-900/75 group-hover:bg-slate-900 text-white text-xs font-semibold',
-                'inline-flex items-center justify-center backdrop-blur-xs transition-colors',
-              ].join(' ')}
-            >
-              <ExpandIcon />
-            </span>
           </button>
         </div>
       ) : (
         <>
-          <div className={frameClass}>
+          <div
+            className={frameClass}
+            style={frameStyle}
+            onPointerEnter={preloadLightbox}
+            onPointerDown={preloadLightbox}
+            onTouchStart={preloadLightbox}
+            onFocus={preloadLightbox}
+          >
             <GalleryNavButtons activeIndex={activeIndex} total={images.length} onSelect={goToSlide} variant="surface" />
             <div
               ref={trackRef}
               onScroll={handleTrackScroll}
-              onPointerDown={(e) => { pointerDownXRef.current = e.clientX; }}
+              onPointerDown={(e) => {
+                pointerDownRef.current = { x: e.clientX, scrollLeft: trackRef.current?.scrollLeft ?? 0 };
+              }}
               onClick={(e) => {
                 if ((e.target as HTMLElement).closest('button, a')) return;
-                const startX = pointerDownXRef.current;
-                pointerDownXRef.current = null;
-                if (startX !== null && Math.abs(e.clientX - startX) > 8) return;
-                expandBtnRef.current?.focus();
+                const down = pointerDownRef.current;
+                pointerDownRef.current = null;
+                const movedX = down ? Math.abs(e.clientX - down.x) : 0;
+                const scrolled = down && trackRef.current ? Math.abs(trackRef.current.scrollLeft - down.scrollLeft) : 0;
+                if (movedX > 8 || scrolled > 4) return;
                 triggerLightbox(activeIndex);
               }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  triggerLightbox(activeIndex);
+                } else if (e.key === 'ArrowLeft') {
+                  e.preventDefault();
+                  goToSlide(activeIndex - 1);
+                } else if (e.key === 'ArrowRight') {
+                  e.preventDefault();
+                  goToSlide(activeIndex + 1);
+                }
+              }}
               tabIndex={0}
-              aria-label={`${label} slides`}
+              aria-label={`${label} slides — press Enter to enlarge or arrow keys to browse`}
               className="sd-gallery-track w-full h-full cursor-zoom-in"
             >
               {children}
             </div>
-            <button
-              ref={expandBtnRef}
-              type="button"
-              onClick={() => triggerLightbox(activeIndex)}
-              aria-label={`View full-screen preview of ${images[activeIndex]?.alt || label}`}
-              className={[
-                'touch-manipulation absolute bottom-2.5 right-2.5 z-10 min-w-[44px] min-h-[44px] px-3 rounded-lg',
-                'bg-slate-900/75 hover:bg-slate-900 text-white text-xs font-semibold',
-                'inline-flex items-center justify-center backdrop-blur-xs transition-colors',
-              ].join(' ')}
-            >
-              <ExpandIcon />
-            </button>
-            <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 left-2.5 z-10 px-2.5 py-1 rounded-md bg-slate-900/75 text-white text-xs font-semibold">
-              {activeIndex + 1} / {images.length}
-            </span>
           </div>
           <GalleryDots total={images.length} activeIndex={activeIndex} label={`${label} slide selector`} onSelect={goToSlide} />
           <p className="visually-hidden" role="status" aria-live="polite">{announcement}</p>

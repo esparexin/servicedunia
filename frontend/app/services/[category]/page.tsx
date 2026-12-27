@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const isHidden = cat.status ? cat.status !== 'PUBLISHED' : (cat.isActive === false || cat.isArchived === true);
     return buildPageMetadata({
       title: cat.seo?.metaTitle || `${cat.name} in ${BUSINESS_SETTINGS.address.city}`,
-      description: cat.seo?.metaDescription || `${cat.description} Free diagnosis at ${BUSINESS_SETTINGS.brandName}.`,
+      description: cat.seo?.metaDescription || `${cat.description} Book service at ${BUSINESS_SETTINGS.brandName}.`,
       path: `/services/${category}`,
       canonicalUrl: cat.seo?.canonicalUrl,
       noIndex: isHidden,

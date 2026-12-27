@@ -30,6 +30,20 @@ export const GALLERY_ASPECT_CLASSES = {
 
 export type GalleryAspect = keyof typeof GALLERY_ASPECT_CLASSES;
 
+/** Compute a stable CSS aspect-ratio from image dimensions so original proportions are preserved without cropping. */
+export function resolveGalleryFrameStyle(
+  images: Array<{ width?: number; height?: number }>,
+  aspect: GalleryAspect = 'feature',
+): { aspectRatio: string } {
+  const fallback = aspect === 'card' ? 4 / 3 : 16 / 10;
+  const first = images[0];
+  if (!first?.width || !first?.height) return { aspectRatio: String(fallback) };
+  const natural = first.width / first.height;
+  const [minRatio, maxRatio] = images.length === 1 ? [0.65, 3.2] : [4 / 3, 16 / 9];
+  const clamped = Math.max(minRatio, Math.min(maxRatio, natural));
+  return { aspectRatio: String(Number(clamped.toFixed(3))) };
+}
+
 const CLOUDINARY_UPLOAD_RE = /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.+)$/i;
 
 export function isCloudinaryUrl(url: string): boolean {

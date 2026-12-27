@@ -52,7 +52,6 @@ export function ContactView({ settings, breadcrumbs }: { settings: SiteSettings;
       <BreadcrumbNav items={breadcrumbs} />
 
       <header className="space-y-1.5 max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--brand-green)]">{biz.address.city}, {biz.address.district}</p>
         <h1 className="font-extrabold text-[var(--brand-text)]">
           Contact <span className="text-[var(--brand-secondary)]">{biz.brandName}</span>
         </h1>

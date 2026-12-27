@@ -36,7 +36,7 @@ export function LaptopCatalogueView({
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div className="space-y-1">
             <h2 id="common-repairs-heading" className="font-bold text-[var(--brand-text)]">Common Laptop Repairs</h2>
-            <p className="text-sm text-[var(--brand-muted)]">Most requested repairs across Macherla and Palnadu with free inspection first.</p>
+            <p className="text-sm text-[var(--brand-muted)]">Most requested laptop repairs across Macherla and Palnadu with clear bench inspection.</p>
           </div>
           <a href="#full-laptop-catalogue" className="min-h-[44px] inline-flex items-center text-sm font-semibold text-[var(--brand-primary)] hover:underline">
             View all laptop repairs →
@@ -106,7 +106,7 @@ export function LaptopCatalogueView({
       <ServiceGroupDirectory
         id="full-laptop-catalogue"
         title="Full Laptop Repair Catalogue"
-        subtitle="Complete repair groups available at ServiceDunia Macherla. Standard diagnosis carries no repair charge."
+        subtitle="Complete repair groups available at ServiceDunia Macherla with itemized quotes before work."
         categorySlug="laptop-repair"
         groups={LAPTOP_REPAIR_GROUPS}
         services={services}

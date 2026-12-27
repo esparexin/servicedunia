@@ -107,3 +107,43 @@ export function matchRelatedServices(services: ServiceDto[], blog: BlogDto, limi
     .slice(0, limit)
     .map((entry) => entry.svc);
 }
+
+/** Rank related published guides for an article page using shared tags, service/brand links, and type. */
+export function matchRelatedGuidesForArticle(blogs: BlogDto[], current: BlogDto, limit = 3): BlogDto[] {
+  const currentTags = new Set((current.tags || []).map(norm).filter(Boolean));
+  const currentServices = new Set((current.relatedServiceSlugs || []).map(norm).filter(Boolean));
+  const currentBrands = new Set((current.relatedBrandSlugs || []).map(norm).filter(Boolean));
+
+  return blogs
+    .filter((b) => b._id !== current._id && b.slug !== current.slug && (!b.status || b.status === 'PUBLISHED') && b.navVisible !== false)
+    .map((blog) => {
+      let score = blog.contentType === current.contentType ? 1 : 0;
+      for (const rawTag of blog.tags || []) {
+        if (currentTags.has(norm(rawTag))) score += 3;
+      }
+      for (const svcSlug of blog.relatedServiceSlugs || []) {
+        if (currentServices.has(norm(svcSlug))) score += 4;
+      }
+      for (const brandSlug of blog.relatedBrandSlugs || []) {
+        if (currentBrands.has(norm(brandSlug))) score += 2;
+      }
+      return { blog, score };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((entry) => entry.blog);
+}
+
+/** Filter visible published guides by contentType and search query across title, summary, content, and hidden tags. */
+export function filterPublishedGuides(blogs: BlogDto[], selectedType: string, query: string): BlogDto[] {
+  const needle = query.trim().toLowerCase();
+  return blogs.filter((b) => {
+    if (b.navVisible === false) return false;
+    const matchesType = selectedType === 'all' || (b.contentType || 'blog') === selectedType;
+    if (!matchesType) return false;
+    if (!needle) return true;
+    return [b.title, b.excerpt, b.quickAnswer, b.content, ...(b.tags || [])]
+      .filter(Boolean)
+      .some((field) => String(field).toLowerCase().includes(needle));
+  });
+}

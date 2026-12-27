@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${BUSINESS_SETTINGS.brandName}`,
     },
     description:
-      'ServiceDunia offers trusted laptop repair, MacBook repair, desktop service, and data recovery in Macherla, Palnadu. Free diagnosis on WhatsApp.',
+      'ServiceDunia offers trusted laptop repair, MacBook repair, desktop service, and data recovery in Macherla, Palnadu. Share symptoms on WhatsApp before visiting.',
     keywords: [
       'laptop repair Macherla',
       'MacBook repair Palnadu',

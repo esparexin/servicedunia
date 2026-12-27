@@ -31,12 +31,6 @@ export function ServiceDetailView({
     fallbackAlt: `${service.title} at ${biz.brandName} ${biz.address.city}, ${biz.address.district}`,
     resolveUrl: resolveAssetUrl,
   });
-  const highlights = [
-    { label: 'Inspection', value: service.price || 'Free Diagnosis' },
-    { label: 'Approval', value: 'Written Quote First' },
-    { label: 'Location', value: `${biz.address.city}, ${biz.address.district}` },
-    { label: 'Hours', value: biz.openingHours.label },
-  ];
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 section-pad space-y-6 sm:space-y-8">
@@ -49,12 +43,15 @@ export function ServiceDetailView({
         ]}
       />
 
-      <section className="bg-white border border-[var(--brand-border)] rounded-2xl p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-8 space-y-4 min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--brand-green)]">{cat?.name || 'IT Service'}</p>
+      <section className={galleryImages.length > 0 ? 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start' : 'max-w-3xl space-y-3'}>
+        <div className={galleryImages.length > 0 ? 'lg:col-span-7 space-y-3.5 min-w-0' : 'space-y-3.5'}>
           <h1 className="font-extrabold text-[var(--brand-text)] leading-tight">{service.title}</h1>
           <p className="text-[var(--brand-muted)] text-sm sm:text-base leading-relaxed">{service.shortDescription}</p>
-          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 pt-1">
+          <p className="text-xs sm:text-sm text-[var(--brand-muted)]">
+            {service.price ? <><strong className="text-[var(--brand-text)]">{service.price}</strong> · </> : null}
+            Written quote before work · {biz.address.city}, {biz.address.district}
+          </p>
+          <div className="hidden sm:flex items-center gap-3 pt-1">
             <TrackedActionLink
               eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK}
               placement="service_detail_hero"
@@ -62,37 +59,28 @@ export function ServiceDetailView({
               href={biz.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[44px] w-full sm:w-auto bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white px-5 py-2.5 rounded-lg font-semibold transition-colors text-sm sm:text-base inline-flex items-center justify-center"
+              className="min-h-[44px] bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white px-5 py-2.5 rounded-lg font-semibold transition-colors text-sm sm:text-base inline-flex items-center justify-center"
             >
               Talk to a Technician
             </TrackedActionLink>
-            <span className="hidden sm:inline text-xs sm:text-sm font-medium text-[var(--brand-muted)]">Quick response · Free diagnosis</span>
           </div>
         </div>
 
-        <div className="lg:col-span-4 space-y-3 min-w-0">
-          {galleryImages.length > 0 && (
+        {galleryImages.length > 0 && (
+          <div className="lg:col-span-5 min-w-0">
             <ImageGallery
               images={galleryImages}
               label={service.title}
               aspect="card"
               priorityFirst
-              sizes="(max-width: 1024px) 100vw, 360px"
+              sizes="(max-width: 1024px) 100vw, 420px"
             />
-          )}
-          <dl className="grid grid-cols-2 gap-2.5 bg-[var(--brand-bg)] border border-[var(--brand-border)] rounded-xl p-3.5 text-xs">
-            {highlights.map((item) => (
-              <div key={item.label} className="min-w-0">
-                <dt className="text-[var(--brand-muted)] font-medium">{item.label}</dt>
-                <dd className="font-bold text-[var(--brand-text)] mt-0.5 leading-snug">{item.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+          </div>
+        )}
       </section>
 
       {service.description && (
-        <section className="bg-white border border-[var(--brand-border)] rounded-xl p-5 sm:p-6 space-y-2">
+        <section className="border-t border-[var(--brand-border)] pt-6 space-y-2">
           <h2 className="text-lg font-bold text-[var(--brand-text)]">About This Service</h2>
           <p className="text-[var(--brand-muted)] leading-relaxed text-sm sm:text-base">{service.description}</p>
         </section>
@@ -117,7 +105,7 @@ export function ServiceDetailView({
         settings={settings}
         contained
         title="Ready to Get Your Device Fixed?"
-        subtitle="Chat on WhatsApp for a free diagnosis and transparent quote before repair."
+        subtitle="Chat on WhatsApp for bench inspection and a transparent quote before repair."
       />
     </div>
   );

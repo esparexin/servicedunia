@@ -26,9 +26,9 @@ const ABOUT_FAQS: FaqItemDto[] = [
       'ServiceDunia repairs Windows laptops, Apple MacBook Air and MacBook Pro units, desktop computers, and handles logical data recovery for HDDs, SSDs, USB drives, and SD cards.',
   },
   {
-    question: 'Is initial device inspection free before repair?',
+    question: 'How does bench inspection work before repair?',
     answer:
-      'Yes. Standard physical and bench diagnosis is free at our Macherla service center, and you receive an itemized written quote before any paid work begins.',
+      'Our technicians inspect hardware symptoms at our Macherla service center and provide an itemized written quote before any paid work begins.',
   },
   {
     question: 'How does ServiceDunia protect customer data during repair?',

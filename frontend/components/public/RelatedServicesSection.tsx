@@ -5,23 +5,24 @@ export function RelatedServicesSection({ services, city }: { services: ServiceDt
   if (services.length === 0) return null;
 
   return (
-    <section className="bg-white border border-[var(--brand-border)] rounded-xl p-5 sm:p-6 space-y-3">
-      <h2 className="text-lg font-bold text-[var(--brand-text)]">Related Services in {city}</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+    <section className="border-t border-[var(--brand-border)] pt-6 space-y-2">
+      <h2 className="text-lg sm:text-xl font-bold text-[var(--brand-text)]">Related Services in {city}</h2>
+      <ul className="divide-y divide-[var(--brand-border)]">
         {services.map((svc) => {
           const catSlug = typeof svc.category === 'object' ? svc.category.slug : 'services';
           return (
-            <Link
-              key={svc._id}
-              href={`/services/${catSlug}/${svc.slug}`}
-              className="min-h-[44px] flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-[var(--brand-bg)] border border-[var(--brand-border)] hover:border-[var(--brand-primary)] font-semibold text-[var(--brand-primary)]"
-            >
-              <span>{svc.title}</span>
-              <span aria-hidden="true">→</span>
-            </Link>
+            <li key={svc._id}>
+              <Link
+                href={`/services/${catSlug}/${svc.slug}`}
+                className="group min-h-[44px] py-3 flex items-baseline justify-between gap-3 text-sm sm:text-base font-semibold text-[var(--brand-text)] hover:text-[var(--brand-primary)] transition-colors"
+              >
+                <span className="group-hover:underline underline-offset-4">{svc.title}</span>
+                <span aria-hidden="true" className="text-[var(--brand-primary)] shrink-0">→</span>
+              </Link>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </section>
   );
 }

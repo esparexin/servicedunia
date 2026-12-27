@@ -28,8 +28,8 @@ export function BreadcrumbNav({ items }: { items: BreadcrumbItem[] }) {
         {items.map((item, idx) => {
           const isLast = idx === items.length - 1;
           return (
-            <li key={`${item.label}-${idx}`} className="inline-flex items-center gap-1.5 min-w-0">
-              {idx > 0 && <span className="text-slate-400 select-none" aria-hidden="true">/</span>}
+            <li key={`${item.label}-${idx}`} className="inline-flex items-center gap-1.5 min-w-0 max-w-full">
+              {idx > 0 && <span className="text-[var(--brand-muted)] select-none shrink-0" aria-hidden="true">/</span>}
               {item.href && !isLast ? (
                 <Link
                   href={item.href}
@@ -39,7 +39,7 @@ export function BreadcrumbNav({ items }: { items: BreadcrumbItem[] }) {
                 </Link>
               ) : (
                 <span
-                  className="text-slate-900 font-medium truncate max-w-[14rem] sm:max-w-none"
+                  className="text-[var(--brand-text)] font-medium break-words"
                   aria-current={isLast ? 'page' : undefined}
                 >
                   {item.label}
