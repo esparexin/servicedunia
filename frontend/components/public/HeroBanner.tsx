@@ -18,9 +18,6 @@ export function HeroBanner({ settings }: { settings?: SiteSettings }) {
     <section className="section-pad sd-hero-surface border-b border-[var(--brand-border)]">
       <div className={hasMedia ? 'max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center' : 'max-w-3xl mx-auto px-4 sm:px-6 text-center'}>
         <div className={hasMedia ? 'lg:col-span-6 space-y-4 min-w-0 sd-hero-rise' : 'space-y-4 sd-hero-rise'}>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--brand-green)]">
-            {biz.address.city}, {biz.address.district} · {biz.openingHours.label}
-          </p>
           <h1 className="font-extrabold text-[var(--brand-text)]">
             Laptop, MacBook &amp; Desktop Repair in{' '}
             <span className="text-[var(--brand-primary)]">
