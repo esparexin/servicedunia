@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const { CONTENT_STATUS, DEVICE_TYPES } = require('../constants');
+const { SLUG_LOCKED_FIELD, attachSlugLock } = require('./shared/publication.schema');
 
 const modelFamilySchema = new mongoose.Schema(
   {
@@ -29,6 +30,7 @@ const deviceBrandSchema = new mongoose.Schema(
       default: CONTENT_STATUS.DRAFT,
       index: true,
     },
+    slugLocked: { ...SLUG_LOCKED_FIELD },
     sortOrder: { type: Number, default: 0 },
   },
   { timestamps: true },
@@ -36,5 +38,6 @@ const deviceBrandSchema = new mongoose.Schema(
 
 deviceBrandSchema.index({ deskEnabled: 1, sortOrder: 1, name: 1 });
 deviceBrandSchema.index({ publicStatus: 1, sortOrder: 1, name: 1 });
+attachSlugLock(deviceBrandSchema, 'publicStatus');
 
 module.exports = mongoose.model('DeviceBrand', deviceBrandSchema);

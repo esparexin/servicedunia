@@ -7,6 +7,7 @@ const DB_NETWORK_ERRORS = new Set([
   'MongoTimeoutError',
   'MongooseServerSelectionError',
   'MongoNotConnectedError',
+  'MongoClientClosedError',
   'MongoTopologyClosedError',
   'MongoWaitQueueTimeoutError',
   'MongoPoolClearedError',
@@ -74,7 +75,10 @@ const errorHandler = (err, req, res, _next) => {
   if (err?.code === 11000) {
     const fieldErrors = {};
     for (const key of Object.keys(err.keyPattern || {})) {
-      fieldErrors[key] = 'This value is already in use';
+      fieldErrors[key] =
+        key === 'slug'
+          ? 'This URL slug is already in use. Choose a unique title or name.'
+          : 'This value is already in use';
     }
     return sendError(res, 'A record with these details already exists', 409, req.originalUrl, {
       code: ERROR_CODES.CONFLICT,

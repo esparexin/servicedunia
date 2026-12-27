@@ -12,9 +12,22 @@ interface LkgEntry {
   cachedAt: number;
 }
 
-const lkgStore = new Map<string, LkgEntry>();
-const inFlightRequests = new Map<string, Promise<{ payload: unknown; fromCache: boolean }>>();
-let cacheEpoch = 0;
+interface PublicCacheGlobalState {
+  lkgStore: Map<string, LkgEntry>;
+  inFlightRequests: Map<string, Promise<{ payload: unknown; fromCache: boolean }>>;
+  cacheEpoch: number;
+}
+
+const PUBLIC_CACHE_SYMBOL = Symbol.for('servicedunia.publicCacheState');
+const globalHolder = globalThis as typeof globalThis & { [PUBLIC_CACHE_SYMBOL]?: PublicCacheGlobalState };
+const cacheState: PublicCacheGlobalState =
+  globalHolder[PUBLIC_CACHE_SYMBOL] ??
+  (globalHolder[PUBLIC_CACHE_SYMBOL] = {
+    lkgStore: new Map<string, LkgEntry>(),
+    inFlightRequests: new Map<string, Promise<{ payload: unknown; fromCache: boolean }>>(),
+    cacheEpoch: 0,
+  });
+const { lkgStore, inFlightRequests } = cacheState;
 
 export class PublicApiError extends Error {
   status: number;
@@ -42,11 +55,11 @@ export function isBuildPhase(): boolean {
 }
 
 export function getPublicCacheEpoch(): number {
-  return cacheEpoch;
+  return cacheState.cacheEpoch;
 }
 
 export function invalidatePublicCache(keys?: string[]): void {
-  cacheEpoch += 1;
+  cacheState.cacheEpoch += 1;
   if (!keys || keys.length === 0) {
     lkgStore.clear();
     return;

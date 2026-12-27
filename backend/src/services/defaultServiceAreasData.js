@@ -17,6 +17,7 @@ const DEFAULT_SERVICE_AREAS = [
     aliases: ['Macharla'],
     geoNote: 'Primary ServiceDunia physical repair centre serving Macherla and surrounding Palnadu mandals.',
     status: CONTENT_STATUS.PUBLISHED,
+    slugLocked: true,
     isPrimary: true,
   }),
   area('Gurazala', 'gurazala', 'Gurazala', { aliases: ['Gurzala'] }),

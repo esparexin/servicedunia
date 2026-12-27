@@ -1,11 +1,11 @@
 const Category = require('../models/category.model');
-const slugify = require('slugify');
 const mediaLifecycle = require('./mediaLifecycle.service');
 const { normalizeGalleryInput } = require('../models/shared/gallery.schema');
 const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES } = require('../constants');
 const { escapeRegex, paginateModel } = require('../utils/pagination');
 const { recordPublicationAudit } = require('./publication.service');
 const { triggerFrontendRevalidation } = require('./revalidation.service');
+const { applySlugUpdateToPayload, resolveSlugForCreate, syncSlugLockOnStatus } = require('./slug.service');
 const {
   assertCanTransitionStatus,
   assertCanUpdateContent,
@@ -50,10 +50,14 @@ const create = async (data, actor) => {
   const status = resolveCreateStatus(data, actor);
   const payload = stripLegacyFlags(data);
   if (Array.isArray(payload.images)) payload.images = normalizeGalleryInput(payload.images);
-  const slug = slugify(payload.name, { lower: true, strict: true });
-  const existing = await Category.findOne({ slug });
-  if (existing) throw Object.assign(new Error('Category already exists'), { status: 409 });
-  return await Category.create({ ...payload, slug, status });
+  const slug = await resolveSlugForCreate({
+    sourceText: payload.name,
+    requestedSlug: payload.slug,
+    Model: Category,
+    fieldName: 'name',
+  });
+  const slugLocked = status === CONTENT_STATUS.PUBLISHED;
+  return await Category.create({ ...payload, slug, status, ...(slugLocked ? { slugLocked: true } : {}) });
 };
 
 const update = async (id, data, actor) => {
@@ -62,9 +66,7 @@ const update = async (id, data, actor) => {
   assertCanUpdateContent(category, data, actor);
 
   const payload = stripLegacyFlags(data);
-  if (payload.name) {
-    payload.slug = slugify(payload.name, { lower: true, strict: true });
-  }
+  await applySlugUpdateToPayload({ doc: category, payload, sourceField: 'name', Model: Category });
   const previousImages = Array.isArray(payload.images) ? [...(category.images || [])] : [];
   if (Array.isArray(payload.images)) {
     payload.images = normalizeGalleryInput(payload.images);
@@ -75,11 +77,12 @@ const update = async (id, data, actor) => {
   }
 
   Object.assign(category, payload);
+  syncSlugLockOnStatus(category, category.status, payload.status);
   await category.save();
   if (previousImages.length > 0) {
     await mediaLifecycle.cleanupStaleGalleryAssets(previousImages, category.images);
   }
-  triggerFrontendRevalidation(['/', '/services', `/services/${category.slug}`]);
+  triggerFrontendRevalidation(['/', '/services', '/sitemap.xml', `/services/${category.slug}`]);
   return category;
 };
 
@@ -89,6 +92,7 @@ const updateStatus = async (id, status, actor) => {
   if (!category) throw Object.assign(new Error('Category not found'), { status: 404 });
   const prevStatus = category.status;
   category.status = nextStatus;
+  syncSlugLockOnStatus(category, prevStatus, nextStatus);
   await category.save();
   await recordPublicationAudit({
     entityType: PUBLICATION_ENTITY_TYPES.CATEGORY,
@@ -99,7 +103,7 @@ const updateStatus = async (id, status, actor) => {
     nextStatus,
     actor,
   });
-  triggerFrontendRevalidation(['/', '/services', `/services/${category.slug}`]);
+  triggerFrontendRevalidation(['/', '/services', '/sitemap.xml', `/services/${category.slug}`]);
   return category;
 };
 

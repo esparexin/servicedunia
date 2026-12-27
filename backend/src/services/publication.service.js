@@ -4,6 +4,7 @@ const { PUBLICATION_ENTITY_TYPES } = require('../constants');
 const { assertCanTransitionStatus } = require('./publication.guard');
 const { paginateModel } = require('../utils/pagination');
 const { triggerFrontendRevalidation } = require('./revalidation.service');
+const { syncSlugLockOnStatus } = require('./slug.service');
 
 async function recordPublicationAudit({
   entityType,
@@ -63,6 +64,7 @@ async function bulkUpdatePublicationStatus({
         continue;
       }
       doc[statusField] = nextStatus;
+      syncSlugLockOnStatus(doc, prevStatus, nextStatus);
       await doc.save();
       await recordPublicationAudit({
         entityType,

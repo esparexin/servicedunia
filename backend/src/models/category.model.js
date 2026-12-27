@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const { CONTENT_STATUS, DEVICE_TYPES } = require('../constants');
-const { NAV_VISIBLE_FIELD, STATUS_FIELD, attachStatusVirtuals } = require('./shared/publication.schema');
+const { NAV_VISIBLE_FIELD, SLUG_LOCKED_FIELD, STATUS_FIELD, attachSlugLock, attachStatusVirtuals } = require('./shared/publication.schema');
 const {
   seoSchema,
   faqItemSchema,
@@ -22,11 +22,13 @@ const categorySchema = new mongoose.Schema(
     reviewSummary: reviewSummarySchema,
     navVisible: { ...NAV_VISIBLE_FIELD },
     status: { ...STATUS_FIELD },
+    slugLocked: { ...SLUG_LOCKED_FIELD },
   },
   { timestamps: true },
 );
 
 attachStatusVirtuals(categorySchema);
+attachSlugLock(categorySchema);
 
 categorySchema.pre('validate', function (next) {
   const name = (this.name || '').trim();

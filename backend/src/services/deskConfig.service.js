@@ -8,6 +8,7 @@ const { escapeRegex, paginateModel } = require('../utils/pagination');
 const { recordPublicationAudit } = require('./publication.service');
 const { triggerFrontendRevalidation } = require('./revalidation.service');
 const { assertCanTransitionStatus, resolveCreateStatus } = require('./publication.guard');
+const { applySlugUpdateToPayload, resolveSlugForCreate, syncSlugLockOnStatus } = require('./slug.service');
 const {
   DEFAULT_COMMON_PROBLEM_PRESETS,
   buildBrandSlug,
@@ -159,14 +160,7 @@ async function updateDeskConfig(payload = {}, adminId) {
 }
 
 async function createBrand(payload, actor) {
-  const slug = buildBrandSlug(payload.name);
-  if (!slug) throw Object.assign(new Error('Valid brand name is required'), { status: 400 });
-
-  const existing = await DeviceBrand.findOne({ slug });
-  if (existing) {
-    throw Object.assign(new Error('A brand with this name already exists'), { status: 409 });
-  }
-
+  const slug = await resolveSlugForCreate({ sourceText: payload.name, requestedSlug: payload.slug, Model: DeviceBrand, fieldName: 'name', slugBuilder: buildBrandSlug });
   const publicStatus = resolveCreateStatus({ status: payload.publicStatus }, actor);
   return await DeviceBrand.create({
     name: payload.name.trim(),
@@ -178,6 +172,7 @@ async function createBrand(payload, actor) {
     relationshipNote: String(payload.relationshipNote || '').trim(),
     deskEnabled: payload.deskEnabled !== false,
     publicStatus,
+    ...(publicStatus === CONTENT_STATUS.PUBLISHED ? { slugLocked: true } : {}),
     sortOrder: Number.isFinite(payload.sortOrder) ? payload.sortOrder : 0,
   });
 }
@@ -186,16 +181,11 @@ async function updateBrand(id, payload, actor) {
   const brand = await DeviceBrand.findById(id);
   if (!brand) throw Object.assign(new Error('Brand not found'), { status: 404 });
 
-  if (payload.name !== undefined) {
-    const nextSlug = buildBrandSlug(payload.name);
-    if (!nextSlug) throw Object.assign(new Error('Valid brand name is required'), { status: 400 });
-    if (nextSlug !== brand.slug) {
-      const conflict = await DeviceBrand.findOne({ slug: nextSlug, _id: { $ne: brand._id } });
-      if (conflict) throw Object.assign(new Error('Another brand with this name already exists'), { status: 409 });
-      brand.slug = nextSlug;
-    }
-    brand.name = payload.name.trim();
-  }
+  const slugPatch = { name: payload.name, slug: payload.slug };
+  await applySlugUpdateToPayload({ doc: brand, payload: slugPatch, sourceField: 'name', statusField: 'publicStatus', Model: DeviceBrand, slugBuilder: buildBrandSlug });
+  if (slugPatch.slug) brand.slug = slugPatch.slug;
+  if (slugPatch.slugLocked) brand.slugLocked = true;
+  if (payload.name !== undefined) brand.name = payload.name.trim();
   if (payload.deviceTypes !== undefined) brand.deviceTypes = payload.deviceTypes;
   if (payload.modelFamilies !== undefined) brand.modelFamilies = normalizeModelFamilies(payload.modelFamilies);
   if (payload.parentBrandSlug !== undefined) brand.parentBrandSlug = String(payload.parentBrandSlug || '').trim().toLowerCase();
@@ -204,11 +194,13 @@ async function updateBrand(id, payload, actor) {
   if (payload.deskEnabled !== undefined) brand.deskEnabled = Boolean(payload.deskEnabled);
   if (payload.sortOrder !== undefined) brand.sortOrder = payload.sortOrder;
   if (payload.publicStatus !== undefined && payload.publicStatus !== brand.publicStatus) {
+    const prevStatus = brand.publicStatus;
     brand.publicStatus = assertCanTransitionStatus(payload.publicStatus, actor);
+    syncSlugLockOnStatus(brand, prevStatus, brand.publicStatus);
   }
 
   await brand.save();
-  triggerFrontendRevalidation([`/brands/${brand.slug}`]);
+  triggerFrontendRevalidation([`/brands/${brand.slug}`, '/sitemap.xml']);
   return brand;
 }
 
@@ -217,6 +209,7 @@ async function updateBrandPublicStatus(id, publicStatus, actor) {
   if (!brand) throw Object.assign(new Error('Brand not found'), { status: 404 });
   const prevStatus = brand.publicStatus;
   brand.publicStatus = assertCanTransitionStatus(publicStatus, actor);
+  syncSlugLockOnStatus(brand, prevStatus, brand.publicStatus);
   await brand.save();
   await recordPublicationAudit({
     entityType: PUBLICATION_ENTITY_TYPES.BRAND,
@@ -227,7 +220,7 @@ async function updateBrandPublicStatus(id, publicStatus, actor) {
     nextStatus: brand.publicStatus,
     actor,
   });
-  triggerFrontendRevalidation([`/brands/${brand.slug}`]);
+  triggerFrontendRevalidation([`/brands/${brand.slug}`, '/sitemap.xml']);
   return brand;
 }
 

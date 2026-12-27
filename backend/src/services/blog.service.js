@@ -1,4 +1,3 @@
-const slugify = require('slugify');
 const Blog = require('../models/blog.model');
 const mediaLifecycle = require('./mediaLifecycle.service');
 const { normalizeGalleryInput } = require('../models/shared/gallery.schema');
@@ -6,6 +5,7 @@ const { CONTENT_STATUS, CONTENT_TYPES, PUBLICATION_ENTITY_TYPES } = require('../
 const { escapeRegex, paginateModel } = require('../utils/pagination');
 const { recordPublicationAudit } = require('./publication.service');
 const { triggerFrontendRevalidation } = require('./revalidation.service');
+const { applySlugUpdateToPayload, resolveSlugForCreate, syncSlugLockOnStatus } = require('./slug.service');
 const {
   assertCanTransitionStatus,
   assertCanUpdateContent,
@@ -85,8 +85,14 @@ const createBlog = async (data, actor) => {
     payload.image = payload.images[0]?.secure_url || '';
     payload.imageAlt = payload.images[0]?.alt || undefined;
   }
-  const slug = slugify(payload.title, { lower: true, strict: true });
-  const blog = await Blog.create({ ...payload, slug, status });
+  const slug = await resolveSlugForCreate({
+    sourceText: payload.title,
+    requestedSlug: payload.slug,
+    Model: Blog,
+    fieldName: 'title',
+  });
+  const slugLocked = status === CONTENT_STATUS.PUBLISHED;
+  const blog = await Blog.create({ ...payload, slug, status, ...(slugLocked ? { slugLocked: true } : {}) });
   if (blog.status === CONTENT_STATUS.PUBLISHED) {
     triggerFrontendRevalidation(blogRevalidationPaths(blog));
   }
@@ -99,7 +105,7 @@ const updateBlog = async (id, data, actor) => {
   assertCanUpdateContent(blog, data, actor);
 
   const payload = stripLegacyFlags(data);
-  if (payload.title) payload.slug = slugify(payload.title, { lower: true, strict: true });
+  await applySlugUpdateToPayload({ doc: blog, payload, sourceField: 'title', Model: Blog });
   const previousImages = Array.isArray(payload.images)
     ? [...(blog.images || []), ...(blog.image ? [blog.image] : [])]
     : [];
@@ -115,6 +121,7 @@ const updateBlog = async (id, data, actor) => {
   }
 
   Object.assign(blog, payload);
+  syncSlugLockOnStatus(blog, blog.status, payload.status);
   await blog.save();
   if (previousImages.length > 0) {
     await mediaLifecycle.cleanupStaleGalleryAssets(previousImages, blog.images);
@@ -129,6 +136,7 @@ const updateBlogStatus = async (id, status, actor) => {
   if (!blog) throw Object.assign(new Error('Blog post not found'), { status: 404 });
   const prevStatus = blog.status;
   blog.status = nextStatus;
+  syncSlugLockOnStatus(blog, prevStatus, nextStatus);
   await blog.save();
   await recordPublicationAudit({
     entityType: PUBLICATION_ENTITY_TYPES.BLOG,
