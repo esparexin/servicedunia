@@ -112,3 +112,18 @@ export function resolveGalleryImages({
     },
   ];
 }
+
+/** Return the ordered primary image URL from canonical gallery items or a legacy fallback field. */
+export function pickPrimaryImageUrl(
+  images?: Array<{ secure_url?: string; order?: number }> | null,
+  legacyUrl?: string,
+): string | undefined {
+  if (Array.isArray(images) && images.length > 0) {
+    const ordered = images
+      .filter((img) => img && typeof img.secure_url === 'string' && img.secure_url.trim())
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    if (ordered[0]?.secure_url) return ordered[0].secure_url.trim();
+  }
+  const clean = (legacyUrl || '').trim();
+  return clean || undefined;
+}

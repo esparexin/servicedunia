@@ -1,7 +1,9 @@
 import { ANALYTICS_EVENTS, resolveBusinessSettings } from '@servicedunia/contracts';
-import type { SiteSettings } from '@/lib/api';
+import { resolveAssetUrl, type SiteSettings } from '@/lib/api';
+import { resolveGalleryImages } from '@/lib/media';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
+import { ImageGallery } from './ImageGallery';
 import { MapEmbedFrame } from './MapEmbedFrame';
 
 type IconKind = 'phone' | 'whatsapp' | 'mail' | 'clock' | 'pin' | 'directions';
@@ -44,6 +46,11 @@ function ContactRowShell({ icon, tone, label, value, valueClass = 'text-[var(--b
 /** Compact, mobile-first Contact Us layout backed by centralized @servicedunia/contracts SSOT. */
 export function ContactView({ settings, breadcrumbs }: { settings: SiteSettings; breadcrumbs: Array<{ label: string; href: string }> }) {
   const biz = resolveBusinessSettings(settings);
+  const centerImages = resolveGalleryImages({
+    images: settings.centerGallery,
+    fallbackAlt: `${biz.brandName} service center in ${biz.address.city}, ${biz.address.district}`,
+    resolveUrl: resolveAssetUrl,
+  });
   const fullAddress = `${biz.address.street}, ${biz.address.city}, ${biz.address.district}, ${biz.address.state} - ${biz.address.postalCode}`;
   const blueTone = 'bg-[var(--brand-primary-light)] text-[var(--brand-secondary)]';
 
@@ -76,6 +83,9 @@ export function ContactView({ settings, breadcrumbs }: { settings: SiteSettings;
             fallbackAddress={fullAddress}
             directionsUrl={biz.googleMapsUrl}
           />
+          {centerImages.length > 0 && (
+            <ImageGallery images={centerImages} label={`${biz.brandName} ${biz.address.city} Service Center`} aspect="feature" sizes="(max-width: 1024px) 100vw, 560px" />
+          )}
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
             <TrackedActionLink

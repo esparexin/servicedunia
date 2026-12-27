@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { BUSINESS_SETTINGS } from '@servicedunia/contracts';
 import { getBlogs, getPublicSettings, getServiceBySlug, getServices } from '@/lib/api';
+import { pickPrimaryImageUrl } from '@/lib/media';
 import { isNotFoundError } from '@/lib/public-cache';
 import {
   buildBreadcrumbJsonLd,
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: svc.seoDescription || svc.seo?.metaDescription || svc.shortDescription || svc.title,
       path: `/services/${category}/${slug}`,
       canonicalUrl: svc.seo?.canonicalUrl,
-      ogImage: svc.images?.[0]?.secure_url || svc.image?.secure_url,
+      ogImage: pickPrimaryImageUrl(svc.images, svc.image?.secure_url),
       noIndex: isHidden,
     });
   } catch (err) {

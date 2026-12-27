@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { resolveBusinessSettings } from '@servicedunia/contracts';
 import { getBlogBySlug, getBlogs, getPublicSettings, getServices } from '@/lib/api';
+import { pickPrimaryImageUrl } from '@/lib/media';
 import { isNotFoundError } from '@/lib/public-cache';
 import { buildArticleJsonLd, buildBreadcrumbJsonLd, buildFaqJsonLd, buildPageMetadata } from '@/lib/seo';
 import { matchRelatedGuidesForArticle, matchRelatedServices } from '@/lib/relatedServices';
@@ -29,7 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       path: `/blog/${slug}`,
       canonicalUrl: blog.seo?.canonicalUrl,
       keywords: blog.tags?.length ? blog.tags : blog.seo?.keywords,
-      ogImage: blog.images?.[0]?.secure_url || blog.image,
+      ogImage: pickPrimaryImageUrl(blog.images, blog.image),
+      ogType: 'article',
       noIndex: isHidden,
     });
   } catch (err) {

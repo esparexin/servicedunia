@@ -4,6 +4,7 @@ import { BUSINESS_SETTINGS, CONTENT_STATUS } from '@servicedunia/contracts';
 import { getBlogs, getPublicBrandBySlug, getPublicBrands, getPublicSettings, getServices } from '@/lib/api';
 import { buildBrandFaqs } from '@/lib/brandKnowledge';
 import { filterServicesByBrand } from '@/lib/laptopCatalogue';
+import { pickPrimaryImageUrl } from '@/lib/media';
 import { isNotFoundError } from '@/lib/public-cache';
 import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildLocalBusinessJsonLd, buildPageMetadata } from '@/lib/seo';
 import { BrandDetailView } from '@/components/public/BrandDetailView';
@@ -15,7 +16,8 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   try {
-    const brand = (await getPublicBrandBySlug(slug)).data;
+    const [brandRes, settings] = await Promise.all([getPublicBrandBySlug(slug), getPublicSettings()]);
+    const brand = brandRes.data;
     if (brand.publicStatus !== CONTENT_STATUS.PUBLISHED) {
       return buildPageMetadata({ title: 'Brand Not Found', description: 'Brand page not found.', path: `/brands/${slug}`, noIndex: true });
     }
@@ -25,6 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: `${brand.name} Repair in ${city} | ${BUSINESS_SETTINGS.brandName}`,
       description: `Independent ${brand.name}${series ? ` (${series})` : ''} diagnostics and repair services in ${city}, ${BUSINESS_SETTINGS.address.district}.`,
       path: `/brands/${brand.slug}`,
+      ogImage: pickPrimaryImageUrl(settings.centerGallery) || pickPrimaryImageUrl(settings.heroGallery),
     });
   } catch (err) {
     if (isNotFoundError(err)) {

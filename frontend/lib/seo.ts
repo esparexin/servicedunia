@@ -37,6 +37,7 @@ export interface PageSeoInput {
   canonicalUrl?: string;
   keywords?: string[];
   ogImage?: string;
+  ogType?: 'website' | 'article';
   noIndex?: boolean;
 }
 
@@ -55,7 +56,7 @@ export function buildPageMetadata(input: PageSeoInput): Metadata {
     robots: input.noIndex ? { index: false, follow: false } : { index: true, follow: true },
     openGraph: {
       title, description, url: canonicalUrl, siteName: BUSINESS_SETTINGS.brandName,
-      locale: 'en_IN', type: 'website', images: [{ url: imageUrl, alt: title }],
+      locale: 'en_IN', type: input.ogType || 'website', images: [{ url: imageUrl, alt: title }],
     },
     twitter: { card: 'summary_large_image', title, description, images: [imageUrl] },
   };
@@ -109,20 +110,13 @@ export function buildLocalBusinessJsonLd(settings?: SiteSettingsDto | null) {
     telephone: biz.phoneDisplay,
     email: biz.email,
     address: {
-      '@type': 'PostalAddress',
-      streetAddress: biz.address.street,
-      addressLocality: biz.address.city,
-      addressRegion: biz.address.stateCode,
-      postalCode: biz.address.postalCode,
-      addressCountry: biz.address.country,
+      '@type': 'PostalAddress', streetAddress: biz.address.street, addressLocality: biz.address.city,
+      addressRegion: biz.address.stateCode, postalCode: biz.address.postalCode, addressCountry: biz.address.country,
     },
     geo: { '@type': 'GeoCoordinates', latitude: biz.geo.latitude, longitude: biz.geo.longitude },
-    openingHoursSpecification: [{
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: biz.openingHours.days,
-      opens: biz.openingHours.opens,
-      closes: biz.openingHours.closes,
-    }],
+    openingHoursSpecification: [
+      { '@type': 'OpeningHoursSpecification', dayOfWeek: biz.openingHours.days, opens: biz.openingHours.opens, closes: biz.openingHours.closes },
+    ],
     areaServed: biz.serviceAreas,
     hasMap: biz.googleMapsUrl,
     ...(biz.googleBusinessProfileUrl ? { sameAs: [biz.googleBusinessProfileUrl] } : {}),
@@ -229,6 +223,25 @@ export function buildArticleJsonLd(blog: BlogDto, settings?: SiteSettingsDto | n
     ...(mentions.length > 0 ? { mentions } : {}),
     ...(blog.tags && blog.tags.length > 0 ? { keywords: blog.tags.join(', ') } : {}),
     image: articleImages,
+  };
+}
+
+export function buildCollectionJsonLd(input: {
+  name: string; description: string; path: string;
+  imageUrls?: Array<string | undefined>; settings?: SiteSettingsDto | null; type?: 'CollectionPage' | 'AboutPage';
+}) {
+  const biz = resolveBusinessSettings(input.settings);
+  const images = Array.from(
+    new Set((input.imageUrls || []).filter((u): u is string => Boolean(u?.trim())).map((u) => resolveAbsoluteUrl(u, u, biz.domain))),
+  );
+  return {
+    '@context': 'https://schema.org',
+    '@type': input.type || 'CollectionPage',
+    name: input.name,
+    description: input.description,
+    url: resolveCanonicalUrl(input.path),
+    about: { '@id': `${biz.domain}/#localbusiness` },
+    ...(images.length > 0 ? { image: images } : {}),
   };
 }
 

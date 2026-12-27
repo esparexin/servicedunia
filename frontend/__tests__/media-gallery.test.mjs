@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildCloudinaryUrl, buildResponsiveImageProps, resolveGalleryFrameStyle, resolveGalleryImages } from '../lib/media.ts';
+import { buildCloudinaryUrl, buildResponsiveImageProps, pickPrimaryImageUrl, resolveGalleryFrameStyle, resolveGalleryImages } from '../lib/media.ts';
 import { resolveAssetUrl } from '../lib/http-client.ts';
 
 const FRONTEND_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -83,4 +83,22 @@ test('ImageGallery and ImageLightbox follow single/multi rules, native dialog, a
     const src = fs.readFileSync(path.join(FRONTEND_ROOT, rel), 'utf-8');
     assert.ok(src.includes('GalleryManagerField'), `${rel} must reuse GalleryManagerField`);
   }
+
+  assert.equal(pickPrimaryImageUrl([{ secure_url: '/b.png', order: 1 }, { secure_url: '/a.png', order: 0 }], '/legacy.png'), '/a.png');
+  assert.equal(pickPrimaryImageUrl([], '/legacy.png'), '/legacy.png');
+  assert.equal(pickPrimaryImageUrl([], undefined), undefined);
+
+  const thumbSrc = fs.readFileSync(path.join(FRONTEND_ROOT, 'components/public/CardMediaThumb.tsx'), 'utf-8');
+  assert.ok(!thumbSrc.includes("'use client'") && thumbSrc.includes('object-contain') && thumbSrc.includes('loading="lazy"'));
+  for (const cardRel of [
+    'components/public/CategoryCardGrid.tsx',
+    'components/public/ServiceCardGrid.tsx',
+    'components/public/BlogArchiveView.tsx',
+  ]) {
+    const src = fs.readFileSync(path.join(FRONTEND_ROOT, cardRel), 'utf-8');
+    assert.ok(src.includes('CardMediaThumb'), `${cardRel} must reuse lightweight CardMediaThumb`);
+    assert.ok(!src.includes('ImageGallery'), `${cardRel} must not mount full interactive carousels inside cards`);
+  }
+  const contactSrc = fs.readFileSync(path.join(FRONTEND_ROOT, 'components/public/ContactView.tsx'), 'utf-8');
+  assert.ok(contactSrc.includes('settings.centerGallery') && contactSrc.includes('ImageGallery'));
 });
