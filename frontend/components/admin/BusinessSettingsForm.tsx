@@ -71,9 +71,9 @@ export function BusinessSettingsForm({
         <FormInput label="State Code" value={form.stateCode || ''} onChange={(e) => setField('stateCode', e.target.value)} />
         <FormInput label="Postal Code" value={form.postalCode || ''} onChange={(e) => setField('postalCode', e.target.value)} />
         <FormInput label="Opening Hours Label" value={form.openingHoursLabel || ''} onChange={(e) => setField('openingHoursLabel', e.target.value)} />
-        <FormInput label="Google Maps Link" value={form.googleMapsUrl || ''} onChange={(e) => setField('googleMapsUrl', e.target.value)} />
-        <FormInput label="Google Maps Embed URL" value={form.googleMapsEmbedUrl || ''} onChange={(e) => setField('googleMapsEmbedUrl', e.target.value)} />
-        <FormInput label="Google Business Profile URL" value={form.googleBusinessProfileUrl || ''} onChange={(e) => setField('googleBusinessProfileUrl', e.target.value)} />
+        <FormInput label="Google Maps Link" error={fieldErrors.googleMapsUrl} value={form.googleMapsUrl || ''} onChange={(e) => setField('googleMapsUrl', e.target.value)} />
+        <FormInput label="Google Maps Embed URL" error={fieldErrors.googleMapsEmbedUrl} value={form.googleMapsEmbedUrl || ''} onChange={(e) => setField('googleMapsEmbedUrl', e.target.value)} />
+        <FormInput label="Google Business Profile URL" error={fieldErrors.googleBusinessProfileUrl} value={form.googleBusinessProfileUrl || ''} onChange={(e) => setField('googleBusinessProfileUrl', e.target.value)} />
         <FormInput label="GTM Container ID (GTM-XXXX)" value={form.gtmId || ''} onChange={(e) => setField('gtmId', e.target.value)} />
         <FormInput label="GA4 Measurement ID (G-XXXX)" value={form.ga4MeasurementId || ''} onChange={(e) => setField('ga4MeasurementId', e.target.value)} />
         <FormInput label="Google Search Console Token" value={form.gscVerification || ''} onChange={(e) => setField('gscVerification', e.target.value)} />

@@ -13,6 +13,7 @@ import {
   type PublicationEntityType,
 } from '../enums.js';
 import { faqItemSchema, objectIdSchema, seoSchema, type FaqItemDto, type ReviewSummaryDto, type SeoDto } from './common.js';
+import { isTrustedGoogleMapsEmbedUrl, isValidGoogleMapsLink } from '../settings.js';
 import type { PaginationMeta } from '../responses.js';
 
 export const createBlogSchema = z.object({
@@ -207,9 +208,9 @@ export const updateSiteSettingsSchema = z.object({
   stateCode: z.string().trim().max(10).optional(),
   postalCode: z.string().trim().max(20).optional(),
   openingHoursLabel: z.string().trim().max(120).optional(),
-  googleMapsUrl: z.string().trim().max(500).optional(),
-  googleMapsEmbedUrl: z.string().trim().max(500).optional(),
-  googleBusinessProfileUrl: z.string().trim().max(500).optional(),
+  googleMapsUrl: z.string().trim().max(1000).refine(isValidGoogleMapsLink, 'Google Maps URL must be an HTTPS link on a trusted Google Maps domain.').optional(),
+  googleMapsEmbedUrl: z.string().trim().max(1500).refine(isTrustedGoogleMapsEmbedUrl, 'Google Maps Embed URL must use https://www.google.com/maps/embed or output=embed.').optional(),
+  googleBusinessProfileUrl: z.string().trim().max(500).refine(isValidGoogleMapsLink, 'Google Business Profile URL must be an HTTPS link on a trusted Google domain.').optional(),
   serviceAreas: z.array(serviceAreaSchema).max(50).optional(),
   gtmId: z.string().trim().max(40).optional(),
   ga4MeasurementId: z.string().trim().max(40).optional(),

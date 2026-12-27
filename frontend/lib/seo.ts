@@ -138,6 +138,7 @@ export function buildLocalBusinessJsonLd(settings?: SiteSettingsDto | null) {
       },
     ],
     areaServed: biz.serviceAreas,
+    hasMap: biz.googleMapsUrl,
     ...(biz.googleBusinessProfileUrl ? { sameAs: [biz.googleBusinessProfileUrl] } : {}),
   };
 }

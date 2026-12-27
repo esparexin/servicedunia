@@ -9,7 +9,7 @@ export const revalidate = 300;
 export const metadata: Metadata = buildPageMetadata({
   title: 'Contact ServiceDunia — Laptop & Computer Repair in Macherla',
   description:
-    'Contact ServiceDunia on WhatsApp or visit Main Road, ICICI Bank Building, NMR Plaza, Macherla for free laptop & PC diagnosis.',
+    'Visit ServiceDunia at Main Road, ICICI Bank Building, NMR Plaza, Macherla or reach us by phone, WhatsApp, or email for laptop & PC repair.',
   path: '/contact',
 });
 
