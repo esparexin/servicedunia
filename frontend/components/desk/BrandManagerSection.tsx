@@ -6,8 +6,8 @@ import {
   DEVICE_TYPES,
   type ContentStatus,
   type DeviceBrandDto,
-  type DeviceBrandModelFamilyDto,
   type DeviceType,
+  type UpdateDeviceBrandInput,
 } from '@servicedunia/contracts';
 import { EMPTY_PAGINATION } from '@/lib/api';
 import {
@@ -79,8 +79,8 @@ export function BrandManagerSection({
     if (res) { reload(); onChanged(); }
   };
 
-  const saveFamilies = async (b: DeviceBrandDto, modelFamilies: DeviceBrandModelFamilyDto[]) => {
-    const res = await runMutation(() => adminUpdateBrand(token, b._id, { modelFamilies }), 'Brand model families updated.');
+  const saveBrandDetails = async (b: DeviceBrandDto, patch: UpdateDeviceBrandInput) => {
+    const res = await runMutation(() => adminUpdateBrand(token, b._id, patch), 'Brand details updated.');
     if (res) { reload(); onChanged(); }
   };
 
@@ -138,7 +138,7 @@ export function BrandManagerSection({
       {loading ? <StateBanner tone="loading" message="Loading brand registry..." /> : brands.length === 0 ? <StateBanner tone="empty" message="No matching brands found." /> : (
         <div className="divide-y divide-[var(--brand-border)] bg-white border border-[var(--brand-border)] rounded-xl">
           {brands.map((b) => (
-            <BrandRegistryRow key={b._id} brand={b} isSuperAdmin={isSuperAdmin} busy={busy} selected={sel.isSelected(b._id)} onToggleSelect={() => sel.toggleId(b._id)} onToggleDesk={toggleDesk} onChangePublic={changePublic} onSaveFamilies={saveFamilies} />
+            <BrandRegistryRow key={b._id} brand={b} isSuperAdmin={isSuperAdmin} busy={busy} selected={sel.isSelected(b._id)} onToggleSelect={() => sel.toggleId(b._id)} onToggleDesk={toggleDesk} onChangePublic={changePublic} onSaveDetails={saveBrandDetails} />
           ))}
         </div>
       )}

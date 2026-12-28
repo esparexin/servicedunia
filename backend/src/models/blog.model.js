@@ -43,7 +43,9 @@ const blogSchema = new mongoose.Schema(
     relatedServiceSlugs: { type: [String], default: [] },
     relatedBrandSlugs: { type: [String], default: [] },
     relatedModelIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'DeviceModel' }],
+    relatedBlogSlugs: { type: [String], default: [] },
     lastVerifiedAt: { type: String, trim: true, maxlength: 40 },
+    reviewedBy: { type: String, trim: true, maxlength: 100 },
     verificationSources: {
       type: [{
         _id: false,
@@ -74,6 +76,7 @@ blogSchema.pre('validate', function (next) {
   this.tags = Array.from(new Set((this.tags || []).map((t) => String(t).trim()).filter(Boolean))).slice(0, 15);
   this.relatedServiceSlugs = cleanSlugList(this.relatedServiceSlugs, 8);
   this.relatedBrandSlugs = cleanSlugList(this.relatedBrandSlugs, 25);
+  this.relatedBlogSlugs = cleanSlugList(this.relatedBlogSlugs, 8);
   if (this.tags.length > 0 && (!this.seo?.keywords || this.seo.keywords.length === 0)) {
     this.seo = { ...(this.seo?.toObject ? this.seo.toObject() : this.seo || {}), keywords: this.tags };
   }

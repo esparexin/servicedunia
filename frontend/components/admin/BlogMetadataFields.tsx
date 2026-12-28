@@ -10,14 +10,19 @@ import {
   type SafetyScope,
 } from '@servicedunia/contracts';
 import type { BlogFormValues } from './blogFormHelpers';
+import { BlogAssociationsFields } from './BlogAssociationsFields';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
 
 const OS_LIST = Object.values(OS_PLATFORMS);
 
 export function BlogMetadataFields({
+  token,
+  editId,
   form,
   onChange,
 }: {
+  token: string;
+  editId: string | null;
   form: BlogFormValues;
   onChange: (updater: (prev: BlogFormValues) => BlogFormValues) => void;
 }) {
@@ -29,7 +34,7 @@ export function BlogMetadataFields({
 
   return (
     <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-      <p className="text-xs font-bold text-blue-900 uppercase tracking-wider">Knowledge Metadata &amp; Safety</p>
+      <p className="text-xs font-bold text-blue-900 uppercase tracking-wider">Knowledge Metadata, Review &amp; Safety</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <FormSelect label="Topic" value={form.topic || ''} onChange={(e) => onChange((f) => ({ ...f, topic: (e.target.value || undefined) as KnowledgeTopic | undefined }))}>
           <option value="">General / Unspecified</option>
@@ -51,13 +56,13 @@ export function BlogMetadataFields({
           ))}
         </div>
       </div>
-      <FormTextarea label="Data Preservation Warning (for Data Recovery / OS guides)" rows={2} maxLength={500} placeholder="Important notice to stop writes or avoid formatting before diagnosis..." value={form.dataPreservationNotice} onChange={(e) => onChange((f) => ({ ...f, dataPreservationNotice: e.target.value }))} />
+      <FormTextarea label="Data Preservation Warning (for Data Recovery / OS guides)" rows={2} maxLength={400} placeholder="Important notice to stop writes or avoid formatting before diagnosis..." value={form.dataPreservationNotice} onChange={(e) => onChange((f) => ({ ...f, dataPreservationNotice: e.target.value }))} />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <FormInput label="Related Brand Slugs (CSV)" placeholder="apple, dell, lenovo" value={form.relatedBrandSlugsText} onChange={(e) => onChange((f) => ({ ...f, relatedBrandSlugsText: e.target.value }))} />
-        <FormInput label="Related Service Slugs (CSV)" placeholder="laptop-ram-ssd-storage-upgrade-macherla" value={form.relatedServiceSlugsText} onChange={(e) => onChange((f) => ({ ...f, relatedServiceSlugsText: e.target.value }))} />
+        <FormInput label="Technical Reviewer" placeholder="Lead Technician / Team Name" value={form.reviewedBy} onChange={(e) => onChange((f) => ({ ...f, reviewedBy: e.target.value }))} />
+        <FormInput label="Last Verified Date" type="date" value={form.lastVerifiedAt} onChange={(e) => onChange((f) => ({ ...f, lastVerifiedAt: e.target.value }))} />
       </div>
-      <FormInput label="Last Verified Date" type="date" value={form.lastVerifiedAt} onChange={(e) => onChange((f) => ({ ...f, lastVerifiedAt: e.target.value }))} />
       <FormTextarea label="Verification Sources (Label | https://url per line)" rows={2} placeholder="Apple Support | https://support.apple.com" value={form.verificationSourcesText} onChange={(e) => onChange((f) => ({ ...f, verificationSourcesText: e.target.value }))} />
+      <BlogAssociationsFields token={token} editId={editId} form={form} onChange={onChange} />
     </div>
   );
 }

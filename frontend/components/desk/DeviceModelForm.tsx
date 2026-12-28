@@ -3,42 +3,39 @@
 import type { FormEvent } from 'react';
 import {
   ARCHITECTURE_LABELS,
+  CONTENT_STATUS,
+  DEFAULT_SYMPTOM_CATALOG,
   DEVICE_TYPES,
   HARDWARE_ARCHITECTURES,
   UPGRADE_COMPATIBILITY,
   UPGRADE_COMPATIBILITY_LABELS,
+  type ContentStatus,
   type DeviceBrandDto,
   type DeviceType,
   type HardwareArchitecture,
+  type ServiceDto,
   type UpgradeCompatibility,
 } from '@servicedunia/contracts';
-import type { ModelFormValues } from './deviceModelFormHelpers';
+import { parseCsvTokens } from '@/components/admin/blogFormHelpers';
+import { AssociationPickerField } from '@/components/ui/AssociationPickerField';
 import { Button } from '@/components/ui/Button';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
+import type { ModelFormValues } from './deviceModelFormHelpers';
 
 const DEVICE_TYPE_OPTIONS = [DEVICE_TYPES.LAPTOP, DEVICE_TYPES.MACBOOK, DEVICE_TYPES.DESKTOP, DEVICE_TYPES.STORAGE, DEVICE_TYPES.MONITOR, DEVICE_TYPES.OTHER];
+const SYMPTOM_OPTIONS = DEFAULT_SYMPTOM_CATALOG.map((s) => ({ value: s.key, label: s.label, hint: s.key }));
 
 export function DeviceModelForm({
-  brands,
-  editId,
-  form,
-  fieldErrors = {},
-  saving,
-  onChange,
-  onSubmit,
-  onCancel,
+  brands, services = [], editId, isSuperAdmin = false, form, fieldErrors = {}, saving, onChange, onSubmit, onCancel,
 }: {
-  brands: DeviceBrandDto[];
-  editId: string | null;
-  form: ModelFormValues;
-  fieldErrors?: Record<string, string>;
-  saving: boolean;
+  brands: DeviceBrandDto[]; services?: ServiceDto[]; editId: string | null; isSuperAdmin?: boolean;
+  form: ModelFormValues; fieldErrors?: Record<string, string>; saving: boolean;
   onChange: (updater: (prev: ModelFormValues) => ModelFormValues) => void;
-  onSubmit: (e: FormEvent) => void;
-  onCancel: () => void;
+  onSubmit: (e: FormEvent) => void; onCancel: () => void;
 }) {
   const selectedBrand = brands.find((b) => b._id === form.brand);
   const familyOptions = selectedBrand?.modelFamilies || [];
+  const serviceOptions = services.map((s) => ({ value: s.slug, label: s.title, hint: s.status || 'DRAFT' }));
 
   return (
     <form onSubmit={onSubmit} className="bg-slate-50 border border-[var(--brand-border)] rounded-xl p-4 space-y-3">
@@ -79,11 +76,21 @@ export function DeviceModelForm({
           {Object.values(UPGRADE_COMPATIBILITY).map((v) => <option key={v} value={v}>{UPGRADE_COMPATIBILITY_LABELS[v]}</option>)}
         </FormSelect>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <FormInput label="Hardware Summary" placeholder="Concise verified board/display summary..." value={form.hardwareSummary} onChange={(e) => onChange((f) => ({ ...f, hardwareSummary: e.target.value }))} />
-        <FormInput label="Compatibility Note" placeholder="Memory slots / SSD bay verification note..." value={form.compatibilityNote} onChange={(e) => onChange((f) => ({ ...f, compatibilityNote: e.target.value }))} />
-        <FormInput label="Symptom Keys (CSV)" placeholder="not_charging, display_damage" value={form.symptomKeysText} onChange={(e) => onChange((f) => ({ ...f, symptomKeysText: e.target.value }))} />
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <FormInput label="Hardware Summary" placeholder="Concise verified summary..." value={form.hardwareSummary} onChange={(e) => onChange((f) => ({ ...f, hardwareSummary: e.target.value }))} />
+        <FormInput label="Compatibility Note" placeholder="Memory / SSD bay verification..." value={form.compatibilityNote} onChange={(e) => onChange((f) => ({ ...f, compatibilityNote: e.target.value }))} />
         <FormInput label="Last Verified Date" type="date" value={form.lastVerifiedAt} onChange={(e) => onChange((f) => ({ ...f, lastVerifiedAt: e.target.value }))} />
+      </div>
+      {editId && isSuperAdmin && (
+        <FormSelect label="Publication Status" value={form.status} onChange={(e) => onChange((f) => ({ ...f, status: e.target.value as ContentStatus }))}>
+          <option value={CONTENT_STATUS.DRAFT}>DRAFT</option>
+          <option value={CONTENT_STATUS.PUBLISHED}>PUBLISHED</option>
+          <option value={CONTENT_STATUS.ARCHIVED}>ARCHIVED</option>
+        </FormSelect>
+      )}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <AssociationPickerField label="Common Symptoms (SSOT)" placeholder="Search symptoms..." options={SYMPTOM_OPTIONS} selected={parseCsvTokens(form.symptomKeysText, 12)} onChange={(next) => onChange((f) => ({ ...f, symptomKeysText: next.join(', ') }))} />
+        <AssociationPickerField label="Related Repair Services" placeholder="Search services..." options={serviceOptions} selected={parseCsvTokens(form.serviceSlugsText, 10)} onChange={(next) => onChange((f) => ({ ...f, serviceSlugsText: next.slice(0, 10).join(', ') }))} />
       </div>
       <FormTextarea label="Official Sources (Label | https://url per line)" rows={2} placeholder="Apple Support — Technical Specifications | https://support.apple.com" value={form.verificationSourcesText} onChange={(e) => onChange((f) => ({ ...f, verificationSourcesText: e.target.value }))} />
       <div className="flex gap-2 pt-1">

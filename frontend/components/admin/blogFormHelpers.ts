@@ -29,7 +29,10 @@ export interface BlogFormValues {
   dataPreservationNotice: string;
   relatedBrandSlugsText: string;
   relatedServiceSlugsText: string;
+  relatedModelIds: string[];
+  relatedBlogSlugsText: string;
   lastVerifiedAt: string;
+  reviewedBy: string;
   verificationSourcesText: string;
   navVisible: boolean;
   status: ContentStatus;
@@ -82,7 +85,10 @@ export function toBlogFormValues(b: Blog, status: ContentStatus): BlogFormValues
     dataPreservationNotice: b.dataPreservationNotice || '',
     relatedBrandSlugsText: (b.relatedBrandSlugs || []).join(', '),
     relatedServiceSlugsText: (b.relatedServiceSlugs || []).join(', '),
+    relatedModelIds: b.relatedModelIds || [],
+    relatedBlogSlugsText: (b.relatedBlogSlugs || []).join(', '),
     lastVerifiedAt: b.lastVerifiedAt ? b.lastVerifiedAt.slice(0, 10) : '',
+    reviewedBy: b.reviewedBy || '',
     verificationSourcesText: formatVerificationSources(b.verificationSources),
     navVisible: b.navVisible !== false,
     status,
@@ -98,8 +104,11 @@ export function buildBlogSubmitPayload(form: BlogFormValues, isSuperAdmin: boole
     navVisible,
     relatedBrandSlugsText,
     relatedServiceSlugsText,
+    relatedModelIds,
+    relatedBlogSlugsText,
     verificationSourcesText,
     lastVerifiedAt,
+    reviewedBy,
     dataPreservationNotice,
     ...rest
   } = form;
@@ -107,9 +116,12 @@ export function buildBlogSubmitPayload(form: BlogFormValues, isSuperAdmin: boole
     ...rest,
     tags: Array.from(new Set(tagsText.split(',').map((t) => t.trim()).filter(Boolean))).slice(0, 15),
     relatedBrandSlugs: parseCsvTokens(relatedBrandSlugsText, 25),
-    relatedServiceSlugs: parseCsvTokens(relatedServiceSlugsText, 12),
+    relatedServiceSlugs: parseCsvTokens(relatedServiceSlugsText, 8),
+    relatedModelIds: relatedModelIds.slice(0, 25),
+    relatedBlogSlugs: parseCsvTokens(relatedBlogSlugsText, 8),
     verificationSources: parseVerificationSources(verificationSourcesText),
     ...(dataPreservationNotice.trim() ? { dataPreservationNotice: dataPreservationNotice.trim() } : {}),
+    ...(reviewedBy.trim() ? { reviewedBy: reviewedBy.trim() } : {}),
     ...(lastVerifiedAt ? { lastVerifiedAt: new Date(lastVerifiedAt).toISOString() } : {}),
     ...(isSuperAdmin ? { status, navVisible } : {}),
   };

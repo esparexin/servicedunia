@@ -108,16 +108,18 @@ export function matchRelatedServices(services: ServiceDto[], blog: BlogDto, limi
     .map((entry) => entry.svc);
 }
 
-/** Rank related published guides for an article page using shared tags, service/brand links, and type. */
+/** Rank related published guides for an article page using explicit links, shared tags, service/brand links, and type. */
 export function matchRelatedGuidesForArticle(blogs: BlogDto[], current: BlogDto, limit = 3): BlogDto[] {
   const currentTags = new Set((current.tags || []).map(norm).filter(Boolean));
   const currentServices = new Set((current.relatedServiceSlugs || []).map(norm).filter(Boolean));
   const currentBrands = new Set((current.relatedBrandSlugs || []).map(norm).filter(Boolean));
+  const explicitGuides = new Set((current.relatedBlogSlugs || []).map(norm).filter(Boolean));
 
   return blogs
     .filter((b) => b._id !== current._id && b.slug !== current.slug && (!b.status || b.status === 'PUBLISHED') && b.navVisible !== false)
     .map((blog) => {
-      let score = blog.contentType === current.contentType ? 1 : 0;
+      let score = explicitGuides.has(norm(blog.slug)) ? 12 : 0;
+      if (blog.contentType === current.contentType) score += 1;
       for (const rawTag of blog.tags || []) {
         if (currentTags.has(norm(rawTag))) score += 3;
       }

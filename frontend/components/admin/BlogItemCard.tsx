@@ -1,5 +1,6 @@
 'use client';
 
+import { KNOWLEDGE_TOPIC_LABELS } from '@servicedunia/contracts';
 import { resolveAssetUrl, type Blog, type ContentStatus } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
@@ -42,7 +43,10 @@ export function BlogItemCard({
           </div>
           <StatusBadge tone={status === 'PUBLISHED' ? 'success' : status === 'ARCHIVED' ? 'warning' : 'neutral'}>{status}</StatusBadge>
         </div>
-        <p className="text-[11px] font-bold uppercase text-slate-500 mb-1">{(blog.contentType || 'blog').replace('_', ' ')}</p>
+        <p className="text-[11px] font-bold uppercase text-slate-500 mb-1">
+          {(blog.contentType || 'blog').replace('_', ' ')}
+          {blog.topic ? ` · ${KNOWLEDGE_TOPIC_LABELS[blog.topic] || blog.topic}` : ''}
+        </p>
         <p className="text-slate-600 text-sm line-clamp-2 mb-3">{blog.excerpt || blog.content.replace(/<[^>]+>/g, '').slice(0, 100)}</p>
         <div className="flex flex-wrap gap-2 mt-auto">
           <Button variant="ghost" size="sm" onClick={onPreview}>Preview</Button>

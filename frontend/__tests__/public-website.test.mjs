@@ -136,8 +136,9 @@ test('LaptopCatalogueView and ServiceDetailView support mobile-first service and
 
   const blogPage = readFrontend('app/blog/page.tsx');
   const archive = readFrontend('components/public/BlogArchiveView.tsx');
-  assert.ok(blogPage.includes('getBlogsPaginated'));
+  assert.ok(blogPage.includes('getBlogsPaginated') && blogPage.includes('searchParams'));
   assert.ok(archive.includes('getBlogsPaginated') && archive.includes('KNOWLEDGE_TOPIC_LABELS'));
+  assert.ok(readFrontend('lib/relatedServices.ts').includes('relatedBlogSlugs'));
 
   const brandPage = readFrontend('app/brands/[slug]/page.tsx');
   const brandView = readFrontend('components/public/BrandDetailView.tsx');

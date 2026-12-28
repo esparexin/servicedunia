@@ -7,8 +7,9 @@ import {
   type ContentStatus,
   type DeviceBrandDto,
   type DeviceModelDto,
+  type ServiceDto,
 } from '@servicedunia/contracts';
-import { EMPTY_PAGINATION } from '@/lib/api';
+import { adminGetServices, EMPTY_PAGINATION } from '@/lib/api';
 import {
   adminBulkUpdateModelsStatus,
   adminCreateModel,
@@ -38,9 +39,15 @@ export function DeviceModelManagerSection({ token, isSuperAdmin }: { token: stri
   const pq = usePaginatedQuery({ initialFilters: { status: 'all' }, initialSortBy: 'modelName', initialSortOrder: 'asc' });
   const sel = useBulkSelection();
 
-  const brandsRes = useAsyncResource(
-    () => adminListBrands(token, { page: 1, limit: 100 }).then((r) => r.data.items),
-    [] as DeviceBrandDto[],
+  const refsRes = useAsyncResource(
+    async () => {
+      const [bRes, sRes] = await Promise.all([
+        adminListBrands(token, { page: 1, limit: 100 }),
+        adminGetServices(token, { page: 1, limit: 100 }),
+      ]);
+      return { brands: bRes.data.items || [], services: sRes.data.items || [] };
+    },
+    { brands: [] as DeviceBrandDto[], services: [] as ServiceDto[] },
     [token],
     Boolean(token),
   );
@@ -93,7 +100,7 @@ export function DeviceModelManagerSection({ token, isSuperAdmin }: { token: stri
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {showForm && (
-        <DeviceModelForm brands={brandsRes.data} editId={editId} form={form} fieldErrors={fieldErrors} saving={busy} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm} />
+        <DeviceModelForm brands={refsRes.data.brands} services={refsRes.data.services} editId={editId} isSuperAdmin={isSuperAdmin} form={form} fieldErrors={fieldErrors} saving={busy} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm} />
       )}
       <PublicationToolbar
         token={token} entityType="DEVICE_MODEL" isSuperAdmin={isSuperAdmin} pq={pq} sel={sel} statusKey="status"

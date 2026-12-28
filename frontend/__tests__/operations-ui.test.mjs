@@ -128,4 +128,6 @@ test('customer Job Sheet financials and printable documents never expose private
   assert.ok(deskPanel.includes('DeviceModelManagerSection'));
   assert.ok(modelMgr.includes('adminListModels') && modelMgr.includes('adminUpdateModelStatus') && modelMgr.includes('isSuperAdmin'));
   assert.ok(modelForm.includes('HARDWARE_ARCHITECTURES') && modelForm.includes('UPGRADE_COMPATIBILITY'));
+  assert.ok(modelForm.includes('AssociationPickerField') && modelForm.includes('serviceSlugsText'));
+  assert.ok(readFrontend('components/desk/BrandRegistryRow.tsx').includes('repairProfile'));
 });
