@@ -51,13 +51,41 @@ export function BlogMetadataFields({
           ))}
         </div>
       </div>
-      <FormTextarea label="Data Preservation Warning (for Data Recovery / OS guides)" rows={2} maxLength={500} placeholder="Important notice to stop writes or avoid formatting before diagnosis..." value={form.dataPreservationNotice} onChange={(e) => onChange((f) => ({ ...f, dataPreservationNotice: e.target.value }))} />
+      <FormTextarea
+        label="Data Preservation Warning (for Data Recovery / OS guides)"
+        rows={2}
+        maxLength={500}
+        placeholder="Important notice to stop writes or avoid formatting before diagnosis..."
+        value={form.dataPreservationNotice}
+        onChange={(e) => onChange((f) => ({ ...f, dataPreservationNotice: e.target.value }))}
+      />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <FormInput label="Related Brand Slugs (CSV)" placeholder="apple, dell, lenovo" value={form.relatedBrandSlugsText} onChange={(e) => onChange((f) => ({ ...f, relatedBrandSlugsText: e.target.value }))} />
-        <FormInput label="Related Service Slugs (CSV)" placeholder="laptop-ram-ssd-storage-upgrade-macherla" value={form.relatedServiceSlugsText} onChange={(e) => onChange((f) => ({ ...f, relatedServiceSlugsText: e.target.value }))} />
+        <FormInput
+          label="Related Brand Slugs (CSV)"
+          placeholder="apple, dell, lenovo"
+          value={form.relatedBrandSlugsText}
+          onChange={(e) => onChange((f) => ({ ...f, relatedBrandSlugsText: e.target.value }))}
+        />
+        <FormInput
+          label="Related Service Slugs (CSV)"
+          placeholder="laptop-ram-ssd-storage-upgrade-macherla"
+          value={form.relatedServiceSlugsText}
+          onChange={(e) => onChange((f) => ({ ...f, relatedServiceSlugsText: e.target.value }))}
+        />
       </div>
-      <FormInput label="Last Verified Date" type="date" value={form.lastVerifiedAt} onChange={(e) => onChange((f) => ({ ...f, lastVerifiedAt: e.target.value }))} />
-      <FormTextarea label="Verification Sources (Label | https://url per line)" rows={2} placeholder="Apple Support | https://support.apple.com" value={form.verificationSourcesText} onChange={(e) => onChange((f) => ({ ...f, verificationSourcesText: e.target.value }))} />
+      <FormInput
+        label="Last Verified Date"
+        type="date"
+        value={form.lastVerifiedAt}
+        onChange={(e) => onChange((f) => ({ ...f, lastVerifiedAt: e.target.value }))}
+      />
+      <FormTextarea
+        label="Verification Sources (Label | https://url per line)"
+        rows={2}
+        placeholder="Apple Support | https://support.apple.com"
+        value={form.verificationSourcesText}
+        onChange={(e) => onChange((f) => ({ ...f, verificationSourcesText: e.target.value }))}
+      />
     </div>
   );
 }
