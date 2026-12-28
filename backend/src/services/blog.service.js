@@ -113,9 +113,24 @@ const getAdminById = async (id) => {
   return blog;
 };
 
+async function filterPublishedModelIds(ids) {
+  if (!Array.isArray(ids) || ids.length === 0) return [];
+  const uniqueIds = Array.from(new Set(ids.map((v) => String(v))));
+  if (DeviceModel.find === mongoose.Model.find && mongoose.connection.readyState !== 1) return uniqueIds;
+  const rows = await DeviceModel.find({ _id: { $in: uniqueIds }, status: CONTENT_STATUS.PUBLISHED })
+    .populate({ path: 'brand', select: 'publicStatus' })
+    .select('_id brand');
+  return rows
+    .filter((row) => row.brand?.publicStatus === CONTENT_STATUS.PUBLISHED)
+    .map((row) => String(row._id));
+}
+
 const getBySlug = async (slug) => {
   const blog = await Blog.findOne({ slug, status: CONTENT_STATUS.PUBLISHED });
   if (!blog) throw Object.assign(new Error('Blog post not found'), { status: 404 });
+  if (Array.isArray(blog.relatedModelIds) && blog.relatedModelIds.length > 0) {
+    blog.relatedModelIds = await filterPublishedModelIds(blog.relatedModelIds);
+  }
   return blog;
 };
 

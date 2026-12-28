@@ -80,7 +80,7 @@ const VERIFIED_DEVICE_MODELS_SEED = [
   }),
   m('apple', 'MacBook Air', 'MacBook Air (Retina, 13-inch, 2018–2020, Intel + T2)', {
     deviceType: DEVICE_TYPES.MACBOOK,
-    generation: 'Intel Core + Apple T2 Security Chip',
+    generation: 'Intel Core (2018–2020) + Apple T2 Security Chip',
     releaseYear: 2018,
     architecture: HARDWARE_ARCHITECTURES.INTEL_APPLE_T2,
     modelIdentifiers: ['A1932', 'A2179', 'MacBookAir8,1', 'MacBookAir9,1'],
@@ -112,7 +112,7 @@ const VERIFIED_DEVICE_MODELS_SEED = [
     releaseYear: 2021,
     architecture: HARDWARE_ARCHITECTURES.APPLE_SILICON,
     modelIdentifiers: ['A2442', 'A2485', 'A2779', 'A2780', 'A2918', 'A2991', 'A2992'],
-    hardwareSummary: 'Liquid Retina XDR display with MagSafe 3, HDMI, SDXC slot, and Thunderbolt 4 ports.',
+    hardwareSummary: 'Liquid Retina XDR display with MagSafe 3, HDMI, SDXC slot, and Thunderbolt ports.',
     ramCompatibility: UPGRADE_COMPATIBILITY.SOLDERED,
     storageCompatibility: UPGRADE_COMPATIBILITY.SOLDERED,
     compatibilityNote: 'All memory and SSD storage are soldered and encrypted; exact A-model verified by bottom-case engraving.',
@@ -212,7 +212,7 @@ const VERIFIED_DEVICE_MODELS_SEED = [
     verificationSources: [{ label: 'Lenovo Support — PC Documentation', url: LENOVO_URL }],
   }),
   m('asus', 'ROG', 'Asus ROG Strix G15', {
-    generation: 'AMD Ryzen / Intel Gaming Series',
+    generation: 'AMD Ryzen 5000 / 6000 Gaming Series',
     releaseYear: 2021,
     architecture: HARDWARE_ARCHITECTURES.AMD_X86,
     modelIdentifiers: ['G513'],

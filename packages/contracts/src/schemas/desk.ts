@@ -49,7 +49,19 @@ export const createDeviceBrandSchema = z.object({
   sortOrder: z.number().int().min(0).max(10000).default(0),
 });
 
-export const updateDeviceBrandSchema = createDeviceBrandSchema.partial();
+// Explicit optional-only schema avoids Zod .default() resetting modelFamilies/publicStatus on partial edits.
+export const updateDeviceBrandSchema = z.object({
+  name: z.string().trim().min(1, 'Brand name is required').max(80).optional(),
+  deviceTypes: z.array(z.enum(DEVICE_TYPE_VALUES)).min(1, 'Select at least one device type').max(12).optional(),
+  modelFamilies: z.array(deviceBrandModelFamilySchema).max(40).optional(),
+  parentBrandSlug: z.string().trim().toLowerCase().max(90).optional(),
+  aliases: z.array(z.string().trim().min(1).max(60)).max(20).optional(),
+  relationshipNote: z.string().trim().max(240).optional(),
+  repairProfile: brandRepairProfileSchema.optional(),
+  deskEnabled: z.boolean().optional(),
+  publicStatus: z.enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED]).optional(),
+  sortOrder: z.number().int().min(0).max(10000).optional(),
+});
 
 export const updateBrandPublicStatusSchema = z.object({
   publicStatus: z.enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED]),

@@ -8,11 +8,11 @@ import { BreadcrumbNav } from '@/components/ui/Card';
 import { BlogArchiveView } from '@/components/public/BlogArchiveView';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
-export const revalidate = 300;
+type Props = { searchParams?: Promise<{ page?: string }> };
 
-async function fetchInitialGuides() {
+async function fetchInitialGuides(pageNum: number) {
   try {
-    const res = await getBlogsPaginated({ page: 1, limit: 20 });
+    const res = await getBlogsPaginated({ page: pageNum, limit: 20 });
     return { items: res.data.items || [], pagination: res.data.pagination || EMPTY_PAGINATION, unavailable: false };
   } catch (err) {
     if (isNotFoundError(err)) return { items: [], pagination: EMPTY_PAGINATION, unavailable: false };
@@ -20,24 +20,34 @@ async function fetchInitialGuides() {
   }
 }
 
-export async function generateMetadata(): Promise<Metadata> {
-  const { items } = await fetchInitialGuides();
+function parsePageNum(raw?: string): number {
+  const n = Number.parseInt(raw || '1', 10);
+  return Number.isFinite(n) && n > 1 ? n : 1;
+}
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const sp = searchParams ? await searchParams : {};
+  const pageNum = parsePageNum(sp.page);
+  const { items } = await fetchInitialGuides(pageNum);
   const ogImage = items.map((b) => pickPrimaryImageUrl(b.images, b.image)).find(Boolean);
   return buildPageMetadata({
-    title: 'Knowledge Base, Guides & Tech Blog — ServiceDunia',
+    title: pageNum > 1 ? `Knowledge Base & Guides (Page ${pageNum}) — ServiceDunia` : 'Knowledge Base, Guides & Tech Blog — ServiceDunia',
     description: 'Search repair guides, troubleshooting articles, and ServiceDunia technical updates in Macherla, Palnadu.',
-    path: '/blog',
+    path: pageNum > 1 ? `/blog?page=${pageNum}` : '/blog',
     ogImage,
+    noIndex: pageNum > 1 && items.length === 0,
   });
 }
 
-export default async function BlogPage() {
+export default async function BlogPage({ searchParams }: Props) {
+  const sp = searchParams ? await searchParams : {};
+  const pageNum = parsePageNum(sp.page);
   const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Guides', href: '/blog' }];
-  const { items: blogs, pagination, unavailable } = await fetchInitialGuides();
+  const { items: blogs, pagination, unavailable } = await fetchInitialGuides(pageNum);
   if (unavailable && !isBuildPhase()) noStore();
 
   const collectionLd = buildCollectionJsonLd({
-    name: 'Repair & Troubleshooting Guides', path: '/blog',
+    name: 'Repair & Troubleshooting Guides', path: pageNum > 1 ? `/blog?page=${pageNum}` : '/blog',
     description: 'Practical checks, care tips, and repair guides from ServiceDunia.',
     imageUrls: blogs.slice(0, 6).map((b) => pickPrimaryImageUrl(b.images, b.image)),
   });
@@ -55,7 +65,7 @@ export default async function BlogPage() {
             Practical checks, care tips, and repair guides from ServiceDunia.
           </p>
         </header>
-        <BlogArchiveView initialBlogs={blogs} initialPagination={pagination} unavailable={unavailable} />
+        <BlogArchiveView initialBlogs={blogs} initialPagination={pagination} initialPage={pageNum} unavailable={unavailable} />
       </div>
     </div>
   );

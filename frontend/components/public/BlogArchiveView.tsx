@@ -19,21 +19,24 @@ const FILTER_OPTIONS = [
 export function BlogArchiveView({
   initialBlogs,
   initialPagination,
+  initialPage = 1,
   unavailable = false,
 }: {
   initialBlogs: Blog[];
   initialPagination?: PaginationMeta;
+  initialPage?: number;
   unavailable?: boolean;
 }) {
   const [selectedType, setSelectedType] = useState<string>('all');
   const [selectedTopic, setSelectedTopic] = useState<string>('');
   const [query, setQuery] = useState('');
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialPage);
   const visibleInitial = initialBlogs.filter((b) => b.navVisible !== false);
   const [remote, setRemote] = useState<{ key: string; items: Blog[]; pagination: PaginationMeta } | null>(null);
   const [loadingKey, setLoadingKey] = useState<string | null>(null);
 
-  const isDefaultView = selectedType === 'all' && !selectedTopic && !query.trim() && page === 1;
+  const isUnfiltered = selectedType === 'all' && !selectedTopic && !query.trim();
+  const isDefaultView = isUnfiltered && page === initialPage;
   const filterKey = `${selectedType}|${selectedTopic}|${query.trim()}|${page}`;
   const fallbackFiltered = !selectedTopic ? filterPublishedGuides(visibleInitial, selectedType, query) : visibleInitial;
   const blogs = isDefaultView ? visibleInitial : (remote?.key === filterKey ? remote.items : fallbackFiltered);
@@ -155,9 +158,17 @@ export function BlogArchiveView({
           </ul>
           {pagination.pages > 1 && (
             <nav aria-label="Guides pagination" className="flex items-center justify-between border-t border-[var(--brand-border)] pt-4 text-sm">
-              <button type="button" disabled={pagination.page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="min-h-[44px] px-3 font-medium text-[var(--brand-primary)] disabled:text-[var(--brand-muted)] disabled:opacity-50">Previous</button>
+              {isUnfiltered && pagination.page > 1 ? (
+                <Link href={pagination.page - 1 <= 1 ? '/blog' : `/blog?page=${pagination.page - 1}`} className="min-h-[44px] inline-flex items-center px-3 font-medium text-[var(--brand-primary)] hover:underline">Previous</Link>
+              ) : (
+                <button type="button" disabled={pagination.page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="min-h-[44px] px-3 font-medium text-[var(--brand-primary)] disabled:text-[var(--brand-muted)] disabled:opacity-50">Previous</button>
+              )}
               <span className="text-xs text-[var(--brand-muted)]">Page {pagination.page} of {pagination.pages}</span>
-              <button type="button" disabled={pagination.page >= pagination.pages} onClick={() => setPage((p) => Math.min(pagination.pages, p + 1))} className="min-h-[44px] px-3 font-medium text-[var(--brand-primary)] disabled:text-[var(--brand-muted)] disabled:opacity-50">Next</button>
+              {isUnfiltered && pagination.page < pagination.pages ? (
+                <Link href={`/blog?page=${pagination.page + 1}`} className="min-h-[44px] inline-flex items-center px-3 font-medium text-[var(--brand-primary)] hover:underline">Next</Link>
+              ) : (
+                <button type="button" disabled={pagination.page >= pagination.pages} onClick={() => setPage((p) => Math.min(pagination.pages, p + 1))} className="min-h-[44px] px-3 font-medium text-[var(--brand-primary)] disabled:text-[var(--brand-muted)] disabled:opacity-50">Next</button>
+              )}
             </nav>
           )}
         </>

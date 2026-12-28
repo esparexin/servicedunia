@@ -19,10 +19,32 @@ const UPGRADE_VALUES = Object.values(UPGRADE_COMPATIBILITY) as [
   ...UpgradeCompatibility[],
 ];
 
+const deviceModelUpdateShape = {
+  brand: objectIdSchema.optional(),
+  modelFamily: z.string().trim().min(1, 'Model family is required').max(60).optional(),
+  modelName: z.string().trim().min(1, 'Model name is required').max(120).optional(),
+  slug: z.string().trim().min(1).max(160).optional(),
+  deviceType: z.enum(DEVICE_TYPE_VALUES).optional(),
+  generation: z.string().trim().max(80).optional(),
+  releaseYear: z.number().int().min(1995).max(2035).optional(),
+  architecture: z.enum(ARCHITECTURE_VALUES).optional(),
+  modelIdentifiers: z.array(z.string().trim().min(1).max(60)).max(25).optional(),
+  hardwareSummary: z.string().trim().max(300).optional(),
+  ramCompatibility: z.enum(UPGRADE_VALUES).optional(),
+  storageCompatibility: z.enum(UPGRADE_VALUES).optional(),
+  compatibilityNote: z.string().trim().max(300).optional(),
+  commonSymptomKeys: z.array(z.string().trim().min(1).max(60)).max(20).optional(),
+  relatedServiceSlugs: z.array(z.string().trim().min(1).max(120)).max(12).optional(),
+  verificationSources: z.array(verificationSourceSchema).max(6).optional(),
+  lastVerifiedAt: z.string().trim().max(40).optional(),
+  status: CONTENT_STATUS_ENUM.optional(),
+};
+
 export const createDeviceModelSchema = z.object({
   brand: objectIdSchema,
   modelFamily: z.string().trim().min(1, 'Model family is required').max(60),
   modelName: z.string().trim().min(1, 'Model name is required').max(120),
+  slug: z.string().trim().min(1).max(160).optional(),
   deviceType: z.enum(DEVICE_TYPE_VALUES),
   generation: z.string().trim().max(80).default(''),
   releaseYear: z.number().int().min(1995).max(2035).optional(),
@@ -39,7 +61,8 @@ export const createDeviceModelSchema = z.object({
   status: CONTENT_STATUS_ENUM.default(CONTENT_STATUS.DRAFT),
 });
 
-export const updateDeviceModelSchema = createDeviceModelSchema.partial();
+// Explicit optional-only schema prevents Zod .default() from overwriting omitted fields on partial updates.
+export const updateDeviceModelSchema = z.object(deviceModelUpdateShape);
 
 export type CreateDeviceModelInput = z.infer<typeof createDeviceModelSchema>;
 export type UpdateDeviceModelInput = z.infer<typeof updateDeviceModelSchema>;
@@ -53,7 +76,7 @@ const populatedModelBrandSchema = z.object({
 
 export const deviceModelDtoSchema = z.object({
   _id: z.string(),
-  brand: z.union([populatedModelBrandSchema, z.string()]),
+  brand: z.union([z.string(), populatedModelBrandSchema]),
   modelFamily: z.string(),
   modelName: z.string(),
   slug: z.string(),

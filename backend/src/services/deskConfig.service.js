@@ -162,7 +162,7 @@ async function updateDeskConfig(payload = {}, adminId) {
 async function createBrand(payload, actor) {
   const slug = await resolveSlugForCreate({ sourceText: payload.name, requestedSlug: payload.slug, Model: DeviceBrand, fieldName: 'name', slugBuilder: buildBrandSlug });
   const publicStatus = resolveCreateStatus({ status: payload.publicStatus }, actor);
-  return await DeviceBrand.create({
+  const created = await DeviceBrand.create({
     name: payload.name.trim(),
     slug,
     deviceTypes: payload.deviceTypes,
@@ -170,11 +170,16 @@ async function createBrand(payload, actor) {
     parentBrandSlug: String(payload.parentBrandSlug || '').trim().toLowerCase(),
     aliases: normalizeAliases(payload.aliases),
     relationshipNote: String(payload.relationshipNote || '').trim(),
+    ...(payload.repairProfile ? { repairProfile: payload.repairProfile } : {}),
     deskEnabled: payload.deskEnabled !== false,
     publicStatus,
     ...(publicStatus === CONTENT_STATUS.PUBLISHED ? { slugLocked: true } : {}),
     sortOrder: Number.isFinite(payload.sortOrder) ? payload.sortOrder : 0,
   });
+  if (created.publicStatus === CONTENT_STATUS.PUBLISHED) {
+    triggerFrontendRevalidation([`/brands/${created.slug}`, '/services', '/sitemap.xml']);
+  }
+  return created;
 }
 
 async function updateBrand(id, payload, actor) {
@@ -201,7 +206,7 @@ async function updateBrand(id, payload, actor) {
   }
 
   await brand.save();
-  triggerFrontendRevalidation([`/brands/${brand.slug}`, '/sitemap.xml']);
+  triggerFrontendRevalidation([`/brands/${brand.slug}`, '/services', '/sitemap.xml']);
   return brand;
 }
 
@@ -221,7 +226,7 @@ async function updateBrandPublicStatus(id, publicStatus, actor) {
     nextStatus: brand.publicStatus,
     actor,
   });
-  triggerFrontendRevalidation([`/brands/${brand.slug}`, '/sitemap.xml']);
+  triggerFrontendRevalidation([`/brands/${brand.slug}`, '/services', '/sitemap.xml']);
   return brand;
 }
 

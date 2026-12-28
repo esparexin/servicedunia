@@ -172,6 +172,7 @@ async function updateModel(id, data, actor) {
   if (!model) throw Object.assign(new Error('Device model not found'), { status: 404 });
   assertCanUpdateContent(model, data, actor);
 
+  const prevBrandId = model.brand ? String(model.brand) : '';
   const payload = stripLegacyFlags(data);
   const brand = await validateModelReferences(payload, model.brand);
   await applySlugUpdateToPayload({
@@ -186,7 +187,12 @@ async function updateModel(id, data, actor) {
   syncSlugLockOnStatus(model, model.status, payload.status);
   await model.save();
   await model.populate(BRAND_POPULATE);
-  triggerFrontendRevalidation([`/brands/${brand.slug}`]);
+  const paths = [`/brands/${brand.slug}`];
+  if (prevBrandId && prevBrandId !== String(brand._id)) {
+    const oldBrand = await DeviceBrand.findById(prevBrandId).select('slug');
+    if (oldBrand?.slug) paths.push(`/brands/${oldBrand.slug}`);
+  }
+  triggerFrontendRevalidation(paths);
   return model;
 }
 
