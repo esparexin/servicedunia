@@ -1,10 +1,20 @@
+const mongoose = require('mongoose');
 const About = require('../models/about.model');
 const Blog = require('../models/blog.model');
 const Category = require('../models/category.model');
+const PendingMedia = require('../models/pendingMedia.model');
 const Service = require('../models/service.model');
 const Setting = require('../models/setting.model');
 const { ROLES } = require('../constants');
 const imageService = require('./image.service');
+
+const DEFAULT_ABANDONED_AGE_MS = 2 * 60 * 60 * 1000;
+
+function canQueryPendingStore(methodName) {
+  const fn = PendingMedia?.[methodName];
+  if (typeof fn !== 'function') return false;
+  return mongoose.connection?.readyState === 1 || Object.prototype.hasOwnProperty.call(PendingMedia, methodName);
+}
 
 function extractPublicIds(items = []) {
   return Array.from(
@@ -31,13 +41,10 @@ function collectRemovedPublicIds(previousItems = [], nextItems = []) {
 async function isPublicIdReferenced(publicId) {
   const checks = [];
   const urlPattern = new RegExp(`/${publicId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\.[a-z0-9]+)?(?:\\?|$)`, 'i');
-
   if (typeof Service.exists === 'function') {
     checks.push(Service.exists({ $or: [{ 'images.public_id': publicId }, { 'image.public_id': publicId }] }));
   }
-  if (typeof Category.exists === 'function') {
-    checks.push(Category.exists({ 'images.public_id': publicId }));
-  }
+  if (typeof Category.exists === 'function') checks.push(Category.exists({ 'images.public_id': publicId }));
   if (typeof Blog.exists === 'function') {
     checks.push(Blog.exists({ $or: [{ 'images.public_id': publicId }, { image: urlPattern }] }));
   }
@@ -47,7 +54,6 @@ async function isPublicIdReferenced(publicId) {
   if (typeof Setting.exists === 'function') {
     checks.push(Setting.exists({ $or: [{ 'heroGallery.public_id': publicId }, { 'centerGallery.public_id': publicId }] }));
   }
-
   const hits = await Promise.all(checks);
   return hits.some(Boolean);
 }
@@ -59,8 +65,39 @@ async function filterUnreferencedPublicIds(publicIds = []) {
   return unique.filter((_, idx) => !flags[idx]);
 }
 
+async function registerPendingUpload({ public_id, target, actor } = {}) {
+  const cleanId = String(public_id || '').trim();
+  if (!cleanId || !canQueryPendingStore('updateOne')) return;
+  const uploadedBy = actor?._id ? String(actor._id) : undefined;
+  await PendingMedia.updateOne(
+    { public_id: cleanId },
+    {
+      $setOnInsert: {
+        public_id: cleanId,
+        target: String(target || 'services'),
+        uploadedBy,
+        uploadedByRole: actor?.role || undefined,
+        createdAt: new Date(),
+      },
+    },
+    { upsert: true },
+  );
+}
+
+async function removePendingRecords(publicIds = []) {
+  const ids = Array.from(new Set((publicIds || []).map((id) => String(id || '').trim()).filter(Boolean)));
+  if (ids.length === 0 || !canQueryPendingStore('deleteMany')) return;
+  await PendingMedia.deleteMany({ public_id: { $in: ids } });
+}
+
+/** Promote saved CMS gallery assets out of pending orphan tracking after DB write succeeds. */
+async function markMediaSaved(items = []) {
+  await removePendingRecords(extractPublicIds(items));
+}
+
 /** Delete removed Cloudinary assets only after DB persistence succeeds and zero references remain. */
 async function cleanupStaleGalleryAssets(previousItems = [], nextItems = []) {
+  await markMediaSaved(nextItems);
   const removed = collectRemovedPublicIds(previousItems, nextItems);
   if (removed.length === 0) return [];
   const unreferenced = await filterUnreferencedPublicIds(removed);
@@ -77,18 +114,51 @@ async function deleteOrphanedMedia(publicId, actor) {
   if (isOwnerOnly && actor?.role !== ROLES.SUPER_ADMIN) {
     throw Object.assign(new Error('Only Super Admin may remove hero or center gallery assets'), { status: 403 });
   }
+  if (canQueryPendingStore('findOne')) {
+    const pending = await PendingMedia.findOne({ public_id: cleanId });
+    const actorId = actor?._id ? String(actor._id) : '';
+    if (pending?.uploadedBy && actor?.role !== ROLES.SUPER_ADMIN && String(pending.uploadedBy) !== actorId) {
+      throw Object.assign(new Error('Only the uploader or Super Admin may discard this pending upload'), { status: 403 });
+    }
+  }
   const unreferenced = await filterUnreferencedPublicIds([cleanId]);
   if (unreferenced.length === 0) {
+    await removePendingRecords([cleanId]);
     return { deleted: false, reason: 'referenced' };
   }
-  await imageService.deleteImage(cleanId);
+  const destroyed = await imageService.deleteImage(cleanId);
+  if (!destroyed) return { deleted: false, reason: 'provider_error' };
+  await removePendingRecords([cleanId]);
   return { deleted: true };
+}
+
+/** Safely sweep abandoned unsaved uploads past the concurrency grace window without touching referenced media. */
+async function cleanupAbandonedPendingMedia({ olderThanMs = DEFAULT_ABANDONED_AGE_MS, limit = 25 } = {}) {
+  if (!canQueryPendingStore('find')) return { deletedCount: 0, skippedCount: 0 };
+  const cutoff = new Date(Date.now() - Math.max(0, Number(olderThanMs) || 0));
+  const candidates = await PendingMedia.find({ createdAt: { $lte: cutoff } }).sort({ createdAt: 1 }).limit(limit);
+  const candidateIds = extractPublicIds(candidates);
+  if (candidateIds.length === 0) return { deletedCount: 0, skippedCount: 0 };
+
+  const unreferenced = await filterUnreferencedPublicIds(candidateIds);
+  const unreferencedSet = new Set(unreferenced);
+  const referencedIds = candidateIds.filter((id) => !unreferencedSet.has(id));
+  await removePendingRecords(referencedIds);
+
+  if (unreferenced.length === 0) return { deletedCount: 0, skippedCount: referencedIds.length };
+  const results = await imageService.deleteImages(unreferenced);
+  const deletedIds = unreferenced.filter((_, idx) => results[idx]?.status === 'fulfilled' && results[idx]?.value === true);
+  await removePendingRecords(deletedIds);
+  return { deletedCount: deletedIds.length, skippedCount: referencedIds.length };
 }
 
 module.exports = {
   extractPublicIds,
   collectRemovedPublicIds,
   filterUnreferencedPublicIds,
+  registerPendingUpload,
+  markMediaSaved,
   cleanupStaleGalleryAssets,
   deleteOrphanedMedia,
+  cleanupAbandonedPendingMedia,
 };

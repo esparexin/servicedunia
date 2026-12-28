@@ -93,6 +93,7 @@ const createBlog = async (data, actor) => {
   });
   const slugLocked = status === CONTENT_STATUS.PUBLISHED;
   const blog = await Blog.create({ ...payload, slug, status, ...(slugLocked ? { slugLocked: true } : {}) });
+  await mediaLifecycle.markMediaSaved(blog.images || []);
   if (blog.status === CONTENT_STATUS.PUBLISHED) {
     triggerFrontendRevalidation(blogRevalidationPaths(blog));
   }
@@ -125,6 +126,8 @@ const updateBlog = async (id, data, actor) => {
   await blog.save();
   if (previousImages.length > 0) {
     await mediaLifecycle.cleanupStaleGalleryAssets(previousImages, blog.images);
+  } else {
+    await mediaLifecycle.markMediaSaved(blog.images || []);
   }
   triggerFrontendRevalidation(blogRevalidationPaths(blog));
   return blog;

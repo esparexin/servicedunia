@@ -1,8 +1,7 @@
-const { blogDtoSchema, mediaUploadResultSchema } = require('@servicedunia/contracts');
+const { blogDtoSchema } = require('@servicedunia/contracts');
 const blogService = require('../services/blog.service');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
-const imageService = require('../services/image.service');
 const { mapBlogDto, mapPaginatedDto } = require('../mappers/content.mapper');
 
 exports.getPublicBlogs = asyncHandler(async (req, res) => {
@@ -43,18 +42,4 @@ exports.updateBlogStatus = asyncHandler(async (req, res) => {
 exports.deleteBlog = asyncHandler(async (req, res) => {
   await blogService.deleteBlog(req.params.id, req.admin);
   return sendSuccess(res, { message: 'Blog deleted' });
-});
-
-exports.uploadImage = asyncHandler(async (req, res) => {
-  if (!req.file) throw Object.assign(new Error('No image file uploaded'), { status: 400 });
-  const result = await imageService.uploadFromBuffer(req.file.buffer, 'servicedunia/blogs', {
-    filenameHint: req.file.originalname,
-  });
-  const payload = mediaUploadResultSchema.parse({
-    url: result.secure_url,
-    public_id: result.public_id,
-    ...(typeof result.width === 'number' && result.width > 0 ? { width: Math.round(result.width) } : {}),
-    ...(typeof result.height === 'number' && result.height > 0 ? { height: Math.round(result.height) } : {}),
-  });
-  return sendSuccess(res, payload);
 });

@@ -36,7 +36,6 @@ export const API_ENDPOINTS = {
     BLOG_BY_ID: (id: string) => `/admin/blog/${id}`,
     BLOG_STATUS: (id: string) => `/admin/blog/${id}/status`,
     BLOG_PREVIEW: (id: string) => `/admin/blog/${id}/preview`,
-    BLOG_UPLOAD: '/admin/blog/upload',
     MEDIA_UPLOAD: '/admin/media/upload',
     MEDIA_CLEANUP: '/admin/media/cleanup',
     CATEGORIES: '/admin/categories',

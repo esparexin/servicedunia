@@ -57,7 +57,9 @@ const create = async (data, actor) => {
     fieldName: 'name',
   });
   const slugLocked = status === CONTENT_STATUS.PUBLISHED;
-  return await Category.create({ ...payload, slug, status, ...(slugLocked ? { slugLocked: true } : {}) });
+  const category = await Category.create({ ...payload, slug, status, ...(slugLocked ? { slugLocked: true } : {}) });
+  await mediaLifecycle.markMediaSaved(category.images || []);
+  return category;
 };
 
 const update = async (id, data, actor) => {
@@ -81,6 +83,8 @@ const update = async (id, data, actor) => {
   await category.save();
   if (previousImages.length > 0) {
     await mediaLifecycle.cleanupStaleGalleryAssets(previousImages, category.images);
+  } else {
+    await mediaLifecycle.markMediaSaved(category.images || []);
   }
   triggerFrontendRevalidation(['/', '/services', '/sitemap.xml', `/services/${category.slug}`]);
   return category;

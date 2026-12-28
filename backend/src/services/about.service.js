@@ -33,7 +33,9 @@ const updateAbout = async (data, actor) => {
   const about = await About.findOne();
   if (!about) {
     const status = resolveCreateStatus(payload, actor, ABOUT_ALLOWED);
-    return await About.create({ ...payload, status });
+    const created = await About.create({ ...payload, status });
+    await mediaLifecycle.markMediaSaved(created.images || []);
+    return created;
   }
   assertCanUpdateContent(about, payload, actor, ABOUT_ALLOWED);
   const previousImages = Array.isArray(payload.images)
@@ -42,6 +44,8 @@ const updateAbout = async (data, actor) => {
   const updated = await About.findByIdAndUpdate(about._id, payload, { new: true });
   if (previousImages.length > 0) {
     await mediaLifecycle.cleanupStaleGalleryAssets(previousImages, updated?.images || []);
+  } else {
+    await mediaLifecycle.markMediaSaved(updated?.images || []);
   }
   triggerFrontendRevalidation(['/about']);
   return updated;

@@ -1,8 +1,9 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MEDIA_LIMITS, type GalleryImageDto, type MediaTarget } from '@servicedunia/contracts';
 import { adminCleanupMedia, adminUploadMedia, resolveAssetUrl } from '@/lib/api';
+import { AppApiError } from '@/lib/http-client';
 import { validateImageFile } from '@/lib/media';
 import { Button } from './Button';
 
@@ -38,6 +39,9 @@ export function GalleryManagerField({
   const [localError, setLocalError] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const sessionUploadsRef = useRef<Set<string>>(new Set());
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   const handleUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
@@ -51,35 +55,35 @@ export function GalleryManagerField({
       return;
     }
 
+    const controller = new AbortController();
+    abortRef.current = controller;
     setUploading(true);
     let next = [...images];
     try {
       for (const file of files.slice(0, remaining)) {
+        if (controller.signal.aborted) break;
         const err = validateImageFile(file);
         if (err) { setLocalError(err); onError(err); continue; }
-        const res = await adminUploadMedia(token, file, target, filenameHint || file.name);
-        if (res.success && res.data.url) {
-          sessionUploadsRef.current.add(res.data.public_id);
-          const fallbackAlt = (defaultAlt || filenameHint || file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ')).trim();
-          next = reindex([
-            ...next,
-            {
-              public_id: res.data.public_id,
-              secure_url: res.data.url,
-              alt: (fallbackAlt || 'ServiceDunia repair service photo').slice(0, MEDIA_LIMITS.ALT_MAX),
-              order: next.length,
-              ...(res.data.width ? { width: res.data.width } : {}),
-              ...(res.data.height ? { height: res.data.height } : {}),
-            },
-          ]);
-        }
+        const res = await adminUploadMedia(token, file, target, filenameHint || file.name, controller.signal);
+        if (!res.success || !res.data.url) continue;
+        sessionUploadsRef.current.add(res.data.public_id);
+        const rawAlt = defaultAlt || filenameHint || file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+        const alt = (rawAlt.trim() || 'ServiceDunia repair service photo').slice(0, MEDIA_LIMITS.ALT_MAX);
+        const { width, height } = res.data;
+        next = reindex([
+          ...next,
+          { public_id: res.data.public_id, secure_url: res.data.url, alt, order: next.length, ...(width ? { width } : {}), ...(height ? { height } : {}) },
+        ]);
       }
-      onChange(next);
+      if (next.length !== images.length) onChange(next);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Image upload failed.';
-      setLocalError(msg);
-      onError(msg);
+      if (!(err instanceof AppApiError && err.isCancelled)) {
+        const msg = err instanceof Error ? err.message : 'Image upload failed.';
+        setLocalError(msg);
+        onError(msg);
+      }
     } finally {
+      abortRef.current = null;
       setUploading(false);
       if (inputRef.current) inputRef.current.value = '';
     }
@@ -107,7 +111,10 @@ export function GalleryManagerField({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-bold text-[var(--brand-primary)] uppercase tracking-wider">{label} ({images.length}/{maxItems})</p>
         <input ref={inputRef} type="file" multiple accept=".jpg,.jpeg,.png,.webp,.ico,image/jpeg,image/png,image/webp,image/x-icon" className="hidden" onChange={handleUpload} />
-        <Button type="button" variant="secondary" size="sm" loading={uploading} disabled={disabled || images.length >= maxItems} onClick={() => inputRef.current?.click()}>+ Upload Image</Button>
+        <div className="flex items-center gap-2">
+          {uploading && <Button type="button" variant="ghost" size="sm" onClick={() => abortRef.current?.abort()}>Cancel Upload</Button>}
+          <Button type="button" variant="secondary" size="sm" loading={uploading} disabled={disabled || images.length >= maxItems} onClick={() => inputRef.current?.click()}>+ Upload Image</Button>
+        </div>
       </div>
       {localError && <p role="alert" className="text-xs font-semibold text-[var(--brand-error)]">{localError}</p>}
       {images.length === 0 ? (

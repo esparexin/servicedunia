@@ -99,7 +99,6 @@ router.post('/blog', validate(createBlogSchema), blogController.createBlog);
 router.put('/blog/:id', validate(updateBlogSchema), blogController.updateBlog);
 router.patch('/blog/:id/status', authorize(ROLES.SUPER_ADMIN), validate(updatePublicationStatusSchema), blogController.updateBlogStatus);
 router.delete('/blog/:id', blogController.deleteBlog);
-router.post('/blog/upload', uploadLimiter, upload.single('image'), upload.verifyImageUpload, blogController.uploadImage);
 router.use('/media', require('./media.routes'));
 
 // Categories
