@@ -1,22 +1,9 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import {
-  CONTENT_STATUS,
-  DEVICE_TYPES,
-  type ContentStatus,
-  type DeviceBrandDto,
-  type DeviceType,
-  type UpdateDeviceBrandInput,
-} from '@servicedunia/contracts';
+import { CONTENT_STATUS, DEVICE_TYPES, type ContentStatus, type DeviceBrandDto, type DeviceType, type UpdateDeviceBrandInput } from '@servicedunia/contracts';
 import { EMPTY_PAGINATION } from '@/lib/api';
-import {
-  adminBulkUpdateBrandsStatus,
-  adminCreateBrand,
-  adminListBrands,
-  adminUpdateBrand,
-  adminUpdateBrandPublicStatus,
-} from '@/lib/operations-api';
+import { adminBulkUpdateBrandsStatus, adminCreateBrand, adminListBrands, adminUpdateBrand, adminUpdateBrandPublicStatus } from '@/lib/operations-api';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useBulkSelection } from '@/hooks/useBulkSelection';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
@@ -31,15 +18,7 @@ import { BrandRegistryRow } from './BrandRegistryRow';
 
 const ALL_TYPES = Object.values(DEVICE_TYPES);
 
-export function BrandManagerSection({
-  token,
-  isSuperAdmin,
-  onChanged,
-}: {
-  token: string;
-  isSuperAdmin: boolean;
-  onChanged: () => void;
-}) {
+export function BrandManagerSection({ token, isSuperAdmin, onChanged }: { token: string; isSuperAdmin: boolean; onChanged: () => void }) {
   const [name, setName] = useState('');
   const [familiesText, setFamiliesText] = useState('');
   const [types, setTypes] = useState<DeviceType[]>([DEVICE_TYPES.LAPTOP]);
@@ -138,7 +117,10 @@ export function BrandManagerSection({
       {loading ? <StateBanner tone="loading" message="Loading brand registry..." /> : brands.length === 0 ? <StateBanner tone="empty" message="No matching brands found." /> : (
         <div className="divide-y divide-[var(--brand-border)] bg-white border border-[var(--brand-border)] rounded-xl">
           {brands.map((b) => (
-            <BrandRegistryRow key={b._id} brand={b} isSuperAdmin={isSuperAdmin} busy={busy} selected={sel.isSelected(b._id)} onToggleSelect={() => sel.toggleId(b._id)} onToggleDesk={toggleDesk} onChangePublic={changePublic} onSaveDetails={saveBrandDetails} />
+            <BrandRegistryRow
+              key={b._id} brand={b} isSuperAdmin={isSuperAdmin} busy={busy} selected={sel.isSelected(b._id)}
+              onToggleSelect={() => sel.toggleId(b._id)} onToggleDesk={toggleDesk} onChangePublic={changePublic} onSaveDetails={saveBrandDetails}
+            />
           ))}
         </div>
       )}

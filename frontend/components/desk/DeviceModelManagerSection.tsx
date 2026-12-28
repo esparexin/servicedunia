@@ -1,23 +1,9 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import {
-  CONTENT_STATUS,
-  UPGRADE_COMPATIBILITY_LABELS,
-  type ContentStatus,
-  type DeviceBrandDto,
-  type DeviceModelDto,
-  type ServiceDto,
-} from '@servicedunia/contracts';
+import { CONTENT_STATUS, UPGRADE_COMPATIBILITY_LABELS, type ContentStatus, type DeviceBrandDto, type DeviceModelDto, type ServiceDto } from '@servicedunia/contracts';
 import { adminGetServices, EMPTY_PAGINATION } from '@/lib/api';
-import {
-  adminBulkUpdateModelsStatus,
-  adminCreateModel,
-  adminListBrands,
-  adminListModels,
-  adminUpdateModel,
-  adminUpdateModelStatus,
-} from '@/lib/operations-api';
+import { adminBulkUpdateModelsStatus, adminCreateModel, adminListBrands, adminListModels, adminUpdateModel, adminUpdateModelStatus } from '@/lib/operations-api';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useBulkSelection } from '@/hooks/useBulkSelection';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
@@ -100,7 +86,10 @@ export function DeviceModelManagerSection({ token, isSuperAdmin }: { token: stri
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {showForm && (
-        <DeviceModelForm brands={refsRes.data.brands} services={refsRes.data.services} editId={editId} isSuperAdmin={isSuperAdmin} form={form} fieldErrors={fieldErrors} saving={busy} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm} />
+        <DeviceModelForm
+          brands={refsRes.data.brands} services={refsRes.data.services} editId={editId} isSuperAdmin={isSuperAdmin}
+          form={form} fieldErrors={fieldErrors} saving={busy} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm}
+        />
       )}
       <PublicationToolbar
         token={token} entityType="DEVICE_MODEL" isSuperAdmin={isSuperAdmin} pq={pq} sel={sel} statusKey="status"

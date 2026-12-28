@@ -25,17 +25,22 @@ const SERVICEDUNIA_ARCHIVE_PHASE4_PART1_SEED = [
       { label: 'Apple Support — Identify your MacBook Pro model', url: 'https://support.apple.com/en-us/108052' },
     ],
     excerpt: 'Identify your A-number bottom engraving, enter Apple Diagnostics safely on M-series vs Intel Macs, and understand memory and SSD limits.',
-    quickAnswer: 'Check the fine A-number on the bottom lid (such as A2337, A2681, A2338, or A1932): Apple Silicon and 2018+ T2 MacBooks have soldered unified memory and soldered encrypted storage, while startup Diagnostics help isolate faults without opening the case.',
+    quickAnswer:
+      'Check the fine A-number on the bottom lid (such as A2337, A2681, A2338, or A1932): Apple Silicon and 2018+ T2 MacBooks have soldered unified memory and ' +
+      'soldered encrypted storage, while startup Diagnostics help isolate faults without opening the case.',
     content: [
       '## Step 1: Locate Your Exact A-Number & Serial',
-      '- Look at the fine engraving on the underside casing near the regulatory markings (`A2337` M1 Air, `A2681` M2 Air, `A3113`/`A3114` M3 Air, `A2338` M1/M2 13-inch Pro, `A2442`/`A2485` M1 Pro/Max, `A1932`/`A2179` Intel+T2 Air, or `A2141` 16-inch Intel Pro).',
+      '- Look at the fine engraving on the underside casing near the regulatory markings (`A2337` M1 Air, `A2681` M2 Air, `A3113`/`A3114` M3 Air, ' +
+        '`A2338` M1/M2 13-inch Pro, `A2442`/`A2485` M1 Pro/Max, `A1932`/`A2179` Intel+T2 Air, or `A2141` 16-inch Intel Pro).',
       '- Accurate screen assemblies, MagSafe/USB-C boards, and battery cells depend strictly on this A-number and EMC code.',
       '## Safe Customer Checks: Apple Diagnostics & Recovery',
       '- **Apple Silicon (M1–M3):** Shut down cleanly, then press and hold the power button until startup options appear. Release and press `Command (⌘) + D` for built-in Apple Diagnostics reference codes.',
       '- **Intel + T2 MacBooks:** Power on and immediately hold `D` for Diagnostics, or `Command (⌘) + R` for macOS Recovery without clicking Erase Disk.',
       '## Technician-Only Boundaries & Upgrade Reality',
-      '- **RAM & Storage:** On M1–M3 and 2018+ T2 MacBooks, memory and NAND chips are soldered to the logic board and cannot be upgraded later.',
-      '- Logic board liquid corrosion, Touch ID pairing sensors, and DC-in USB-C CD3217 controller faults require calibrated bench teardown at our Macherla center.',
+      '- **RAM & Storage:** On M1–M3 and 2018+ T2 MacBooks, memory and NAND chips are soldered to the logic board ' +
+        'and cannot be upgraded later.',
+      '- Logic board liquid corrosion, Touch ID pairing sensors, and DC-in USB-C CD3217 controller faults require ' +
+        'calibrated bench teardown at our Macherla center.',
     ].join('\n\n'),
     seoTitle: 'MacBook M1–M3 vs Intel Model ID & Diagnostics | ServiceDunia',
     seoDescription: 'Identify MacBook Air and Pro A-numbers, run Apple Diagnostics safely, and check upgrade or data limits in Macherla.',
@@ -139,7 +144,9 @@ const SERVICEDUNIA_ARCHIVE_PHASE4_PART1_SEED = [
       { label: 'Lenovo Support — PC Documentation', url: 'https://support.lenovo.com/' },
     ],
     excerpt: 'Check Dell Service Tags, HP Product Numbers, Lenovo MTM codes, DDR4 vs DDR5 SO-DIMM slots, and M.2 2230 vs 2280 SSD limits first.',
-    quickAnswer: 'Always match exact Dell Service Tags, HP product numbers, or Lenovo MTM codes before buying RAM or SSDs—even same-name models (like ThinkPad T14 Gen 3 Intel vs AMD) differ between SO-DIMM slots and soldered memory.',
+    quickAnswer:
+      'Always match exact Dell Service Tags, HP product numbers, or Lenovo MTM codes before buying RAM or SSDs—even same-name models ' +
+      '(like ThinkPad T14 Gen 3 Intel vs AMD) differ between SO-DIMM slots and soldered memory.',
     content: [
       '## Why Model Names Alone Mislead Upgrade Buyers',
       '- **Dell Latitude 5420 vs XPS 13 9310:** Latitude 5420 carries dual DDR4 SO-DIMM slots plus M.2 NVMe, whereas XPS 13 9310 solders LPDDR4x RAM onto the board.',
@@ -155,7 +162,12 @@ const SERVICEDUNIA_ARCHIVE_PHASE4_PART1_SEED = [
     faqItems: [
       { question: 'Can I put DDR5 laptop RAM into a DDR4 slot for faster speed?', answer: 'No. DDR4 and DDR5 SO-DIMMs use different notch positions, voltages, and memory controllers.' },
       { question: 'Why is an M.2 2230 vs 2280 size check important?', answer: 'Compact laptops sometimes accept only shorter 30mm or 42mm SSDs unless a 2280 standoff exists.' },
-      { question: 'Do I lose installed Windows programs when upgrading to a larger NVMe SSD?', answer: 'When old drive SMART health is clean, cloning preserves your OS, apps, and user profile; failing drives are backed up first before fresh installation.' },
+      {
+        question: 'Do I lose installed Windows programs when upgrading to a larger NVMe SSD?',
+        answer:
+          'When old drive SMART health is clean, cloning preserves your OS, apps, and user profile; ' +
+          'failing drives are backed up first before fresh installation.',
+      },
     ],
   },
 ];

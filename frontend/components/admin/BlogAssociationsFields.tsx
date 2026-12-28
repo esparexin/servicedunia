@@ -76,8 +76,20 @@ export function BlogAssociationsFields({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
         <AssociationPickerField label="Related Brands" placeholder="Filter brands..." options={refs.brands} selected={selectedBrands} onChange={(next) => onChange((f) => ({ ...f, relatedBrandSlugsText: next.join(', ') }))} />
         <AssociationPickerField label="Related Services" placeholder="Filter services..." options={refs.services} selected={selectedServices} onChange={(next) => onChange((f) => ({ ...f, relatedServiceSlugsText: next.slice(0, 8).join(', ') }))} />
-        <AssociationPickerField label="Verified Device Models" placeholder="Search model or A-number..." options={refs.models} selected={form.relatedModelIds} onChange={(next) => onChange((f) => ({ ...f, relatedModelIds: next.slice(0, 25) }))} />
-        <AssociationPickerField label="Related Guides (Priority Links)" placeholder="Filter guides..." options={refs.blogs} selected={selectedGuides} onChange={(next) => onChange((f) => ({ ...f, relatedBlogSlugsText: next.slice(0, 8).join(', ') }))} />
+        <AssociationPickerField
+          label="Verified Device Models"
+          placeholder="Search model or A-number..."
+          options={refs.models}
+          selected={form.relatedModelIds}
+          onChange={(next) => onChange((f) => ({ ...f, relatedModelIds: next.slice(0, 25) }))}
+        />
+        <AssociationPickerField
+          label="Related Guides (Priority Links)"
+          placeholder="Filter guides..."
+          options={refs.blogs}
+          selected={selectedGuides}
+          onChange={(next) => onChange((f) => ({ ...f, relatedBlogSlugsText: next.slice(0, 8).join(', ') }))}
+        />
         <div className="sm:col-span-2">
           <AssociationPickerField label="Symptom Tags (SSOT)" placeholder="Filter symptoms..." options={SYMPTOM_OPTIONS} selected={selectedSymptoms} onChange={syncSymptoms} />
         </div>

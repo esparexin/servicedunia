@@ -85,8 +85,24 @@ export function BlogFormPanel({
               </p>
             )}
             <FormTextarea label="Excerpt" rows={2} placeholder="Brief summary shown on cards..." error={fieldErrors.excerpt} value={form.excerpt} onChange={(e) => { onClearError?.('excerpt'); onChange((f) => ({ ...f, excerpt: e.target.value })); }} />
-            <FormTextarea label="Quick Answer (AEO Direct Summary)" rows={2} maxLength={400} placeholder="Concise 1-2 sentence direct answer for readers and search engines..." error={fieldErrors.quickAnswer} value={form.quickAnswer} onChange={(e) => { onClearError?.('quickAnswer'); onChange((f) => ({ ...f, quickAnswer: e.target.value })); }} />
-            <FormTextarea label="Full Content (supports ## Headings and - Bullets)" required rows={10} placeholder="Write structured article, guide, or troubleshooting steps..." error={fieldErrors.content} value={form.content} onChange={(e) => { onClearError?.('content'); onChange((f) => ({ ...f, content: e.target.value })); }} />
+            <FormTextarea
+              label="Quick Answer (AEO Direct Summary)"
+              rows={2}
+              maxLength={400}
+              placeholder="Concise 1-2 sentence direct answer for readers and search engines..."
+              error={fieldErrors.quickAnswer}
+              value={form.quickAnswer}
+              onChange={(e) => { onClearError?.('quickAnswer'); onChange((f) => ({ ...f, quickAnswer: e.target.value })); }}
+            />
+            <FormTextarea
+              label="Full Content (supports ## Headings and - Bullets)"
+              required
+              rows={10}
+              placeholder="Write structured article, guide, or troubleshooting steps..."
+              error={fieldErrors.content}
+              value={form.content}
+              onChange={(e) => { onClearError?.('content'); onChange((f) => ({ ...f, content: e.target.value })); }}
+            />
             <BlogMetadataFields token={token} editId={editId} form={form} onChange={onChange} />
             <FaqItemsEditor items={form.faqItems} onChange={(faqItems) => onChange((f) => ({ ...f, faqItems }))} />
           </div>

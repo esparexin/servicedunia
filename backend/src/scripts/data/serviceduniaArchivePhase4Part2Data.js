@@ -98,11 +98,14 @@ const SERVICEDUNIA_ARCHIVE_PHASE4_PART2_SEED = [
       { label: 'ASUS Support — Motherboard Q-LED & Beep Guide', url: 'https://www.asus.com/support/' },
     ],
     excerpt: 'Isolate monitor signal vs POST failure when fans spin without video, read motherboard LED/beep codes, and follow SMPS capacitor safety.',
-    quickAnswer: 'If desktop fans spin with a blank monitor, verify monitor source selection and whether your cable plugs into the graphics card vs motherboard first; reserve SMPS and board testing for trained technicians.',
+    quickAnswer:
+      'If desktop fans spin with a blank monitor, verify monitor source selection and whether your cable plugs into the graphics card vs motherboard first; ' +
+      'reserve SMPS and board testing for trained technicians.',
     content: [
       '## Safe External Display Isolation First',
       '- Confirm the monitor power indicator turns white/blue rather than blinking amber standby, and cycle `Input Source` (`HDMI 1`/`DP`/`VGA`).',
-      '- If your tower includes a dedicated graphics card (PCIe GPU), make sure the monitor cable connects to the **lower horizontal GPU ports** rather than the motherboard header (many Intel F-series and standard AMD Ryzen CPUs have no integrated video output).',
+      '- If your tower includes a dedicated graphics card (PCIe GPU), make sure the monitor cable connects to the **lower horizontal GPU ports** ' +
+        'rather than the motherboard header (many Intel F-series and standard AMD Ryzen CPUs have no integrated video output).',
       '## Reading Motherboard POST Beep & Diagnostic LEDs',
       '- Observe repeated beep cadences or motherboard `DRAM` / `VGA` / `CPU` / `BOOT` LEDs—stuck `DRAM` lights frequently stem from oxidized DIMM contacts, dust, or one failing RAM stick.',
       '- Coin-cell **CMOS (`CR2032`)** battery depletion commonly displays clock reset prompts or multiple restart loops before showing video.',
@@ -113,9 +116,19 @@ const SERVICEDUNIA_ARCHIVE_PHASE4_PART2_SEED = [
     seoTitle: 'Desktop PC No Display, Beep Codes & SMPS Safety | ServiceDunia',
     seoDescription: 'Diagnose spinning desktop fans with blank screen, GPU vs motherboard cable mistakes, POST LEDs, and SMPS safety in Macherla.',
     faqItems: [
-      { question: 'Why is there no display after plugging an HDMI cable into a Ryzen or Intel F desktop motherboard?', answer: 'CPUs without integrated graphics disable the motherboard video port; plug the monitor directly into the dedicated graphics card outputs.' },
+      {
+        question: 'Why is there no display after plugging an HDMI cable into a Ryzen or Intel F desktop motherboard?',
+        answer:
+          'CPUs without integrated graphics disable the motherboard video port; plug the monitor directly ' +
+          'into the dedicated graphics card outputs.',
+      },
       { question: 'Can a weak CMOS CR2032 battery prevent or delay booting?', answer: 'Yes. Dead CMOS cells lose BIOS clock and memory training settings on each power loss, triggering boot retries.' },
-      { question: 'Why can ServiceDunia test SMPS rails separately from the motherboard?', answer: 'A faulty SMPS can drop 12V/5V/3.3V PG signals under load; bench testing avoids buying unnecessary replacement motherboards.' },
+      {
+        question: 'Why can ServiceDunia test SMPS rails separately from the motherboard?',
+        answer:
+          'A faulty SMPS can drop 12V/5V/3.3V PG signals under load; ' +
+          'bench testing avoids buying unnecessary replacement motherboards.',
+      },
     ],
   },
   {
@@ -140,7 +153,8 @@ const SERVICEDUNIA_ARCHIVE_PHASE4_PART2_SEED = [
     content: [
       '## Scenario A: Drive Visible in BIOS, Missing in Windows Setup',
       '- Modern Intel Core 11th–14th Gen laptops (`Dell`, `HP`, `Lenovo`, `Asus`, `Acer`) ship with **Intel Volume Management Device (VMD / RST)** enabled.',
-      '- Generic Windows 11/10 ISO media does not bundle newer VMD storage drivers, displaying `We couldn\'t find any drives` until official F6 VMD drivers are loaded onto the setup USB.',
+      '- Generic Windows 11/10 ISO media does not bundle newer VMD storage drivers, displaying `We couldn\'t find any drives` until ' +
+        'official F6 VMD drivers are loaded onto the setup USB.',
       '## Scenario B: Sudden "No Bootable Device" on an Existing Laptop',
       '- Check BIOS `System Information` / `Storage` screen first (`F2` / `F1` / `F10` depending on brand):',
       '  - **Drive Listed with Correct Capacity:** Likely corrupted EFI boot partition, accidental Legacy/CSM switch, or `AHCI/RAID` toggle.',
@@ -151,7 +165,12 @@ const SERVICEDUNIA_ARCHIVE_PHASE4_PART2_SEED = [
     seoTitle: 'No Bootable Device & NVMe Not Detected Fix | ServiceDunia',
     seoDescription: 'Solve Intel VMD Windows installer missing NVMe drives vs BIOS storage disappearance safely without wiping existing data.',
     faqItems: [
-      { question: 'Does changing BIOS from VMD/RAID to AHCI erase my existing Windows data?', answer: 'Switching controller modes does not wipe sectors, though an already-installed Windows copy may BSOD with INACCESSIBLE_BOOT_DEVICE until reverted or driver-updated.' },
+      {
+        question: 'Does changing BIOS from VMD/RAID to AHCI erase my existing Windows data?',
+        answer:
+          'Switching controller modes does not wipe sectors, though an already-installed Windows copy ' +
+          'may BSOD with INACCESSIBLE_BOOT_DEVICE until reverted or driver-updated.',
+      },
       { question: 'Why did my working laptop suddenly say No Bootable Device overnight?', answer: 'Either BIOS lost the EFI boot entry/mode, or the internal SSD controller stopped responding cleanly; BIOS storage detection tells which.' },
       { question: 'Should I run DiskPart clean when an installer cannot see my drive?', answer: 'Never run DiskPart clean unless you have verified full backup of every partition—DiskPart clean wipes the partition table immediately.' },
     ],

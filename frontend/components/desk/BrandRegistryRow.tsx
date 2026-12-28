@@ -70,7 +70,13 @@ export function BrandRegistryRow({
           <Button size="sm" variant={brand.deskEnabled ? 'accent' : 'ghost'} disabled={!isSuperAdmin || busy} onClick={() => onToggleDesk(brand)}>
             {brand.deskEnabled ? 'Desk: Active' : 'Desk: Hidden'}
           </Button>
-          <select aria-label={`Public status for ${brand.name}`} disabled={!isSuperAdmin || busy} value={brand.publicStatus} onChange={(e) => onChangePublic(brand, e.target.value as ContentStatus)} className="bg-slate-50 border border-[var(--brand-border)] rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+          <select
+            aria-label={`Public status for ${brand.name}`}
+            disabled={!isSuperAdmin || busy}
+            value={brand.publicStatus}
+            onChange={(e) => onChangePublic(brand, e.target.value as ContentStatus)}
+            className="bg-slate-50 border border-[var(--brand-border)] rounded-lg px-2.5 py-1.5 text-xs font-semibold"
+          >
             <option value={CONTENT_STATUS.DRAFT}>Public: DRAFT</option>
             <option value={CONTENT_STATUS.PUBLISHED}>Public: PUBLISHED</option>
             <option value={CONTENT_STATUS.ARCHIVED}>Public: ARCHIVED</option>

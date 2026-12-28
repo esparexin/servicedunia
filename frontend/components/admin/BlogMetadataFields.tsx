@@ -36,11 +36,19 @@ export function BlogMetadataFields({
     <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
       <p className="text-xs font-bold text-blue-900 uppercase tracking-wider">Knowledge Metadata, Review &amp; Safety</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <FormSelect label="Topic" value={form.topic || ''} onChange={(e) => onChange((f) => ({ ...f, topic: (e.target.value || undefined) as KnowledgeTopic | undefined }))}>
+        <FormSelect
+          label="Topic"
+          value={form.topic || ''}
+          onChange={(e) => onChange((f) => ({ ...f, topic: (e.target.value || undefined) as KnowledgeTopic | undefined }))}
+        >
           <option value="">General / Unspecified</option>
           {Object.entries(KNOWLEDGE_TOPIC_LABELS).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
         </FormSelect>
-        <FormSelect label="Safety Scope" value={form.safetyScope || ''} onChange={(e) => onChange((f) => ({ ...f, safetyScope: (e.target.value || undefined) as SafetyScope | undefined }))}>
+        <FormSelect
+          label="Safety Scope"
+          value={form.safetyScope || ''}
+          onChange={(e) => onChange((f) => ({ ...f, safetyScope: (e.target.value || undefined) as SafetyScope | undefined }))}
+        >
           <option value="">Unspecified</option>
           {Object.entries(SAFETY_SCOPE_LABELS).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
         </FormSelect>
@@ -56,12 +64,35 @@ export function BlogMetadataFields({
           ))}
         </div>
       </div>
-      <FormTextarea label="Data Preservation Warning (for Data Recovery / OS guides)" rows={2} maxLength={400} placeholder="Important notice to stop writes or avoid formatting before diagnosis..." value={form.dataPreservationNotice} onChange={(e) => onChange((f) => ({ ...f, dataPreservationNotice: e.target.value }))} />
+      <FormTextarea
+        label="Data Preservation Warning (for Data Recovery / OS guides)"
+        rows={2}
+        maxLength={400}
+        placeholder="Important notice to stop writes or avoid formatting before diagnosis..."
+        value={form.dataPreservationNotice}
+        onChange={(e) => onChange((f) => ({ ...f, dataPreservationNotice: e.target.value }))}
+      />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <FormInput label="Technical Reviewer" placeholder="Lead Technician / Team Name" value={form.reviewedBy} onChange={(e) => onChange((f) => ({ ...f, reviewedBy: e.target.value }))} />
-        <FormInput label="Last Verified Date" type="date" value={form.lastVerifiedAt} onChange={(e) => onChange((f) => ({ ...f, lastVerifiedAt: e.target.value }))} />
+        <FormInput
+          label="Technical Reviewer"
+          placeholder="Lead Technician / Team Name"
+          value={form.reviewedBy}
+          onChange={(e) => onChange((f) => ({ ...f, reviewedBy: e.target.value }))}
+        />
+        <FormInput
+          label="Last Verified Date"
+          type="date"
+          value={form.lastVerifiedAt}
+          onChange={(e) => onChange((f) => ({ ...f, lastVerifiedAt: e.target.value }))}
+        />
       </div>
-      <FormTextarea label="Verification Sources (Label | https://url per line)" rows={2} placeholder="Apple Support | https://support.apple.com" value={form.verificationSourcesText} onChange={(e) => onChange((f) => ({ ...f, verificationSourcesText: e.target.value }))} />
+      <FormTextarea
+        label="Verification Sources (Label | https://url per line)"
+        rows={2}
+        placeholder="Apple Support | https://support.apple.com"
+        value={form.verificationSourcesText}
+        onChange={(e) => onChange((f) => ({ ...f, verificationSourcesText: e.target.value }))}
+      />
       <BlogAssociationsFields token={token} editId={editId} form={form} onChange={onChange} />
     </div>
   );

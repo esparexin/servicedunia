@@ -89,8 +89,20 @@ export function DeviceModelForm({
         </FormSelect>
       )}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <AssociationPickerField label="Common Symptoms (SSOT)" placeholder="Search symptoms..." options={SYMPTOM_OPTIONS} selected={parseCsvTokens(form.symptomKeysText, 12)} onChange={(next) => onChange((f) => ({ ...f, symptomKeysText: next.join(', ') }))} />
-        <AssociationPickerField label="Related Repair Services" placeholder="Search services..." options={serviceOptions} selected={parseCsvTokens(form.serviceSlugsText, 10)} onChange={(next) => onChange((f) => ({ ...f, serviceSlugsText: next.slice(0, 10).join(', ') }))} />
+        <AssociationPickerField
+          label="Common Symptoms (SSOT)"
+          placeholder="Search symptoms..."
+          options={SYMPTOM_OPTIONS}
+          selected={parseCsvTokens(form.symptomKeysText, 12)}
+          onChange={(next) => onChange((f) => ({ ...f, symptomKeysText: next.join(', ') }))}
+        />
+        <AssociationPickerField
+          label="Related Repair Services"
+          placeholder="Search services..."
+          options={serviceOptions}
+          selected={parseCsvTokens(form.serviceSlugsText, 10)}
+          onChange={(next) => onChange((f) => ({ ...f, serviceSlugsText: next.slice(0, 10).join(', ') }))}
+        />
       </div>
       <FormTextarea label="Official Sources (Label | https://url per line)" rows={2} placeholder="Apple Support — Technical Specifications | https://support.apple.com" value={form.verificationSourcesText} onChange={(e) => onChange((f) => ({ ...f, verificationSourcesText: e.target.value }))} />
       <div className="flex gap-2 pt-1">
