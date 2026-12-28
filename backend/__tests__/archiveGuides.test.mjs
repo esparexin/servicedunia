@@ -13,9 +13,9 @@ const NON_LAUNCH_SLUGS = new Set([
   'cctv-maintenance-checklist-dvr-storage-mobile-view',
 ]);
 
-test('36-guide archive covers all 22 symptoms and 37 launch services without policy leaks', () => {
+test('44-guide archive covers all 22 symptoms and 37 launch services without policy leaks', () => {
   const { services, blogs } = buildLaunchCatalogPayload();
-  assert.equal(blogs.length, 36, 'Expected consolidated 36-guide DRAFT inventory');
+  assert.equal(blogs.length, 44, 'Expected consolidated 44-guide DRAFT inventory');
 
   const serviceSlugs = new Set(services.map((s) => s.slug));
   const brandSlugs = new Set(DEFAULT_DEVICE_BRANDS.map((b) => buildBrandSlug(b.name)));
@@ -34,6 +34,12 @@ test('36-guide archive covers all 22 symptoms and 37 launch services without pol
     }
     for (const rb of post.relatedBrandSlugs || []) {
       assert.ok(brandSlugs.has(rb), `Unknown relatedBrandSlug "${rb}" in ${post.slug}`);
+    }
+    if (post.topic) {
+      assert.ok(Array.isArray(post.verificationSources) && post.verificationSources.length > 0, `Expected verificationSources on ${post.slug}`);
+      assert.ok(post.safetyScope, `Expected safetyScope on ${post.slug}`);
+      assert.equal(post.reviewedBy, undefined, `Must not fabricate reviewedBy in seed data (${post.slug})`);
+      assert.equal(post.lastVerifiedAt, undefined, `Must not fabricate lastVerifiedAt in seed data (${post.slug})`);
     }
 
     if (!NON_LAUNCH_SLUGS.has(post.slug)) {

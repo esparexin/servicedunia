@@ -25,6 +25,8 @@ const { SERVICEDUNIA_ARCHIVE_HARDWARE_SEED } = require('./data/serviceduniaArchi
 const { SERVICEDUNIA_ARCHIVE_MACDESKTOP_SEED } = require('./data/serviceduniaArchiveMacDesktopData');
 const { SERVICEDUNIA_ARCHIVE_DATA_BRAND_SEED } = require('./data/serviceduniaArchiveDataBrandData');
 const { SERVICEDUNIA_ARCHIVE_REGIONAL_CASES_SEED } = require('./data/serviceduniaArchiveRegionalCasesData');
+const { SERVICEDUNIA_ARCHIVE_PHASE4_PART1_SEED } = require('./data/serviceduniaArchivePhase4Part1Data');
+const { SERVICEDUNIA_ARCHIVE_PHASE4_PART2_SEED } = require('./data/serviceduniaArchivePhase4Part2Data');
 
 function buildLaunchCatalogPayload() {
   return {
@@ -52,6 +54,8 @@ function buildLaunchCatalogPayload() {
       ...SERVICEDUNIA_ARCHIVE_MACDESKTOP_SEED,
       ...SERVICEDUNIA_ARCHIVE_DATA_BRAND_SEED,
       ...SERVICEDUNIA_ARCHIVE_REGIONAL_CASES_SEED,
+      ...SERVICEDUNIA_ARCHIVE_PHASE4_PART1_SEED,
+      ...SERVICEDUNIA_ARCHIVE_PHASE4_PART2_SEED,
     ].map((item) => ({
       ...item,
       status: CONTENT_STATUS.DRAFT,
