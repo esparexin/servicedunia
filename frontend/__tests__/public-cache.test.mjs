@@ -166,5 +166,15 @@ test('public routes guard notFound() with isNotFoundError and /api/revalidate us
     assert.ok(src.includes("export const dynamic = 'force-dynamic'"), `${rel} must use force-dynamic to prevent Next.js ISR error-boundary bypass`);
     assert.ok(src.includes('isNotFoundError'), `${rel} must distinguish 404 from transient backend errors`);
     assert.ok(!src.includes('searchParams'), `${rel} route must not access searchParams on server`);
+    const metaSection = src.slice(src.indexOf('export async function generateMetadata'), src.indexOf('export async function generateStaticParams'));
+    assert.ok(
+      metaSection.includes('if (isNotFoundError(err))') && !/if \(!isNotFoundError[\s\S]*noIndex:\s*true/.test(metaSection),
+      `${rel} generateMetadata must only set noIndex: true on 404/unpublished, never on transient 5xx failures`,
+    );
   }
+
+  assert.ok(
+    sitemapSrc.includes('lastKnownSnapshot') && sitemapSrc.includes('SERVICE_UNAVAILABLE'),
+    'sitemap.ts must preserve per-section LKG fallback and throw 503 on cold outage instead of serving a truncated 200 sitemap',
+  );
 });

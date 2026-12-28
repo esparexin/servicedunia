@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const { CONTENT_STATUS, CONTENT_TYPES } = require('../constants');
-const { NAV_VISIBLE_FIELD, STATUS_FIELD, attachStatusVirtuals } = require('./shared/publication.schema');
+const { NAV_VISIBLE_FIELD, SLUG_LOCKED_FIELD, STATUS_FIELD, attachSlugLock, attachStatusVirtuals } = require('./shared/publication.schema');
 const {
   SEO_TITLE_MAX,
   SEO_DESCRIPTION_MAX,
@@ -24,6 +24,7 @@ const blogSchema = new mongoose.Schema(
     contentType: { type: String, enum: Object.values(CONTENT_TYPES), default: CONTENT_TYPES.BLOG },
     navVisible: { ...NAV_VISIBLE_FIELD },
     status: { ...STATUS_FIELD },
+    slugLocked: { ...SLUG_LOCKED_FIELD },
     seo: { type: seoSchema, default: () => ({}) },
     seoTitle: { type: String, trim: true, maxlength: SEO_TITLE_MAX },
     seoDescription: { type: String, trim: true, maxlength: SEO_DESCRIPTION_MAX },
@@ -38,6 +39,7 @@ const blogSchema = new mongoose.Schema(
 );
 
 attachStatusVirtuals(blogSchema);
+attachSlugLock(blogSchema);
 
 const cleanSlugList = (values = [], max = 25) =>
   Array.from(new Set((values || []).map((v) => String(v).trim().toLowerCase()).filter(Boolean))).slice(0, max);

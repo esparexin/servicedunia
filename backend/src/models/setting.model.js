@@ -16,6 +16,7 @@ const serviceAreaSchema = new mongoose.Schema(
       enum: Object.values(CONTENT_STATUS),
       default: CONTENT_STATUS.DRAFT,
     },
+    slugLocked: { type: Boolean, default: false },
     isPrimary: { type: Boolean, default: false },
   },
   { _id: false },

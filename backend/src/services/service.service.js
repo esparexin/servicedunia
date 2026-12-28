@@ -1,6 +1,5 @@
 const Category = require('../models/category.model');
 const Service = require('../models/service.model');
-const slugify = require('slugify');
 const mediaLifecycle = require('./mediaLifecycle.service');
 const { normalizeGalleryInput } = require('../models/shared/gallery.schema');
 const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES } = require('../constants');
@@ -8,6 +7,12 @@ const { escapeRegex, paginateModel } = require('../utils/pagination');
 const { recordPublicationAudit } = require('./publication.service');
 const { triggerFrontendRevalidation } = require('./revalidation.service');
 const { normalizeServiceCompatibility } = require('./serviceCompatibility');
+const {
+  applySlugUpdateToPayload,
+  assertCategoryUnlockedForService,
+  resolveSlugForCreate,
+  syncSlugLockOnStatus,
+} = require('./slug.service');
 const {
   assertCanTransitionStatus,
   assertCanUpdateContent,
@@ -120,11 +125,9 @@ const create = async (data, adminId, actor) => {
   if (Array.isArray(payload.images)) payload.images = normalizeGalleryInput(payload.images);
   await normalizeServiceCompatibility(payload);
 
-  const slug = slugify(payload.title, { lower: true, strict: true });
-  const existing = await Service.findOne({ slug });
-  if (existing) throw Object.assign(new Error('Service with this title already exists'), { status: 409 });
-
-  return await Service.create({ ...payload, slug, status, createdBy: adminId });
+  const slug = await resolveSlugForCreate({ sourceText: payload.title, requestedSlug: payload.slug, Model: Service, fieldName: 'title' });
+  const slugLocked = status === CONTENT_STATUS.PUBLISHED;
+  return await Service.create({ ...payload, slug, status, ...(slugLocked ? { slugLocked: true } : {}), createdBy: adminId });
 };
 
 const update = async (id, data, actor) => {
@@ -135,13 +138,9 @@ const update = async (id, data, actor) => {
   const payload = stripLegacyFlags(data);
   if (payload.categoryId && !payload.category) payload.category = payload.categoryId;
   delete payload.categoryId;
+  await assertCategoryUnlockedForService({ serviceDoc: service, nextCategoryId: payload.category });
   await normalizeServiceCompatibility(payload);
-
-  if (payload.title && payload.title !== service.title) {
-    payload.slug = slugify(payload.title, { lower: true, strict: true });
-    const existing = await Service.findOne({ slug: payload.slug, _id: { $ne: id } });
-    if (existing) throw Object.assign(new Error('Service with this title already exists'), { status: 409 });
-  }
+  await applySlugUpdateToPayload({ doc: service, payload, sourceField: 'title', Model: Service });
 
   let previousImages = [];
   if (Array.isArray(payload.images)) {
@@ -161,13 +160,14 @@ const update = async (id, data, actor) => {
   }
 
   Object.assign(service, payload);
+  syncSlugLockOnStatus(service, service.status, payload.status);
   await service.save();
   if (previousImages.length > 0) {
     await mediaLifecycle.cleanupStaleGalleryAssets(previousImages, service.images || (service.image ? [service.image] : []));
   }
   await service.populate(ADMIN_POPULATE);
   const catSlug = service.category?.slug;
-  triggerFrontendRevalidation(['/services', ...(catSlug ? [`/services/${catSlug}`, `/services/${catSlug}/${service.slug}`] : [])]);
+  triggerFrontendRevalidation(['/services', '/sitemap.xml', ...(catSlug ? [`/services/${catSlug}`, `/services/${catSlug}/${service.slug}`] : [])]);
   return service;
 };
 
@@ -177,6 +177,7 @@ const updateStatus = async (id, status, actor) => {
   if (!service) throw Object.assign(new Error('Service not found'), { status: 404 });
   const prevStatus = service.status;
   service.status = nextStatus;
+  syncSlugLockOnStatus(service, prevStatus, nextStatus);
   await service.save();
   await recordPublicationAudit({
     entityType: PUBLICATION_ENTITY_TYPES.SERVICE,
@@ -189,7 +190,7 @@ const updateStatus = async (id, status, actor) => {
   });
   await service.populate(ADMIN_POPULATE);
   const catSlug = service.category?.slug;
-  triggerFrontendRevalidation(['/services', ...(catSlug ? [`/services/${catSlug}`, `/services/${catSlug}/${service.slug}`] : [])]);
+  triggerFrontendRevalidation(['/services', '/sitemap.xml', ...(catSlug ? [`/services/${catSlug}`, `/services/${catSlug}/${service.slug}`] : [])]);
   return service;
 };
 

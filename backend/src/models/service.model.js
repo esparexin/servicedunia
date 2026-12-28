@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const Category = require('./category.model');
 const { CONTENT_STATUS, DEVICE_TYPES } = require('../constants');
-const { NAV_VISIBLE_FIELD, STATUS_FIELD, attachStatusVirtuals } = require('./shared/publication.schema');
+const { NAV_VISIBLE_FIELD, SLUG_LOCKED_FIELD, STATUS_FIELD, attachSlugLock, attachStatusVirtuals } = require('./shared/publication.schema');
 const {
   SEO_TITLE_MAX,
   SEO_DESCRIPTION_MAX,
@@ -56,6 +56,7 @@ const serviceSchema = new mongoose.Schema(
     isPopular: { type: Boolean, default: false },
     navVisible: { ...NAV_VISIBLE_FIELD },
     status: { ...STATUS_FIELD },
+    slugLocked: { ...SLUG_LOCKED_FIELD },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'Admin' },
     isDeleted: { type: Boolean, default: false, select: false },
     deletedAt: { type: Date, default: null, select: false },
@@ -64,6 +65,7 @@ const serviceSchema = new mongoose.Schema(
 );
 
 attachStatusVirtuals(serviceSchema);
+attachSlugLock(serviceSchema);
 
 serviceSchema.pre('validate', async function (next) {
   try {
