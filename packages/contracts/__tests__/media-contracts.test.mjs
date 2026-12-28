@@ -4,6 +4,8 @@ import * as esmContracts from '../dist/esm/index.js';
 
 test('media gallery contracts enforce alt text, limits, and DTO symmetry', () => {
   assert.equal(esmContracts.API_ENDPOINTS.ADMIN.MEDIA_UPLOAD, '/admin/media/upload');
+  assert.equal(esmContracts.API_ENDPOINTS.ADMIN.MEDIA_CLEANUP, '/admin/media/cleanup');
+  assert.equal(esmContracts.API_ENDPOINTS.ADMIN.BLOG_UPLOAD, undefined);
   assert.equal(esmContracts.MEDIA_TARGETS.HERO, 'hero');
   assert.equal(esmContracts.MEDIA_LIMITS.MAX_HERO_IMAGES, 6);
   assert.equal(esmContracts.MEDIA_LIMITS.MAX_GALLERY_IMAGES, 10);

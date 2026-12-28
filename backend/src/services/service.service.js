@@ -127,7 +127,9 @@ const create = async (data, adminId, actor) => {
 
   const slug = await resolveSlugForCreate({ sourceText: payload.title, requestedSlug: payload.slug, Model: Service, fieldName: 'title' });
   const slugLocked = status === CONTENT_STATUS.PUBLISHED;
-  return await Service.create({ ...payload, slug, status, ...(slugLocked ? { slugLocked: true } : {}), createdBy: adminId });
+  const service = await Service.create({ ...payload, slug, status, ...(slugLocked ? { slugLocked: true } : {}), createdBy: adminId });
+  await mediaLifecycle.markMediaSaved(service.images || (service.image ? [service.image] : []));
+  return service;
 };
 
 const update = async (id, data, actor) => {
@@ -162,8 +164,11 @@ const update = async (id, data, actor) => {
   Object.assign(service, payload);
   syncSlugLockOnStatus(service, service.status, payload.status);
   await service.save();
+  const savedMedia = service.images || (service.image ? [service.image] : []);
   if (previousImages.length > 0) {
-    await mediaLifecycle.cleanupStaleGalleryAssets(previousImages, service.images || (service.image ? [service.image] : []));
+    await mediaLifecycle.cleanupStaleGalleryAssets(previousImages, savedMedia);
+  } else {
+    await mediaLifecycle.markMediaSaved(savedMedia);
   }
   await service.populate(ADMIN_POPULATE);
   const catSlug = service.category?.slug;

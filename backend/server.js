@@ -1,13 +1,19 @@
 require('dotenv').config();
 const app = require('./src/app');
 const { connectDB, registerShutdownHandlers } = require('./src/config/db');
+const mediaLifecycle = require('./src/services/mediaLifecycle.service');
 
 const PORT = Number(process.env.PORT) || 5000;
+const ORPHAN_SWEEP_MS = 60 * 60 * 1000;
 
 async function startServer() {
   try {
     await connectDB();
     console.log('✅ MongoDB Connected');
+    const sweepTimer = setInterval(() => {
+      void mediaLifecycle.cleanupAbandonedPendingMedia().catch(() => {});
+    }, ORPHAN_SWEEP_MS);
+    sweepTimer.unref();
     const server = app.listen(PORT, () => {
       console.log(`✅ Server running on port ${PORT}`);
     });

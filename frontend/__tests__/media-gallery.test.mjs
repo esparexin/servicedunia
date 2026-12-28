@@ -101,4 +101,7 @@ test('ImageGallery and ImageLightbox follow single/multi rules, native dialog, a
   }
   const contactSrc = fs.readFileSync(path.join(FRONTEND_ROOT, 'components/public/ContactView.tsx'), 'utf-8');
   assert.ok(contactSrc.includes('settings.centerGallery') && contactSrc.includes('ImageGallery'));
+
+  const managerSrc = fs.readFileSync(path.join(FRONTEND_ROOT, 'components/ui/GalleryManagerField.tsx'), 'utf-8');
+  assert.ok(managerSrc.includes('AbortController') && managerSrc.includes('adminCleanupMedia'));
 });

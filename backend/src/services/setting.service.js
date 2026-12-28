@@ -159,6 +159,7 @@ const updateSettings = async (payload = {}) => {
   if (prevCenter.length > 0) {
     await mediaLifecycle.cleanupStaleGalleryAssets(prevCenter, settings.centerGallery);
   }
+  await mediaLifecycle.markMediaSaved([...(settings.heroGallery || []), ...(settings.centerGallery || [])]);
   triggerFrontendRevalidation(['/', '/contact', '/about', '/services', '/locations/macherla', '/sitemap.xml']);
   return withDefaultAreas(settings);
 };

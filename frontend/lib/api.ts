@@ -206,7 +206,7 @@ export const adminUploadFile = (token: string, file: File, endpoint: string) => 
   });
 };
 
-export const adminUploadMedia = (token: string, file: File, target: MediaTarget, filename?: string) => {
+export const adminUploadMedia = (token: string, file: File, target: MediaTarget, filename?: string, signal?: AbortSignal) => {
   const formData = new FormData();
   formData.append('target', target);
   if (filename?.trim()) formData.append('filename', filename.trim());
@@ -215,6 +215,7 @@ export const adminUploadMedia = (token: string, file: File, target: MediaTarget,
     method: 'POST',
     headers: adminHeaders(token),
     body: formData,
+    signal,
   });
 };
 
