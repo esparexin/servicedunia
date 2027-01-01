@@ -18,6 +18,7 @@ import { useBulkSelection } from '@/hooks/useBulkSelection';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { Button } from '@/components/ui/Button';
+import { PageHeader } from '@/components/ui/Card';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { PaginationBar } from '@/components/ui/PaginationBar';
 import { StateBanner } from '@/components/ui/StateBanner';
@@ -83,15 +84,15 @@ export function CategoryManagerPanel() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-[var(--brand-primary)]">Manage Categories</h1>
-          <p className="text-[var(--brand-muted)] text-sm">New categories default to Draft. Only Super Admin may publish or archive categories.</p>
-        </div>
-        <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? resetForm() : setShowForm(true))}>
-          {showForm ? 'Cancel' : '+ Add Category'}
-        </Button>
-      </div>
+      <PageHeader
+        title="Manage Categories"
+        subtitle="New categories default to Draft. Only Super Admin may publish or archive categories."
+        action={
+          <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? resetForm() : setShowForm(true))}>
+            {showForm ? 'Cancel' : '+ Add Category'}
+          </Button>
+        }
+      />
 
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}

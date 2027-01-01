@@ -11,7 +11,7 @@ import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { Button } from '@/components/ui/Button';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
 import { GalleryManagerField } from '@/components/ui/GalleryManagerField';
-import { SectionCard } from '@/components/ui/Card';
+import { PageHeader, SectionCard } from '@/components/ui/Card';
 import { StateBanner } from '@/components/ui/StateBanner';
 
 type AboutFormState = {
@@ -75,13 +75,11 @@ export function AboutEditorPanel() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-[var(--brand-primary)]">About Us Management</h1>
-          <p className="text-[var(--brand-muted)] text-sm">Draft by default. Only Super Admin may publish or modify published About Us copy.</p>
-        </div>
-        <Button variant="accent" loading={busy} disabled={isLockedForAdmin} onClick={handleSubmit}>Save Changes</Button>
-      </div>
+      <PageHeader
+        title="About Us Management"
+        subtitle="Draft by default. Only Super Admin may publish or modify published About Us copy."
+        action={<Button variant="accent" loading={busy} disabled={isLockedForAdmin} onClick={handleSubmit}>Save Changes</Button>}
+      />
 
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}

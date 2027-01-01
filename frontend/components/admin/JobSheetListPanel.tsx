@@ -9,6 +9,7 @@ import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { Button } from '@/components/ui/Button';
+import { PageHeader } from '@/components/ui/Card';
 import { DataTable, type TableColumn } from '@/components/ui/DataTable';
 import { SearchFilterBar, type FilterOption } from '@/components/ui/SearchFilterBar';
 import { ADMIN_SORT_OPTIONS } from '@/components/admin/PublicationToolbar';
@@ -80,7 +81,7 @@ export function JobSheetListPanel() {
       header: 'Manage',
       align: 'right',
       render: (j) => (
-        <Link href={`/desk/job-sheets/${j._id}`} className="inline-flex items-center px-3 py-1.5 rounded-lg bg-[var(--brand-primary-light)] text-[var(--brand-primary)] hover:bg-[#DCEFF7] font-bold text-xs">
+        <Link href={`/desk/job-sheets/${j._id}`} className="inline-flex items-center min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--brand-primary-light)] text-[var(--brand-primary)] hover:bg-[#DCEFF7] font-bold text-xs">
           Open →
         </Link>
       ),
@@ -101,13 +102,11 @@ export function JobSheetListPanel() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold text-[var(--brand-primary)]">Job Sheets</h1>
-          <p className="text-[var(--brand-muted)] text-sm">Intake devices, manage diagnosis/estimates, track customer approval &amp; repair progress.</p>
-        </div>
-        <div className="hidden md:block shrink-0">{toggleButton}</div>
-      </div>
+      <PageHeader
+        title="Job Sheets"
+        subtitle="Intake devices, manage diagnosis/estimates, track customer approval & repair progress."
+        action={<div className="hidden md:block">{toggleButton}</div>}
+      />
 
       {createdInfo && (
         <StateBanner

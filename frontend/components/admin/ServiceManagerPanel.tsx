@@ -24,6 +24,7 @@ import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { Button } from '@/components/ui/Button';
+import { PageHeader } from '@/components/ui/Card';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { formatBulkPublicationNotice } from './BulkPublicationBar';
@@ -93,13 +94,11 @@ export function ServiceManagerPanel() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-[var(--brand-primary)]">Manage Services</h1>
-          <p className="text-[var(--brand-muted)] text-sm">New services save as Draft by default. Only Super Admin may publish, archive, or edit live services.</p>
-        </div>
-        <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? guardAction(resetForm) : setShowForm(true))}>{showForm ? 'Cancel' : '+ Add Service'}</Button>
-      </div>
+      <PageHeader
+        title="Manage Services"
+        subtitle="New services save as Draft by default. Only Super Admin may publish, archive, or edit live services."
+        action={<Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? guardAction(resetForm) : setShowForm(true))}>{showForm ? 'Cancel' : '+ Add Service'}</Button>}
+      />
 
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}

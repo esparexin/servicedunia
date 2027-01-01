@@ -83,6 +83,22 @@ test('globals.css enforces keyboard-only skip-link, touch targets, modal overscr
 
   const cardSrc = readFrontend('components/ui/Card.tsx');
   assert.ok(cardSrc.includes('<ol'), 'BreadcrumbNav must use semantic ordered list markup');
+  assert.ok(cardSrc.includes('export function PageHeader'), 'Card.tsx must export shared PageHeader');
+  for (const rel of [
+    'components/admin/JobSheetListPanel.tsx',
+    'components/admin/CustomerManagerPanel.tsx',
+    'components/desk/DeskConfigPanel.tsx',
+    'components/admin/AdminUserManagerPanel.tsx',
+    'components/admin/ServiceManagerPanel.tsx',
+    'components/admin/CategoryManagerPanel.tsx',
+    'components/admin/BlogManagerPanel.tsx',
+    'components/admin/InquiriesManagerPanel.tsx',
+    'components/admin/AboutEditorPanel.tsx',
+    'app/admin/dashboard/page.tsx',
+    'app/admin/settings/page.tsx',
+  ]) {
+    assert.ok(readFrontend(rel).includes('<PageHeader'), `${rel} must reuse shared PageHeader`);
+  }
 
   const layoutSrc = readFrontend('app/layout.tsx');
   assert.ok(layoutSrc.includes('Plus_Jakarta_Sans'), 'RootLayout must load Plus Jakarta Sans display font');

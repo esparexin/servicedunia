@@ -6,7 +6,7 @@ import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { BusinessSettingsForm } from '@/components/admin/BusinessSettingsForm';
 import { Button } from '@/components/ui/Button';
-import { SectionCard } from '@/components/ui/Card';
+import { PageHeader, SectionCard } from '@/components/ui/Card';
 import { StateBanner } from '@/components/ui/StateBanner';
 
 const LOGO_TYPES: Array<{ id: keyof Pick<SiteSettings, 'headerLogo' | 'footerLogo' | 'favicon'>; label: string; desc: string; size: string }> = [
@@ -46,10 +46,10 @@ export default function AdminSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">Site Settings</h1>
-        <p className="text-slate-600 text-sm">Manage business profile, brand logos, Maps, and search verification tags.</p>
-      </div>
+      <PageHeader
+        title="Site Settings"
+        subtitle="Manage business profile, brand logos, Maps, and search verification tags."
+      />
 
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={() => setNotice(null)} />}
@@ -61,9 +61,9 @@ export default function AdminSettingsPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {LOGO_TYPES.map((item) => (
               <SectionCard key={item.id} className="flex flex-col items-center text-center gap-3">
-                <h2 className="text-lg font-bold text-slate-900">{item.label}</h2>
-                <p className="text-xs text-slate-600">{item.desc}</p>
-                <div className="w-full h-28 rounded-lg border-2 border-dashed border-slate-200 bg-slate-50 flex items-center justify-center p-3">
+                <h2 className="text-lg font-bold text-[var(--brand-text)]">{item.label}</h2>
+                <p className="text-xs text-[var(--brand-muted)]">{item.desc}</p>
+                <div className="w-full h-28 rounded-lg border-2 border-dashed border-[var(--brand-border)] bg-[var(--brand-background)] flex items-center justify-center p-3">
                   {settings[item.id] ? (
                     <img src={resolveAssetUrl(settings[item.id] || '')} alt={item.label} className="max-h-full max-w-full object-contain" />
                   ) : (

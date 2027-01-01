@@ -6,7 +6,7 @@ import { adminGetDashboardStats } from '@/lib/api';
 import { buildDeskUrl } from '@/lib/desk-url';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
-import { SectionCard } from '@/components/ui/Card';
+import { PageHeader, SectionCard } from '@/components/ui/Card';
 import { StateBanner } from '@/components/ui/StateBanner';
 
 const INITIAL_STATS: DashboardStatsDto = {
@@ -43,10 +43,10 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">ServiceDunia Admin Overview</h1>
-        <p className="text-slate-600 text-sm sm:text-base">Manage customers, devices, Job Sheets, website content, and settings.</p>
-      </div>
+      <PageHeader
+        title="ServiceDunia Admin Overview"
+        subtitle="Manage customers, devices, Job Sheets, website content, and settings."
+      />
 
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}
 
@@ -62,7 +62,7 @@ export default function AdminDashboardPage() {
       )}
 
       <div>
-        <h2 className="text-xl font-bold text-slate-900 mb-4">Quick Actions</h2>
+        <h2 className="text-lg font-bold text-[var(--brand-text)] mb-4">Quick Actions</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             { href: buildDeskUrl('/job-sheets'), label: 'Open Service Desk', desc: 'Create Job Sheets, diagnoses, estimates & links' },
@@ -70,9 +70,9 @@ export default function AdminDashboardPage() {
             { href: '/admin/services', label: 'Manage Services', desc: 'Add or update service offerings' },
             { href: '/admin/settings', label: 'Site Settings', desc: 'Configure brand logos and site details' },
           ].map((q) => (
-            <Link key={q.href} href={q.href} className="bg-white border border-slate-200 rounded-xl p-5 block hover:border-[var(--brand-primary)] transition-colors">
+            <Link key={q.href} href={q.href} className="bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-xl p-5 block hover:border-[var(--brand-primary)] transition-colors">
               <h3 className="font-bold text-[var(--brand-primary)] text-base">{q.label}</h3>
-              <p className="text-slate-600 text-xs mt-1">{q.desc}</p>
+              <p className="text-[var(--brand-muted)] text-xs mt-1">{q.desc}</p>
             </Link>
           ))}
         </div>

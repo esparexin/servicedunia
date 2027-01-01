@@ -7,6 +7,7 @@ import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { Button } from '@/components/ui/Button';
+import { PageHeader } from '@/components/ui/Card';
 import { DataTable, type TableColumn } from '@/components/ui/DataTable';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { SearchFilterBar, type FilterOption } from '@/components/ui/SearchFilterBar';
@@ -74,7 +75,7 @@ export function InquiriesManagerPanel() {
             value={r.status}
             disabled={busy}
             onChange={(e) => runMutation(() => adminUpdateRequestStatus(token || '', r._id, e.target.value), 'Status updated.').then((ok) => ok && reload())}
-            className="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800"
+            className="min-h-[36px] bg-white border border-[var(--brand-border)] rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800"
           >
             {STATUS_FILTERS.filter((s) => s.value !== 'all').map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
           </select>
@@ -86,10 +87,10 @@ export function InquiriesManagerPanel() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-[var(--brand-primary)]">Historical Inquiries</h1>
-        <p className="text-[var(--brand-muted)] text-sm">Preserved historical customer inquiry records (Total: {data.pagination.total}).</p>
-      </div>
+      <PageHeader
+        title="Historical Inquiries"
+        subtitle={`Preserved historical customer inquiry records (Total: ${data.pagination.total}).`}
+      />
 
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}

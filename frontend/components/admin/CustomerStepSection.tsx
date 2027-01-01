@@ -92,7 +92,7 @@ export function CustomerStepSection({
             <p role="alert" className="col-span-full text-xs font-semibold text-red-700">{fieldErrors.emailConfirmedWithCustomer}</p>
           )}
           <div className="col-span-full">
-            <Button type="submit" size="sm" loading={busy}>Register &amp; Select Customer</Button>
+            <Button type="submit" loading={busy}>Register &amp; Select Customer</Button>
           </div>
         </form>
       )}

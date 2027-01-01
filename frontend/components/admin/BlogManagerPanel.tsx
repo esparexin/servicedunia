@@ -20,6 +20,7 @@ import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { Button } from '@/components/ui/Button';
+import { PageHeader } from '@/components/ui/Card';
 import { ConfirmDialog, ModalDialog } from '@/components/ui/ModalDialog';
 import { PaginationBar } from '@/components/ui/PaginationBar';
 import { StateBanner } from '@/components/ui/StateBanner';
@@ -78,15 +79,15 @@ export function BlogManagerPanel() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-[var(--brand-primary)]">Content &amp; Knowledge Base</h1>
-          <p className="text-[var(--brand-muted)] text-sm">Draft by default. Only Super Admin may publish, archive, or modify live articles.</p>
-        </div>
-        <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? guardAction(resetForm) : setShowForm(true))}>
-          {showForm ? 'Cancel' : '+ New Draft Entry'}
-        </Button>
-      </div>
+      <PageHeader
+        title="Content & Knowledge Base"
+        subtitle="Draft by default. Only Super Admin may publish, archive, or modify live articles."
+        action={
+          <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? guardAction(resetForm) : setShowForm(true))}>
+            {showForm ? 'Cancel' : '+ New Draft Entry'}
+          </Button>
+        }
+      />
 
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}

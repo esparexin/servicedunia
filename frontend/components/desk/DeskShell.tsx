@@ -68,7 +68,7 @@ export function DeskShell({
                     key={item.href}
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
-                    className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${
+                    className={`min-h-[36px] inline-flex items-center px-3 py-1.5 text-sm rounded-lg transition-colors ${
                       active ? 'text-[var(--brand-primary)] font-semibold bg-[var(--brand-primary-light)]' : 'text-slate-700 hover:bg-slate-100 font-medium'
                     }`}
                   >

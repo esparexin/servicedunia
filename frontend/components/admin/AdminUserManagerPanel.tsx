@@ -8,7 +8,7 @@ import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { Button } from '@/components/ui/Button';
-import { SectionCard } from '@/components/ui/Card';
+import { PageHeader, SectionCard } from '@/components/ui/Card';
 import { FormInput, FormSelect } from '@/components/ui/FormField';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { PaginationBar } from '@/components/ui/PaginationBar';
@@ -70,15 +70,15 @@ export function AdminUserManagerPanel() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-[var(--brand-primary)]">Admin Management</h1>
-          <p className="text-[var(--brand-muted)] text-sm">Manage team members with dashboard access.</p>
-        </div>
-        <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? resetForm() : setShowForm(true))}>
-          {showForm ? 'Cancel' : '+ Add Admin'}
-        </Button>
-      </div>
+      <PageHeader
+        title="Admin Management"
+        subtitle="Manage team members with dashboard access."
+        action={
+          <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? resetForm() : setShowForm(true))}>
+            {showForm ? 'Cancel' : '+ Add Admin'}
+          </Button>
+        }
+      />
 
       {error && <StateBanner tone="error" message={errorStatus === 403 ? 'Only SUPER_ADMIN can access user management.' : error} onRetry={reload} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}

@@ -84,7 +84,7 @@ export function SearchFilterBar({
               type="button"
               onClick={() => onSortChange(activeSort || sortOptions[0]?.value || '', sortOrder === 'asc' ? 'desc' : 'asc')}
               aria-label={`Sort direction: ${sortOrder === 'asc' ? 'ascending' : 'descending'}`}
-              className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 whitespace-nowrap"
+              className="min-h-[36px] inline-flex items-center px-2.5 py-1.5 rounded-lg bg-[var(--brand-background)] hover:bg-slate-200 font-bold text-slate-700 whitespace-nowrap"
             >
               {sortOrder === 'asc' ? '↑ Asc' : '↓ Desc'}
             </button>
@@ -102,10 +102,10 @@ export function SearchFilterBar({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onFilterChange(option.value)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                className={`min-h-[36px] inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                   active
                     ? 'bg-[var(--brand-primary)] text-white'
-                    : 'text-slate-700 hover:text-[var(--brand-primary)] hover:bg-slate-100'
+                    : 'text-slate-700 hover:text-[var(--brand-primary)] hover:bg-[var(--brand-background)]'
                 }`}
               >
                 {option.label}

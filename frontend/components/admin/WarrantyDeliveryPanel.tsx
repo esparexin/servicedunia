@@ -96,7 +96,7 @@ export function WarrantyDeliveryPanel({
               <FormInput id="warExcl" label="Exclusions" disabled={isClosed} error={fieldErrors.exclusions} value={exclusions} onChange={(e) => setExclusions(e.target.value)} placeholder="Liquid damage, physical cracks" />
             </div>
           )}
-          {!isClosed && <Button type="submit" size="sm" variant="secondary" loading={busy}>Save Warranty</Button>}
+          {!isClosed && <Button type="submit" variant="secondary" loading={busy}>Save Warranty</Button>}
         </form>
 
         {!isClosed ? (
@@ -131,7 +131,7 @@ export function WarrantyDeliveryPanel({
               onChange={(e) => { clearFieldError('reportedProblem'); setRepeatProblem(e.target.value); }} placeholder="Describe recurring fault under warranty"
             />
           </div>
-          <Button type="submit" size="sm" variant="secondary" loading={busy}>Create Linked Job Sheet</Button>
+          <Button type="submit" variant="secondary" loading={busy}>Create Linked Job Sheet</Button>
         </form>
       </SectionCard>
 

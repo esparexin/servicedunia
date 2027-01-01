@@ -7,6 +7,7 @@ import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useDeskConfig } from '@/hooks/useDeskConfig';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { Button } from '@/components/ui/Button';
+import { PageHeader } from '@/components/ui/Card';
 import { FormInput, FormTextarea } from '@/components/ui/FormField';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { BrandManagerSection } from './BrandManagerSection';
@@ -73,7 +74,7 @@ function ConfigFormInner({
           <FormTextarea label="Common Problem Presets (key | label | DEVICE_TYPE,...)" rows={5} disabled={!isSuperAdmin} value={symptomText} onChange={(e) => setSymptomText(e.target.value)} />
         </div>
       </div>
-      {isSuperAdmin && <Button type="submit" size="sm" loading={busy}>Save Configuration</Button>}
+      {isSuperAdmin && <Button type="submit" loading={busy}>Save Configuration</Button>}
     </form>
   );
 }
@@ -88,10 +89,10 @@ export function DeskConfigPanel() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--brand-text)]">Job Sheet Configuration &amp; Brands</h1>
-        <p className="text-sm text-[var(--brand-muted)]">Backend-controlled defaults, intake presets, and device brand registry.</p>
-      </div>
+      <PageHeader
+        title="Job Sheet Configuration & Brands"
+        subtitle="Backend-controlled defaults, intake presets, and device brand registry."
+      />
       {!isSuperAdmin && <StateBanner tone="info" message="View only: only Super Admin can modify Desk configuration or publish brands." />}
       <ConfigFormInner key={bootstrap.config.updatedAt || 'init'} token={token || ''} isSuperAdmin={isSuperAdmin} bootstrap={bootstrap} onSaved={reload} />
       <BrandManagerSection token={token || ''} isSuperAdmin={isSuperAdmin} onChanged={reload} />

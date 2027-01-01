@@ -119,7 +119,7 @@ export function DeviceStepSection({
               ))}
             </div>
           )}
-          <div className="col-span-full"><Button type="submit" size="sm" loading={busy}>Save Device</Button></div>
+          <div className="col-span-full"><Button type="submit" loading={busy}>Save Device</Button></div>
         </form>
       ) : (
         <FormSelect label="Select Device" required value={selectedDeviceId} onChange={(e) => onSelectDevice(e.target.value)}>

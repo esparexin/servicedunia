@@ -10,7 +10,7 @@ import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { Button } from '@/components/ui/Button';
-import { SectionCard } from '@/components/ui/Card';
+import { PageHeader, SectionCard } from '@/components/ui/Card';
 import { DataTable, type TableColumn } from '@/components/ui/DataTable';
 import { FormInput } from '@/components/ui/FormField';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
@@ -87,17 +87,17 @@ export function CustomerManagerPanel() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold text-[var(--brand-primary)]">Customers</h1>
-          <p className="text-[var(--brand-muted)] text-sm">Search existing customers before registering a new record.</p>
-        </div>
-        <div className="hidden md:block shrink-0">
-          {showForm
-            ? <Button variant="ghost" onClick={() => guardAction(resetForm)}>Back to Customers</Button>
-            : <Button variant="accent" onClick={() => setShowForm(true)}>+ New Customer</Button>}
-        </div>
-      </div>
+      <PageHeader
+        title="Customers"
+        subtitle="Search existing customers before registering a new record."
+        action={
+          <div className="hidden md:block">
+            {showForm
+              ? <Button variant="ghost" onClick={() => guardAction(resetForm)}>Back to Customers</Button>
+              : <Button variant="accent" onClick={() => setShowForm(true)}>+ New Customer</Button>}
+          </div>
+        }
+      />
 
       {error && <StateBanner tone="error" message={error} action={<Button size="sm" variant="ghost" onClick={reload}>Retry</Button>} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}

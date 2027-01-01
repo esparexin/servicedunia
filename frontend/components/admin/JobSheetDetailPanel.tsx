@@ -63,7 +63,7 @@ export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3 no-print">
         <div>
           <Link href="/desk/job-sheets" className="text-xs font-semibold text-[var(--brand-primary)] hover:underline">← Back to Job Sheets</Link>
-          <h1 className="text-2xl font-extrabold text-slate-900 mt-1">{jobSheet.jobNumber}</h1>
+          <h1 className="text-[1.375rem] sm:text-[1.625rem] font-extrabold tracking-tight leading-tight text-[var(--brand-primary)] mt-1">{jobSheet.jobNumber}</h1>
           {typeof jobSheet.parentJobSheet === 'object' && jobSheet.parentJobSheet?.jobNumber && (
             <Link href={`/desk/job-sheets/${jobSheet.parentJobSheet._id}`} className="text-xs font-semibold text-[var(--brand-green)] hover:underline">
               Repeat / Warranty link to {jobSheet.parentJobSheet.jobNumber}
@@ -73,7 +73,7 @@ export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
         <StatusBadge tone="info">{jobSheet.lifecycleStatus.replace(/_/g, ' ')}</StatusBadge>
       </div>
 
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3 no-print" role="tablist" aria-label="Job sheet workspace sections">
+      <div className="flex flex-wrap gap-2 border-b border-[var(--brand-border)] pb-3 no-print" role="tablist" aria-label="Job sheet workspace sections">
         {([
           ['all', 'All & Print'],
           ['estimate', 'Estimate & Approval'],
@@ -87,8 +87,8 @@ export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
             role="tab"
             aria-selected={activeTab === key}
             onClick={() => setActiveTab(key)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
-              activeTab === key ? 'bg-[var(--brand-primary)] text-white border-[var(--brand-primary)]' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+            className={`min-h-[36px] inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+              activeTab === key ? 'bg-[var(--brand-primary)] text-white border-[var(--brand-primary)]' : 'bg-white text-slate-700 border-[var(--brand-border)] hover:border-[var(--brand-primary)]'
             }`}
           >
             {label}

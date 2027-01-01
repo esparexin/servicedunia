@@ -118,8 +118,8 @@ export function BillingPaymentsPanel({
           <FormInput id="billDiscount" label="Discount (₹)" type="number" min={0} step="0.01" error={fieldErrors.discountAmount} value={discountAmount} onChange={(e) => { clearFieldError('discountAmount'); setDiscountAmount(e.target.value); }} />
           <FormInput id="billNotes" label="Bill Note (Optional)" error={fieldErrors.notes} value={billNotes} onChange={(e) => { clearFieldError('notes'); setBillNotes(e.target.value); }} placeholder="Non-GST customer note" />
           <div className="flex flex-wrap gap-2">
-            <Button type="button" size="sm" variant="primary" loading={busy} onClick={() => handleFinalize(false)}>Finalize Bill</Button>
-            <Button type="button" size="sm" variant="secondary" loading={busy} onClick={() => handleFinalize(true)}>Zero-Charge Bill</Button>
+            <Button type="button" variant="primary" loading={busy} onClick={() => handleFinalize(false)}>Finalize Bill</Button>
+            <Button type="button" variant="secondary" loading={busy} onClick={() => handleFinalize(true)}>Zero-Charge Bill</Button>
           </div>
         </div>
       )}

@@ -21,6 +21,32 @@ export interface BreadcrumbItem {
 }
 
 /** Accessible breadcrumb trail shared across public service, category, about, and blog pages. */
+export function PageHeader({
+  title,
+  subtitle,
+  action,
+  className = '',
+}: {
+  title: string;
+  subtitle?: string;
+  action?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={`flex flex-wrap items-center justify-between gap-3 ${className}`}>
+      <div className="min-w-0">
+        <h1 className="text-[1.375rem] sm:text-[1.625rem] font-extrabold tracking-tight leading-tight text-[var(--brand-primary)]">
+          {title}
+        </h1>
+        {subtitle && (
+          <p className="text-sm text-[var(--brand-muted)] mt-0.5 leading-snug">{subtitle}</p>
+        )}
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
+    </div>
+  );
+}
+
 export function BreadcrumbNav({ items }: { items: BreadcrumbItem[] }) {
   return (
     <nav className="mb-5" aria-label="Breadcrumb">
