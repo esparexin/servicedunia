@@ -2,10 +2,9 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { EMPTY_QUOTE_ADDRESS_DRAFT, customerEnquiryCreateSchema, parseQuoteAddressDraft, type CustomerEnquiryResponse } from '@servicedunia/contracts';
+import { customerEnquiryCreateSchema, type CustomerEnquiryResponse } from '@servicedunia/contracts';
 import { useQuoteBasket } from '@/hooks/useQuoteBasket';
 import { fetchGuestQuotations, submitQuoteEnquiry } from '@/lib/quote-api';
-import { ArrowLeftIcon } from '@/components/ui/Icons';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { QuoteBasketStepReview } from './QuoteBasketStepReview';
 import { QuoteBasketStepSubmit } from './QuoteBasketStepSubmit';
@@ -13,8 +12,7 @@ import { QuoteBasketStepSubmit } from './QuoteBasketStepSubmit';
 export function QuoteBasketView({ defaultUnlistedOpen = false }: { defaultUnlistedOpen?: boolean }) {
   const basket = useQuoteBasket();
   const [step, setStep] = useState<'review' | 'submit'>('review');
-  const [form, setForm] = useState({ customerName: '', customerPhone: '', customerEmail: '', customerNotes: '' });
-  const [addressDraft, setAddressDraft] = useState(EMPTY_QUOTE_ADDRESS_DRAFT);
+  const [form, setForm] = useState({ customerName: '', customerPhone: '', customerEmail: '' });
   const [idempotencyKey, setIdempotencyKey] = useState(() => `qt-${Date.now().toString(36)}`);
   const [submitting, setSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -31,17 +29,7 @@ export function QuoteBasketView({ defaultUnlistedOpen = false }: { defaultUnlist
           customerName: prev.customerName || p.customerName || '',
           customerPhone: prev.customerPhone || p.customerPhone || '',
           customerEmail: prev.customerEmail || p.customerEmail || '',
-          customerNotes: prev.customerNotes,
         }));
-        if (p.customerAddress) {
-          setAddressDraft((prev) => (prev.line1 || prev.city ? prev : {
-            ...EMPTY_QUOTE_ADDRESS_DRAFT,
-            line1: p.customerAddress?.line1 || '', line2: p.customerAddress?.line2 || '',
-            landmark: p.customerAddress?.landmark || '', city: p.customerAddress?.city || '',
-            state: p.customerAddress?.state || '', postalCode: p.customerAddress?.postalCode || '',
-            country: p.customerAddress?.country || EMPTY_QUOTE_ADDRESS_DRAFT.country,
-          }));
-        }
       })
       .catch(() => {});
     return () => controller.abort();
@@ -55,12 +43,9 @@ export function QuoteBasketView({ defaultUnlistedOpen = false }: { defaultUnlist
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setSubmitError('');
-    const addrParsed = parseQuoteAddressDraft(addressDraft);
-    const firstAddrError = Object.values(addrParsed.fieldErrors).find(Boolean);
-    if (firstAddrError) return setFieldErrors({ customerAddress: firstAddrError });
     const parsed = customerEnquiryCreateSchema.safeParse({
       customerName: form.customerName, customerPhone: form.customerPhone || null, customerEmail: form.customerEmail || null,
-      customerAddress: addrParsed.address, customerNotes: form.customerNotes || null, idempotencyKey,
+      customerAddress: null, customerNotes: null, idempotencyKey,
       items: basket.items.map((i) => i.itemType === 'unlisted'
         ? { itemType: 'unlisted' as const, productName: i.productName, variantModel: i.variantModel || null, unit: i.unit || 'piece', requestedSpecs: i.requestedSpecs || null, quantity: i.quantity }
         : { itemType: 'catalogue' as const, productId: i.productId!, variantId: i.variantId || null, quantity: i.quantity }),
@@ -86,12 +71,6 @@ export function QuoteBasketView({ defaultUnlistedOpen = false }: { defaultUnlist
   return (
     <div className="mx-auto max-w-7xl px-3 py-3 sm:px-6 sm:py-5 lg:px-8">
       <div className="mx-auto max-w-3xl space-y-3">
-        <div>
-          <Link href="/quote?view=all" className="sd-compact inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-[var(--brand-muted)] hover:text-[var(--brand-primary)]">
-            <ArrowLeftIcon /> Back to Products
-          </Link>
-        </div>
-
         {submitted ? (
           <div className="space-y-4">
             <StateBanner tone="success" message={`Quotation request ${submitted.referenceNumber} received!`} submessage={submitted.expectedResponseText ? `Expected response: ${submitted.expectedResponseText}` : undefined} />
@@ -103,8 +82,8 @@ export function QuoteBasketView({ defaultUnlistedOpen = false }: { defaultUnlist
         ) : step === 'submit' && basket.items.length > 0 ? (
           <QuoteBasketStepSubmit
             items={basket.items} totalQuantity={basket.totalQuantity}
-            {...form} addressDraft={addressDraft} fieldErrors={fieldErrors} submitError={submitError} submitting={submitting}
-            onFieldChange={updateField} onAddressChange={setAddressDraft}
+            {...form} fieldErrors={fieldErrors} submitError={submitError} submitting={submitting}
+            onFieldChange={updateField}
             onBack={() => setStep('review')} onSubmit={handleSubmit}
           />
         ) : (

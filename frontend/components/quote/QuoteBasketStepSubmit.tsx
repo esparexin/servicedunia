@@ -1,7 +1,6 @@
 'use client';
 
 import type { FormEvent } from 'react';
-import type { QuoteCustomerAddressDraft } from '@servicedunia/contracts';
 import type { QuoteBasketItem } from '@/hooks/useQuoteBasket';
 import { Button } from '@/components/ui/Button';
 import { ArrowLeftIcon } from '@/components/ui/Icons';
@@ -15,22 +14,18 @@ interface QuoteBasketStepSubmitProps {
   customerName: string;
   customerPhone: string;
   customerEmail: string;
-  customerNotes: string;
-  addressDraft: QuoteCustomerAddressDraft;
   fieldErrors: Record<string, string>;
   submitError: string;
   submitting: boolean;
-  onFieldChange: (field: 'customerName' | 'customerPhone' | 'customerEmail' | 'customerNotes', val: string) => void;
-  onAddressChange: (next: QuoteCustomerAddressDraft) => void;
+  onFieldChange: (field: 'customerName' | 'customerPhone' | 'customerEmail', val: string) => void;
   onBack: () => void;
   onSubmit: (e: FormEvent) => void;
 }
 
 /** Step 2 of Quote Cart: compact order summary, customer contact details, and submit CTA. */
 export function QuoteBasketStepSubmit({
-  items, totalQuantity, customerName, customerPhone, customerEmail, customerNotes,
-  addressDraft, fieldErrors, submitError, submitting,
-  onFieldChange, onAddressChange, onBack, onSubmit,
+  items, totalQuantity, customerName, customerPhone, customerEmail,
+  fieldErrors, submitError, submitting, onFieldChange, onBack, onSubmit,
 }: QuoteBasketStepSubmitProps) {
   return (
     <form id="quote-enquiry-form" onSubmit={onSubmit} className="space-y-4">
@@ -71,11 +66,8 @@ export function QuoteBasketStepSubmit({
           customerName={customerName}
           customerPhone={customerPhone}
           customerEmail={customerEmail}
-          customerNotes={customerNotes}
-          addressDraft={addressDraft}
           fieldErrors={fieldErrors}
           onFieldChange={onFieldChange}
-          onAddressChange={onAddressChange}
         />
       </div>
 
