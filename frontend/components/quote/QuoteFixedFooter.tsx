@@ -13,8 +13,9 @@ interface QuoteFixedFooterProps {
 }
 
 /**
- * Mobile: compact 4-tab e-commerce bottom bar (Home | Products | Cart | My Quotes) with keyboard avoidance.
- * Tablet/Desktop: contextual fixed Quote Cart summary bar when items are selected on storefront.
+ * Mobile: SmartQuote-style clean 4-tab fixed bottom bar (Store | Products | Quote Cart | My Quotes)
+ * with superscript count badge and mobile keyboard suppression.
+ * Tablet/Desktop: contextual fixed Quote Cart summary CTA when items are in cart on storefront.
  */
 export function QuoteFixedFooter({ variant, isListing = false, totalQuantity, isMounted }: QuoteFixedFooterProps) {
   const pathname = usePathname() || '/quote';
@@ -22,9 +23,15 @@ export function QuoteFixedFooter({ variant, isListing = false, totalQuantity, is
   if (keyboardOpen) return null;
 
   const hasItems = isMounted && totalQuantity > 0;
+  const isStoreActive = pathname === '/quote' && !isListing;
   const isProductsActive = pathname === '/quote' && isListing;
-  const isHistoryActive = pathname.startsWith('/quote/history');
   const isBasketActive = pathname.startsWith('/quote/basket');
+  const isHistoryActive = pathname.startsWith('/quote/history');
+
+  const tabCls = (active: boolean) =>
+    `sd-compact relative flex min-h-[54px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-center text-[11px] leading-tight transition-colors ${
+      active ? 'font-semibold text-[var(--brand-primary)]' : 'font-medium text-[var(--brand-muted)] hover:text-[var(--brand-text)]'
+    }`;
 
   return (
     <>
@@ -46,7 +53,6 @@ export function QuoteFixedFooter({ variant, isListing = false, totalQuantity, is
                 <p className="text-xs text-[var(--brand-muted)]">Official itemized pricing shared upon request</p>
               </div>
             </div>
-
             <div className="flex shrink-0 items-center gap-2">
               <Link href="/quote/history" className="sd-compact inline-flex min-h-[40px] items-center rounded-xl border border-[var(--brand-border)] bg-white px-3.5 text-xs font-semibold text-[var(--brand-text)] hover:border-[var(--brand-primary)]">
                 My Quotes
@@ -60,36 +66,32 @@ export function QuoteFixedFooter({ variant, isListing = false, totalQuantity, is
       )}
 
       <nav
-        aria-label="Quote mobile navigation"
-        className="md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-[var(--brand-border)] bg-white/95 backdrop-blur pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-2px_10px_rgba(15,23,42,0.05)] print:hidden"
+        aria-label="Storefront navigation"
+        className="md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-[var(--brand-border)] bg-white pb-[env(safe-area-inset-bottom,0px)] print:hidden"
       >
-        <div className="grid grid-cols-4 gap-1 px-1.5 py-1 text-[11px] leading-tight">
-          <Link href="/" className="sd-compact flex min-h-[50px] flex-col items-center justify-center gap-0.5 rounded-lg font-medium text-[var(--brand-muted)] hover:text-[var(--brand-primary)]">
-            <HomeIcon className="w-5 h-5 shrink-0" />
-            <span>Home</span>
+        <div className="grid grid-cols-4">
+          <Link href="/quote" aria-current={isStoreActive ? 'page' : undefined} className={tabCls(isStoreActive)}>
+            <HomeIcon className="h-5 w-5 shrink-0" />
+            <span className="truncate">Home</span>
           </Link>
-          <Link href="/quote?view=all" aria-current={isProductsActive ? 'page' : undefined} className={`sd-compact flex min-h-[50px] flex-col items-center justify-center gap-0.5 rounded-lg ${isProductsActive ? 'font-semibold text-[var(--brand-primary)]' : 'font-medium text-[var(--brand-muted)] hover:text-[var(--brand-text)]'}`}>
-            <GridIcon className="w-5 h-5 shrink-0" />
-            <span>Products</span>
+          <Link href="/quote?view=all" aria-current={isProductsActive ? 'page' : undefined} className={tabCls(isProductsActive)}>
+            <GridIcon className="h-5 w-5 shrink-0" />
+            <span className="truncate">Products</span>
           </Link>
-          <Link
-            href="/quote/basket"
-            aria-current={isBasketActive ? 'page' : undefined}
-            aria-label={hasItems ? `Quote Cart (${totalQuantity} items)` : 'Quote Cart'}
-            className={`sd-compact relative flex min-h-[50px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 ${
-              hasItems
-                ? 'bg-[var(--brand-primary)] font-semibold text-white'
-                : isBasketActive
-                  ? 'font-semibold text-[var(--brand-primary)]'
-                  : 'font-medium text-[var(--brand-muted)]'
-            }`}
-          >
-            <CartIcon className="w-5 h-5 shrink-0" />
-            <span className="tabular-nums">{hasItems ? `Cart (${totalQuantity})` : 'Cart'}</span>
+          <Link href="/quote/basket" aria-current={isBasketActive ? 'page' : undefined} aria-label={hasItems ? `Quote Cart (${totalQuantity} items)` : 'Quote Cart'} className={tabCls(isBasketActive)}>
+            <span className="relative inline-flex shrink-0">
+              <CartIcon className="h-5 w-5" />
+              {hasItems && (
+                <span className="tabular-nums absolute -right-2.5 -top-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--brand-primary)] px-1 text-[10px] font-bold text-white">
+                  {totalQuantity}
+                </span>
+              )}
+            </span>
+            <span className="truncate">Quote Cart</span>
           </Link>
-          <Link href="/quote/history" aria-current={isHistoryActive ? 'page' : undefined} className={`sd-compact flex min-h-[50px] flex-col items-center justify-center gap-0.5 rounded-lg ${isHistoryActive ? 'font-semibold text-[var(--brand-primary)]' : 'font-medium text-[var(--brand-muted)] hover:text-[var(--brand-text)]'}`}>
-            <DocumentIcon className="w-5 h-5 shrink-0" />
-            <span>My Quotes</span>
+          <Link href="/quote/history" aria-current={isHistoryActive ? 'page' : undefined} className={tabCls(isHistoryActive)}>
+            <DocumentIcon className="h-5 w-5 shrink-0" />
+            <span className="truncate">My Quotes</span>
           </Link>
         </div>
       </nav>

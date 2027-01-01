@@ -1,14 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import type { PublicQuoteProductDto } from '@servicedunia/contracts';
 import { useQuoteBasket } from '@/hooks/useQuoteBasket';
 import { useQuoteCatalogue } from '@/hooks/useQuoteCatalogue';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { PaginationBar } from '@/components/ui/PaginationBar';
 import { SkeletonPanel } from '@/components/ui/SkeletonPanel';
-import { StateBanner } from '@/components/ui/StateBanner';
 import { QuoteActiveFiltersBar } from './QuoteActiveFiltersBar';
 import { QuoteDiscoveryHome } from './QuoteDiscoveryHome';
 import { QuoteFacetPanel } from './QuoteFacetPanel';
@@ -44,30 +42,35 @@ export function QuoteStorefrontView() {
     });
   };
 
+  const resetAll = () => {
+    cat.resetFilters();
+    window.dispatchEvent(new Event('sd-quote-search-reset'));
+  };
+
   const catLabel = cat.categorySlug ? cat.categories.find((c) => c.slug === cat.categorySlug)?.name : undefined;
   const brandLabel = cat.brandSlug ? cat.brands.find((b) => b.slug === cat.brandSlug)?.name : undefined;
   const listingHeading = catLabel || (brandLabel ? `${brandLabel} Products` : cat.search.trim() ? `Results for "${cat.search.trim()}"` : 'All Products');
 
   return (
-    <div className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8 space-y-5">
-      <div className="space-y-3 border-b border-[var(--brand-border)] pb-4">
+    <div className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8 space-y-4">
+      <div className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           {cat.isListing ? (
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--brand-muted)]">
-              <button type="button" onClick={cat.resetFilters} className="sd-compact font-semibold hover:text-[var(--brand-primary)] hover:underline">Quote Store</button>
+            <div className="flex flex-wrap items-center gap-2 text-sm text-[var(--brand-muted)]">
+              <button type="button" onClick={resetAll} className="sd-compact font-medium hover:text-[var(--brand-primary)] hover:underline">Home</button>
               <span aria-hidden="true">/</span>
-              <h1 className="text-base sm:text-xl font-extrabold tracking-tight text-[var(--brand-text)] truncate">{listingHeading}</h1>
+              <h1 className="text-base sm:text-xl font-bold tracking-tight text-[var(--brand-text)] truncate">{listingHeading}</h1>
             </div>
           ) : (
-            <div>
-              <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight text-[var(--brand-text)]">Hardware &amp; CCTV Quote Store</h1>
-              <p className="text-xs sm:text-sm text-[var(--brand-muted)]">Official itemized quotations replied within 24 hours</p>
+            <div className="flex w-full items-baseline justify-between gap-2 border-b border-[var(--brand-border)] pb-3">
+              <div>
+                <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-[var(--brand-text)]">ServiceDunia Quote Store</h1>
+                <p className="text-xs sm:text-sm text-[var(--brand-muted)]">Official quotations replied within 24 hours</p>
+              </div>
+              <button type="button" onClick={() => cat.setViewAll(true)} className="sd-compact shrink-0 text-xs sm:text-sm font-semibold text-[var(--brand-primary)] hover:underline">
+                Browse All &rarr;
+              </button>
             </div>
-          )}
-          {!cat.isListing && (
-            <button type="button" onClick={() => cat.setViewAll(true)} className="sd-compact inline-flex min-h-[38px] items-center text-xs sm:text-sm font-semibold text-[var(--brand-primary)] hover:underline">
-              Browse All Products &rarr;
-            </button>
           )}
         </div>
 
@@ -79,7 +82,7 @@ export function QuoteStorefrontView() {
             onOpenMobileFilters={() => setMobileFilterOpen(true)} onOpenDesktopSidebar={() => setSidebarOpen(true)}
           />
         ) : (
-          <QuoteSearchInput value={cat.search} onChange={cat.setSearch} className="max-w-2xl" />
+          <QuoteSearchInput value={cat.search} onChange={cat.setSearch} className="hidden md:block max-w-xl" />
         )}
       </div>
 
@@ -89,17 +92,21 @@ export function QuoteStorefrontView() {
         <div className={showDesktopSidebar ? 'lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-6' : ''}>
           {showDesktopSidebar && (
             <aside aria-label="Product filters" className="hidden lg:sticky lg:top-20 lg:block lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:rounded-xl lg:border lg:border-[var(--brand-border)] lg:bg-white lg:p-3.5">
-              <QuoteFacetPanel categories={cat.categories} brands={cat.brands} facets={cat.facets} selectedCategory={cat.categorySlug} selectedBrand={cat.brandSlug} activeSpecs={cat.specFilters} onSelectCategory={cat.setCategorySlug} onSelectBrand={cat.setBrandSlug} onToggleSpec={cat.toggleSpec} onClearAll={cat.resetFilters} onCollapse={() => setSidebarOpen(false)} />
+              <QuoteFacetPanel categories={cat.categories} brands={cat.brands} facets={cat.facets} selectedCategory={cat.categorySlug} selectedBrand={cat.brandSlug} activeSpecs={cat.specFilters} onSelectCategory={cat.setCategorySlug} onSelectBrand={cat.setBrandSlug} onToggleSpec={cat.toggleSpec} onClearAll={resetAll} onCollapse={() => setSidebarOpen(false)} />
             </aside>
           )}
           <section id="catalogue-results" aria-label="Products" aria-busy={cat.loading} className="min-w-0 space-y-3">
-            <QuoteActiveFiltersBar categories={cat.categories} brands={cat.brands} facets={cat.facets} selectedCategory={cat.categorySlug} selectedBrand={cat.brandSlug} selectedSpecs={cat.specFilters} query={cat.search} onClearCategory={() => cat.setCategorySlug('')} onClearBrand={() => cat.setBrandSlug('')} onClearSpec={cat.toggleSpec} onClearQuery={() => cat.setSearch('')} onClearAll={cat.resetFilters} />
+            <QuoteActiveFiltersBar categories={cat.categories} brands={cat.brands} facets={cat.facets} selectedCategory={cat.categorySlug} selectedBrand={cat.brandSlug} selectedSpecs={cat.specFilters} query={cat.search} onClearCategory={() => cat.setCategorySlug('')} onClearBrand={() => cat.setBrandSlug('')} onClearSpec={cat.toggleSpec} onClearQuery={() => cat.setSearch('')} onClearAll={resetAll} />
             {cat.loading ? (
               <SkeletonPanel variant="cards" label="Loading quote catalogue" />
             ) : cat.error ? (
               <ErrorView message={cat.error} onRetry={cat.reload} />
             ) : cat.products.length === 0 ? (
-              <StateBanner tone="empty" message="No published catalogue products match your current filters." action={<Link href="/quote/basket?unlisted=1#unlisted" className="sd-compact inline-flex min-h-[38px] items-center rounded-lg bg-[var(--brand-primary)] px-3.5 text-xs font-semibold text-white">Request Unlisted Item</Link>} />
+              <div className="flex min-h-[220px] flex-col items-center justify-center rounded-2xl border border-[var(--brand-border)] bg-white p-8 text-center">
+                <h2 className="text-base font-semibold text-[var(--brand-text)]">No products found</h2>
+                <p className="mt-1 max-w-sm text-sm text-[var(--brand-muted)]">Try another search or clear your filters.</p>
+                <button type="button" onClick={resetAll} className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[var(--brand-primary)] px-5 py-2 text-sm font-semibold text-white hover:bg-[var(--brand-primary-hover)]">Clear Filters</button>
+              </div>
             ) : (
               <div className={`grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-3 ${showDesktopSidebar ? 'lg:grid-cols-3 xl:grid-cols-4' : 'lg:grid-cols-4 xl:grid-cols-5'}`}>
                 {cat.products.map((product) => (
@@ -112,7 +119,7 @@ export function QuoteStorefrontView() {
         </div>
       )}
 
-      <QuoteFilterDialog open={mobileFilterOpen} onClose={() => setMobileFilterOpen(false)} categories={cat.categories} brands={cat.brands} facets={cat.facets} selectedCategory={cat.categorySlug} selectedBrand={cat.brandSlug} activeSpecs={cat.specFilters} activeFilterCount={activeFilterCount} onSelectCategory={cat.setCategorySlug} onSelectBrand={cat.setBrandSlug} onToggleSpec={cat.toggleSpec} onClearAll={cat.resetFilters} />
+      <QuoteFilterDialog open={mobileFilterOpen} onClose={() => setMobileFilterOpen(false)} categories={cat.categories} brands={cat.brands} facets={cat.facets} selectedCategory={cat.categorySlug} selectedBrand={cat.brandSlug} activeSpecs={cat.specFilters} activeFilterCount={activeFilterCount} onSelectCategory={cat.setCategorySlug} onSelectBrand={cat.setBrandSlug} onToggleSpec={cat.toggleSpec} onClearAll={resetAll} />
       <QuoteFixedFooter variant="storefront" isListing={cat.isListing} totalQuantity={basket.totalQuantity} isMounted={basket.isMounted} />
     </div>
   );
