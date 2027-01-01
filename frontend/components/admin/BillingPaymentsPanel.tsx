@@ -105,12 +105,12 @@ export function BillingPaymentsPanel({
       )}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs bg-slate-50 p-3 rounded-xl border border-[var(--brand-border)]">
-        <div><span className="text-slate-500 block">Bill Total</span><strong className="text-sm text-slate-900">₹{(jobSheet.bill?.totalAmount ?? 0).toFixed(2)}</strong></div>
-        <div><span className="text-slate-500 block">Paid</span><strong className="text-sm text-emerald-700">₹{summary.totalPaid.toFixed(2)}</strong></div>
-        <div><span className="text-slate-500 block">Advance</span><strong className="text-sm text-slate-800">₹{summary.totalAdvance.toFixed(2)}</strong></div>
-        <div><span className="text-slate-500 block">Balance Due</span><strong className="text-sm text-amber-700">₹{summary.balanceDue.toFixed(2)}</strong></div>
-        <div><span className="text-slate-500 block">Customer Credit</span><strong className="text-sm text-[var(--brand-primary)]">₹{summary.refundableCredit.toFixed(2)}</strong></div>
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs bg-[var(--brand-surface-subtle)] p-3 rounded-xl border border-[var(--brand-border)]">
+        <div><span className="text-[var(--brand-muted)] block">Bill Total</span><strong className="text-sm text-[var(--brand-text)]">₹{(jobSheet.bill?.totalAmount ?? 0).toFixed(2)}</strong></div>
+        <div><span className="text-[var(--brand-muted)] block">Paid</span><strong className="text-sm text-[var(--brand-success)]">₹{summary.totalPaid.toFixed(2)}</strong></div>
+        <div><span className="text-[var(--brand-muted)] block">Advance</span><strong className="text-sm text-[var(--brand-text)]">₹{summary.totalAdvance.toFixed(2)}</strong></div>
+        <div><span className="text-[var(--brand-muted)] block">Balance Due</span><strong className="text-sm text-[var(--brand-warning)]">₹{summary.balanceDue.toFixed(2)}</strong></div>
+        <div><span className="text-[var(--brand-muted)] block">Customer Credit</span><strong className="text-sm text-[var(--brand-primary)]">₹{summary.refundableCredit.toFixed(2)}</strong></div>
       </div>
 
       {!isClosed && (

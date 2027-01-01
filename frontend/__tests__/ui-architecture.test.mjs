@@ -130,6 +130,17 @@ test('branded electronics error views, route error boundaries, and clean public 
   for (const starter of ['file.svg', 'globe.svg', 'next.svg', 'vercel.svg', 'window.svg']) {
     assert.ok(!fs.existsSync(path.join(FRONTEND_ROOT, 'public', starter)), `Unused starter asset still present: ${starter}`);
   }
+  assert.ok(!fs.existsSync(path.join(FRONTEND_ROOT, 'README.md')), 'Obsolete starter frontend/README.md must remain retired');
+
+  for (const rel of [
+    'components/admin/BillingPaymentsPanel.tsx',
+    'components/admin/JobExpensesPanel.tsx',
+    'components/admin/JobSheetDetailPanel.tsx',
+    'components/public/PublicJobSheetFinancials.tsx',
+  ]) {
+    const src = readFrontend(rel);
+    assert.ok(!/\b(?:text|bg|border)-(?:emerald|amber)-/.test(src), `${rel} must use --brand-* semantic tokens instead of hardcoded Tailwind colors`);
+  }
 
   const banner = readFrontend('components/ui/StateBanner.tsx');
   assert.ok(banner.includes("'warning'"), 'StateBanner must support warning tone');

@@ -102,7 +102,7 @@ export function AboutEditorPanel() {
           </div>
 
           <div className="space-y-5">
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div className="bg-[var(--brand-surface-subtle)] p-4 rounded-xl border border-[var(--brand-border)]">
               {isSuperAdmin ? (
                 <FormSelect label="Publish Status" value={form.status} onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as AboutStatus }))}>
                   <option value="DRAFT">DRAFT - Hidden from public</option>

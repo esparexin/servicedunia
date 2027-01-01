@@ -59,19 +59,19 @@ export function JobExpensesPanel({
   };
 
   return (
-    <SectionCard className="space-y-4 border-amber-200 bg-amber-50/20 no-print">
+    <SectionCard className="space-y-4 border-[var(--brand-warning-border)] bg-[var(--brand-warning-bg)]/40 no-print">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-lg font-bold text-amber-900">Spare-Parts Purchase Expenses (Internal Only)</h2>
+          <h2 className="text-lg font-bold text-[var(--brand-warning)]">Spare-Parts Purchase Expenses (Internal Only)</h2>
           <p className="text-xs text-[var(--brand-muted)]">Private purchase tracking — never shown to customers or printed on customer documents.</p>
         </div>
-        <span className="text-sm font-extrabold text-amber-900">Recorded Spend: ₹{totalSpend.toFixed(2)}</span>
+        <span className="text-sm font-extrabold text-[var(--brand-warning)]">Recorded Spend: ₹{totalSpend.toFixed(2)}</span>
       </div>
 
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
       {expenses.length > 0 && (
-        <div className="divide-y divide-amber-100 rounded-xl border border-amber-200 bg-white text-sm">
+        <div className="divide-y divide-[var(--brand-border)] rounded-xl border border-[var(--brand-warning-border)] bg-[var(--brand-surface)] text-sm">
           {expenses.map((item) => (
             <div key={item._id} className="px-3 py-2 flex flex-wrap items-center justify-between gap-2">
               <div>

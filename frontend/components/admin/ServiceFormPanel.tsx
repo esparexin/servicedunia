@@ -76,7 +76,7 @@ export function ServiceFormPanel({
               </label>
             </div>
           ) : (
-            <p className="text-xs font-semibold text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <p className="text-xs font-semibold text-[var(--brand-muted)] bg-[var(--brand-surface-subtle)] p-3 rounded-xl border border-[var(--brand-border)]">
               Status: <strong>{form.status}</strong> — Only Super Admin may publish or archive services.
             </p>
           )}
