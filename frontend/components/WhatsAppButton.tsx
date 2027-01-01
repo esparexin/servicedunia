@@ -2,7 +2,7 @@ import { ANALYTICS_EVENTS, resolveBusinessSettings } from '@servicedunia/contrac
 import type { SiteSettings } from '@/lib/api';
 import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
 
-export default function WhatsAppButton({ settings, mobileHidden = false }: { settings?: SiteSettings; mobileHidden?: boolean }) {
+export default function WhatsAppButton({ settings }: { settings?: SiteSettings }) {
   const biz = resolveBusinessSettings(settings);
 
   return (
@@ -18,8 +18,7 @@ export default function WhatsAppButton({ settings, mobileHidden = false }: { set
         'fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-50',
         'bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white',
         'p-3 sm:px-4 sm:py-2.5 rounded-full shadow-sm hover:shadow-md transition-all',
-        mobileHidden ? 'hidden md:inline-flex' : 'inline-flex',
-        'items-center justify-center gap-2 min-h-[44px] min-w-[44px] font-semibold text-xs sm:text-sm',
+        'inline-flex items-center justify-center gap-2 min-h-[44px] min-w-[44px] font-semibold text-xs sm:text-sm',
       ].join(' ')}
     >
       <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">

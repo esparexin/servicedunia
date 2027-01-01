@@ -38,6 +38,14 @@ test('public quote storefront strictly omits pricing while keeping guest enquiry
   assert.ok(catHook.includes('useDebouncedValue') && catHook.includes('AbortController'));
 
   const basketHook = readFrontend('hooks/useQuoteBasket.ts');
-  assert.ok(basketHook.includes('BASKET_STORAGE_KEY'));
+  const cartStorage = readFrontend('lib/quote-cart-storage.ts');
+  const mainHeader = readFrontend('components/Header.tsx');
+  const quoteShell = readFrontend('components/quote/QuoteShell.tsx');
+  const quoteHeader = readFrontend('components/quote/QuoteHeader.tsx');
+  assert.ok(basketHook.includes('useSyncExternalStore'));
+  assert.ok(cartStorage.includes('BASKET_STORAGE_KEY') && cartStorage.includes('CART_COOKIE_NAME'));
+  assert.ok(mainHeader.includes('hasCart') && mainHeader.includes('/quote/basket'));
+  assert.ok(quoteShell.includes('QuoteHeader') && quoteShell.includes('QuoteFooter'));
+  assert.ok(quoteHeader.includes('href="/"') && !quoteHeader.includes('/services') && !quoteHeader.includes('/about'));
   assert.ok(readFrontend('lib/quote-api.ts').includes("credentials: 'include'"));
 });

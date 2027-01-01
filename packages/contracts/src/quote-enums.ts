@@ -1,6 +1,7 @@
 export const QUOTE_STORAGE_KEYS = {
   BASKET_STORAGE_KEY: 'servicedunia_quote_basket',
   LEGACY_BASKET_STORAGE_KEY: 'palnadu_quote_basket',
+  CART_COOKIE_NAME: 'sd_quote_cart',
   GUEST_COOKIE_NAME: 'sd_quote_guest',
   GUEST_SESSION_TTL_DAYS: 30,
 } as const;

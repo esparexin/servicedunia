@@ -1,57 +1,37 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { QUOTE_STORAGE_KEYS } from '@servicedunia/contracts';
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import {
+  BASKET_CHANGE_EVENT,
+  EMPTY_BASKET_ITEMS,
+  readStoredBasket,
+  syncBasketCookie,
+  writeStoredBasket,
+  type QuoteBasketItem,
+} from '@/lib/quote-cart-storage';
 
-export interface QuoteBasketItem {
-  id: string;
-  itemType: 'catalogue' | 'unlisted';
-  productId?: string;
-  variantId?: string | null;
-  productName: string;
-  productSlug: string;
-  variantModel?: string | null;
-  sku?: string | null;
-  unit: string;
-  imageUrl?: string | null;
-  requestedSpecs?: string | null;
-  quantity: number;
-}
+export type { QuoteBasketItem };
 
-const BASKET_EVENT = 'sd-quote-basket-change';
+const subscribeBasket = (onStoreChange: () => void) => {
+  window.addEventListener(BASKET_CHANGE_EVENT, onStoreChange);
+  window.addEventListener('storage', onStoreChange);
+  return () => {
+    window.removeEventListener(BASKET_CHANGE_EVENT, onStoreChange);
+    window.removeEventListener('storage', onStoreChange);
+  };
+};
 
-function readStoredBasket(): QuoteBasketItem[] {
-  if (typeof window === 'undefined') return [];
-  const primary = window.localStorage.getItem(QUOTE_STORAGE_KEYS.BASKET_STORAGE_KEY);
-  const raw = primary ?? window.localStorage.getItem(QUOTE_STORAGE_KEYS.LEGACY_BASKET_STORAGE_KEY);
-  if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as QuoteBasketItem[]) : [];
-  } catch {
-    return [];
-  }
-}
+const subscribeHydration = () => () => {};
+const getServerBasket = () => EMPTY_BASKET_ITEMS;
 
-function writeStoredBasket(items: QuoteBasketItem[]) {
-  if (typeof window === 'undefined') return;
-  window.localStorage.setItem(QUOTE_STORAGE_KEYS.BASKET_STORAGE_KEY, JSON.stringify(items));
-  window.dispatchEvent(new Event(BASKET_EVENT));
-}
-
+/** Centralized cart state shared across regular ServiceDunia pages and the Quote storefront. */
 export function useQuoteBasket() {
-  const [items, setItems] = useState<QuoteBasketItem[]>([]);
+  const items = useSyncExternalStore(subscribeBasket, readStoredBasket, getServerBasket);
+  const isMounted = useSyncExternalStore(subscribeHydration, () => true, () => false);
 
   useEffect(() => {
-    const sync = () => setItems(readStoredBasket());
-    sync();
-    window.addEventListener(BASKET_EVENT, sync);
-    window.addEventListener('storage', sync);
-    return () => {
-      window.removeEventListener(BASKET_EVENT, sync);
-      window.removeEventListener('storage', sync);
-    };
-  }, []);
+    if (items.length > 0) syncBasketCookie(items);
+  }, [items]);
 
   const addCatalogueItem = useCallback((entry: Omit<QuoteBasketItem, 'id' | 'itemType'>) => {
     const current = readStoredBasket();
@@ -117,24 +97,9 @@ export function useQuoteBasket() {
     );
   }, []);
 
-  const removeItem = useCallback((id: string) => {
-    writeStoredBasket(readStoredBasket().filter((item) => item.id !== id));
-  }, []);
-
-  const clearBasket = useCallback(() => {
-    writeStoredBasket([]);
-  }, []);
-
+  const removeItem = useCallback((id: string) => writeStoredBasket(readStoredBasket().filter((item) => item.id !== id)), []);
+  const clearBasket = useCallback(() => writeStoredBasket([]), []);
   const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
 
-  return {
-    items,
-    totalQuantity,
-    addCatalogueItem,
-    addUnlistedItem,
-    updateQuantity,
-    setCatalogueItemQuantity,
-    removeItem,
-    clearBasket,
-  };
+  return { items, totalQuantity, isMounted, addCatalogueItem, addUnlistedItem, updateQuantity, setCatalogueItemQuantity, removeItem, clearBasket };
 }

@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { NAVIGATION_CONFIG, resolveBusinessSettings } from '@servicedunia/contracts';
 import type { SiteSettings } from '@/lib/api';
+import { useQuoteBasket } from '@/hooks/useQuoteBasket';
 import { BrandLogo } from '@/components/ui/BrandLogo';
+import { CartIcon } from '@/components/ui/Icons';
 
 export default function Header({ settings }: { settings?: SiteSettings }) {
   const [openPath, setOpenPath] = useState<string | null>(null);
@@ -15,6 +17,8 @@ export default function Header({ settings }: { settings?: SiteSettings }) {
   const pathname = usePathname() || '/';
   const isOpen = openPath === pathname;
   const biz = resolveBusinessSettings(settings);
+  const { totalQuantity, isMounted } = useQuoteBasket();
+  const hasCart = isMounted && totalQuantity > 0;
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
 
   useEffect(() => {
@@ -70,18 +74,34 @@ export default function Header({ settings }: { settings?: SiteSettings }) {
           })}
         </nav>
 
-        <button
-          type="button"
-          onClick={() => setOpenPath(isOpen ? null : pathname)}
-          aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          aria-expanded={isOpen}
-          aria-controls={mobileMenuId}
-          className="md:hidden min-w-[44px] min-h-[44px] p-2 inline-flex items-center justify-center text-slate-800 hover:text-[var(--brand-primary)] rounded-lg"
-        >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.25} d={isOpen ? 'M6 18L18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'} />
-          </svg>
-        </button>
+        <div className="flex items-center gap-1.5">
+          {hasCart && (
+            <Link
+              href="/quote/basket"
+              aria-label={`Quote Cart (${totalQuantity} items)`}
+              className="sd-compact relative inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--brand-primary)]/35 bg-[var(--brand-primary-light)] px-2.5 py-1.5 text-xs font-semibold text-[var(--brand-primary)] hover:border-[var(--brand-primary)]"
+            >
+              <CartIcon className="w-4 h-4 shrink-0" />
+              <span className="hidden sm:inline">Cart</span>
+              <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[var(--brand-primary)] px-1 text-[11px] font-bold text-white tabular-nums">
+                {totalQuantity}
+              </span>
+            </Link>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setOpenPath(isOpen ? null : pathname)}
+            aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={isOpen}
+            aria-controls={mobileMenuId}
+            className="md:hidden min-w-[44px] min-h-[44px] p-2 inline-flex items-center justify-center text-slate-800 hover:text-[var(--brand-primary)] rounded-lg"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.25} d={isOpen ? 'M6 18L18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'} />
+            </svg>
+          </button>
+        </div>
       </div>
 
       {isOpen && (
