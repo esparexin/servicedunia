@@ -59,21 +59,21 @@ export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
           : null;
 
   return (
-    <div className="space-y-6 pb-20 sm:pb-16">
-      <div className="flex flex-wrap items-center justify-between gap-3 no-print">
+    <div className="space-y-4 pb-16">
+      <div className="flex flex-wrap items-center justify-between gap-2 no-print">
         <div>
-          <Link href="/desk/job-sheets" className="text-xs font-semibold text-[var(--brand-primary)] hover:underline">← Back to Job Sheets</Link>
-          <h1 className="text-[1.375rem] sm:text-[1.625rem] font-extrabold tracking-tight leading-tight text-[var(--brand-primary)] mt-1">{jobSheet.jobNumber}</h1>
+          <Link href="/desk/job-sheets" className="text-xs font-semibold text-[var(--brand-primary)] hover:underline">← Job Sheets</Link>
+          <h1 className="text-lg sm:text-[1.375rem] font-extrabold tracking-tight leading-tight text-[var(--brand-primary)] mt-0.5">{jobSheet.jobNumber}</h1>
           {typeof jobSheet.parentJobSheet === 'object' && jobSheet.parentJobSheet?.jobNumber && (
             <Link href={`/desk/job-sheets/${jobSheet.parentJobSheet._id}`} className="text-xs font-semibold text-[var(--brand-green)] hover:underline">
-              Repeat / Warranty link to {jobSheet.parentJobSheet.jobNumber}
+              Repeat link: {jobSheet.parentJobSheet.jobNumber}
             </Link>
           )}
         </div>
         <StatusBadge tone="info">{jobSheet.lifecycleStatus.replace(/_/g, ' ')}</StatusBadge>
       </div>
 
-      <div className="flex flex-wrap gap-2 border-b border-[var(--brand-border)] pb-3 no-print" role="tablist" aria-label="Job sheet workspace sections">
+      <div className="sd-pill-track border-b border-[var(--brand-border)] pb-2.5 no-print" role="tablist" aria-label="Job sheet workspace sections">
         {([
           ['all', 'All & Print'],
           ['estimate', 'Estimate & Approval'],
@@ -87,8 +87,8 @@ export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
             role="tab"
             aria-selected={activeTab === key}
             onClick={() => setActiveTab(key)}
-            className={`min-h-[36px] inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
-              activeTab === key ? 'bg-[var(--brand-primary)] text-white border-[var(--brand-primary)]' : 'bg-white text-slate-700 border-[var(--brand-border)] hover:border-[var(--brand-primary)]'
+            className={`sd-compact shrink-0 min-h-[36px] inline-flex items-center px-3 py-1 rounded-lg text-xs font-semibold border whitespace-nowrap transition-colors ${
+              activeTab === key ? 'bg-[var(--brand-primary)] text-white border-[var(--brand-primary)]' : 'bg-[var(--brand-surface)] text-[var(--brand-text)] border-[var(--brand-border)] hover:border-[var(--brand-primary)]'
             }`}
           >
             {label}

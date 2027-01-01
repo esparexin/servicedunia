@@ -83,12 +83,11 @@ export function CategoryManagerPanel() {
   const pageIds = categories.map((c) => c._id);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5">
       <PageHeader
-        title="Manage Categories"
-        subtitle="New categories default to Draft. Only Super Admin may publish or archive categories."
+        title="Categories"
         action={
-          <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? resetForm() : setShowForm(true))}>
+          <Button size="sm" variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? resetForm() : setShowForm(true))}>
             {showForm ? 'Cancel' : '+ Add Category'}
           </Button>
         }

@@ -39,7 +39,7 @@ export function ServiceTableSection({
             key: 'select',
             header: 'Select',
             render: (s: ServiceDto) => (
-              <input type="checkbox" aria-label={`Select ${s.title}`} checked={isSelected(s._id)} onChange={() => onToggleSelect(s._id)} />
+              <input type="checkbox" className="w-4 h-4 accent-[var(--brand-primary)] cursor-pointer" aria-label={`Select ${s.title}`} checked={isSelected(s._id)} onChange={() => onToggleSelect(s._id)} />
             ),
           },
         ]
@@ -58,7 +58,7 @@ export function ServiceTableSection({
       render: (s) => {
         const status: ContentStatus = s.status || (s.isArchived ? 'ARCHIVED' : s.isActive === false ? 'DRAFT' : 'PUBLISHED');
         return (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             <StatusBadge tone={status === 'PUBLISHED' ? 'success' : status === 'ARCHIVED' ? 'warning' : 'neutral'}>{status}</StatusBadge>
             {isSuperAdmin && (
               <>

@@ -93,11 +93,10 @@ export function ServiceManagerPanel() {
   const pageIds = data.services.map((s) => s._id);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5">
       <PageHeader
-        title="Manage Services"
-        subtitle="New services save as Draft by default. Only Super Admin may publish, archive, or edit live services."
-        action={<Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? guardAction(resetForm) : setShowForm(true))}>{showForm ? 'Cancel' : '+ Add Service'}</Button>}
+        title="Services"
+        action={<Button size="sm" variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? guardAction(resetForm) : setShowForm(true))}>{showForm ? 'Cancel' : '+ Add Service'}</Button>}
       />
 
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}

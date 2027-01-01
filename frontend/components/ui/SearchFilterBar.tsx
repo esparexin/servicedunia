@@ -40,9 +40,9 @@ export function SearchFilterBar({
   const hasSort = Boolean(sortOptions && sortOptions.length > 0 && onSortChange);
 
   return (
-    <search className="space-y-2.5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className={`bg-white border border-[var(--brand-border)] rounded-xl px-3.5 min-h-[44px] flex items-center gap-2 w-full ${hasSort ? 'sm:max-w-md' : ''} focus-within:border-[var(--brand-primary)] transition-colors`}>
+    <search className="space-y-2">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className={`bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-lg px-3 min-h-[44px] flex items-center gap-2 w-full ${hasSort ? 'sm:max-w-md' : ''} focus-within:border-[var(--brand-primary)] transition-colors`}>
           <label htmlFor={inputId} className="visually-hidden">
             {searchLabel}
           </label>
@@ -52,7 +52,7 @@ export function SearchFilterBar({
             placeholder={placeholder}
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
-            className="w-full bg-transparent border-none py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+            className="w-full bg-transparent border-none py-1.5 text-sm text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:outline-none"
           />
           {query && (
             <button
@@ -67,7 +67,7 @@ export function SearchFilterBar({
         </div>
 
         {sortOptions && sortOptions.length > 0 && onSortChange && (
-          <div className="flex items-center gap-2 px-1 text-xs shrink-0">
+          <div className="flex items-center gap-1.5 text-xs shrink-0">
             <label htmlFor={sortId} className="text-[var(--brand-muted)] font-semibold whitespace-nowrap">Sort:</label>
             <select
               id={sortId}
@@ -84,9 +84,9 @@ export function SearchFilterBar({
               type="button"
               onClick={() => onSortChange(activeSort || sortOptions[0]?.value || '', sortOrder === 'asc' ? 'desc' : 'asc')}
               aria-label={`Sort direction: ${sortOrder === 'asc' ? 'ascending' : 'descending'}`}
-              className="sd-compact shrink-0 min-h-[36px] inline-flex items-center px-2.5 py-1.5 rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] hover:bg-[var(--brand-surface-subtle)] font-semibold text-[var(--brand-text)] whitespace-nowrap"
+              className="sd-compact shrink-0 min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] hover:bg-[var(--brand-surface-subtle)] font-semibold text-[var(--brand-text)] whitespace-nowrap"
             >
-              {sortOrder === 'asc' ? '↑ Asc' : '↓ Desc'}
+              {sortOrder === 'asc' ? 'Asc' : 'Desc'}
             </button>
           </div>
         )}
@@ -102,7 +102,7 @@ export function SearchFilterBar({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onFilterChange(option.value)}
-                className={`sd-compact shrink-0 min-h-[36px] inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap border transition-colors cursor-pointer ${
+                className={`sd-compact shrink-0 min-h-[36px] inline-flex items-center px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap border transition-colors cursor-pointer ${
                   active
                     ? 'bg-[var(--brand-primary)] text-white border-[var(--brand-primary)]'
                     : 'bg-[var(--brand-surface)] text-[var(--brand-text)] border-[var(--brand-border)] hover:border-[var(--brand-primary)]'

@@ -47,8 +47,8 @@ export function DataTable<T>({
   }
 
   return (
-    <div className={`space-y-3 transition-opacity ${loading ? 'opacity-70' : ''}`} aria-busy={loading}>
-      <div className="bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-xl overflow-hidden shadow-[var(--shadow-card)] sd-table-container">
+    <div className={`space-y-2.5 transition-opacity ${loading ? 'opacity-70' : ''}`} aria-busy={loading}>
+      <div className="bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-xl overflow-hidden sd-table-container">
         <div className="overflow-x-auto" role="region" aria-label={caption} tabIndex={0}>
           <table className="w-full text-left text-sm sd-responsive-table">
             <caption className="visually-hidden">{caption}</caption>
@@ -58,7 +58,7 @@ export function DataTable<T>({
                   <th
                     key={col.key}
                     scope="col"
-                    className={`px-4 py-3 ${col.align === 'right' ? 'text-right' : 'text-left'}`}
+                    className={`px-3.5 py-2.5 ${col.align === 'right' ? 'text-right' : 'text-left'}`}
                   >
                     {col.header}
                   </th>
@@ -72,7 +72,7 @@ export function DataTable<T>({
                     <td
                       key={col.key}
                       data-label={col.header}
-                      className={`px-4 py-3 ${col.align === 'right' ? 'text-right' : 'text-left'}`}
+                      className={`px-3.5 py-2.5 ${col.align === 'right' ? 'text-right' : 'text-left'}`}
                     >
                       {col.render(row)}
                     </td>

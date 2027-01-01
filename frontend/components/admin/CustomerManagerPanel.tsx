@@ -17,7 +17,6 @@ import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { ADMIN_SORT_OPTIONS } from '@/components/admin/PublicationToolbar';
 import { StateBanner } from '@/components/ui/StateBanner';
-import { StatusBadge } from '@/components/ui/StatusBadge';
 
 const EMPTY_FORM = { name: '', phone: '', email: '', emailConfirmedWithCustomer: false, reason: '' };
 
@@ -62,18 +61,28 @@ export function CustomerManagerPanel() {
   };
 
   const columns: Array<TableColumn<CustomerDto>> = [
-    { key: 'name', header: 'Customer', render: (c) => <p className="font-bold text-[var(--brand-primary)]">{c.name}</p> },
-    { key: 'phone', header: 'Mobile', render: (c) => <span className="text-slate-700 font-medium">{c.phone}</span> },
-    { key: 'email', header: 'Email', render: (c) => <span className="text-slate-700 text-xs sm:text-sm">{c.email}</span> },
-    { key: 'rev', header: 'Revision', render: (c) => <StatusBadge tone="info">v{c.contactRevision || 1}</StatusBadge> },
     {
-      key: 'actions', header: 'Actions', align: 'right',
+      key: 'name', header: 'Customer',
       render: (c) => (
-        <Button variant="secondary" size="sm" onClick={() => {
-          setEditId(c._id);
-          setForm({ name: c.name, phone: c.phone, email: c.email, emailConfirmedWithCustomer: false, reason: '' });
-          setShowForm(true);
-        }}>Edit Contact</Button>
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="font-bold text-[var(--brand-primary)] truncate">{c.name}</span>
+          {(c.contactRevision || 1) > 1 && <span className="text-[11px] font-semibold text-[var(--brand-muted)]">v{c.contactRevision}</span>}
+        </div>
+      ),
+    },
+    {
+      key: 'contact', header: 'Contact',
+      render: (c) => (
+        <div className="text-xs sm:text-sm leading-snug min-w-0">
+          <p className="font-medium text-[var(--brand-text)]">{c.phone}</p>
+          <p className="text-xs text-[var(--brand-muted)] truncate">{c.email}</p>
+        </div>
+      ),
+    },
+    {
+      key: 'actions', header: 'Action', align: 'right',
+      render: (c) => (
+        <Button variant="outline" size="sm" onClick={() => { setEditId(c._id); setForm({ name: c.name, phone: c.phone, email: c.email, emailConfirmedWithCustomer: false, reason: '' }); setShowForm(true); }}>Edit</Button>
       ),
     },
   ];
@@ -83,14 +92,13 @@ export function CustomerManagerPanel() {
   ) : null;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <PageHeader
         title={showForm ? (editId ? 'Edit Customer' : 'Register Customer') : 'Customers'}
-        subtitle={showForm ? undefined : 'Search and manage customer contacts.'}
         action={
           showForm
             ? <Button size="sm" variant="ghost" onClick={() => guardAction(resetForm)}>Back</Button>
-            : <Button variant="accent" onClick={() => setShowForm(true)}>+ New Customer</Button>
+            : <Button size="sm" variant="accent" onClick={() => setShowForm(true)}>+ New Customer</Button>
         }
       />
 
@@ -105,8 +113,8 @@ export function CustomerManagerPanel() {
             <FormInput label="Mobile Number" type="tel" inputMode="tel" autoComplete="tel" required placeholder="10-digit mobile (+91 / 0)" error={fieldErrors.phone} value={form.phone} onBlur={() => validateField(editId ? updateCustomerSchema : createCustomerSchema, form, 'phone')} onChange={(e) => { clearFieldError('phone'); setForm((f) => ({ ...f, phone: e.target.value })); }} />
             <FormInput label="Email Address" type="email" autoComplete="email" required placeholder="customer@example.com" error={fieldErrors.email} value={form.email} onBlur={() => validateField(editId ? updateCustomerSchema : createCustomerSchema, form, 'email')} onChange={(e) => { clearFieldError('email'); setForm((f) => ({ ...f, email: e.target.value })); }} />
             {editId && <FormInput label="Update Reason" error={fieldErrors.reason} placeholder="e.g. Customer requested email correction" value={form.reason} onChange={(e) => { clearFieldError('reason'); setForm((f) => ({ ...f, reason: e.target.value })); }} />}
-            <label className="col-span-full flex items-center gap-2 text-sm font-semibold text-slate-800 cursor-pointer">
-              <input type="checkbox" required checked={form.emailConfirmedWithCustomer} onChange={(e) => { clearFieldError('emailConfirmedWithCustomer'); setForm((f) => ({ ...f, emailConfirmedWithCustomer: e.target.checked })); }} className="w-4 h-4 rounded" />
+            <label className="sd-compact col-span-full flex items-center gap-2 text-xs sm:text-sm font-semibold text-[var(--brand-text)] cursor-pointer">
+              <input type="checkbox" required checked={form.emailConfirmedWithCustomer} onChange={(e) => { clearFieldError('emailConfirmedWithCustomer'); setForm((f) => ({ ...f, emailConfirmedWithCustomer: e.target.checked })); }} className="w-4 h-4 accent-[var(--brand-primary)] rounded shrink-0" />
               <span>Confirmed email address directly with the customer</span>
             </label>
             {fieldErrors.emailConfirmedWithCustomer && <p role="alert" className="col-span-full text-xs font-semibold text-red-700">{fieldErrors.emailConfirmedWithCustomer}</p>}

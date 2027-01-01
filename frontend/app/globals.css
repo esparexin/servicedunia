@@ -209,11 +209,19 @@ dialog.sd-dialog::backdrop { background: rgba(15, 23, 42, 0.45); backdrop-filter
 .sd-pill-track > * { flex: 0 0 auto; scroll-snap-align: start; }
 @container sd-table (inline-size <= 42rem) {
   .sd-responsive-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
-  .sd-responsive-table tbody, .sd-responsive-table tr, .sd-responsive-table td { display: block; width: 100%; }
-  .sd-responsive-table tr { border-bottom: 1px solid var(--brand-border); padding: 0.625rem 0.875rem; background: var(--brand-surface); }
+  .sd-responsive-table tbody { display: block; width: 100%; }
+  .sd-responsive-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.125rem 0.75rem;
+    align-items: center;
+    border-bottom: 1px solid var(--brand-border);
+    padding: 0.625rem 0.875rem;
+    background: var(--brand-surface);
+  }
   .sd-responsive-table tr:last-child { border-bottom: 0; }
-  .sd-responsive-table td { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.25rem 0; font-size: 0.8125rem; text-align: right; }
-  .sd-responsive-table td::before { content: attr(data-label); font-weight: 700; font-size: 0.75rem; color: var(--brand-muted); text-align: left; }
+  .sd-responsive-table td { display: block; min-width: 0; grid-column: 1; padding: 0; font-size: 0.8125rem; text-align: left; }
+  .sd-responsive-table td:last-child { grid-column: 2; grid-row: 1 / span 4; align-self: center; width: auto; text-align: right; }
 }
 
 /* Typography */

@@ -80,8 +80,8 @@ export function JobSheetListPanel() {
       header: 'Manage',
       align: 'right',
       render: (j) => (
-        <Link href={`/desk/job-sheets/${j._id}`} className="inline-flex items-center min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--brand-primary-light)] text-[var(--brand-primary)] hover:bg-[#DCEFF7] font-bold text-xs">
-          Open →
+        <Link href={`/desk/job-sheets/${j._id}`} className="sd-compact inline-flex items-center min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--brand-primary-light)] text-[var(--brand-primary)] hover:bg-[#DCEFF7] font-semibold text-xs whitespace-nowrap">
+          Open
         </Link>
       ),
     },
@@ -91,17 +91,16 @@ export function JobSheetListPanel() {
   const toggleButton = showIntake ? (
     <Button size="sm" variant="ghost" onClick={() => setShowIntake(false)}>Back</Button>
   ) : (
-    <Button variant="accent" onClick={() => setShowIntake(true)}>+ New Job Sheet</Button>
+    <Button size="sm" variant="accent" onClick={() => setShowIntake(true)}>+ New Job Sheet</Button>
   );
   const emptyAction = hasFilters ? (
     <Button variant="secondary" size="sm" onClick={pq.resetAll}>Clear Filters</Button>
   ) : null;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <PageHeader
         title={showIntake ? 'New Job Sheet' : 'Job Sheets'}
-        subtitle={showIntake ? undefined : 'Search, filter, and track device repairs.'}
         action={toggleButton}
       />
 

@@ -45,11 +45,8 @@ export default function AdminSettingsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Site Settings"
-        subtitle="Manage business profile, brand logos, Maps, and search verification tags."
-      />
+    <div className="space-y-4">
+      <PageHeader title="Site Settings" />
 
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={() => setNotice(null)} />}
@@ -58,22 +55,21 @@ export default function AdminSettingsPage() {
         <>
           <BusinessSettingsForm token={token} initial={settings} onSaved={reload} />
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {LOGO_TYPES.map((item) => (
-              <SectionCard key={item.id} className="flex flex-col items-center text-center gap-3">
-                <h2 className="text-lg font-bold text-[var(--brand-text)]">{item.label}</h2>
-                <p className="text-xs text-[var(--brand-muted)]">{item.desc}</p>
-                <div className="w-full h-28 rounded-lg border-2 border-dashed border-[var(--brand-border)] bg-[var(--brand-background)] flex items-center justify-center p-3">
+              <SectionCard key={item.id} className="flex flex-col items-center text-center gap-2.5">
+                <h2 className="text-sm font-bold text-[var(--brand-text)]">{item.label}</h2>
+                <div className="w-full h-20 rounded-lg border border-dashed border-[var(--brand-border)] bg-[var(--brand-surface-subtle)] flex items-center justify-center p-2.5">
                   {settings[item.id] ? (
                     <img src={resolveAssetUrl(settings[item.id] || '')} alt={item.label} className="max-h-full max-w-full object-contain" />
                   ) : (
-                    <span className="text-xs font-medium text-slate-400">No image uploaded</span>
+                    <span className="text-xs text-[var(--brand-muted)]">No image</span>
                   )}
                 </div>
-                <p className="text-[11px] font-bold text-slate-500 uppercase">{item.size}</p>
+                <p className="text-[11px] font-semibold text-[var(--brand-muted)]">{item.size}</p>
                 <input type="file" id={`upload-${item.id}`} accept="image/*" className="hidden" onChange={(e) => handleUpload(e, item.id)} />
-                <Button variant="secondary" loading={uploading === item.id} onClick={() => document.getElementById(`upload-${item.id}`)?.click()}>
-                  {settings[item.id] ? 'Change Image' : 'Upload Image'}
+                <Button size="sm" variant="outline" loading={uploading === item.id} onClick={() => document.getElementById(`upload-${item.id}`)?.click()}>
+                  {settings[item.id] ? 'Change' : 'Upload'}
                 </Button>
               </SectionCard>
             ))}

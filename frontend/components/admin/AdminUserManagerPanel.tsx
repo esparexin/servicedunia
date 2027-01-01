@@ -69,13 +69,12 @@ export function AdminUserManagerPanel() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5">
       <PageHeader
-        title="Admin Management"
-        subtitle="Manage team members with dashboard access."
+        title={showForm ? (editId ? 'Edit Team User' : 'New Team User') : 'Team Users'}
         action={
-          <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? resetForm() : setShowForm(true))}>
-            {showForm ? 'Cancel' : '+ Add Admin'}
+          <Button size="sm" variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? resetForm() : setShowForm(true))}>
+            {showForm ? 'Back' : '+ Add User'}
           </Button>
         }
       />
@@ -84,7 +83,7 @@ export function AdminUserManagerPanel() {
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
       {!showForm && (
         <SearchFilterBar
-          query={pq.query} onQueryChange={pq.setQuery} placeholder="Search admin users by email..."
+          query={pq.query} onQueryChange={pq.setQuery} placeholder="Search team users by email..."
           searchLabel="Search admin users" sortOptions={ADMIN_SORT_OPTIONS.USER}
           activeSort={pq.sortBy} sortOrder={pq.sortOrder} onSortChange={pq.setSort}
         />
@@ -92,8 +91,7 @@ export function AdminUserManagerPanel() {
 
       {showForm && (
         <SectionCard>
-          <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <h2 className="col-span-full text-lg font-bold text-[var(--brand-primary)]">{editId ? 'Edit Admin' : 'Create New Admin'}</h2>
+          <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <FormInput label="Email Address" type="email" required placeholder="staff@servicedunia.com" error={fieldErrors.email} value={form.email} onChange={(e) => { clearFieldError('email'); setForm((f) => ({ ...f, email: e.target.value })); }} />
             <PasswordInputField
               label={editId ? 'New Password (Optional)' : 'Password'} required={!editId}
@@ -114,21 +112,18 @@ export function AdminUserManagerPanel() {
         </SectionCard>
       )}
 
-      {initialLoading ? <StateBanner tone="loading" message="Loading admin users..." /> : (
-        <div aria-busy={loading} className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 transition-opacity ${loading ? 'opacity-70' : ''}`}>
+      {initialLoading ? <StateBanner tone="loading" message="Loading users..." /> : (
+        <div aria-busy={loading} className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 transition-opacity ${loading ? 'opacity-70' : ''}`}>
           {users.map((user, idx) => (
-            <SectionCard key={user._id || user.id || idx} className="flex flex-col gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-[var(--brand-primary-light)] flex items-center justify-center text-[var(--brand-primary)] font-bold text-lg">{user.email[0]?.toUpperCase() || 'A'}</div>
-                <div className="min-w-0">
-                  <p className="font-extrabold text-[var(--brand-primary)] truncate">{user.email}</p>
-                  <div className="flex flex-wrap gap-1.5 mt-1">
-                    <StatusBadge tone={user.role === 'SUPER_ADMIN' ? 'info' : 'neutral'}>{user.role.replace('_', ' ')}</StatusBadge>
-                    <StatusBadge tone={user.isActive !== false ? 'success' : 'danger'}>{user.isActive !== false ? 'Active' : 'Inactive'}</StatusBadge>
-                  </div>
+            <SectionCard key={user._id || user.id || idx} className="flex flex-col gap-3">
+              <div className="min-w-0 space-y-1">
+                <p className="font-bold text-sm text-[var(--brand-primary)] truncate">{user.email}</p>
+                <div className="flex flex-wrap gap-1.5">
+                  <StatusBadge tone={user.role === 'SUPER_ADMIN' ? 'info' : 'neutral'}>{user.role.replace('_', ' ')}</StatusBadge>
+                  <StatusBadge tone={user.isActive !== false ? 'success' : 'danger'}>{user.isActive !== false ? 'Active' : 'Inactive'}</StatusBadge>
                 </div>
               </div>
-              <div className="flex flex-wrap gap-2 pt-3 border-t border-slate-100 mt-auto">
+              <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[var(--brand-border-subtle)] mt-auto">
                 <Button variant="secondary" size="sm" onClick={() => { setEditId(user._id || user.id || null); setForm({ email: user.email, password: '', role: user.role }); setShowForm(true); }}>Edit</Button>
                 <Button variant="ghost" size="sm" disabled={busy || isSelf(user)} onClick={() => handleToggleActive(user)}>{user.isActive !== false ? 'Deactivate' : 'Activate'}</Button>
                 <Button variant="danger" size="sm" disabled={busy || isSelf(user)} onClick={() => setPendingDelete(user)}>Remove</Button>

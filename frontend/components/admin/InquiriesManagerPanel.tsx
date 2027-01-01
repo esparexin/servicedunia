@@ -75,7 +75,7 @@ export function InquiriesManagerPanel() {
             value={r.status}
             disabled={busy}
             onChange={(e) => runMutation(() => adminUpdateRequestStatus(token || '', r._id, e.target.value), 'Status updated.').then((ok) => ok && reload())}
-            className="min-h-[36px] bg-white border border-[var(--brand-border)] rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800"
+            className="sd-compact min-h-[36px] bg-white border border-[var(--brand-border)] rounded-lg px-2.5 py-1 text-xs font-semibold text-[var(--brand-text)]"
           >
             {STATUS_FILTERS.filter((s) => s.value !== 'all').map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
           </select>
@@ -86,11 +86,8 @@ export function InquiriesManagerPanel() {
   ];
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Historical Inquiries"
-        subtitle={`Preserved historical customer inquiry records (Total: ${data.pagination.total}).`}
-      />
+    <div className="space-y-3.5">
+      <PageHeader title="Historical Inquiries" />
 
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}

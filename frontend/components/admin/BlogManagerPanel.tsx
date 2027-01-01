@@ -78,13 +78,12 @@ export function BlogManagerPanel() {
   const pageIds = blogs.map((b) => b._id);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5">
       <PageHeader
         title="Content & Knowledge Base"
-        subtitle="Draft by default. Only Super Admin may publish, archive, or modify live articles."
         action={
-          <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? guardAction(resetForm) : setShowForm(true))}>
-            {showForm ? 'Cancel' : '+ New Draft Entry'}
+          <Button size="sm" variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? guardAction(resetForm) : setShowForm(true))}>
+            {showForm ? 'Cancel' : '+ New Draft'}
           </Button>
         }
       />

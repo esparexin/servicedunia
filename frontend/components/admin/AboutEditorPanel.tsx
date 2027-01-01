@@ -74,11 +74,10 @@ export function AboutEditorPanel() {
   if (loading) return <StateBanner tone="loading" message="Loading About Us content..." />;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
-        title="About Us Management"
-        subtitle="Draft by default. Only Super Admin may publish or modify published About Us copy."
-        action={<Button variant="accent" loading={busy} disabled={isLockedForAdmin} onClick={handleSubmit}>Save Changes</Button>}
+        title="About Us"
+        action={<Button size="sm" variant="accent" loading={busy} disabled={isLockedForAdmin} onClick={handleSubmit}>Save Changes</Button>}
       />
 
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}
