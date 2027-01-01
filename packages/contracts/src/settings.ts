@@ -4,6 +4,13 @@ import {
   DESK_SITE_URL,
   isPermittedCanonicalUrl,
 } from './canonical-url.js';
+import {
+  isLegacyGoogleMapsEmbedUrl,
+  isLegacyGoogleMapsUrl,
+  isTrustedGoogleMapsEmbedUrl,
+  isValidGoogleMapsLink,
+  VERIFIED_BUSINESS_LOCATION,
+} from './maps.js';
 import type { SiteSettingsDto } from './schemas/site-settings.js';
 
 const OFFICIAL_CONTACT_DIGITS = '917901546167';
@@ -37,14 +44,11 @@ export const BUSINESS_SETTINGS = {
     postalCode: '522426',
     country: 'IN',
   },
-  geo: {
-    latitude: 16.470440762015613,
-    longitude: 79.43290008632346,
-  },
-  googleMapsUrl: 'https://www.google.com/maps/dir/?api=1&destination=16.470440762015613,79.43290008632346',
-  googleMapsEmbedUrl:
-    'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3826.1001431849336!2d79.43030967587501!3d16.470466128570543!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8fac30fb3b4b2cd9%3A0xc56c5a3cd0c3ef2a!2sServiceDunia!5e0!3m2!1sen!2sin!4v1798302129656!5m2!1sen!2sin',
-  googleBusinessProfileUrl: 'https://www.google.com/maps?cid=14225844540203593514',
+  geo: VERIFIED_BUSINESS_LOCATION.geo,
+  googlePlaceId: VERIFIED_BUSINESS_LOCATION.placeId,
+  googleMapsUrl: VERIFIED_BUSINESS_LOCATION.directionsUrl,
+  googleMapsEmbedUrl: VERIFIED_BUSINESS_LOCATION.embedUrl,
+  googleBusinessProfileUrl: VERIFIED_BUSINESS_LOCATION.businessProfileUrl,
   openingHours: {
     label: 'Mon - Sat: 9 AM - 7 PM',
     days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const,
@@ -145,61 +149,30 @@ export function resolveBusinessSettings(siteSettings?: SiteSettingsDto | null) {
       country: BUSINESS_SETTINGS.address.country,
     },
     geo: BUSINESS_SETTINGS.geo,
+    googlePlaceId: BUSINESS_SETTINGS.googlePlaceId,
     openingHours: {
       label: siteSettings?.openingHoursLabel || BUSINESS_SETTINGS.openingHours.label,
       days: BUSINESS_SETTINGS.openingHours.days,
       opens: BUSINESS_SETTINGS.openingHours.opens,
       closes: BUSINESS_SETTINGS.openingHours.closes,
     },
-    googleMapsUrl: isValidGoogleMapsLink(siteSettings?.googleMapsUrl) && siteSettings?.googleMapsUrl?.trim()
-      ? siteSettings.googleMapsUrl.trim()
-      : BUSINESS_SETTINGS.googleMapsUrl,
-    googleMapsEmbedUrl: isTrustedGoogleMapsEmbedUrl(siteSettings?.googleMapsEmbedUrl) && siteSettings?.googleMapsEmbedUrl?.trim()
-      ? siteSettings.googleMapsEmbedUrl.trim()
-      : BUSINESS_SETTINGS.googleMapsEmbedUrl,
+    googleMapsUrl:
+      isValidGoogleMapsLink(siteSettings?.googleMapsUrl) &&
+      !isLegacyGoogleMapsUrl(siteSettings?.googleMapsUrl) &&
+      siteSettings?.googleMapsUrl?.trim()
+        ? siteSettings.googleMapsUrl.trim()
+        : BUSINESS_SETTINGS.googleMapsUrl,
+    googleMapsEmbedUrl:
+      isTrustedGoogleMapsEmbedUrl(siteSettings?.googleMapsEmbedUrl) &&
+      !isLegacyGoogleMapsEmbedUrl(siteSettings?.googleMapsEmbedUrl) &&
+      siteSettings?.googleMapsEmbedUrl?.trim()
+        ? siteSettings.googleMapsEmbedUrl.trim()
+        : BUSINESS_SETTINGS.googleMapsEmbedUrl,
     googleBusinessProfileUrl: isValidGoogleMapsLink(siteSettings?.googleBusinessProfileUrl) && siteSettings?.googleBusinessProfileUrl?.trim()
       ? siteSettings.googleBusinessProfileUrl.trim()
       : BUSINESS_SETTINGS.googleBusinessProfileUrl,
     serviceAreas,
   };
-}
-
-const TRUSTED_MAPS_EMBED_HOSTS = new Set(['www.google.com', 'maps.google.com']);
-const TRUSTED_MAPS_LINK_HOSTS = new Set([
-  'www.google.com',
-  'maps.google.com',
-  'google.com',
-  'maps.app.goo.gl',
-  'goo.gl',
-  'g.page',
-]);
-
-/** Validates an optional Google Maps embed URL against trusted Google hosts and embed paths. */
-export function isTrustedGoogleMapsEmbedUrl(value?: string | null): boolean {
-  if (!value) return true;
-  const trimmed = value.trim();
-  if (!trimmed) return true;
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol !== 'https:' || !TRUSTED_MAPS_EMBED_HOSTS.has(parsed.hostname)) return false;
-    if (parsed.pathname.startsWith('/maps/embed')) return true;
-    return parsed.pathname === '/maps' && parsed.searchParams.get('output') === 'embed';
-  } catch {
-    return false;
-  }
-}
-
-/** Validates an optional Google Maps or Google Business Profile HTTPS link against trusted Google domains. */
-export function isValidGoogleMapsLink(value?: string | null): boolean {
-  if (!value) return true;
-  const trimmed = value.trim();
-  if (!trimmed) return true;
-  try {
-    const parsed = new URL(trimmed);
-    return parsed.protocol === 'https:' && TRUSTED_MAPS_LINK_HOSTS.has(parsed.hostname);
-  } catch {
-    return false;
-  }
 }
 
 export { isPermittedCanonicalUrl };

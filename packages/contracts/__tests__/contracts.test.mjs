@@ -19,9 +19,13 @@ test('WhatsApp builder and business settings return canonical values', () => {
   assert.equal(esmContracts.BUSINESS_SETTINGS.phoneDisplay, '+91 79015 46167');
   assert.equal(esmContracts.BUSINESS_SETTINGS.phoneHref, 'tel:+917901546167');
   assert.equal(esmContracts.BUSINESS_SETTINGS.whatsappNumber, '917901546167');
-  assert.equal(esmContracts.BUSINESS_SETTINGS.geo.latitude, 16.470440762015613);
-  assert.equal(esmContracts.BUSINESS_SETTINGS.geo.longitude, 79.43290008632346);
-  assert.ok(esmContracts.BUSINESS_SETTINGS.googleMapsUrl.startsWith('https://www.google.com/maps/dir/?api=1&destination='));
+  assert.equal(esmContracts.BUSINESS_SETTINGS.geo.latitude, 16.470461);
+  assert.equal(esmContracts.BUSINESS_SETTINGS.geo.longitude, 79.4328846);
+  assert.equal(esmContracts.BUSINESS_SETTINGS.googlePlaceId, 'ChIJ2SxLO_swrI8RKu_D0DxabMU');
+  assert.equal(
+    esmContracts.BUSINESS_SETTINGS.googleMapsUrl,
+    'https://www.google.com/maps/dir/?api=1&destination=ServiceDunia&destination_place_id=ChIJ2SxLO_swrI8RKu_D0DxabMU',
+  );
   assert.ok(esmContracts.BUSINESS_SETTINGS.googleMapsEmbedUrl.startsWith('https://www.google.com/maps/embed?pb='));
   assert.ok(esmContracts.BUSINESS_SETTINGS.googleMapsEmbedUrl.includes('ServiceDunia'));
   assert.equal(esmContracts.BUSINESS_SETTINGS.googleBusinessProfileUrl, 'https://www.google.com/maps?cid=14225844540203593514');

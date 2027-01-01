@@ -113,6 +113,13 @@ test('frontend forms consume shared @servicedunia/contracts schemas and Indian m
   const loginForm = readFrontend('components/auth/StaffLoginForm.tsx');
   assert.ok(loginForm.includes('loginSchema') && loginForm.includes('parseWithContractSchema'));
 
+  const settingsForm = readFrontend('components/admin/BusinessSettingsForm.tsx');
+  assert.ok(settingsForm.includes('updateSiteSettingsSchema'));
+  assert.ok(settingsForm.includes('runValidatedMutation'));
+  assert.ok(settingsForm.includes('validateField'));
+  const coverageFields = readFrontend('components/admin/ServiceCoverageFields.tsx');
+  assert.ok(coverageFields.includes('resolveBusinessSettings'));
+
   const badPhone = parseWithContractSchema(createCustomerSchema, {
     name: 'Swapna',
     phone: '98852857466666666',

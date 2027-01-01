@@ -5,6 +5,7 @@ import {
   BUSINESS_SETTINGS,
   CONTENT_STATUS,
   PAGINATION_DEFAULTS,
+  resolveBusinessSettings,
   type ContentStatus,
   type ServiceAreaDto,
   type SiteSettingsDto,
@@ -15,6 +16,7 @@ import { FormInput } from '@/components/ui/FormField';
 import { PaginationBar } from '@/components/ui/PaginationBar';
 
 export function buildSettingsFormState(initial: SiteSettingsDto): UpdateSiteSettingsInput {
+  const resolved = resolveBusinessSettings(initial);
   return {
     brandName: initial.brandName || BUSINESS_SETTINGS.brandName,
     phoneDisplay: initial.phoneDisplay || BUSINESS_SETTINGS.phoneDisplay,
@@ -28,9 +30,9 @@ export function buildSettingsFormState(initial: SiteSettingsDto): UpdateSiteSett
     stateCode: initial.stateCode || BUSINESS_SETTINGS.address.stateCode,
     postalCode: initial.postalCode || BUSINESS_SETTINGS.address.postalCode,
     openingHoursLabel: initial.openingHoursLabel || BUSINESS_SETTINGS.openingHours.label,
-    googleMapsUrl: initial.googleMapsUrl || BUSINESS_SETTINGS.googleMapsUrl,
-    googleMapsEmbedUrl: initial.googleMapsEmbedUrl || BUSINESS_SETTINGS.googleMapsEmbedUrl,
-    googleBusinessProfileUrl: initial.googleBusinessProfileUrl || BUSINESS_SETTINGS.googleBusinessProfileUrl,
+    googleMapsUrl: resolved.googleMapsUrl,
+    googleMapsEmbedUrl: resolved.googleMapsEmbedUrl,
+    googleBusinessProfileUrl: resolved.googleBusinessProfileUrl,
     serviceAreas: initial.serviceAreas || [],
     heroGallery: initial.heroGallery || [],
     centerGallery: initial.centerGallery || [],

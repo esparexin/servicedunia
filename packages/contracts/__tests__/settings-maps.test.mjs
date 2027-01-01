@@ -49,4 +49,36 @@ test('Google Maps and Google Business Profile validators enforce trusted hosts, 
   assert.equal(fallback.googleMapsUrl, contracts.BUSINESS_SETTINGS.googleMapsUrl);
   assert.equal(fallback.googleMapsEmbedUrl, contracts.BUSINESS_SETTINGS.googleMapsEmbedUrl);
   assert.equal(fallback.googleBusinessProfileUrl, contracts.BUSINESS_SETTINGS.googleBusinessProfileUrl);
+
+  const legacyFallback = contracts.resolveBusinessSettings({
+    googleMapsUrl: 'https://www.google.com/maps/dir/?api=1&destination=16.470440762015613,79.43290008632346',
+    googleMapsEmbedUrl: 'https://maps.google.com/maps?q=16.470440762015613,79.43290008632346&z=16&output=embed',
+    googleBusinessProfileUrl: 'https://www.google.com/maps?cid=14225844540203593514',
+  });
+  assert.equal(legacyFallback.googleMapsUrl, contracts.BUSINESS_SETTINGS.googleMapsUrl);
+  assert.equal(legacyFallback.googleMapsEmbedUrl, contracts.BUSINESS_SETTINGS.googleMapsEmbedUrl);
+  assert.equal(legacyFallback.googlePlaceId, 'ChIJ2SxLO_swrI8RKu_D0DxabMU');
+  assert.equal(legacyFallback.geo.latitude, 16.470461);
+  assert.equal(legacyFallback.geo.longitude, 79.4328846);
+
+  assert.equal(
+    contracts.isLegacyGoogleMapsUrl('https://www.google.com/maps/dir/?api=1&destination=16.470440762015613,79.43290008632346'),
+    true,
+  );
+  assert.equal(
+    contracts.isLegacyGoogleMapsUrl(contracts.BUSINESS_SETTINGS.googleMapsUrl),
+    false,
+  );
+  assert.equal(
+    contracts.updateSiteSettingsSchema.safeParse({
+      googleMapsUrl: 'https://www.google.com/maps/dir/?api=1&destination=16.470440762015613,79.43290008632346',
+    }).success,
+    false,
+  );
+
+  const customPreserved = contracts.resolveBusinessSettings({
+    googleMapsUrl: 'https://www.google.com/maps/dir/?api=1&destination=ServiceDunia+Macherla',
+    googleMapsEmbedUrl: contracts.BUSINESS_SETTINGS.googleMapsEmbedUrl,
+  });
+  assert.equal(customPreserved.googleMapsUrl, 'https://www.google.com/maps/dir/?api=1&destination=ServiceDunia+Macherla');
 });

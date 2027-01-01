@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { CONTENT_STATUS } from '../enums.js';
-import { isTrustedGoogleMapsEmbedUrl, isValidGoogleMapsLink } from '../settings.js';
+import {
+  isLegacyGoogleMapsEmbedUrl,
+  isLegacyGoogleMapsUrl,
+  isTrustedGoogleMapsEmbedUrl,
+  isValidGoogleMapsLink,
+} from '../maps.js';
 import { galleryListSchema, heroGalleryListSchema } from './common.js';
 
 export const serviceAreaSchema = z.object({
@@ -68,12 +73,20 @@ export const updateSiteSettingsSchema = z.object({
     .trim()
     .max(1000)
     .refine(isValidGoogleMapsLink, 'Google Maps URL must be an HTTPS link on a trusted Google Maps domain.')
+    .refine(
+      (value) => !isLegacyGoogleMapsUrl(value),
+      'Google Maps Link must reference a verified business listing or Place ID instead of raw coordinates.',
+    )
     .optional(),
   googleMapsEmbedUrl: z
     .string()
     .trim()
     .max(1500)
     .refine(isTrustedGoogleMapsEmbedUrl, 'Google Maps Embed URL must use https://www.google.com/maps/embed or output=embed.')
+    .refine(
+      (value) => !isLegacyGoogleMapsEmbedUrl(value),
+      'Google Maps Embed URL must embed the verified business listing instead of raw coordinates.',
+    )
     .optional(),
   googleBusinessProfileUrl: z
     .string()

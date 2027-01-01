@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { UpdateSiteSettingsInput } from '@servicedunia/contracts';
-import { MEDIA_LIMITS, MEDIA_TARGETS } from '@servicedunia/contracts';
+import { MEDIA_LIMITS, MEDIA_TARGETS, updateSiteSettingsSchema, type UpdateSiteSettingsInput } from '@servicedunia/contracts';
 import { adminUpdateSettings, type SiteSettings } from '@/lib/api';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
@@ -22,7 +21,7 @@ export function BusinessSettingsForm({
   initial: SiteSettings;
   onSaved: () => void;
 }) {
-  const { busy, notice, fieldErrors, setNotice, clearFieldError, clearNotice, runMutation } = useMutationFeedback();
+  const { busy, notice, fieldErrors, setNotice, clearFieldError, clearNotice, validateField, runValidatedMutation } = useMutationFeedback();
   const [form, setForm] = useState<UpdateSiteSettingsInput>(() => buildSettingsFormState(initial));
   const [dirty, setDirty] = useState(false);
   useUnsavedChangesGuard(dirty);
@@ -37,7 +36,12 @@ export function BusinessSettingsForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!token) return;
-    const saved = await runMutation(() => adminUpdateSettings(token, form), 'Business settings saved successfully.');
+    const saved = await runValidatedMutation(
+      updateSiteSettingsSchema,
+      form,
+      (valid) => adminUpdateSettings(token, valid),
+      'Business settings saved successfully.',
+    );
     if (saved) { setDirty(false); onSaved(); }
   };
 
@@ -60,8 +64,8 @@ export function BusinessSettingsForm({
 
       <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <FormInput label="Brand Name" error={fieldErrors.brandName} value={form.brandName || ''} onChange={(e) => setField('brandName', e.target.value)} />
-        <FormInput label="Phone Display" error={fieldErrors.phoneDisplay} value={form.phoneDisplay || ''} onChange={(e) => setField('phoneDisplay', e.target.value)} />
-        <FormInput label="WhatsApp Number (digits)" error={fieldErrors.whatsappNumber} value={form.whatsappNumber || ''} onChange={(e) => setField('whatsappNumber', e.target.value)} />
+        <FormInput label="Phone Display" type="tel" inputMode="tel" error={fieldErrors.phoneDisplay} value={form.phoneDisplay || ''} onChange={(e) => setField('phoneDisplay', e.target.value)} />
+        <FormInput label="WhatsApp Number (digits)" type="tel" inputMode="tel" error={fieldErrors.whatsappNumber} value={form.whatsappNumber || ''} onChange={(e) => setField('whatsappNumber', e.target.value)} />
         <div className="md:col-span-2">
           <FormInput label="Default WhatsApp Free Diagnosis Message" value={form.whatsappDiagnosisMessage || ''} onChange={(e) => setField('whatsappDiagnosisMessage', e.target.value)} />
         </div>
@@ -73,9 +77,30 @@ export function BusinessSettingsForm({
         <FormInput label="State Code" value={form.stateCode || ''} onChange={(e) => setField('stateCode', e.target.value)} />
         <FormInput label="Postal Code" value={form.postalCode || ''} onChange={(e) => setField('postalCode', e.target.value)} />
         <FormInput label="Opening Hours Label" value={form.openingHoursLabel || ''} onChange={(e) => setField('openingHoursLabel', e.target.value)} />
-        <FormInput label="Google Maps Link" error={fieldErrors.googleMapsUrl} value={form.googleMapsUrl || ''} onChange={(e) => setField('googleMapsUrl', e.target.value)} />
-        <FormInput label="Google Maps Embed URL" error={fieldErrors.googleMapsEmbedUrl} value={form.googleMapsEmbedUrl || ''} onChange={(e) => setField('googleMapsEmbedUrl', e.target.value)} />
-        <FormInput label="Google Business Profile URL" error={fieldErrors.googleBusinessProfileUrl} value={form.googleBusinessProfileUrl || ''} onChange={(e) => setField('googleBusinessProfileUrl', e.target.value)} />
+        <FormInput
+          label="Google Maps Link"
+          type="url"
+          error={fieldErrors.googleMapsUrl}
+          value={form.googleMapsUrl || ''}
+          onBlur={() => validateField(updateSiteSettingsSchema, form, 'googleMapsUrl')}
+          onChange={(e) => setField('googleMapsUrl', e.target.value)}
+        />
+        <FormInput
+          label="Google Maps Embed URL"
+          type="url"
+          error={fieldErrors.googleMapsEmbedUrl}
+          value={form.googleMapsEmbedUrl || ''}
+          onBlur={() => validateField(updateSiteSettingsSchema, form, 'googleMapsEmbedUrl')}
+          onChange={(e) => setField('googleMapsEmbedUrl', e.target.value)}
+        />
+        <FormInput
+          label="Google Business Profile URL"
+          type="url"
+          error={fieldErrors.googleBusinessProfileUrl}
+          value={form.googleBusinessProfileUrl || ''}
+          onBlur={() => validateField(updateSiteSettingsSchema, form, 'googleBusinessProfileUrl')}
+          onChange={(e) => setField('googleBusinessProfileUrl', e.target.value)}
+        />
         <FormInput label="GTM Container ID (GTM-XXXX)" value={form.gtmId || ''} onChange={(e) => setField('gtmId', e.target.value)} />
         <FormInput label="GA4 Measurement ID (G-XXXX)" value={form.ga4MeasurementId || ''} onChange={(e) => setField('ga4MeasurementId', e.target.value)} />
         <FormInput label="Google Search Console Token" value={form.gscVerification || ''} onChange={(e) => setField('gscVerification', e.target.value)} />
@@ -84,7 +109,7 @@ export function BusinessSettingsForm({
           areas={form.serviceAreas || []}
           onChange={(serviceAreas) => { setDirty(true); setForm((prev) => ({ ...prev, serviceAreas })); }}
         />
-        <div className="col-span-full grid grid-cols-1 lg:grid-cols-2 gap-4 border-t border-slate-200 pt-4">
+        <div className="col-span-full grid grid-cols-1 lg:grid-cols-2 gap-4 border-t border-[var(--brand-border)] pt-4">
           <GalleryManagerField
             label="Homepage Hero Images"
             token={token || ''}
