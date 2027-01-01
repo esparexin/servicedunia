@@ -125,12 +125,18 @@ test('customer Job Sheet financials and printable documents never expose private
 
   const deskConfig = readFrontend('components/desk/DeskConfigPanel.tsx');
   assert.ok(deskConfig.includes('role="tablist"') && deskConfig.includes('Brands & Models') && deskConfig.includes('Desk Settings'));
+  assert.ok(deskConfig.includes('PublicationAuditModal') && deskConfig.includes("activeTab === 'settings'"));
 
   const brandRow = readFrontend('components/desk/BrandRegistryRow.tsx');
   const brandMgr = readFrontend('components/desk/BrandManagerSection.tsx');
+  const pubToolbar = readFrontend('components/admin/PublicationToolbar.tsx');
+  const searchBar = readFrontend('components/ui/SearchFilterBar.tsx');
   assert.ok(brandRow.includes('aria-expanded={expanded}') && brandRow.includes('Save Models') && brandRow.includes('Website: Live') && brandRow.includes('Desk: Shown'));
   assert.ok(!brandRow.includes('Edit Models'), 'BrandRegistryRow must not introduce an intermediate Edit Models step');
   assert.ok(brandMgr.includes('expandedId') && brandMgr.includes('useUnsavedChangesGuard') && brandMgr.includes('ConfirmDialog'));
+  assert.ok(brandMgr.includes('iconOnly') && brandMgr.includes('showAuditButton={false}') && !brandMgr.includes('registered brand(s)'));
+  assert.ok(pubToolbar.includes("filterVariant = 'select'") && pubToolbar.includes('collapsibleSearch = true'));
+  assert.ok(searchBar.includes('collapsibleSearch') && searchBar.includes("filterVariant === 'select'"));
 
   const lifecycle = readFrontend('components/admin/LifecycleHistoryPanel.tsx');
   const warranty = readFrontend('components/admin/WarrantyDeliveryPanel.tsx');

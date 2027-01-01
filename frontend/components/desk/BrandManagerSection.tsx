@@ -55,46 +55,52 @@ export function BrandManagerSection({ token, isSuperAdmin, onChanged }: { token:
   };
 
   const toggleDesk = async (b: DeviceBrandDto) => {
-    const res = await runMutation(() => adminUpdateBrand(token, b._id, { deskEnabled: !b.deskEnabled }), 'Desk brand availability updated.');
-    if (res) { reload(); onChanged(); }
+    if (await runMutation(() => adminUpdateBrand(token, b._id, { deskEnabled: !b.deskEnabled }), 'Desk brand availability updated.')) { reload(); onChanged(); }
   };
 
   const changePublic = async (b: DeviceBrandDto, nextStatus: ContentStatus) => {
-    const res = await runMutation(() => adminUpdateBrandPublicStatus(token, b._id, nextStatus), 'Public website brand status updated.');
-    if (res) { reload(); onChanged(); }
+    if (await runMutation(() => adminUpdateBrandPublicStatus(token, b._id, nextStatus), 'Public website brand status updated.')) { reload(); onChanged(); }
   };
 
   const saveFamilies = async (b: DeviceBrandDto, modelFamilies: DeviceBrandModelFamilyDto[]) => {
-    const res = await runMutation(() => adminUpdateBrand(token, b._id, { modelFamilies }), 'Brand model families updated.');
-    if (res) { setHasDirtyModels(false); reload(); onChanged(); return true; }
+    if (await runMutation(() => adminUpdateBrand(token, b._id, { modelFamilies }), 'Brand model families updated.')) { setHasDirtyModels(false); reload(); onChanged(); return true; }
     return false;
   };
 
-  const toggleExpandedBrand = (id: string) => {
-    const next = expandedId === id ? null : id;
-    guardAction(() => { setHasDirtyModels(false); setExpandedId(next); });
-  };
+  const toggleExpandedBrand = (id: string) => guardAction(() => { setHasDirtyModels(false); setExpandedId(expandedId === id ? null : id); });
 
   const handleBulk = async (status: ContentStatus) => {
     const res = await runMutation(() => adminBulkUpdateBrandsStatus(token, sel.selectedIds, status));
     if (res?.data) { setNotice({ tone: res.data.failed.length > 0 ? 'error' : 'success', message: formatBulkPublicationNotice(res.data) }); sel.clearSelection(); reload(); onChanged(); }
   };
 
+  const resetForPage = (fn: () => void) => guardAction(() => { setHasDirtyModels(false); setExpandedId(null); sel.clearSelection(); fn(); });
+  const brandCountLabel = `${data.pagination.total} ${data.pagination.total === 1 ? 'brand' : 'brands'}`;
+
   return (
-    <section className="space-y-3.5">
+    <section className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold text-[var(--brand-muted)]">{data.pagination.total} registered brand(s)</p>
+        <p className="text-xs font-semibold text-[var(--brand-muted)]">{brandCountLabel}</p>
         {isSuperAdmin && (
-          <Button size="sm" variant={showAdd ? 'ghost' : 'accent'} onClick={() => setShowAdd((v) => !v)}>
-            {showAdd ? 'Close' : '+ Add Brand'}
-          </Button>
+          <Button
+            size="sm" variant={showAdd ? 'ghost' : 'accent'} iconOnly
+            aria-label={showAdd ? 'Close add brand form' : 'Add brand'} aria-expanded={showAdd}
+            onClick={() => setShowAdd((v) => !v)}
+            icon={
+              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                {showAdd
+                  ? <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  : <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v14M5 12h14" />}
+              </svg>
+            }
+          />
         )}
       </div>
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
       {showAdd && isSuperAdmin && (
-        <form onSubmit={handleAdd} className="bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-xl p-4 space-y-3.5">
+        <form onSubmit={handleAdd} className="bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-xl p-3.5 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <FormInput label="Brand Name" required placeholder="e.g. Framework" value={name} onChange={(e) => setName(e.target.value)} />
             <FormInput label="Model Families (optional)" placeholder="e.g. Inspiron, Latitude" value={familiesText} onChange={(e) => setFamiliesText(e.target.value)} />
@@ -109,14 +115,15 @@ export function BrandManagerSection({ token, isSuperAdmin, onChanged }: { token:
               ))}
             </div>
           </div>
-          <Button type="submit" className="w-full sm:w-auto" loading={busy} disabled={types.length === 0}>Save Brand</Button>
+          <Button type="submit" size="sm" className="w-full sm:w-auto" loading={busy} disabled={types.length === 0}>Save Brand</Button>
         </form>
       )}
 
       <PublicationToolbar
         token={token} entityType="BRAND" isSuperAdmin={isSuperAdmin} pq={pq} sel={sel}
         statusKey="publicStatus" searchPlaceholder="Search brands or model families..."
-        searchLabel="Search device brands" pageIds={brands.map((b) => b._id)} busy={busy} onBulkUpdate={handleBulk}
+        searchLabel="Search device brands" showAuditButton={false}
+        pageIds={brands.map((b) => b._id)} busy={busy} onBulkUpdate={handleBulk}
       />
       {initialLoading ? <StateBanner tone="loading" message="Loading brand registry..." /> : brands.length === 0 ? <StateBanner tone="empty" message="No matching brands found." /> : (
         <div aria-busy={loading} className={`divide-y divide-[var(--brand-border)] bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-xl transition-opacity ${loading ? 'opacity-70' : ''}`}>
@@ -130,18 +137,8 @@ export function BrandManagerSection({ token, isSuperAdmin, onChanged }: { token:
           ))}
         </div>
       )}
-      {!initialLoading && (
-        <PaginationBar
-          {...data.pagination}
-          onPageChange={(p) => guardAction(() => { setHasDirtyModels(false); setExpandedId(null); sel.clearSelection(); pq.setPage(p); })}
-          onLimitChange={(l) => guardAction(() => { setHasDirtyModels(false); setExpandedId(null); sel.clearSelection(); pq.setLimit(l); })}
-          itemLabel="brands"
-        />
-      )}
-      <ConfirmDialog
-        open={confirmOpen} title="Discard Unsaved Model Changes" message="You have unsaved model family edits. Discard them?"
-        confirmLabel="Discard" danger loading={false} onConfirm={confirmDiscard} onCancel={cancelDiscard}
-      />
+      {!initialLoading && <PaginationBar {...data.pagination} onPageChange={(p) => resetForPage(() => pq.setPage(p))} onLimitChange={(l) => resetForPage(() => pq.setLimit(l))} itemLabel="brands" />}
+      <ConfirmDialog open={confirmOpen} title="Discard Unsaved Model Changes" message="You have unsaved model family edits. Discard them?" confirmLabel="Discard" danger loading={false} onConfirm={confirmDiscard} onCancel={cancelDiscard} />
     </section>
   );
 }

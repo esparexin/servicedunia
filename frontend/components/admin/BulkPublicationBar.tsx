@@ -34,6 +34,7 @@ export function BulkPublicationBar({
   selectedIds,
   allSelected,
   busy,
+  showAuditButton = true,
   onTogglePage,
   onClear,
   onBulkUpdate,
@@ -45,6 +46,7 @@ export function BulkPublicationBar({
   selectedIds: string[];
   allSelected: boolean;
   busy: boolean;
+  showAuditButton?: boolean;
   onTogglePage: () => void;
   onClear: () => void;
   onBulkUpdate: (status: ContentStatus) => Promise<void>;
@@ -63,9 +65,11 @@ export function BulkPublicationBar({
           <input type="checkbox" className="w-4 h-4 accent-[var(--brand-primary)] shrink-0" checked={allSelected} disabled={pageIds.length === 0} onChange={onTogglePage} />
           <span>Select page ({pageIds.length})</span>
         </label>
-        <Button size="sm" variant="ghost" onClick={() => setAuditOpen(true)}>
-          Audit History
-        </Button>
+        {showAuditButton && (
+          <Button size="sm" variant="ghost" onClick={() => setAuditOpen(true)}>
+            Audit History
+          </Button>
+        )}
       </div>
 
       {hasSelection && (
@@ -102,7 +106,9 @@ export function BulkPublicationBar({
         onCancel={() => setConfirmStatus(null)}
       />
 
-      <PublicationAuditModal open={auditOpen} onClose={() => setAuditOpen(false)} token={token} entityType={entityType} />
+      {showAuditButton && (
+        <PublicationAuditModal open={auditOpen} onClose={() => setAuditOpen(false)} token={token} entityType={entityType} />
+      )}
     </div>
   );
 }

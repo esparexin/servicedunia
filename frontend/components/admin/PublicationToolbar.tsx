@@ -74,6 +74,9 @@ export function PublicationToolbar<F extends Record<string, string>>({
   searchLabel,
   pageIds,
   busy,
+  collapsibleSearch = true,
+  filterVariant = 'select',
+  showAuditButton = true,
   onBulkUpdate,
 }: {
   token: string;
@@ -86,18 +89,23 @@ export function PublicationToolbar<F extends Record<string, string>>({
   searchLabel: string;
   pageIds: string[];
   busy: boolean;
+  collapsibleSearch?: boolean;
+  filterVariant?: 'pills' | 'select';
+  showAuditButton?: boolean;
   onBulkUpdate: (status: ContentStatus) => Promise<void>;
 }) {
   return (
-    <div className="space-y-3">
+    <div className="space-y-2.5">
       <SearchFilterBar
         query={pq.query}
         onQueryChange={(v) => { sel.clearSelection(); pq.setQuery(v); }}
         placeholder={searchPlaceholder}
         searchLabel={searchLabel}
+        collapsibleSearch={collapsibleSearch}
         filters={PUBLICATION_STATUS_FILTERS}
         activeFilter={pq.filters[statusKey]}
         onFilterChange={(v) => { sel.clearSelection(); pq.setFilter(statusKey, v as F[keyof F]); }}
+        filterVariant={filterVariant}
         sortOptions={pq.setSort ? ADMIN_SORT_OPTIONS[entityType] : undefined}
         activeSort={pq.sortBy}
         sortOrder={pq.sortOrder}
@@ -111,6 +119,7 @@ export function PublicationToolbar<F extends Record<string, string>>({
         selectedIds={sel.selectedIds}
         allSelected={sel.isAllSelected(pageIds)}
         busy={busy}
+        showAuditButton={showAuditButton}
         onTogglePage={() => sel.togglePage(pageIds)}
         onClear={sel.clearSelection}
         onBulkUpdate={onBulkUpdate}

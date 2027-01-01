@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { PageHeader } from '@/components/ui/Card';
 import { FormInput, FormTextarea } from '@/components/ui/FormField';
 import { StateBanner } from '@/components/ui/StateBanner';
+import { PublicationAuditModal } from '@/components/admin/PublicationAuditModal';
 import { BrandManagerSection } from './BrandManagerSection';
 
 function ConfigFormInner({
@@ -79,7 +80,7 @@ function ConfigFormInner({
           </div>
         </div>
       </details>
-      {isSuperAdmin && <Button type="submit" className="w-full sm:w-auto" loading={busy}>Save Configuration</Button>}
+      {isSuperAdmin && <Button type="submit" size="sm" className="w-full sm:w-auto" loading={busy}>Save Configuration</Button>}
     </form>
   );
 }
@@ -88,35 +89,41 @@ export function DeskConfigPanel() {
   const { token, admin } = useAdminAuth();
   const { bootstrap, loading, error, reload } = useDeskConfig();
   const [activeTab, setActiveTab] = useState<'brands' | 'settings'>('brands');
+  const [auditOpen, setAuditOpen] = useState(false);
   const isSuperAdmin = admin?.role === ROLES.SUPER_ADMIN;
 
   if (loading) return <StateBanner tone="loading" message="Loading Service Desk configuration..." />;
   if (error || !bootstrap) return <StateBanner tone="error" message={error || 'Unable to load configuration.'} onRetry={reload} />;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
       <PageHeader title="Brands & Config" />
       {!isSuperAdmin && <StateBanner tone="info" message="View only: only Super Admin can modify Desk configuration or publish brands." />}
-      <div className="flex flex-wrap gap-2 border-b border-[var(--brand-border)] pb-3" role="tablist" aria-label="Desk configuration sections">
-        {([
-          ['brands', 'Brands & Models'],
-          ['settings', 'Desk Settings'],
-        ] as const).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === key}
-            onClick={() => setActiveTab(key)}
-            className={`sd-compact min-h-[36px] inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
-              activeTab === key
-                ? 'bg-[var(--brand-primary)] text-white border-[var(--brand-primary)]'
-                : 'bg-[var(--brand-surface)] text-[var(--brand-text)] border-[var(--brand-border)] hover:border-[var(--brand-primary)]'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--brand-border)] pb-2.5">
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Desk configuration sections">
+          {([
+            ['brands', 'Brands & Models'],
+            ['settings', 'Desk Settings'],
+          ] as const).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === key}
+              onClick={() => setActiveTab(key)}
+              className={`sd-compact min-h-[36px] inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                activeTab === key
+                  ? 'bg-[var(--brand-primary)] text-white border-[var(--brand-primary)]'
+                  : 'bg-[var(--brand-surface)] text-[var(--brand-text)] border-[var(--brand-border)] hover:border-[var(--brand-primary)]'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {isSuperAdmin && activeTab === 'settings' && (
+          <Button size="sm" variant="ghost" onClick={() => setAuditOpen(true)}>Audit History</Button>
+        )}
       </div>
       <div role="tabpanel">
         {activeTab === 'brands' ? (
@@ -125,6 +132,9 @@ export function DeskConfigPanel() {
           <ConfigFormInner key={bootstrap.config.updatedAt || 'init'} token={token || ''} isSuperAdmin={isSuperAdmin} bootstrap={bootstrap} onSaved={reload} />
         )}
       </div>
+      {isSuperAdmin && (
+        <PublicationAuditModal open={auditOpen} onClose={() => setAuditOpen(false)} token={token || ''} entityType="BRAND" />
+      )}
     </div>
   );
 }
