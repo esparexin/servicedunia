@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('dotenv').config({ path: require('node:path').resolve(__dirname, '../../.env') });
 const fs = require('node:fs');
 const path = require('node:path');
 const { connectDB, disconnectDB } = require('../config/db');
