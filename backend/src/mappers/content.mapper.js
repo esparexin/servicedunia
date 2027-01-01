@@ -1,6 +1,7 @@
 const {
   MEDIA_LIMITS,
   aboutDtoSchema,
+  adminUserDtoSchema,
   blogDtoSchema,
   categoryDtoSchema,
   paginatedListSchema,
@@ -138,6 +139,19 @@ function mapSiteSettingsDto(doc) {
   });
 }
 
+function mapAdminUserDto(doc) {
+  const plain = toPlain(doc) || {};
+  return adminUserDtoSchema.parse({
+    ...(plain._id ? { _id: plain._id } : {}),
+    ...(doc?.id && typeof doc.id === 'string' ? { id: doc.id } : {}),
+    email: plain.email,
+    role: plain.role,
+    ...(plain.isActive !== undefined ? { isActive: plain.isActive } : {}),
+    ...(plain.createdAt ? { createdAt: plain.createdAt } : {}),
+    ...(plain.updatedAt ? { updatedAt: plain.updatedAt } : {}),
+  });
+}
+
 function mapPaginatedDto(result, itemSchema, itemMapper) {
   const items = (result?.items || []).map(itemMapper);
   return paginatedListSchema(itemSchema).parse({
@@ -149,6 +163,7 @@ function mapPaginatedDto(result, itemSchema, itemMapper) {
 module.exports = {
   toPlain,
   normalizeGalleryList,
+  mapAdminUserDto,
   mapCategoryDto,
   mapServiceDto,
   mapBlogDto,

@@ -59,7 +59,7 @@ const listAdmins = async (query = {}) => {
   return await paginateModel(Admin, { filter, query, allowedSortFields: ['createdAt', 'email', 'role'] });
 };
 
-const createAdmin = async (data, actorId = null) => {
+const createAdmin = async (data, actorId = undefined) => {
   const normalizedEmail = String(data.email || '').trim().toLowerCase();
   const existing = await Admin.findOne({ email: normalizedEmail });
   if (existing) throw Object.assign(new Error('Admin with this email already exists'), { status: 409 });
@@ -68,7 +68,7 @@ const createAdmin = async (data, actorId = null) => {
   return created;
 };
 
-const updateAdmin = async (id, data, actorId = null) =>
+const updateAdmin = async (id, data, actorId = undefined) =>
   withSuperAdminLock(() =>
     runWithOptionalTransaction(async (session) => {
       const findQuery = Admin.findById(id);
@@ -103,7 +103,7 @@ const updateAdmin = async (id, data, actorId = null) =>
     }),
   );
 
-const deleteAdmin = async (id, actorId = null) =>
+const deleteAdmin = async (id, actorId = undefined) =>
   withSuperAdminLock(() =>
     runWithOptionalTransaction(async (session) => {
       if (actorId && String(id) === String(actorId)) {

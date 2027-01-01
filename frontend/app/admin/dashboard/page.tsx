@@ -62,10 +62,10 @@ export default function AdminDashboardPage() {
         <h2 className="text-sm font-bold text-[var(--brand-muted)] uppercase tracking-wide mb-2.5">Quick Links</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {[
-            { href: buildDeskUrl('/job-sheets'), label: 'Service Desk', desc: 'Job Sheets, estimates & approvals' },
-            { href: buildDeskUrl('/customers'), label: 'Desk Customers', desc: 'Customer directory' },
+            { href: buildDeskUrl('/job-sheets'), label: 'Service Desk', desc: 'Job Sheets, customers & approvals' },
             { href: '/admin/services', label: 'Services', desc: 'Catalogue & pricing' },
-            { href: '/admin/settings', label: 'Site Settings', desc: 'Brand logos & shop details' },
+            { href: '/admin/blogs', label: 'Blogs & Guides', desc: 'Knowledge base & articles' },
+            { href: '/admin/settings', label: 'Settings', desc: 'Business, maps, About Us & users' },
           ].map((q) => (
             <Link key={q.href} href={q.href} className="bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-xl p-3.5 block hover:border-[var(--brand-primary)] transition-colors">
               <h3 className="font-bold text-[var(--brand-primary)] text-sm">{q.label}</h3>

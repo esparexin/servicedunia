@@ -14,6 +14,7 @@ export function useSiteSettings(): SiteSettings | undefined {
 }
 
 const SIZE_CLASSES = {
+  xs: 'h-[18px] lg:h-6 max-w-[112px] lg:max-w-[144px]',
   sm: 'h-6 sm:h-7 max-w-[160px] sm:max-w-[180px]',
   md: 'h-7 sm:h-8 max-w-[175px] sm:max-w-[200px]',
   lg: 'h-8 sm:h-9 max-w-[200px] sm:max-w-[225px]',

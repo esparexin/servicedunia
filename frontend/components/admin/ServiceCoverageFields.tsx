@@ -84,18 +84,15 @@ export function ServiceCoverageFields({
   const visibleAreas = areas.slice((safePage - 1) * limit, safePage * limit).map((a, i) => ({ area: a, idx: (safePage - 1) * limit + i }));
 
   return (
-    <div className="col-span-full border-t border-slate-200 pt-4 space-y-3">
-      <div>
-        <h3 className="text-sm font-bold text-slate-900">Service Coverage Areas (SSOT)</h3>
-        <p className="text-xs text-slate-600">Only PUBLISHED areas appear in public navigation, hero summary, and LocalBusiness schema.</p>
-      </div>
-      <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl bg-slate-50/50">
+    <div className="space-y-3">
+      <p className="text-xs text-[var(--brand-muted)]">Only PUBLISHED areas appear in public navigation, hero summary, and LocalBusiness schema.</p>
+      <div className="divide-y divide-[var(--brand-border-subtle)] border border-[var(--brand-border)] rounded-xl bg-[var(--brand-surface-subtle)]">
         {visibleAreas.map(({ area, idx }) => (
           <div key={area.name} className="p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div>
-              <span className="font-semibold text-slate-900">{area.name}</span>
+            <div className="min-w-0">
+              <span className="font-semibold text-[var(--brand-text)]">{area.name}</span>
               {(area.district || area.state) && (
-                <span className="text-slate-600 ml-1.5">({[area.district, area.state].filter(Boolean).join(', ')})</span>
+                <span className="text-[var(--brand-muted)] ml-1.5">({[area.district, area.state].filter(Boolean).join(', ')})</span>
               )}
               {area.isPrimary && <span className="ml-2 font-semibold text-[var(--brand-primary)]">Primary Hub</span>}
             </div>
