@@ -24,6 +24,7 @@ export function QuoteHeader({ settings }: { settings?: SiteSettings }) {
     (pathname.startsWith('/quote/') && !pathname.startsWith('/quote/basket') && !pathname.startsWith('/quote/history'));
   const isHistory = pathname.startsWith('/quote/history');
   const isBasket = pathname.startsWith('/quote/basket');
+  const showMobileSearch = pathname === '/quote';
 
   const navCls = (active: boolean) =>
     `sd-compact inline-flex min-h-[44px] items-center border-b-2 px-1 text-sm whitespace-nowrap transition-colors ${
@@ -81,9 +82,11 @@ export function QuoteHeader({ settings }: { settings?: SiteSettings }) {
           </Link>
         </div>
 
-        <div className="pb-2.5 md:hidden">
-          <QuoteHeaderSearch />
-        </div>
+        {showMobileSearch && (
+          <div className="pb-2.5 md:hidden">
+            <QuoteHeaderSearch />
+          </div>
+        )}
       </div>
     </header>
   );

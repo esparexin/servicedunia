@@ -84,10 +84,10 @@ export function QuoteBasketView({ defaultUnlistedOpen = false }: { defaultUnlist
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
-      <div className="mx-auto max-w-3xl space-y-5">
+    <div className="mx-auto max-w-7xl px-3 py-3 sm:px-6 sm:py-5 lg:px-8">
+      <div className="mx-auto max-w-3xl space-y-3">
         <div>
-          <Link href="/quote?view=all" className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 text-xs font-semibold text-[var(--brand-muted)] hover:text-[var(--brand-primary)]">
+          <Link href="/quote?view=all" className="sd-compact inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-[var(--brand-muted)] hover:text-[var(--brand-primary)]">
             <ArrowLeftIcon /> Back to Products
           </Link>
         </div>
@@ -110,7 +110,7 @@ export function QuoteBasketView({ defaultUnlistedOpen = false }: { defaultUnlist
         ) : (
           <QuoteBasketStepReview
             items={basket.items} totalQuantity={basket.totalQuantity} defaultUnlistedOpen={defaultUnlistedOpen}
-            onUpdateQty={basket.updateQuantity} onRemoveItem={basket.removeItem} onClearBasket={basket.clearBasket}
+            onUpdateQty={basket.updateQuantity} onRemoveItem={basket.removeItem}
             onAddUnlisted={basket.addUnlistedItem} onContinue={() => setStep('submit')}
           />
         )}

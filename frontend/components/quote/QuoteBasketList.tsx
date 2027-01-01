@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import type { QuoteBasketItem } from '@/hooks/useQuoteBasket';
 import { TrashIcon } from '@/components/ui/Icons';
 import { QuoteProductThumb } from './QuoteProductThumb';
@@ -10,47 +11,62 @@ interface QuoteBasketListProps {
   onRemoveItem: (id: string) => void;
 }
 
-/** Flat, full-height SmartQuote cart list without nested scrolling containers. */
+/** Compact full-width SmartQuote cart rows with slim inline steppers and readable titles. */
 export function QuoteBasketList({ items, onUpdateQty, onRemoveItem }: QuoteBasketListProps) {
   return (
-    <ul className="divide-y divide-[var(--brand-border-subtle)] border border-[var(--brand-border)] rounded-xl px-3 bg-white">
+    <ul className="divide-y divide-[var(--brand-border-subtle)] rounded-xl border border-[var(--brand-border)] bg-white px-3 sm:px-4">
       {items.map((item) => {
-        const meta = [item.itemType === 'unlisted' ? 'Custom request' : null, item.variantModel, item.sku, item.unit]
+        const distinctModel =
+          item.variantModel && !item.productName.toLowerCase().includes(item.variantModel.toLowerCase())
+            ? item.variantModel
+            : null;
+        const meta = [item.itemType === 'unlisted' ? 'Custom request' : null, distinctModel, item.sku, item.unit]
           .filter(Boolean)
           .join(' · ');
-        return (
-          <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 sm:flex-nowrap sm:gap-3">
-            <div className="flex min-w-0 flex-1 items-center gap-2.5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface-subtle)]">
-                <QuoteProductThumb src={item.imageUrl} alt={item.productName} className="h-full w-full object-contain p-1" iconClassName="h-5 w-5 text-slate-300" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="line-clamp-2 break-words text-xs font-semibold leading-snug text-[var(--brand-text)] sm:text-sm">
-                  {item.productName}
-                </p>
-                {meta && <p className="mt-0.5 truncate text-[11px] text-[var(--brand-muted)]">{meta}</p>}
-                {item.requestedSpecs && <p className="mt-0.5 line-clamp-1 text-[11px] text-[var(--brand-muted)]">{item.requestedSpecs}</p>}
-              </div>
-            </div>
 
-            <div className="ml-auto flex shrink-0 items-center gap-1">
-              <div className="flex items-center rounded-lg border border-[var(--brand-border)] bg-white">
+        const info = (
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--brand-border)] bg-slate-50/75">
+              <QuoteProductThumb src={item.imageUrl} alt={item.productName} className="h-full w-full object-contain p-1" iconClassName="h-4 w-4 text-slate-300" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="line-clamp-2 break-words text-[13px] font-semibold leading-snug text-[var(--brand-text)] sm:text-sm">
+                {item.productName}
+              </p>
+              {meta && <p className="truncate text-[11px] leading-tight text-[var(--brand-muted)]">{meta}</p>}
+              {item.requestedSpecs && <p className="line-clamp-1 text-[11px] leading-tight text-[var(--brand-muted)]">{item.requestedSpecs}</p>}
+            </div>
+          </div>
+        );
+
+        return (
+          <li key={item.id} className="flex items-center justify-between gap-2 py-2.5 sm:gap-3">
+            {item.itemType === 'catalogue' && item.productSlug ? (
+              <Link href={`/quote/${item.productSlug}`} className="min-w-0 flex-1 hover:text-[var(--brand-primary)]">
+                {info}
+              </Link>
+            ) : (
+              <div className="min-w-0 flex-1">{info}</div>
+            )}
+
+            <div className="flex shrink-0 items-center gap-1">
+              <div className="flex items-center rounded-md border border-[var(--brand-border)] bg-white">
                 <button
                   type="button"
                   onClick={() => onUpdateQty(item.id, item.quantity - 1)}
                   aria-label={`Decrease quantity for ${item.productName}`}
-                  className="sd-compact flex min-h-[40px] min-w-[38px] items-center justify-center rounded-l-lg hover:bg-[var(--brand-surface-subtle)]"
+                  className="sd-compact ![min-block-size:28px] ![min-inline-size:26px] flex h-7 w-[26px] items-center justify-center rounded-l-md text-xs font-semibold hover:bg-[var(--brand-surface-subtle)]"
                 >
                   -
                 </button>
-                <span className="tabular-nums w-8 text-center text-xs font-semibold text-[var(--brand-text)] select-none sm:text-sm">
+                <span className="tabular-nums w-6 text-center text-xs font-semibold text-[var(--brand-text)] select-none">
                   {item.quantity}
                 </span>
                 <button
                   type="button"
                   onClick={() => onUpdateQty(item.id, item.quantity + 1)}
                   aria-label={`Increase quantity for ${item.productName}`}
-                  className="sd-compact flex min-h-[40px] min-w-[38px] items-center justify-center rounded-r-lg hover:bg-[var(--brand-surface-subtle)]"
+                  className="sd-compact ![min-block-size:28px] ![min-inline-size:26px] flex h-7 w-[26px] items-center justify-center rounded-r-md text-xs font-semibold hover:bg-[var(--brand-surface-subtle)]"
                 >
                   +
                 </button>
@@ -60,9 +76,9 @@ export function QuoteBasketList({ items, onUpdateQty, onRemoveItem }: QuoteBaske
                 onClick={() => onRemoveItem(item.id)}
                 aria-label={`Remove ${item.productName} from basket`}
                 title={`Remove ${item.productName}`}
-                className="sd-compact flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-[var(--brand-muted)] hover:bg-[var(--brand-error-bg)] hover:text-[var(--brand-error)]"
+                className="sd-compact ![min-block-size:28px] ![min-inline-size:28px] flex h-7 w-7 items-center justify-center rounded-md text-[var(--brand-muted)] hover:bg-[var(--brand-error-bg)] hover:text-[var(--brand-error)]"
               >
-                <TrashIcon />
+                <TrashIcon className="w-3.5 h-3.5 shrink-0" />
               </button>
             </div>
           </li>

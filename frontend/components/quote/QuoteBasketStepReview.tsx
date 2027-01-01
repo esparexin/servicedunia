@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { QUOTE_PRICING_DISCLOSURES } from '@servicedunia/contracts';
 import type { QuoteBasketItem } from '@/hooks/useQuoteBasket';
 import { Button } from '@/components/ui/Button';
 import { MobileActionBar } from '@/components/ui/MobileActionBar';
@@ -15,7 +14,6 @@ interface QuoteBasketStepReviewProps {
   defaultUnlistedOpen?: boolean;
   onUpdateQty: (id: string, qty: number) => void;
   onRemoveItem: (id: string) => void;
-  onClearBasket: () => void;
   onAddUnlisted: (entry: {
     productName: string;
     variantModel?: string | null;
@@ -26,25 +24,18 @@ interface QuoteBasketStepReviewProps {
   onContinue: () => void;
 }
 
-/** Step 1 of Quote Cart: review hardware items, add optional unlisted requests, then continue. */
+/** Step 1 of Quote Cart: compact item review, optional unlisted request, and Continue / Add More Items actions. */
 export function QuoteBasketStepReview({
   items, totalQuantity, defaultUnlistedOpen = false,
-  onUpdateQty, onRemoveItem, onClearBasket, onAddUnlisted, onContinue,
+  onUpdateQty, onRemoveItem, onAddUnlisted, onContinue,
 }: QuoteBasketStepReviewProps) {
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--brand-border)] pb-3">
-        <div>
-          <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-[var(--brand-text)]">
-            Quote Cart ({totalQuantity} {totalQuantity === 1 ? 'item' : 'items'})
-          </h1>
-          <p className="text-xs text-[var(--brand-muted)]">Step 1 of 2 · Review items</p>
-        </div>
-        {items.length > 0 && (
-          <button type="button" onClick={onClearBasket} className="sd-compact text-xs font-semibold text-[var(--brand-error)] hover:underline">
-            Clear all
-          </button>
-        )}
+    <div className="space-y-3">
+      <div className="border-b border-[var(--brand-border)] pb-2">
+        <h1 className="text-base sm:text-xl font-bold tracking-tight text-[var(--brand-text)] leading-tight">
+          Quote Cart ({totalQuantity} {totalQuantity === 1 ? 'item' : 'items'})
+        </h1>
+        <p className="text-[11px] leading-tight text-[var(--brand-muted)]">Step 1 of 2 · Review items</p>
       </div>
 
       {items.length === 0 ? (
@@ -61,7 +52,6 @@ export function QuoteBasketStepReview({
 
       {items.length > 0 && (
         <>
-          <p className="text-xs text-[var(--brand-muted)] leading-relaxed">{QUOTE_PRICING_DISCLOSURES.BASKET}</p>
           <div className="hidden md:flex items-center justify-end gap-2 pt-1">
             <Link href="/quote?view=all" className="sd-compact inline-flex min-h-[42px] items-center rounded-lg border border-[var(--brand-border)] bg-white px-4 text-xs sm:text-sm font-semibold text-[var(--brand-text)] hover:border-[var(--brand-primary)]">
               Add More Items
@@ -70,8 +60,11 @@ export function QuoteBasketStepReview({
               Continue &rarr;
             </Button>
           </div>
-          <MobileActionBar ariaLabel="Continue to quotation details">
-            <Button type="button" variant="primary" className="w-full" onClick={onContinue}>
+          <MobileActionBar ariaLabel="Quote cart actions">
+            <Link href="/quote?view=all" className="sd-compact inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[var(--brand-border-strong)] bg-white px-3 text-xs font-semibold text-[var(--brand-text)] whitespace-nowrap hover:border-[var(--brand-primary)]">
+              Add More Items
+            </Link>
+            <Button type="button" variant="primary" className="flex-1" onClick={onContinue}>
               Continue ({totalQuantity}) &rarr;
             </Button>
           </MobileActionBar>

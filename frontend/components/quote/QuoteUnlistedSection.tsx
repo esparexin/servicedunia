@@ -47,11 +47,11 @@ export function QuoteUnlistedSection({ defaultOpen = false, onAdd }: QuoteUnlist
   };
 
   return (
-    <section id="unlisted" className="border border-dashed border-[var(--brand-border-strong)] rounded-xl bg-[var(--brand-surface-subtle)]/50 p-3 sm:p-3.5 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-medium text-[var(--brand-muted)]">Need an unlisted hardware or custom cable item?</span>
+    <section id="unlisted" className="rounded-xl border border-[var(--brand-border)] bg-white px-3 py-2 space-y-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="truncate text-xs font-medium text-[var(--brand-muted)]">Need an unlisted item?</span>
         <Button type="button" size="sm" variant="ghost" icon={open ? undefined : <PlusIcon />} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-          {open ? 'Hide Form' : 'Add Unlisted Item'}
+          {open ? 'Hide' : 'Add'}
         </Button>
       </div>
       {open && (
