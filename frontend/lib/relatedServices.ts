@@ -55,8 +55,9 @@ export function matchDivisionGuides(blogs: BlogDto[], categorySlug: string, limi
     .map((blog) => {
       const tags = (blog.tags || []).map(norm);
       let score = tags.includes(target) ? 3 : 0;
-      if (target === 'data-recovery' && tags.some((t) => t === 'data-loss' || t === 'storage-not-detected')) score += 2;
-      if (target === 'macbook-repair' && (tags.includes('macbook') || tags.includes('apple'))) score += 2;
+      if (target === 'data-recovery' && tags.some((t) => ['data-loss', 'storage-not-detected', 'warranty-replacement'].includes(t))) score += 2;
+      if (target === 'macbook-repair' && tags.some((t) => ['macbook', 'apple', 'apple-service-centre'].includes(t))) score += 2;
+      if (target === 'laptop-repair' && tags.some((t) => ['authorised-vs-independent', 'out-of-warranty', 'motherboard-repair'].includes(t))) score += 1;
       return { blog, score };
     })
     .filter((entry) => entry.score > 0)
@@ -72,7 +73,11 @@ export function matchLocationGuides(blogs: BlogDto[], limit = 4): BlogDto[] {
     .sort((a, b) => {
       const score = (post: BlogDto) =>
         (post.tags || []).reduce(
-          (acc, t) => acc + (['palnadu', 'macherla', 'repair-cost-guide', 'laptop-repair', 'data-recovery'].includes(norm(t)) ? 1 : 0),
+          (acc, t) =>
+            acc +
+            (['palnadu', 'macherla', 'authorised-vs-independent', 'out-of-warranty', 'repair-cost-guide', 'laptop-repair', 'data-recovery'].includes(norm(t))
+              ? 1
+              : 0),
           0,
         );
       return score(b) - score(a);

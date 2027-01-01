@@ -24,11 +24,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const region = area.district || BUSINESS_SETTINGS.address.district;
     return buildPageMetadata({
       title: area.isPrimary
-        ? `Laptop & Computer Repair in ${area.name}, ${region} | ${BUSINESS_SETTINGS.brandName}`
-        : `Laptop & PC Repair for ${area.name} at ${BUSINESS_SETTINGS.address.city} | ${BUSINESS_SETTINGS.brandName}`,
+        ? `Laptop & Computer Repair in ${area.name}, ${region}`
+        : `Laptop & PC Repair for ${area.name} at ${BUSINESS_SETTINGS.address.city}`,
       description: area.isPrimary
-        ? `Independent laptop, MacBook, desktop repair & data recovery in ${area.name}, ${region}.`
-        : `Laptop, MacBook, desktop repair & data recovery for ${area.name}, ${region} customers at ServiceDunia ${BUSINESS_SETTINGS.address.city}.`,
+        ? `Independent laptop, MacBook, desktop repair, motherboard diagnostics & data recovery in ${area.name}, ${region}—out-of-warranty quotes before work.`
+        : `Independent laptop, MacBook, desktop repair & data recovery for ${area.name}, ${region} customers at ServiceDunia ${BUSINESS_SETTINGS.address.city}.`,
       path: `/locations/${area.slug}`,
       ogImage: pickPrimaryImageUrl(settings.centerGallery) || pickPrimaryImageUrl(settings.heroGallery),
     });

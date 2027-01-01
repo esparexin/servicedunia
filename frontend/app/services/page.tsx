@@ -15,8 +15,8 @@ export const revalidate = 300;
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPublicSettings();
   return buildPageMetadata({
-    title: 'All Repair Services — Macherla, Palnadu',
-    description: 'Browse laptop repair, desktop repair, MacBook repair, and data recovery services in Macherla, Palnadu.',
+    title: 'Independent Laptop, MacBook & PC Repair Services',
+    description: 'Out-of-warranty laptop, MacBook, desktop repair & HDD/SSD data recovery in Macherla, Palnadu. Free initial inspection before paid work.',
     path: '/services',
     ogImage: pickPrimaryImageUrl(settings.heroGallery) || pickPrimaryImageUrl(settings.centerGallery),
   });
@@ -46,7 +46,7 @@ export default async function ServicesPage() {
       <div className="section-heading max-w-2xl">
         <h1 className="font-extrabold mb-2 text-[var(--brand-text)]">Our <span className="text-gradient">Services</span></h1>
         <p className="text-[var(--brand-muted)] text-sm sm:text-base">
-          Laptop repair, MacBook repair, desktop servicing, and data recovery in {biz.address.city}, {biz.address.district}.
+          Independent out-of-warranty laptop repair, MacBook repair, desktop servicing, and data recovery in {biz.address.city}, {biz.address.district}.
         </p>
       </div>
       <CategoryCardGrid categories={categories} headingLevel="h2" emptyMessage={emptyMessage} unavailable={unavailable} />

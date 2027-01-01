@@ -22,16 +22,20 @@ export function buildLocationFaqs(area: ServiceAreaDto): FaqItemDto[] {
   if (area.isPrimary) {
     return [
       {
-        question: `Which repair services does ServiceDunia offer in ${area.name}?`,
-        answer: `ServiceDunia provides laptop repair, Apple MacBook repair, desktop PC repair, and logical data recovery at our ${hubStreet} repair centre in ${area.name}, ${region}, ${BUSINESS_SETTINGS.address.state}.`,
+        question: `Is ServiceDunia an authorised service centre in ${area.name}?`,
+        answer: `No. ServiceDunia is an independent computer repair and data recovery centre at ${hubStreet}, ${area.name}, ${region}—not a manufacturer-authorised service centre. For active brand warranty claims, contact official brand support first; for out-of-warranty devices, we provide free initial bench diagnosis.`,
       },
       {
-        question: `Is initial laptop and computer diagnosis free in ${area.name}?`,
-        answer: `Yes. Standard bench inspection is free in ${area.name}, and you receive a clear written quote before any paid work starts.`,
+        question: `Which devices does ServiceDunia repair in ${area.name}, ${region}?`,
+        answer: `ServiceDunia provides out-of-warranty Windows laptop repair (Dell, HP, Lenovo, Asus, Acer, MSI), Apple MacBook Air/Pro repair, desktop PC servicing, motherboard diagnostics, and HDD/SSD data recovery in ${area.name}.`,
+      },
+      {
+        question: `Can a laptop motherboard or dead hard drive be inspected before replacement?`,
+        answer: `Yes. We inspect whether localized motherboard repair is safe instead of full board replacement, and we check read-only HDD/SSD data recovery before you opt for drive replacement.`,
       },
       {
         question: `What are ServiceDunia working hours in ${area.name}?`,
-        answer: `Our ${area.name} repair centre is open ${BUSINESS_SETTINGS.openingHours.label} and closed on Sundays.`,
+        answer: `Our ${area.name} repair centre is open ${BUSINESS_SETTINGS.openingHours.label} (closed Sundays), with transparent written quotes before any paid work starts.`,
       },
     ];
   }
@@ -40,11 +44,15 @@ export function buildLocationFaqs(area: ServiceAreaDto): FaqItemDto[] {
       question: `Where are devices from ${area.name} repaired?`,
       answer:
         `Customers from ${area.name}${area.mandal ? ` (${area.mandal} mandal)` : ''}, ${region} can bring devices to ` +
-        `ServiceDunia's primary repair centre at ${hubStreet}, ${hubCity}, ${BUSINESS_SETTINGS.address.district}, ${BUSINESS_SETTINGS.address.state}.`,
+        `ServiceDunia's independent repair centre at ${hubStreet}, ${hubCity}, ${BUSINESS_SETTINGS.address.district}, ${BUSINESS_SETTINGS.address.state}.`,
     },
     {
       question: `Can I talk to a technician on WhatsApp before visiting ${hubCity} from ${area.name}?`,
       answer: `Yes. Message ${BUSINESS_SETTINGS.phoneDisplay} on WhatsApp with your device model and symptom first; initial bench diagnosis at ${hubCity} is free with a clear written estimate before repair.`,
+    },
+    {
+      question: `Are out-of-warranty laptops, MacBooks, and data recovery handled for ${area.name} visitors?`,
+      answer: `Yes. We handle out-of-warranty Dell, HP, Lenovo, Asus, Acer, MSI, and Apple MacBook diagnostics, motherboard checks, and read-only HDD/SSD data recovery at our ${hubCity} workshop.`,
     },
     {
       question: `What are the ${hubCity} repair centre hours for ${area.name} visitors?`,
