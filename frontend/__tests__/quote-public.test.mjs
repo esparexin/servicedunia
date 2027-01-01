@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { NAVIGATION_CONFIG } from '@servicedunia/contracts';
+import { NAVIGATION_CONFIG, parseQuoteCatalogueRouteState } from '@servicedunia/contracts';
 
 const FRONTEND_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const readFrontend = (relPath) => fs.readFileSync(path.join(FRONTEND_ROOT, relPath), 'utf-8');
@@ -24,18 +24,25 @@ test('public /quote navigation, hero CTA, SEO sitemap, and privacy isolation are
 test('public quote storefront strictly omits pricing while keeping guest enquiry and history privacy', () => {
   const card = readFrontend('components/quote/QuoteProductCard.tsx');
   const detail = readFrontend('components/quote/QuoteProductDetailView.tsx');
+  const storefront = readFrontend('components/quote/QuoteStorefrontView.tsx');
+  const discovery = readFrontend('components/quote/QuoteDiscoveryHome.tsx');
+  const fixedFooter = readFrontend('components/quote/QuoteFixedFooter.tsx');
+  const mobileBar = readFrontend('components/ui/MobileActionBar.tsx');
   assert.ok(!card.includes('mrpPaise') && !card.includes('offerPricePaise') && !card.includes('formatInrFromPaise'));
   assert.ok(!detail.includes('mrpPaise') && !detail.includes('offerPricePaise'));
   assert.ok(card.includes('/quote/${product.slug}'));
-  assert.ok(detail.includes('MobileActionBar') && detail.includes('ArrowLeftIcon'));
+  assert.ok(detail.includes('MobileActionBar') && detail.includes('ArrowLeftIcon') && detail.includes('QUOTE_PRICING_DISCLOSURES'));
+  assert.ok(storefront.includes('QuoteDiscoveryHome') && storefront.includes('QuoteFixedFooter'));
+  assert.ok(discovery.includes('Browse by Category') && discovery.includes('Browse by Brand'));
+  assert.ok(fixedFooter.includes('useMobileKeyboardOpen') && mobileBar.includes('useMobileKeyboardOpen'));
+  assert.ok(readFrontend('app/globals.css').includes('.sd-quote-shell'));
 
-  const storefront = readFrontend('components/quote/QuoteStorefrontView.tsx');
   const catHook = readFrontend('hooks/useQuoteCatalogue.ts');
   const facetPanel = readFrontend('components/quote/QuoteFacetPanel.tsx');
   assert.ok(storefront.includes('SearchFilterBar') && storefront.includes('PaginationBar'));
   assert.ok(storefront.includes('QuoteActiveFiltersBar') && storefront.includes('QuoteFilterDialog'));
   assert.ok(facetPanel.includes('flattenQuoteCategories'));
-  assert.ok(catHook.includes('useDebouncedValue') && catHook.includes('AbortController'));
+  assert.ok(catHook.includes('useDebouncedValue') && catHook.includes('AbortController') && catHook.includes('parseQuoteCatalogueRouteState'));
 
   const basketHook = readFrontend('hooks/useQuoteBasket.ts');
   const cartStorage = readFrontend('lib/quote-cart-storage.ts');
@@ -48,4 +55,10 @@ test('public quote storefront strictly omits pricing while keeping guest enquiry
   assert.ok(quoteShell.includes('QuoteHeader') && quoteShell.includes('QuoteFooter'));
   assert.ok(quoteHeader.includes('href="/"') && !quoteHeader.includes('/services') && !quoteHeader.includes('/about'));
   assert.ok(readFrontend('lib/quote-api.ts').includes("credentials: 'include'"));
+  assert.ok(!readFrontend('components/quote/QuoteBasketList.tsx').includes('overflow-y-auto'));
+  assert.ok(readFrontend('components/quote/QuoteHistoryDetailView.tsx').includes('text-base sm:text-sm'));
+
+  assert.equal(parseQuoteCatalogueRouteState(new URLSearchParams('')).isListing, false);
+  assert.equal(parseQuoteCatalogueRouteState(new URLSearchParams('view=all')).isListing, true);
+  assert.equal(parseQuoteCatalogueRouteState(new URLSearchParams('category=dome-cameras')).category, 'dome-cameras');
 });

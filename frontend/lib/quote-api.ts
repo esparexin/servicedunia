@@ -148,6 +148,27 @@ export function getGuestQuotationPdfUrl(id: string): string {
   return `${API_BASE}${API_ENDPOINTS.PUBLIC.QUOTE_GUEST_QUOTATION_PDF(id)}`;
 }
 
+export function buildQuoteCatalogueUrl(state: {
+  viewAll?: boolean;
+  q?: string;
+  categorySlug?: string;
+  brandSlug?: string;
+  specs?: string;
+  sort?: string;
+  page?: number;
+}): string {
+  const qs = new URLSearchParams();
+  if (state.viewAll) qs.set('view', 'all');
+  if (state.categorySlug) qs.set('category', state.categorySlug);
+  if (state.brandSlug) qs.set('brand', state.brandSlug);
+  if (state.q?.trim()) qs.set('q', state.q.trim());
+  if (state.specs) qs.set('specs', state.specs);
+  if (state.sort) qs.set('sort', state.sort);
+  if (state.page && state.page > 1) qs.set('page', String(state.page));
+  const query = qs.toString();
+  return query ? `/quote?${query}` : '/quote';
+}
+
 /** Orders categories parent-first with nesting depth for hierarchical filter menus. */
 export function flattenQuoteCategories(categories: QuoteCategoryResponse[]): Array<{ cat: QuoteCategoryResponse; depth: number }> {
   const byId = new Map(categories.map((c) => [c.id, c]));

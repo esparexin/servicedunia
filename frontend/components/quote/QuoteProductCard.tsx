@@ -11,7 +11,7 @@ interface QuoteProductCardProps {
   onSetBasketQty: (variantId: string | null, nextQty: number) => void;
 }
 
-/** SmartQuote-style commerce catalogue card linking directly to full-screen /quote/[slug] details. */
+/** SmartQuote e-commerce product card with tinted Add to Quote CTA and live cart stepper. */
 export function QuoteProductCard({
   product,
   inBasketQty,
@@ -33,45 +33,46 @@ export function QuoteProductCard({
         />
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5 p-3">
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 p-3">
         <div className="min-w-0 space-y-1">
           {metaLine && <p className="truncate text-[11px] font-medium text-[var(--brand-muted)]">{metaLine}</p>}
-          <h2 className="min-h-[2.5rem] line-clamp-2 break-words text-sm font-semibold leading-snug text-[var(--brand-text)] group-hover:text-[var(--brand-primary)]">
+          <h3 className="min-h-[2.375rem] line-clamp-2 break-words text-[13px] font-semibold leading-snug text-[var(--brand-text)] group-hover:text-[var(--brand-primary)] sm:text-sm">
             <Link href={`/quote/${product.slug}`} className="after:absolute after:inset-0 focus:outline-none focus:underline">
               {product.name}
             </Link>
-          </h2>
+          </h3>
           {product.model && !product.name.includes(product.model) && (
             <p className="truncate font-mono text-[11px] text-[var(--brand-muted)]">{product.model}</p>
           )}
+          <p className="text-[11px] text-[var(--brand-muted)]">Price via official quote</p>
         </div>
 
         <div className="relative z-10 pt-0.5">
           {hasVariants ? (
             <Link
               href={`/quote/${product.slug}`}
-              className="flex min-h-[40px] w-full items-center justify-center whitespace-nowrap rounded-lg border border-[var(--brand-border-strong)] bg-[var(--brand-surface-subtle)] px-2.5 py-1.5 text-xs font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)] hover:text-[var(--brand-primary)]"
+              className="flex min-h-[44px] w-full items-center justify-center whitespace-nowrap rounded-lg border border-[var(--brand-border-strong)] bg-[var(--brand-surface-subtle)] px-2.5 py-1.5 text-xs font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)] hover:text-[var(--brand-primary)] lg:min-h-[40px]"
             >
               Options ({product.variants.length})
             </Link>
           ) : inBasketQty > 0 ? (
-            <div className="flex min-h-[40px] items-center justify-between rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-primary-light)] text-xs font-semibold text-[var(--brand-primary)]">
+            <div className="flex min-h-[44px] items-center justify-between rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-primary-light)] text-xs font-semibold text-[var(--brand-primary)] lg:min-h-[40px]">
               <button
                 type="button"
                 onClick={() => onSetBasketQty(defaultVariantId, inBasketQty - 1)}
                 aria-label={`Decrease quantity for ${product.name}`}
-                className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-l-lg hover:bg-[var(--brand-primary)]/15"
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-l-lg hover:bg-[var(--brand-primary)]/15 lg:min-h-[40px] lg:min-w-[40px]"
               >
                 -
               </button>
-              <span className="tabular-nums px-1" aria-label={`${inBasketQty} in quote cart`}>
-                {inBasketQty}<span className="hidden sm:inline"> in Quote</span>
+              <span className="tabular-nums px-1" aria-label={`${inBasketQty} in cart`}>
+                {inBasketQty}<span className="hidden sm:inline"> in Cart</span>
               </span>
               <button
                 type="button"
                 onClick={() => onAddToBasket(defaultVariantId)}
                 aria-label={`Increase quantity for ${product.name}`}
-                className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-r-lg hover:bg-[var(--brand-primary)]/15"
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-r-lg hover:bg-[var(--brand-primary)]/15 lg:min-h-[40px] lg:min-w-[40px]"
               >
                 +
               </button>
@@ -80,7 +81,7 @@ export function QuoteProductCard({
             <button
               type="button"
               onClick={() => onAddToBasket(defaultVariantId)}
-              className="flex min-h-[40px] w-full items-center justify-center whitespace-nowrap rounded-lg bg-[var(--brand-primary)] px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--brand-primary-hover)]"
+              className="flex min-h-[44px] w-full items-center justify-center whitespace-nowrap rounded-lg border border-[var(--brand-primary)]/40 bg-[var(--brand-primary-light)] px-2.5 py-1.5 text-xs font-semibold text-[var(--brand-primary)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white lg:min-h-[40px]"
             >
               Add to Quote
             </button>

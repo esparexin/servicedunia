@@ -189,6 +189,8 @@ dialog.sd-lightbox::backdrop { background: rgba(15, 23, 42, 0.88); overflow: hid
 
 .section-pad { padding-block: var(--space-section); }
 .sd-floating-clearance { padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px)); }
+.sd-quote-shell { scroll-padding-top: calc(4.25rem + env(safe-area-inset-top, 0px)); scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 767px) { .sd-quote-shell :is(input, select, textarea) { font-size: 1rem; } }
 .section-heading { margin-bottom: 1.25rem; }
 @media (min-width: 640px) {
   .sd-floating-clearance { padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)); }

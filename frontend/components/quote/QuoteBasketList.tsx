@@ -10,10 +10,10 @@ interface QuoteBasketListProps {
   onRemoveItem: (id: string) => void;
 }
 
-/** SmartQuote-style basket rows with 44px thumbnail, inline stepper, and accessible delete control. */
+/** Flat, full-height SmartQuote cart list without nested scrolling containers. */
 export function QuoteBasketList({ items, onUpdateQty, onRemoveItem }: QuoteBasketListProps) {
   return (
-    <ul className="divide-y divide-[var(--brand-border-subtle)] border border-[var(--brand-border)] rounded-xl max-h-60 overflow-y-auto px-3 bg-white">
+    <ul className="divide-y divide-[var(--brand-border-subtle)] border border-[var(--brand-border)] rounded-xl px-3 bg-white">
       {items.map((item) => {
         const meta = [item.itemType === 'unlisted' ? 'Custom request' : null, item.variantModel, item.sku, item.unit]
           .filter(Boolean)

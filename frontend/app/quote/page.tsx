@@ -1,5 +1,7 @@
+import { Suspense } from 'react';
 import { QuoteStorefrontView } from '@/components/quote/QuoteStorefrontView';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
+import { SkeletonPanel } from '@/components/ui/SkeletonPanel';
 import { buildBreadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
 
 export const revalidate = 60;
@@ -20,7 +22,9 @@ export default function QuotePage() {
           { label: 'Get Quote', href: '/quote' },
         ])}
       />
-      <QuoteStorefrontView />
+      <Suspense fallback={<div className="mx-auto max-w-7xl px-3 py-6 sm:px-6 lg:px-8"><SkeletonPanel variant="cards" label="Loading quote storefront" /></div>}>
+        <QuoteStorefrontView />
+      </Suspense>
     </>
   );
 }

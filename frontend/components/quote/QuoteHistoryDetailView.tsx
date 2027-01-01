@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { PageHeader } from '@/components/ui/Card';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { ArrowLeftIcon } from '@/components/ui/Icons';
+import { MobileActionBar } from '@/components/ui/MobileActionBar';
 import { SkeletonPanel } from '@/components/ui/SkeletonPanel';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { QuoteDocumentView } from './QuoteDocumentView';
@@ -27,7 +28,7 @@ export function QuoteHistoryDetailView({ id }: { id: string }) {
           <ArrowLeftIcon /> My Quotations
         </Link>
         {quotation?.issuedDocument && (
-          <div className="flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-2">
             <a href={getGuestQuotationPdfUrl(quotation.id)} target="_blank" rel="noopener noreferrer" className="sd-compact min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--brand-primary)] text-xs font-semibold text-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)] inline-flex items-center">
               Download PDF
             </a>
@@ -83,12 +84,25 @@ export function QuoteHistoryDetailView({ id }: { id: string }) {
                 value={emailValue}
                 onChange={(e) => setEmailDraft(e.target.value)}
                 placeholder="name@example.com"
-                className="mt-1 block w-full h-9 border border-[var(--brand-border)] rounded-lg px-2.5 text-xs text-[var(--brand-text)]"
+                className="mt-1 block w-full min-h-[42px] border border-[var(--brand-border)] rounded-lg px-3 text-base sm:text-sm text-[var(--brand-text)]"
               />
             </label>
             <Button type="submit" size="sm" variant="secondary" loading={savingEmail}>Update Email</Button>
           </form>
         </div>
+      )}
+
+      {quotation && (
+        <MobileActionBar ariaLabel="Quotation actions">
+          {quotation.issuedDocument ? (
+            <>
+              <a href={getGuestQuotationPdfUrl(quotation.id)} target="_blank" rel="noopener noreferrer" className="sd-compact flex-1 min-h-[42px] px-3 rounded-lg bg-[var(--brand-primary)] text-xs font-semibold text-white inline-flex items-center justify-center">Download PDF</a>
+              <Button type="button" size="sm" variant="outline" onClick={() => window.print()}>Print</Button>
+            </>
+          ) : (
+            <Link href="/quote?view=all" className="sd-compact w-full min-h-[42px] rounded-lg bg-[var(--brand-primary)] text-xs font-semibold text-white inline-flex items-center justify-center">Browse Products</Link>
+          )}
+        </MobileActionBar>
       )}
     </div>
   );
