@@ -70,7 +70,7 @@ function ConfigFormInner({
         <FormInput label="Non-GST Notice" disabled={!isSuperAdmin} value={nonGstNotice} onChange={(e) => setNonGstNotice(e.target.value)} />
       </div>
       <details className="border-t border-[var(--brand-border-subtle)] pt-3">
-        <summary className="cursor-pointer text-xs font-bold text-[var(--brand-primary)] select-none">Intake &amp; Problem Presets (Expand / Collapse)</summary>
+        <summary className="cursor-pointer text-xs font-bold text-[var(--brand-primary)] select-none">Intake &amp; Problem Presets</summary>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-3">
           <FormTextarea label="Physical Condition Presets (1 per line)" rows={4} disabled={!isSuperAdmin} value={conditionPresets} onChange={(e) => setConditionPresets(e.target.value)} />
           <FormTextarea label="Received Accessories Presets (1 per line)" rows={4} disabled={!isSuperAdmin} value={accessoryPresets} onChange={(e) => setAccessoryPresets(e.target.value)} />

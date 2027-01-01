@@ -122,7 +122,7 @@ export function BillingPaymentsPanel({
       )}
 
       {!isClosed && (
-        <form onSubmit={handlePay} className="grid grid-cols-1 sm:grid-cols-5 gap-2.5 items-end border-t border-[var(--brand-border-subtle)] pt-3">
+        <form onSubmit={handlePay} className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 items-end border-t border-[var(--brand-border-subtle)] pt-3">
           <FormSelect id="payMethod" label="Method" required value={method} onChange={(e) => { setMethod(e.target.value as PaymentMethod); resetAttempt(); }}>
             {enabledMethods.map((m) => <option key={m} value={m}>{m === PAYMENT_METHODS.UPI ? 'UPI' : 'Cash'}</option>)}
           </FormSelect>
@@ -133,7 +133,7 @@ export function BillingPaymentsPanel({
           </FormSelect>
           <FormInput id="payAmt" label="Amount (₹)" type="number" min={0.01} step="0.01" required error={fieldErrors.amount} value={amount} onChange={(e) => { clearFieldError('amount'); setAmount(e.target.value); resetAttempt(); }} />
           <FormInput id="payRef" label="UPI / Receipt Ref" error={fieldErrors.referenceNumber} value={referenceNumber} onChange={(e) => { clearFieldError('referenceNumber'); setReferenceNumber(e.target.value); }} placeholder="UPI UTR or Ref" />
-          <Button size="sm" type="submit" variant="accent" loading={busy}>Record Payment</Button>
+          <Button size="sm" type="submit" variant="accent" loading={busy} className="col-span-2 sm:col-span-1">Record Payment</Button>
         </form>
       )}
 

@@ -52,7 +52,7 @@ export function PaginationBar({
               aria-label="Records per page"
               value={limit}
               onChange={(e) => onLimitChange(Number(e.target.value))}
-              className="sd-compact sd-select min-h-[36px] bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-lg pl-2.5 py-1 text-xs font-semibold text-[var(--brand-text)]"
+              className="sd-compact sd-select h-9 bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-lg px-2.5 text-xs font-semibold text-[var(--brand-text)]"
             >
               {PAGINATION_DEFAULTS.PAGE_SIZE_OPTIONS.map((opt) => (
                 <option key={opt} value={opt}>

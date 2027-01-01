@@ -57,18 +57,17 @@ export function StaffLoginForm({
   };
 
   return (
-    <div className="min-h-screen bg-[var(--brand-bg)] flex items-center justify-center px-4">
-      <div className="w-full max-w-md space-y-6">
-        <div className="text-center space-y-2">
+    <div className="min-h-dvh bg-[var(--brand-bg)] flex items-center justify-center px-4 py-6">
+      <div className="w-full max-w-sm space-y-4">
+        <div className="text-center space-y-1.5">
           <div className="flex justify-center">
             <BrandLogo size="lg" />
           </div>
-          <h1 className="text-xl font-extrabold text-[var(--brand-text)]">{title}</h1>
-          <p className="text-sm text-[var(--brand-muted)]">{subtitle}</p>
+          <h1 className="text-lg sm:text-xl font-extrabold text-[var(--brand-text)]">{title}</h1>
+          <p className="text-xs sm:text-sm text-[var(--brand-muted)]">{subtitle}</p>
         </div>
-        <div className="bg-white border border-[var(--brand-border)] rounded-xl p-6 sm:p-8">
-          <h2 className="text-lg font-bold mb-5 text-[var(--brand-text)]">Sign In</h2>
-          <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <div className="bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-xl p-4 sm:p-6">
+          <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
             <FormInput
               id="staff-email"
               name="email"

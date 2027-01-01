@@ -84,7 +84,7 @@ export function SearchFilterBar({
               aria-label="Sort field"
               value={activeSort || sortOptions[0]?.value || ''}
               onChange={(e) => onSortChange(e.target.value, sortOrder)}
-              className="sd-compact sd-select min-h-[36px] bg-[var(--brand-surface)] border border-[var(--brand-border)] font-semibold text-[var(--brand-text)] py-1 pl-2.5 rounded-lg focus:outline-none"
+              className="sd-compact sd-select h-9 bg-[var(--brand-surface)] border border-[var(--brand-border)] font-semibold text-[var(--brand-text)] px-2.5 rounded-lg focus:outline-none"
             >
               {sortOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>{opt.label}</option>

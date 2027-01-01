@@ -128,7 +128,8 @@ test('customer Job Sheet financials and printable documents never expose private
 
   const brandRow = readFrontend('components/desk/BrandRegistryRow.tsx');
   const brandMgr = readFrontend('components/desk/BrandManagerSection.tsx');
-  assert.ok(brandRow.includes('aria-expanded={expanded}') && brandRow.includes('Edit Models') && brandRow.includes('Website: Live') && brandRow.includes('Desk: Shown'));
+  assert.ok(brandRow.includes('aria-expanded={expanded}') && brandRow.includes('Save Models') && brandRow.includes('Website: Live') && brandRow.includes('Desk: Shown'));
+  assert.ok(!brandRow.includes('Edit Models'), 'BrandRegistryRow must not introduce an intermediate Edit Models step');
   assert.ok(brandMgr.includes('expandedId') && brandMgr.includes('useUnsavedChangesGuard') && brandMgr.includes('ConfirmDialog'));
 
   const lifecycle = readFrontend('components/admin/LifecycleHistoryPanel.tsx');

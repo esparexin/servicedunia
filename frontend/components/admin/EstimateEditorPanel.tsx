@@ -97,9 +97,9 @@ export function EstimateEditorPanel({
           </div>
           <div className="divide-y divide-[var(--brand-border-subtle)]">
             {lineItems.map((item, idx) => (
-              <div key={idx} className="py-2 grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
-                <div className="sm:col-span-5"><FormInput label="Description" required value={item.label} onChange={(e) => setLineItems((rows) => rows.map((r, i) => (i === idx ? { ...r, label: e.target.value } : r)))} /></div>
-                <div className="sm:col-span-3">
+              <div key={idx} className="py-2 grid grid-cols-2 sm:grid-cols-12 gap-2 items-end">
+                <div className="col-span-2 sm:col-span-5"><FormInput label="Description" required value={item.label} onChange={(e) => setLineItems((rows) => rows.map((r, i) => (i === idx ? { ...r, label: e.target.value } : r)))} /></div>
+                <div className="col-span-2 sm:col-span-3">
                   <FormSelect label="Type" value={item.chargeType} onChange={(e) => setLineItems((rows) => rows.map((r, i) => (i === idx ? { ...r, chargeType: e.target.value as 'SERVICE' | 'SPARE_PART' } : r)))}>
                     <option value="SERVICE">Service Charge</option>
                     <option value="SPARE_PART">Spare Part</option>

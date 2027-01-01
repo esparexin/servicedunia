@@ -89,8 +89,8 @@ export function JobExpensesPanel({
       )}
 
       {!isClosed && (
-        <form onSubmit={handleAdd} className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 pt-1">
-          <div className="sm:col-span-2">
+        <form onSubmit={handleAdd} className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+          <div className="col-span-2">
             <FormInput
               id="expPart" label="Part Description" required error={fieldErrors.partDescription} value={partDescription}
               onChange={(e) => { clearFieldError('partDescription'); setPartDescription(e.target.value); }} placeholder="e.g., 15.6 FHD eDP Panel"
@@ -101,14 +101,14 @@ export function JobExpensesPanel({
             id="expCost" label="Purchase Cost (₹)" type="number" min={0} step="0.01" required error={fieldErrors.actualPurchaseCost}
             value={actualPurchaseCost} onChange={(e) => { clearFieldError('actualPurchaseCost'); setActualPurchaseCost(e.target.value); }}
           />
-          <div className="sm:col-span-3">
+          <div className="col-span-2 sm:col-span-3">
             <FormInput
               id="expRef" label="Supplier / Purchase Ref (Optional)" error={fieldErrors.purchaseReference} value={purchaseReference}
               onChange={(e) => { clearFieldError('purchaseReference'); setPurchaseReference(e.target.value); }} placeholder="Cash memo or local bill number"
             />
           </div>
-          <div className="flex items-end">
-            <Button type="submit" variant="secondary" loading={busy} className="w-full">Add Expense</Button>
+          <div className="col-span-2 sm:col-span-1 flex items-end">
+            <Button size="sm" type="submit" variant="secondary" loading={busy} className="w-full">Add Expense</Button>
           </div>
         </form>
       )}
