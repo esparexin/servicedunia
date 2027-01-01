@@ -76,10 +76,30 @@ test('buildSettingsSyncPlan migrates legacy phone/address/maps URLs while preser
     state: 'Andhra Pradesh',
     stateCode: 'AP',
     postalCode: '522426',
-    googleMapsUrl: 'https://www.google.com/maps/dir/?api=1&destination=ServiceDunia+Custom',
-    googleMapsEmbedUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!custom',
-    googleBusinessProfileUrl: 'https://g.page/r/custom-gbp/review',
+    googleMapsUrl:
+      'https://www.google.com/maps/dir/?api=1&destination=ServiceDunia+Macherla&destination_place_id=ChIJ2SxLO_swrI8RKu_D0DxabMU',
+    googleMapsEmbedUrl: BUSINESS_SETTINGS.googleMapsEmbedUrl,
+    googleBusinessProfileUrl: 'https://www.google.com/maps/place/ServiceDunia/@16.470461,79.4328846,17z/data=!1s0x8fac30fb3b4b2cd9:0xc56c5a3cd0c3ef2a',
   });
   assert.equal(customPreserved.hasChanges, false);
   assert.deepEqual(customPreserved.patch, {});
+
+  const foreignReplaced = buildSettingsSyncPlan({
+    phoneDisplay: '+91 79015 46167',
+    whatsappNumber: '917901546167',
+    streetAddress: 'Main Road, ICICI Bank Building, NMR Plaza',
+    city: 'Macherla',
+    district: 'Palnadu',
+    state: 'Andhra Pradesh',
+    stateCode: 'AP',
+    postalCode: '522426',
+    googleMapsUrl: 'https://www.google.com/maps/dir/?api=1&destination=Other&destination_place_id=ChIJForeign123',
+    googleMapsEmbedUrl: BUSINESS_SETTINGS.googleMapsEmbedUrl,
+    googleBusinessProfileUrl: 'https://www.google.com/maps?cid=999999999',
+  });
+  assert.equal(foreignReplaced.hasChanges, true);
+  assert.deepEqual(foreignReplaced.patch, {
+    googleMapsUrl: BUSINESS_SETTINGS.googleMapsUrl,
+    googleBusinessProfileUrl: BUSINESS_SETTINGS.googleBusinessProfileUrl,
+  });
 });

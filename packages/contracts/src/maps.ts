@@ -2,6 +2,7 @@ export const VERIFIED_BUSINESS_LOCATION = {
   brandName: 'ServiceDunia',
   placeId: 'ChIJ2SxLO_swrI8RKu_D0DxabMU',
   cid: '14225844540203593514',
+  ftid: '0x8fac30fb3b4b2cd9:0xc56c5a3cd0c3ef2a',
   geo: {
     latitude: 16.470461,
     longitude: 79.4328846,
@@ -13,18 +14,6 @@ export const VERIFIED_BUSINESS_LOCATION = {
   businessProfileUrl: 'https://www.google.com/maps?cid=14225844540203593514',
 } as const;
 
-export const LEGACY_GOOGLE_MAPS_URLS: ReadonlySet<string> = new Set([
-  'https://www.google.com/maps/search/?api=1&query=16.4789,79.4357',
-  'https://www.google.com/maps/search/?api=1&query=16.470440762015613,79.43290008632346',
-  'https://www.google.com/maps/dir/?api=1&destination=16.470440762015613,79.43290008632346',
-]);
-
-export const LEGACY_GOOGLE_MAPS_EMBED_URLS: ReadonlySet<string> = new Set([
-  'https://maps.google.com/maps?q=16.470440762015613,79.43290008632346&z=16&output=embed',
-  'https://www.google.com/maps?q=16.470440762015613,79.43290008632346&z=16&output=embed',
-  'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3826.1001431849336!2d79.43030967587501!3d16.470466128570543!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8fac30fb3b4b2cd9%3A0xc56c5a3cd0c3ef2a!2sServiceDunia!5e0!3m2!1sen!2sin!4v1798302129656!5m2!1sen!2sin',
-]);
-
 const TRUSTED_MAPS_EMBED_HOSTS = new Set(['www.google.com', 'maps.google.com']);
 const TRUSTED_MAPS_LINK_HOSTS = new Set([
   'www.google.com',
@@ -35,6 +24,42 @@ const TRUSTED_MAPS_LINK_HOSTS = new Set([
   'g.page',
 ]);
 const RAW_COORDINATE_PAIR_RE = /^-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?$/;
+const FTID_TOKEN_RE = /0x[0-9a-f]+:0x[0-9a-f]+/gi;
+
+function decodeSafe(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+function hasForeignIdentityToken(parsed: URL, decodedFull: string): boolean {
+  const destPlaceId = (parsed.searchParams.get('destination_place_id') || '').trim();
+  const queryPlaceId = (parsed.searchParams.get('query_place_id') || '').trim();
+  const cid = (parsed.searchParams.get('cid') || '').trim();
+  if (destPlaceId && destPlaceId !== VERIFIED_BUSINESS_LOCATION.placeId) return true;
+  if (queryPlaceId && queryPlaceId !== VERIFIED_BUSINESS_LOCATION.placeId) return true;
+  if (cid && cid !== VERIFIED_BUSINESS_LOCATION.cid) return true;
+
+  const ftids = decodedFull.match(FTID_TOKEN_RE) || [];
+  return ftids.some((token) => token.toLowerCase() !== VERIFIED_BUSINESS_LOCATION.ftid);
+}
+
+function hasVerifiedIdentitySignal(parsed: URL, decodedFull: string): boolean {
+  const destPlaceId = (parsed.searchParams.get('destination_place_id') || '').trim();
+  const queryPlaceId = (parsed.searchParams.get('query_place_id') || '').trim();
+  const cid = (parsed.searchParams.get('cid') || '').trim();
+  if (destPlaceId === VERIFIED_BUSINESS_LOCATION.placeId) return true;
+  if (queryPlaceId === VERIFIED_BUSINESS_LOCATION.placeId) return true;
+  if (cid === VERIFIED_BUSINESS_LOCATION.cid) return true;
+  if (decodedFull.toLowerCase().includes(VERIFIED_BUSINESS_LOCATION.ftid)) return true;
+
+  const dest = (parsed.searchParams.get('destination') || '').trim().toLowerCase();
+  const query = (parsed.searchParams.get('query') || '').trim().toLowerCase();
+  const path = decodeSafe(parsed.pathname).toLowerCase();
+  return dest.includes('servicedunia') || query.includes('servicedunia') || path.includes('servicedunia');
+}
 
 /** Validates an optional Google Maps embed URL against trusted Google hosts and embed paths. */
 export function isTrustedGoogleMapsEmbedUrl(value?: string | null): boolean {
@@ -64,44 +89,43 @@ export function isValidGoogleMapsLink(value?: string | null): boolean {
   }
 }
 
-/** Detects legacy or coordinate-only Google Maps links lacking a business Place ID. */
-export function isLegacyGoogleMapsUrl(value?: string | null): boolean {
-  const trimmed = (value || '').trim();
-  if (!trimmed) return false;
-  if (LEGACY_GOOGLE_MAPS_URLS.has(trimmed)) return true;
-  try {
-    const parsed = new URL(trimmed);
-    if (!TRUSTED_MAPS_EMBED_HOSTS.has(parsed.hostname)) return false;
-    if (parsed.pathname.startsWith('/maps/dir')) {
-      const dest = (parsed.searchParams.get('destination') || '').trim();
-      const placeId = (parsed.searchParams.get('destination_place_id') || '').trim();
-      return RAW_COORDINATE_PAIR_RE.test(dest) && !placeId;
-    }
-    if (parsed.pathname.startsWith('/maps/search')) {
-      const query = (parsed.searchParams.get('query') || '').trim();
-      const placeId = (parsed.searchParams.get('query_place_id') || '').trim();
-      return RAW_COORDINATE_PAIR_RE.test(query) && !placeId;
-    }
-    return false;
-  } catch {
-    return false;
-  }
+/** Verifies that an optional Google Maps link identifies the ServiceDunia listing rather than raw coordinates or another Place ID. */
+export function isVerifiedServiceDuniaMapsUrl(value?: string | null): boolean {
+  if (!value || !value.trim()) return true;
+  if (!isValidGoogleMapsLink(value)) return false;
+  const parsed = new URL(value.trim());
+  const decodedFull = decodeSafe(parsed.href);
+  if (hasForeignIdentityToken(parsed, decodedFull)) return false;
+
+  const dest = (parsed.searchParams.get('destination') || '').trim();
+  const query = (parsed.searchParams.get('query') || '').trim();
+  if (RAW_COORDINATE_PAIR_RE.test(dest) && !parsed.searchParams.get('destination_place_id')) return false;
+  if (RAW_COORDINATE_PAIR_RE.test(query) && !parsed.searchParams.get('query_place_id')) return false;
+
+  return hasVerifiedIdentitySignal(parsed, decodedFull);
 }
 
-/** Detects legacy coordinate-only or superseded Google Maps embed URLs. */
-export function isLegacyGoogleMapsEmbedUrl(value?: string | null): boolean {
-  const trimmed = (value || '').trim();
-  if (!trimmed) return false;
-  if (LEGACY_GOOGLE_MAPS_EMBED_URLS.has(trimmed)) return true;
-  try {
-    const parsed = new URL(trimmed);
-    if (!TRUSTED_MAPS_EMBED_HOSTS.has(parsed.hostname)) return false;
-    if (parsed.pathname === '/maps' && parsed.searchParams.get('output') === 'embed') {
-      const q = (parsed.searchParams.get('q') || '').trim();
-      return RAW_COORDINATE_PAIR_RE.test(q);
-    }
-    return false;
-  } catch {
-    return false;
+/** Verifies that an optional Google Maps embed URL embeds the verified ServiceDunia listing rather than raw coordinates or another business. */
+export function isVerifiedServiceDuniaEmbedUrl(value?: string | null): boolean {
+  if (!value || !value.trim()) return true;
+  if (!isTrustedGoogleMapsEmbedUrl(value)) return false;
+  const parsed = new URL(value.trim());
+  const decodedFull = decodeSafe(parsed.href);
+  if (hasForeignIdentityToken(parsed, decodedFull)) return false;
+
+  if (parsed.pathname === '/maps' && parsed.searchParams.get('output') === 'embed') {
+    const q = (parsed.searchParams.get('q') || '').trim();
+    if (!q || RAW_COORDINATE_PAIR_RE.test(q)) return false;
   }
+  return decodedFull.toLowerCase().includes(VERIFIED_BUSINESS_LOCATION.ftid) && decodedFull.toLowerCase().includes('servicedunia');
+}
+
+/** Verifies that an optional Google Business Profile URL identifies the ServiceDunia listing. */
+export function isVerifiedServiceDuniaProfileUrl(value?: string | null): boolean {
+  if (!value || !value.trim()) return true;
+  if (!isValidGoogleMapsLink(value)) return false;
+  const parsed = new URL(value.trim());
+  const decodedFull = decodeSafe(parsed.href);
+  if (hasForeignIdentityToken(parsed, decodedFull)) return false;
+  return hasVerifiedIdentitySignal(parsed, decodedFull);
 }

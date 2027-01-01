@@ -1,14 +1,16 @@
 require('dotenv').config();
 const {
   BUSINESS_SETTINGS,
-  isLegacyGoogleMapsEmbedUrl,
-  isLegacyGoogleMapsUrl,
+  isVerifiedServiceDuniaEmbedUrl,
+  isVerifiedServiceDuniaMapsUrl,
+  isVerifiedServiceDuniaProfileUrl,
 } = require('@servicedunia/contracts');
 const Setting = require('../models/setting.model');
 const { connectDB, disconnectDB } = require('../config/db');
 
 const LEGACY_PHONE_VALUES = new Set(['+91 90307 87819', '9030787819', '919030787819']);
 const LEGACY_ADDRESS_VALUES = new Set(['Main Road', 'Main road']);
+const SUPERSEDED_EMBED_MARKER = '!4v1798302129656';
 
 function buildSettingsSyncPlan(current = {}, { force = false } = {}) {
   const before = {
@@ -31,9 +33,13 @@ function buildSettingsSyncPlan(current = {}, { force = false } = {}) {
   const shouldReplacePhone = !before.phoneDisplay || LEGACY_PHONE_VALUES.has(before.phoneDisplay) || force;
   const shouldReplaceWa = !before.whatsappNumber || LEGACY_PHONE_VALUES.has(before.whatsappNumber) || force;
   const shouldReplaceAddr = !before.streetAddress || LEGACY_ADDRESS_VALUES.has(before.streetAddress) || force;
-  const shouldReplaceMaps = !before.googleMapsUrl || isLegacyGoogleMapsUrl(before.googleMapsUrl) || force;
-  const shouldReplaceEmbed = !before.googleMapsEmbedUrl || isLegacyGoogleMapsEmbedUrl(before.googleMapsEmbedUrl) || force;
-  const shouldReplaceGbp = !before.googleBusinessProfileUrl || force;
+  const shouldReplaceMaps = !before.googleMapsUrl || !isVerifiedServiceDuniaMapsUrl(before.googleMapsUrl) || force;
+  const shouldReplaceEmbed =
+    !before.googleMapsEmbedUrl ||
+    !isVerifiedServiceDuniaEmbedUrl(before.googleMapsEmbedUrl) ||
+    before.googleMapsEmbedUrl.includes(SUPERSEDED_EMBED_MARKER) ||
+    force;
+  const shouldReplaceGbp = !before.googleBusinessProfileUrl || !isVerifiedServiceDuniaProfileUrl(before.googleBusinessProfileUrl) || force;
 
   if (shouldReplacePhone && before.phoneDisplay !== BUSINESS_SETTINGS.phoneDisplay) {
     patch.phoneDisplay = BUSINESS_SETTINGS.phoneDisplay;

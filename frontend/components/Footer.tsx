@@ -10,7 +10,7 @@ export default function Footer({ settings }: { settings?: SiteSettings }) {
 
   return (
     <footer className="bg-white border-t border-slate-200 mt-6 sm:mt-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-20 sm:py-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-10 sd-floating-clearance">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
           <div className="min-w-0">
             <BrandLogo

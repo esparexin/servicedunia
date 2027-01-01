@@ -5,10 +5,9 @@ import {
   isPermittedCanonicalUrl,
 } from './canonical-url.js';
 import {
-  isLegacyGoogleMapsEmbedUrl,
-  isLegacyGoogleMapsUrl,
-  isTrustedGoogleMapsEmbedUrl,
-  isValidGoogleMapsLink,
+  isVerifiedServiceDuniaEmbedUrl,
+  isVerifiedServiceDuniaMapsUrl,
+  isVerifiedServiceDuniaProfileUrl,
   VERIFIED_BUSINESS_LOCATION,
 } from './maps.js';
 import type { SiteSettingsDto } from './schemas/site-settings.js';
@@ -157,20 +156,17 @@ export function resolveBusinessSettings(siteSettings?: SiteSettingsDto | null) {
       closes: BUSINESS_SETTINGS.openingHours.closes,
     },
     googleMapsUrl:
-      isValidGoogleMapsLink(siteSettings?.googleMapsUrl) &&
-      !isLegacyGoogleMapsUrl(siteSettings?.googleMapsUrl) &&
-      siteSettings?.googleMapsUrl?.trim()
+      isVerifiedServiceDuniaMapsUrl(siteSettings?.googleMapsUrl) && siteSettings?.googleMapsUrl?.trim()
         ? siteSettings.googleMapsUrl.trim()
         : BUSINESS_SETTINGS.googleMapsUrl,
     googleMapsEmbedUrl:
-      isTrustedGoogleMapsEmbedUrl(siteSettings?.googleMapsEmbedUrl) &&
-      !isLegacyGoogleMapsEmbedUrl(siteSettings?.googleMapsEmbedUrl) &&
-      siteSettings?.googleMapsEmbedUrl?.trim()
+      isVerifiedServiceDuniaEmbedUrl(siteSettings?.googleMapsEmbedUrl) && siteSettings?.googleMapsEmbedUrl?.trim()
         ? siteSettings.googleMapsEmbedUrl.trim()
         : BUSINESS_SETTINGS.googleMapsEmbedUrl,
-    googleBusinessProfileUrl: isValidGoogleMapsLink(siteSettings?.googleBusinessProfileUrl) && siteSettings?.googleBusinessProfileUrl?.trim()
-      ? siteSettings.googleBusinessProfileUrl.trim()
-      : BUSINESS_SETTINGS.googleBusinessProfileUrl,
+    googleBusinessProfileUrl:
+      isVerifiedServiceDuniaProfileUrl(siteSettings?.googleBusinessProfileUrl) && siteSettings?.googleBusinessProfileUrl?.trim()
+        ? siteSettings.googleBusinessProfileUrl.trim()
+        : BUSINESS_SETTINGS.googleBusinessProfileUrl,
     serviceAreas,
   };
 }
