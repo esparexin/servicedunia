@@ -19,6 +19,7 @@ export interface DataTableProps<T> {
   rowKey: (row: T) => string;
   emptyMessage?: string;
   emptyAction?: ReactNode;
+  loading?: boolean;
   pagination?: PaginationProps;
 }
 
@@ -30,11 +31,12 @@ export function DataTable<T>({
   rowKey,
   emptyMessage = 'No records found.',
   emptyAction,
+  loading = false,
   pagination,
 }: DataTableProps<T>) {
   if (rows.length === 0) {
     return (
-      <div className="space-y-3">
+      <div className={`space-y-3 transition-opacity ${loading ? 'opacity-70' : ''}`} aria-busy={loading}>
         <div className="bg-white border border-[var(--brand-border)] rounded-2xl px-6 py-10 text-center space-y-3">
           <p className="text-sm font-medium text-slate-600">{emptyMessage}</p>
           {emptyAction && <div className="flex justify-center">{emptyAction}</div>}
@@ -45,7 +47,7 @@ export function DataTable<T>({
   }
 
   return (
-    <div className="space-y-3">
+    <div className={`space-y-3 transition-opacity ${loading ? 'opacity-70' : ''}`} aria-busy={loading}>
       <div className="bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-xl overflow-hidden shadow-[var(--shadow-card)] sd-table-container">
         <div className="overflow-x-auto" role="region" aria-label={caption} tabIndex={0}>
           <table className="w-full text-left text-sm sd-responsive-table">

@@ -30,7 +30,7 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
   const [custForm, setCustForm] = useState<CustomerIntakeValues>(EMPTY_CUST);
   const [jobForm, setJobForm] = useState({ fulfillmentMode: 'WALK_IN' as FulfillmentMode, reportedProblem: '', physicalCondition: '', receivedAccessories: '', staffNotes: '' });
   const { busy, notice, fieldErrors, clearFieldError, clearNotice, validateField, runValidatedMutation } = useMutationFeedback();
-  const debouncedQuery = useDebouncedValue(customerQuery.trim(), 250);
+  const debouncedQuery = useDebouncedValue(customerQuery.trim());
   const isDirty = Boolean(custForm.name || custForm.phone || custForm.email || jobForm.reportedProblem || jobForm.staffNotes);
   useUnsavedChangesGuard(isDirty);
 
@@ -38,14 +38,14 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
   const enabledModes = bootstrap?.config.enabledFulfillmentModes || Object.values(FULFILLMENT_MODES);
 
   const { data: matches, error: matchesError, reload: reloadMatches } = useAsyncResource(
-    () => adminSearchCustomers(token || '', { q: debouncedQuery, limit: 20 }).then((res) => res.data.items),
+    (signal) => adminSearchCustomers(token || '', { q: debouncedQuery, limit: 20 }, signal).then((res) => res.data.items),
     [] as CustomerDto[],
     [token, debouncedQuery],
     Boolean(token && !selectedCustomer),
   );
 
   const { data: devices, error: devicesError, reload: reloadDevices } = useAsyncResource(
-    () => adminListDevices(token || '', selectedCustomer?._id).then((res) => res.data),
+    (signal) => adminListDevices(token || '', selectedCustomer?._id, signal).then((res) => res.data),
     [] as DeviceDto[],
     [token, selectedCustomer?._id],
     Boolean(token && selectedCustomer?._id),

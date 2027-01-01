@@ -27,8 +27,8 @@ export function AdminUserManagerPanel() {
   const { busy, notice, fieldErrors, clearFieldError, clearNotice, runMutation, runValidatedMutation } = useMutationFeedback();
   const pq = usePaginatedQuery({ initialFilters: {} });
 
-  const { data, loading, error, errorStatus, reload } = useAsyncResource(
-    () => adminGetUsers(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, sortBy: pq.sortBy, sortOrder: pq.sortOrder }).then((res) => res.data),
+  const { data, loading, initialLoading, error, errorStatus, reload } = useAsyncResource(
+    (signal) => adminGetUsers(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, sortBy: pq.sortBy, sortOrder: pq.sortOrder }, signal).then((res) => res.data),
     { items: [] as AdminUser[], pagination: EMPTY_PAGINATION },
     [token, pq.page, pq.limit, pq.debouncedQuery, pq.sortBy, pq.sortOrder],
     Boolean(token),
@@ -114,8 +114,8 @@ export function AdminUserManagerPanel() {
         </SectionCard>
       )}
 
-      {loading ? <StateBanner tone="loading" message="Loading admin users..." /> : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {initialLoading ? <StateBanner tone="loading" message="Loading admin users..." /> : (
+        <div aria-busy={loading} className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 transition-opacity ${loading ? 'opacity-70' : ''}`}>
           {users.map((user, idx) => (
             <SectionCard key={user._id || user.id || idx} className="flex flex-col gap-4">
               <div className="flex items-center gap-3">
@@ -137,7 +137,7 @@ export function AdminUserManagerPanel() {
           ))}
         </div>
       )}
-      {!loading && <PaginationBar {...data.pagination} onPageChange={pq.setPage} onLimitChange={pq.setLimit} itemLabel="users" />}
+      {!initialLoading && <PaginationBar {...data.pagination} onPageChange={pq.setPage} onLimitChange={pq.setLimit} itemLabel="users" />}
 
       <ConfirmDialog open={Boolean(pendingDelete)} title="Remove Admin Access" message={`Remove admin access for "${pendingDelete?.email || ''}"?`} confirmLabel="Remove" loading={busy} onConfirm={confirmDelete} onCancel={() => setPendingDelete(null)} />
     </div>

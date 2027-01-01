@@ -23,7 +23,7 @@ export function PublicationAuditModal({
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState<number>(PAGINATION_DEFAULTS.DEFAULT_LIMIT);
   const { data, loading, error } = useAsyncResource(
-    () => adminGetPublicationAudit(token, { entityType, page, limit }).then((res) => res.data),
+    (signal) => adminGetPublicationAudit(token, { entityType, page, limit }, signal).then((res) => res.data),
     { items: [] as PublicationAuditLogDto[], pagination: EMPTY_PAGINATION },
     [token, entityType, page, limit, open],
     Boolean(open && token),

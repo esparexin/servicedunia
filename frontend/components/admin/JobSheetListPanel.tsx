@@ -35,8 +35,8 @@ export function JobSheetListPanel() {
   const [createdInfo, setCreatedInfo] = useState<AdminJobSheetDto | null>(null);
   const pq = usePaginatedQuery({ initialFilters: { status: 'all' } });
 
-  const { data, loading, error, reload } = useAsyncResource(
-    () => adminListJobSheets(token || '', { q: pq.debouncedQuery, status: pq.filters.status, page: pq.page, limit: pq.limit, sortBy: pq.sortBy, sortOrder: pq.sortOrder }).then((res) => res.data),
+  const { data, loading, initialLoading, error, reload } = useAsyncResource(
+    (signal) => adminListJobSheets(token || '', { q: pq.debouncedQuery, status: pq.filters.status, page: pq.page, limit: pq.limit, sortBy: pq.sortBy, sortOrder: pq.sortOrder }, '', signal).then((res) => res.data),
     { items: [] as AdminJobSheetDto[], pagination: EMPTY_PAGINATION },
     [token, pq.debouncedQuery, pq.filters.status, pq.page, pq.limit, pq.sortBy, pq.sortOrder],
     Boolean(token),
@@ -95,7 +95,7 @@ export function JobSheetListPanel() {
     </Button>
   );
   const emptyAction = hasFilters ? (
-    <Button variant="secondary" size="sm" onClick={() => { pq.setQuery(''); pq.setFilter('status', 'all'); }}>Clear Filters</Button>
+    <Button variant="secondary" size="sm" onClick={pq.resetAll}>Clear Filters</Button>
   ) : !showIntake ? (
     <Button variant="accent" size="sm" onClick={() => setShowIntake(true)}>+ Create First Job Sheet</Button>
   ) : null;
@@ -128,9 +128,10 @@ export function JobSheetListPanel() {
             onFilterChange={(next) => pq.setFilter('status', next)} sortOptions={ADMIN_SORT_OPTIONS.JOB_SHEET}
             activeSort={pq.sortBy} sortOrder={pq.sortOrder} onSortChange={pq.setSort}
           />
-          {loading ? <StateBanner tone="loading" message="Loading Job Sheets..." /> : (
+          {initialLoading ? <StateBanner tone="loading" message="Loading Job Sheets..." /> : (
             <DataTable
               caption="Job Sheets list" columns={columns} rows={rows} rowKey={(j) => j._id}
+              loading={loading}
               emptyMessage={hasFilters ? 'No Job Sheets match your current search or filter.' : 'No Job Sheets created yet.'}
               emptyAction={emptyAction}
               pagination={{ ...data.pagination, onPageChange: pq.setPage, onLimitChange: pq.setLimit, itemLabel: 'job sheets' }}

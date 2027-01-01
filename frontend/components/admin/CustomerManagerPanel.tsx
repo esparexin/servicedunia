@@ -32,8 +32,8 @@ export function CustomerManagerPanel() {
   const isDirty = showForm && Boolean(form.name || form.phone || form.email || form.reason);
   const { confirmOpen, guardAction, confirmDiscard, cancelDiscard } = useUnsavedChangesGuard(isDirty);
 
-  const { data, loading, error, reload } = useAsyncResource(
-    () => adminSearchCustomers(token || '', { q: pq.debouncedQuery, page: pq.page, limit: pq.limit, sortBy: pq.sortBy, sortOrder: pq.sortOrder }).then((res) => res.data),
+  const { data, loading, initialLoading, error, reload } = useAsyncResource(
+    (signal) => adminSearchCustomers(token || '', { q: pq.debouncedQuery, page: pq.page, limit: pq.limit, sortBy: pq.sortBy, sortOrder: pq.sortOrder }, signal).then((res) => res.data),
     { items: [] as CustomerDto[], pagination: EMPTY_PAGINATION },
     [token, pq.debouncedQuery, pq.page, pq.limit, pq.sortBy, pq.sortOrder],
     Boolean(token),
@@ -80,7 +80,7 @@ export function CustomerManagerPanel() {
   ];
 
   const emptyAction = pq.query ? (
-    <Button variant="secondary" size="sm" onClick={() => pq.setQuery('')}>Clear Search</Button>
+    <Button variant="secondary" size="sm" onClick={pq.resetAll}>Clear Search</Button>
   ) : (
     <Button variant="accent" size="sm" onClick={() => setShowForm(true)}>+ Register Customer</Button>
   );
@@ -128,9 +128,10 @@ export function CustomerManagerPanel() {
             query={pq.query} onQueryChange={pq.setQuery} placeholder="Search customers by name, mobile, or email..."
             searchLabel="Search customers" sortOptions={ADMIN_SORT_OPTIONS.CUSTOMER} activeSort={pq.sortBy} sortOrder={pq.sortOrder} onSortChange={pq.setSort}
           />
-          {loading ? <StateBanner tone="loading" message="Searching customers..." /> : (
+          {initialLoading ? <StateBanner tone="loading" message="Searching customers..." /> : (
             <DataTable
               caption="Customer directory" columns={columns} rows={customers} rowKey={(c) => c._id}
+              loading={loading}
               emptyMessage={pq.query ? 'No matching customers found.' : 'No customers registered yet.'}
               emptyAction={emptyAction}
               pagination={{ ...data.pagination, onPageChange: pq.setPage, onLimitChange: pq.setLimit, itemLabel: 'customers' }}

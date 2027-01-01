@@ -31,8 +31,8 @@ export function InquiriesManagerPanel() {
   const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
   const pq = usePaginatedQuery({ initialFilters: { status: 'all' } });
 
-  const { data, loading, error, reload } = useAsyncResource(
-    () =>
+  const { data, loading, initialLoading, error, reload } = useAsyncResource(
+    (signal) =>
       adminGetRequests(token || '', {
         status: pq.filters.status,
         q: pq.debouncedQuery,
@@ -40,7 +40,7 @@ export function InquiriesManagerPanel() {
         limit: pq.limit,
         sortBy: pq.sortBy,
         sortOrder: pq.sortOrder,
-      }).then((res) => res.data),
+      }, signal).then((res) => res.data),
     { bookings: [] as ServiceRequest[], pagination: EMPTY_PAGINATION },
     [token, pq.filters.status, pq.debouncedQuery, pq.page, pq.limit, pq.sortBy, pq.sortOrder],
     Boolean(token),
@@ -109,12 +109,13 @@ export function InquiriesManagerPanel() {
         onSortChange={pq.setSort}
       />
 
-      {loading ? <StateBanner tone="loading" message="Loading historical inquiries..." /> : (
+      {initialLoading ? <StateBanner tone="loading" message="Loading historical inquiries..." /> : (
         <DataTable
           caption="Historical inquiries table"
           columns={columns}
           rows={data.bookings || []}
           rowKey={(r) => r._id}
+          loading={loading}
           emptyMessage="No historical inquiries match this filter."
           pagination={{ ...data.pagination, onPageChange: pq.setPage, onLimitChange: pq.setLimit, itemLabel: 'inquiries' }}
         />

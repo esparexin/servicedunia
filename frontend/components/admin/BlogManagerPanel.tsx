@@ -44,8 +44,8 @@ export function BlogManagerPanel() {
   const isDirty = showForm && Boolean(form.title || form.content || form.excerpt);
   const { confirmOpen, guardAction, confirmDiscard, cancelDiscard } = useUnsavedChangesGuard(isDirty);
 
-  const { data, loading, error, reload } = useAsyncResource(
-    () => adminGetBlogs(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, status: pq.filters.status, sortBy: pq.sortBy, sortOrder: pq.sortOrder }).then((res) => res.data),
+  const { data, loading, initialLoading, error, reload } = useAsyncResource(
+    (signal) => adminGetBlogs(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, status: pq.filters.status, sortBy: pq.sortBy, sortOrder: pq.sortOrder }, signal).then((res) => res.data),
     { items: [] as Blog[], pagination: EMPTY_PAGINATION },
     [token, pq.page, pq.limit, pq.debouncedQuery, pq.filters.status, pq.sortBy, pq.sortOrder],
     Boolean(token),
@@ -105,8 +105,8 @@ export function BlogManagerPanel() {
         />
       )}
 
-      {loading ? <StateBanner tone="loading" message="Loading content..." /> : blogs.length === 0 ? <StateBanner tone="empty" message="No content found." /> : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      {initialLoading ? <StateBanner tone="loading" message="Loading content..." /> : blogs.length === 0 ? <StateBanner tone="empty" message="No content found." /> : (
+        <div aria-busy={loading} className={`grid grid-cols-1 lg:grid-cols-2 gap-4 transition-opacity ${loading ? 'opacity-70' : ''}`}>
           {blogs.map((b) => (
             <BlogItemCard
               key={b._id}
@@ -122,7 +122,7 @@ export function BlogManagerPanel() {
           ))}
         </div>
       )}
-      {!loading && <PaginationBar {...data.pagination} onPageChange={(p) => { sel.clearSelection(); pq.setPage(p); }} onLimitChange={(l) => { sel.clearSelection(); pq.setLimit(l); }} itemLabel="entries" />}
+      {!initialLoading && <PaginationBar {...data.pagination} onPageChange={(p) => { sel.clearSelection(); pq.setPage(p); }} onLimitChange={(l) => { sel.clearSelection(); pq.setLimit(l); }} itemLabel="entries" />}
 
       <ModalDialog open={Boolean(previewPost)} onClose={() => setPreviewPost(null)} title={previewPost?.title || 'Preview'} maxWidthClass="max-w-2xl">
         {previewPost && (

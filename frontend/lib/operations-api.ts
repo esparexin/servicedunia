@@ -30,11 +30,11 @@ const authHeader = (token: string): HeadersInit => ({ Authorization: `Bearer ${t
 export { opFetch, authHeader };
 
 // Customers
-export const adminSearchCustomers = (token: string, params?: string | AdminListParams) => {
+export const adminSearchCustomers = (token: string, params?: string | AdminListParams, signal?: AbortSignal) => {
   const opts = typeof params === 'string' ? { q: params } : params;
   return opFetch<ApiSuccess<PaginatedList<CustomerDto>>>(
     `${API_ENDPOINTS.ADMIN.CUSTOMERS}${buildListQueryString(opts)}`,
-    { headers: authHeader(token) },
+    { headers: authHeader(token), signal },
   );
 };
 
@@ -53,16 +53,16 @@ export const adminUpdateCustomer = (token: string, id: string, body: UpdateCusto
   });
 
 // Devices
-export const adminListDevices = (token: string, customerId?: string) =>
+export const adminListDevices = (token: string, customerId?: string, signal?: AbortSignal) =>
   opFetch<ApiSuccess<DeviceDto[]>>(
     `${API_ENDPOINTS.ADMIN.DEVICES}${customerId ? `?customerId=${encodeURIComponent(customerId)}` : ''}`,
-    { headers: authHeader(token) },
+    { headers: authHeader(token), signal },
   );
 
-export const adminListDevicesPaginated = (token: string, params?: AdminListParams) =>
+export const adminListDevicesPaginated = (token: string, params?: AdminListParams, signal?: AbortSignal) =>
   opFetch<ApiSuccess<PaginatedList<DeviceDto>>>(
     `${API_ENDPOINTS.ADMIN.DEVICES}${buildListQueryString({ page: PAGINATION_DEFAULTS.DEFAULT_PAGE, limit: PAGINATION_DEFAULTS.DEFAULT_LIMIT, ...params })}`,
-    { headers: authHeader(token) },
+    { headers: authHeader(token), signal },
   );
 
 export const adminCreateDevice = (token: string, body: CreateDeviceInput) =>
@@ -73,17 +73,18 @@ export const adminCreateDevice = (token: string, body: CreateDeviceInput) =>
   });
 
 // Job Sheets
-export const adminListJobSheets = (token: string, params?: AdminListParams | string, legacyStatus = '') => {
+export const adminListJobSheets = (token: string, params?: AdminListParams | string, legacyStatus = '', signal?: AbortSignal) => {
   const opts: AdminListParams = typeof params === 'string' ? { q: params, status: legacyStatus } : params || {};
   return opFetch<ApiSuccess<PaginatedList<AdminJobSheetDto>>>(
     `${API_ENDPOINTS.ADMIN.JOB_SHEETS}${buildListQueryString(opts)}`,
-    { headers: authHeader(token) },
+    { headers: authHeader(token), signal },
   );
 };
 
-export const adminGetJobSheet = (token: string, id: string) =>
+export const adminGetJobSheet = (token: string, id: string, signal?: AbortSignal) =>
   opFetch<ApiSuccess<AdminJobSheetDto>>(API_ENDPOINTS.ADMIN.JOB_SHEET_BY_ID(id), {
     headers: authHeader(token),
+    signal,
   });
 
 export const adminCreateJobSheet = (token: string, body: CreateJobSheetInput) =>
@@ -152,9 +153,10 @@ export const confirmPublicJobSheetDecision = (viewToken: string, body: ConfirmAp
   });
 
 // Desk Configuration & Centralized Brand Registry
-export const adminGetDeskBootstrap = (token: string) =>
+export const adminGetDeskBootstrap = (token: string, signal?: AbortSignal) =>
   opFetch<ApiSuccess<DeskBootstrapDto>>(API_ENDPOINTS.ADMIN.DESK_CONFIG, {
     headers: authHeader(token),
+    signal,
   });
 
 export const adminUpdateDeskConfig = (token: string, body: UpdateDeskConfigInput) =>
@@ -164,10 +166,10 @@ export const adminUpdateDeskConfig = (token: string, body: UpdateDeskConfigInput
     body: JSON.stringify(body),
   });
 
-export const adminListBrands = (token: string, params?: AdminListParams) =>
+export const adminListBrands = (token: string, params?: AdminListParams, signal?: AbortSignal) =>
   opFetch<ApiSuccess<PaginatedList<DeviceBrandDto>>>(
     `${API_ENDPOINTS.ADMIN.BRANDS}${buildListQueryString(params)}`,
-    { headers: authHeader(token) },
+    { headers: authHeader(token), signal },
   );
 
 export const adminCreateBrand = (token: string, body: CreateDeviceBrandInput) =>

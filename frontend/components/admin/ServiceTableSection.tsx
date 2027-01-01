@@ -8,6 +8,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 export function ServiceTableSection({
   services,
   pagination,
+  loading = false,
   isSuperAdmin,
   isSelected,
   onToggleSelect,
@@ -20,6 +21,7 @@ export function ServiceTableSection({
 }: {
   services: ServiceDto[];
   pagination: PaginationMeta;
+  loading?: boolean;
   isSuperAdmin: boolean;
   isSelected: (id: string) => boolean;
   onToggleSelect: (id: string) => void;
@@ -96,6 +98,7 @@ export function ServiceTableSection({
       columns={columns}
       rows={services}
       rowKey={(s) => s._id}
+      loading={loading}
       emptyMessage="No services found."
       pagination={{ ...pagination, onPageChange, onLimitChange, itemLabel: 'services' }}
     />

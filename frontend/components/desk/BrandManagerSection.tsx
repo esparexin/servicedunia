@@ -47,8 +47,8 @@ export function BrandManagerSection({
   const pq = usePaginatedQuery({ initialFilters: { publicStatus: 'all' }, initialSortBy: 'sortOrder', initialSortOrder: 'asc' });
   const sel = useBulkSelection();
 
-  const { data, loading, error, reload } = useAsyncResource(
-    () => adminListBrands(token, { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, publicStatus: pq.filters.publicStatus, sortBy: pq.sortBy, sortOrder: pq.sortOrder }).then((res) => res.data),
+  const { data, loading, initialLoading, error, reload } = useAsyncResource(
+    (signal) => adminListBrands(token, { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, publicStatus: pq.filters.publicStatus, sortBy: pq.sortBy, sortOrder: pq.sortOrder }, signal).then((res) => res.data),
     { items: [] as DeviceBrandDto[], pagination: EMPTY_PAGINATION },
     [token, pq.page, pq.limit, pq.debouncedQuery, pq.filters.publicStatus, pq.sortBy, pq.sortOrder],
     Boolean(token),
@@ -129,14 +129,14 @@ export function BrandManagerSection({
         statusKey="publicStatus" searchPlaceholder="Search brands or model families..."
         searchLabel="Search device brands" pageIds={brands.map((b) => b._id)} busy={busy} onBulkUpdate={handleBulk}
       />
-      {loading ? <StateBanner tone="loading" message="Loading brand registry..." /> : brands.length === 0 ? <StateBanner tone="empty" message="No matching brands found." /> : (
-        <div className="divide-y divide-[var(--brand-border)] bg-white border border-[var(--brand-border)] rounded-xl">
+      {initialLoading ? <StateBanner tone="loading" message="Loading brand registry..." /> : brands.length === 0 ? <StateBanner tone="empty" message="No matching brands found." /> : (
+        <div aria-busy={loading} className={`divide-y divide-[var(--brand-border)] bg-white border border-[var(--brand-border)] rounded-xl transition-opacity ${loading ? 'opacity-70' : ''}`}>
           {brands.map((b) => (
             <BrandRegistryRow key={b._id} brand={b} isSuperAdmin={isSuperAdmin} busy={busy} selected={sel.isSelected(b._id)} onToggleSelect={() => sel.toggleId(b._id)} onToggleDesk={toggleDesk} onChangePublic={changePublic} onSaveFamilies={saveFamilies} />
           ))}
         </div>
       )}
-      {!loading && <PaginationBar {...data.pagination} onPageChange={(p) => { sel.clearSelection(); pq.setPage(p); }} onLimitChange={(l) => { sel.clearSelection(); pq.setLimit(l); }} itemLabel="brands" />}
+      {!initialLoading && <PaginationBar {...data.pagination} onPageChange={(p) => { sel.clearSelection(); pq.setPage(p); }} onLimitChange={(l) => { sel.clearSelection(); pq.setLimit(l); }} itemLabel="brands" />}
     </section>
   );
 }

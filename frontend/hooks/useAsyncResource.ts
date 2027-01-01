@@ -7,6 +7,7 @@ import { AppApiError } from '@/lib/http-client';
 export interface AsyncResourceState<T> {
   data: T;
   loading: boolean;
+  initialLoading: boolean;
   error: string;
   errorStatus?: number;
   errorCode?: ErrorCode;
@@ -15,16 +16,22 @@ export interface AsyncResourceState<T> {
   setData: React.Dispatch<React.SetStateAction<T>>;
 }
 
+export function isRequestAbortError(err: unknown): boolean {
+  if (err instanceof AppApiError) return err.isCancelled;
+  return err instanceof Error && err.name === 'AbortError';
+}
+
 /**
- * Load async client data safely without triggering synchronous setState inside effects.
+ * Load async client data safely with request cancellation and stale-response protection.
  */
 export function useAsyncResource<T>(
-  loader: () => Promise<T>,
+  loader: (signal?: AbortSignal) => Promise<T>,
   initialData: T,
   deps: DependencyList,
   enabled = true,
 ): AsyncResourceState<T> {
   const [data, setData] = useState<T>(initialData);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [loading, setLoading] = useState<boolean>(enabled);
   const [error, setError] = useState<string>('');
   const [errorStatus, setErrorStatus] = useState<number | undefined>(undefined);
@@ -42,6 +49,7 @@ export function useAsyncResource<T>(
       return;
     }
 
+    const controller = new AbortController();
     let cancelled = false;
     Promise.resolve()
       .then(() => {
@@ -52,13 +60,16 @@ export function useAsyncResource<T>(
           setErrorCode(undefined);
           setRetryable(false);
         }
-        return loader();
+        return loader(controller.signal);
       })
       .then((result) => {
-        if (!cancelled) setData(result);
+        if (!cancelled && !controller.signal.aborted) {
+          setData(result);
+          setHasLoaded(true);
+        }
       })
       .catch((err: unknown) => {
-        if (!cancelled) {
+        if (!cancelled && !controller.signal.aborted && !isRequestAbortError(err)) {
           if (err instanceof AppApiError) {
             setError(err.message);
             setErrorStatus(err.status);
@@ -72,12 +83,15 @@ export function useAsyncResource<T>(
         }
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled && !controller.signal.aborted) setLoading(false);
       });
 
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, tick, ...deps]);
 
-  return { data, loading, error, errorStatus, errorCode, retryable, reload, setData };
+  return { data, loading, initialLoading: loading && !hasLoaded, error, errorStatus, errorCode, retryable, reload, setData };
 }

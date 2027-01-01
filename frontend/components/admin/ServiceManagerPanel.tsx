@@ -51,12 +51,12 @@ export function ServiceManagerPanel() {
   const isDirty = showForm && Boolean(form.title || form.description || form.shortDescription);
   const { confirmOpen, guardAction, confirmDiscard, cancelDiscard } = useUnsavedChangesGuard(isDirty);
 
-  const { data, loading, error, reload } = useAsyncResource(
-    async () => {
+  const { data, loading, initialLoading, error, reload } = useAsyncResource(
+    async (signal) => {
       const [sRes, cRes, dRes] = await Promise.all([
-        adminGetServices(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, status: pq.filters.status, sortBy: pq.sortBy, sortOrder: pq.sortOrder }),
-        adminGetCategories(token || '', { limit: 100 }),
-        adminGetDeskBootstrap(token || ''),
+        adminGetServices(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, status: pq.filters.status, sortBy: pq.sortBy, sortOrder: pq.sortOrder }, signal),
+        adminGetCategories(token || '', { limit: 100 }, signal),
+        adminGetDeskBootstrap(token || '', signal),
       ]);
       return {
         services: sRes.data.items,
@@ -116,10 +116,11 @@ export function ServiceManagerPanel() {
           onUploadError={(msg) => setNotice({ tone: 'error', message: msg })}
         />
       )}
-      {loading ? <StateBanner tone="loading" message="Loading services..." /> : (
+      {initialLoading ? <StateBanner tone="loading" message="Loading services..." /> : (
         <ServiceTableSection
           services={data.services}
           pagination={data.pagination}
+          loading={loading}
           isSuperAdmin={isSuperAdmin}
           isSelected={sel.isSelected}
           onToggleSelect={sel.toggleId}
