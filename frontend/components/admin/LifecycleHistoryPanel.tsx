@@ -2,11 +2,7 @@
 
 import { useState } from 'react';
 import type { AdminJobSheetDto } from '@servicedunia/contracts';
-import {
-  adminRetryJobSheetNotification,
-  adminReturnJobSheetDevice,
-  adminUpdateJobSheetLifecycle,
-} from '@/lib/operations-api';
+import { adminRetryJobSheetNotification, adminReturnJobSheetDevice, adminUpdateJobSheetLifecycle } from '@/lib/operations-api';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
@@ -17,9 +13,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 
 const LIFECYCLE_CHOICES = ['DIAGNOSIS', 'IN_REPAIR', 'TESTING', 'COMPLETED', 'READY_FOR_DELIVERY'];
 
-export function LifecycleHistoryPanel({
-  token, jobSheet, onUpdated,
-}: {
+export function LifecycleHistoryPanel({ token, jobSheet, onUpdated }: {
   token: string;
   jobSheet: AdminJobSheetDto;
   onUpdated: () => void;
@@ -79,46 +73,49 @@ export function LifecycleHistoryPanel({
         </form>
       </SectionCard>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <SectionCard className="space-y-3">
-          <h3 className="text-base font-bold text-[var(--brand-primary)]">Approval History</h3>
-          {(jobSheet.approvalHistory || []).length === 0 ? (
-            <p className="text-xs text-slate-500">No approval requests issued yet.</p>
-          ) : (
-            <ul className="space-y-2 text-xs">
-              {(jobSheet.approvalHistory || []).map((item, idx) => (
-                <li key={item.requestId || idx} className="p-2.5 rounded-lg border border-slate-200 flex flex-wrap justify-between gap-2">
-                  <span>v{item.estimateVersion} · {item.authorizationMethod || item.channel || 'EMAIL'}</span>
-                  <StatusBadge tone={item.status === 'APPROVED' ? 'success' : item.status === 'REJECTED' ? 'danger' : 'neutral'}>{item.status}</StatusBadge>
-                </li>
-              ))}
-            </ul>
-          )}
-        </SectionCard>
-
-        <SectionCard className="space-y-3">
-          <h3 className="text-base font-bold text-[var(--brand-primary)]">MSG91 Notification Log</h3>
-          {(jobSheet.notifications || []).length === 0 ? (
-            <p className="text-xs text-slate-500">No notifications recorded yet.</p>
-          ) : (
-            <ul className="space-y-2 text-xs">
-              {(jobSheet.notifications || []).map((log) => (
-                <li key={log._id} className="p-2.5 rounded-lg border border-slate-200 space-y-1">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-bold text-slate-800">{log.templateKey.replace(/_/g, ' ')}</span>
-                    <StatusBadge tone={log.status === 'ACCEPTED_BY_PROVIDER' ? 'success' : 'danger'}>{log.status}</StatusBadge>
-                  </div>
-                  <p className="text-slate-600">{log.recipientMasked} · {log.errorSummary || log.providerMessageId || 'Recorded'}</p>
-                  {log.status === 'FAILED' && (
-                    <Button size="sm" variant="secondary" loading={busy} onClick={() => runMutation(() => adminRetryJobSheetNotification(token, jobSheet._id, log._id), 'Retry dispatched.').then((ok) => ok && onUpdated())}>
-                      Retry Email
-                    </Button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </SectionCard>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <details className="bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-[var(--radius-card)] p-4">
+          <summary className="cursor-pointer text-sm font-bold text-[var(--brand-primary)] select-none">
+            Approval History ({(jobSheet.approvalHistory || []).length})
+          </summary>
+          <div className="mt-3 text-xs">
+            {(jobSheet.approvalHistory || []).length === 0 ? <p className="text-[var(--brand-muted)]">No approval requests issued yet.</p> : (
+              <ul className="space-y-2">
+                {(jobSheet.approvalHistory || []).map((item, idx) => (
+                  <li key={item.requestId || idx} className="p-2.5 rounded-lg border border-[var(--brand-border)] flex flex-wrap justify-between gap-2">
+                    <span>v{item.estimateVersion} · {item.authorizationMethod || item.channel || 'EMAIL'}</span>
+                    <StatusBadge tone={item.status === 'APPROVED' ? 'success' : item.status === 'REJECTED' ? 'danger' : 'neutral'}>{item.status}</StatusBadge>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </details>
+        <details className="bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-[var(--radius-card)] p-4">
+          <summary className="cursor-pointer text-sm font-bold text-[var(--brand-primary)] select-none">
+            Notification Log ({(jobSheet.notifications || []).length})
+          </summary>
+          <div className="mt-3 text-xs">
+            {(jobSheet.notifications || []).length === 0 ? <p className="text-[var(--brand-muted)]">No notifications recorded yet.</p> : (
+              <ul className="space-y-2">
+                {(jobSheet.notifications || []).map((log) => (
+                  <li key={log._id} className="p-2.5 rounded-lg border border-[var(--brand-border)] space-y-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-bold text-[var(--brand-text)]">{log.templateKey.replace(/_/g, ' ')}</span>
+                      <StatusBadge tone={log.status === 'ACCEPTED_BY_PROVIDER' ? 'success' : 'danger'}>{log.status}</StatusBadge>
+                    </div>
+                    <p className="text-[var(--brand-muted)]">{log.recipientMasked} · {log.errorSummary || log.providerMessageId || 'Recorded'}</p>
+                    {log.status === 'FAILED' && (
+                      <Button size="sm" variant="secondary" loading={busy} onClick={() => runMutation(() => adminRetryJobSheetNotification(token, jobSheet._id, log._id), 'Retry dispatched.').then((ok) => ok && onUpdated())}>
+                        Retry Email
+                      </Button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </details>
       </div>
 
       <ModalDialog open={showReturn} onClose={() => setShowReturn(false)} title="Return Device Without Repair">
