@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useImageGallery } from '@/hooks/useImageGallery';
 import { ModalDialog } from '@/components/ui/ModalDialog';
 import { QuoteProductThumb } from './QuoteProductThumb';
 
@@ -9,46 +10,103 @@ interface GalleryItem {
   altText: string;
 }
 
+/** Swipeable single-view product gallery with mouse drag, keyboard nav, and minimal bar indicators. */
 export function QuoteProductGallery({ productName, images }: { productName: string; images: GalleryItem[] }) {
-  const [activeIdx, setActiveIdx] = useState(0);
+  const { trackRef, activeIndex, announcement, goToSlide, handleTrackScroll } = useImageGallery(images.length);
   const [zoomOpen, setZoomOpen] = useState(false);
-  const current = images[activeIdx] || images[0] || null;
+  const dragRef = useRef<{ startX: number; scrollLeft: number; dragged: boolean } | null>(null);
+  const multi = images.length > 1;
+  const activeImg = images[activeIndex] || images[0] || null;
 
   return (
-    <div data-gesture-ignore="true" className="space-y-2.5">
-      <button
-        type="button"
-        onClick={() => current?.url && setZoomOpen(true)}
-        aria-label={current?.url ? `Zoom image of ${productName}` : productName}
-        disabled={!current?.url}
-        className="w-full aspect-[4/3] sm:aspect-square bg-slate-50/75 border border-[var(--brand-border)] rounded-xl flex items-center justify-center overflow-hidden p-4 hover:border-[var(--brand-border-strong)] disabled:cursor-default"
-      >
-        <QuoteProductThumb src={current?.url} alt={current?.altText || productName} iconClassName="h-14 w-14 text-slate-300" />
-      </button>
+    <div data-gesture-ignore="true" className="space-y-2">
+      <div className="relative aspect-[4/3] max-h-[340px] w-full overflow-hidden rounded-xl border border-[var(--brand-border)] bg-slate-50/75 sm:max-h-[400px] lg:aspect-[5/4] lg:max-h-[420px]">
+        {images.length === 0 ? (
+          <div className="flex h-full w-full items-center justify-center p-4">
+            <QuoteProductThumb src={null} alt={productName} iconClassName="h-12 w-12 text-slate-300" />
+          </div>
+        ) : !multi ? (
+          <button
+            type="button"
+            onClick={() => setZoomOpen(true)}
+            aria-label={`Enlarge ${activeImg?.altText || productName}`}
+            className="flex h-full w-full cursor-zoom-in items-center justify-center p-4"
+          >
+            <QuoteProductThumb src={activeImg?.url} alt={activeImg?.altText || productName} className="max-h-full w-auto object-contain" loading="eager" />
+          </button>
+        ) : (
+          <div
+            ref={trackRef}
+            onScroll={handleTrackScroll}
+            onPointerDown={(e) => {
+              if (e.pointerType !== 'mouse' || !trackRef.current) return;
+              dragRef.current = { startX: e.clientX, scrollLeft: trackRef.current.scrollLeft, dragged: false };
+            }}
+            onPointerMove={(e) => {
+              const d = dragRef.current;
+              const el = trackRef.current;
+              if (!d || !el || e.buttons !== 1) return;
+              const dx = e.clientX - d.startX;
+              if (Math.abs(dx) > 6) d.dragged = true;
+              el.scrollLeft = d.scrollLeft - dx;
+            }}
+            onPointerUp={() => {
+              if (dragRef.current?.dragged) window.setTimeout(() => { dragRef.current = null; }, 0);
+              else dragRef.current = null;
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowRight') { e.preventDefault(); goToSlide(activeIndex + 1); }
+              else if (e.key === 'ArrowLeft') { e.preventDefault(); goToSlide(activeIndex - 1); }
+              else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setZoomOpen(true); }
+            }}
+            tabIndex={0}
+            role="region"
+            aria-roledescription="carousel"
+            aria-label={`${productName} image gallery`}
+            className="sd-gallery-track h-full w-full cursor-grab active:cursor-grabbing select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--brand-focus)]"
+          >
+            {images.map((img, idx) => (
+              <figure key={`${img.url}-${idx}`} className="sd-gallery-slide flex h-full w-full items-center justify-center p-4">
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  onClick={() => { if (!dragRef.current?.dragged) setZoomOpen(true); }}
+                  aria-label={`Enlarge ${img.altText || `${productName} image ${idx + 1}`}`}
+                  className="flex h-full w-full cursor-zoom-in items-center justify-center"
+                >
+                  <QuoteProductThumb src={img.url} alt={img.altText || productName} className="max-h-full w-auto object-contain" loading={idx === 0 ? 'eager' : 'lazy'} />
+                </button>
+              </figure>
+            ))}
+          </div>
+        )}
+      </div>
 
-      {images.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto pb-1 touch-pan-x" role="group" aria-label="Product images">
-          {images.map((img, idx) => (
-            <button
-              key={`${img.url}-${idx}`}
-              type="button"
-              aria-pressed={idx === activeIdx}
-              aria-label={`View image ${idx + 1}`}
-              onClick={() => setActiveIdx(idx)}
-              className={`h-14 w-14 shrink-0 rounded-lg border bg-white p-1.5 ${
-                idx === activeIdx ? 'border-[var(--brand-primary)] ring-2 ring-[var(--brand-primary)]/30' : 'border-[var(--brand-border)]'
-              }`}
-            >
-              <QuoteProductThumb src={img.url} alt="" className="h-full w-full object-contain" iconClassName="h-5 w-5 text-slate-300 mx-auto" />
-            </button>
-          ))}
-        </div>
+      {multi && (
+        <nav aria-label={`${productName} image selector`} className="flex items-center justify-center gap-1">
+          {images.map((_, idx) => {
+            const active = idx === activeIndex;
+            return (
+              <button
+                key={idx}
+                type="button"
+                aria-label={`Select image ${idx + 1}`}
+                aria-current={active ? 'true' : undefined}
+                onClick={() => goToSlide(idx)}
+                className="sd-compact ![min-block-size:28px] ![min-inline-size:28px] inline-flex h-7 items-center justify-center px-1"
+              >
+                <span className={`block h-1 rounded-full transition-all ${active ? 'w-7 bg-[var(--brand-primary)]' : 'w-4 bg-slate-300 hover:bg-slate-400'}`} />
+              </button>
+            );
+          })}
+        </nav>
       )}
+      <p className="visually-hidden" role="status" aria-live="polite">{announcement}</p>
 
-      {current?.url && (
+      {activeImg?.url && (
         <ModalDialog open={zoomOpen} onClose={() => setZoomOpen(false)} title={productName} maxWidthClass="max-w-3xl">
-          <div className="flex items-center justify-center bg-[var(--brand-surface-subtle)] rounded-xl p-4 max-h-[75dvh]">
-            <QuoteProductThumb src={current.url} alt={current.altText || productName} className="max-h-[65dvh] w-auto object-contain" />
+          <div className="flex items-center justify-center rounded-xl bg-slate-50 p-4 max-h-[75dvh]">
+            <QuoteProductThumb src={activeImg.url} alt={activeImg.altText || productName} className="max-h-[65dvh] w-auto object-contain" />
           </div>
         </ModalDialog>
       )}
