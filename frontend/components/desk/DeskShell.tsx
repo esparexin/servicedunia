@@ -52,11 +52,11 @@ export function DeskShell({
       <a href="#desk-main" className="skip-link">Skip to Service Desk workspace</a>
 
       <header className="sticky top-0 z-40 bg-white border-b border-[var(--brand-border)] no-print">
-        <div ref={barRef} className="relative z-40 bg-white max-w-5xl mx-auto px-4 sm:px-6 flex items-center justify-between min-h-14 gap-3">
-          <div className="flex items-center gap-4 min-w-0">
-            <Link href="/desk/job-sheets" onClick={() => setMenuOpenPath(null)} className="inline-flex items-center gap-2.5 shrink-0">
+        <div ref={barRef} className="relative z-40 bg-white max-w-5xl mx-auto px-3 sm:px-6 flex items-center justify-between min-h-14 gap-2 sm:gap-3">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+            <Link href="/desk/job-sheets" onClick={() => setMenuOpenPath(null)} className="inline-flex items-center gap-2 sm:gap-2.5 shrink-0">
               <BrandLogo size="sm" />
-              <span className="text-xs font-bold uppercase tracking-wider text-[var(--brand-primary)] border-l border-[var(--brand-border)] pl-2.5">
+              <span className="hidden min-[360px]:inline text-xs font-bold uppercase tracking-wider text-[var(--brand-primary)] border-l border-[var(--brand-border)] pl-2.5">
                 Desk
               </span>
             </Link>
@@ -109,7 +109,7 @@ export function DeskShell({
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
                     onClick={() => setMenuOpenPath(null)}
-                    className={`block py-2.5 px-2 text-sm border-b border-slate-100 ${
+                    className={`min-h-[44px] flex items-center px-2 text-sm border-b border-slate-100 ${
                       active ? 'text-[var(--brand-primary)] font-semibold' : 'text-slate-800 font-medium'
                     }`}
                   >

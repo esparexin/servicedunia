@@ -82,10 +82,10 @@ export function BrandRegistryRow({
             const dt = e.target.value as DeviceType;
             setDeviceType(dt);
             setFamiliesText((brand.modelFamilies || []).filter((f) => f.deviceType === dt).map((f) => f.name).join(', '));
-          }} className="bg-slate-50 border border-[var(--brand-border)] rounded-lg px-2.5 py-2 text-xs font-semibold">
+          }} className="min-h-[36px] bg-slate-50 border border-[var(--brand-border)] rounded-lg px-2.5 py-1.5 text-xs font-semibold">
             {brand.deviceTypes.map((dt) => <option key={dt} value={dt}>{dt.replace(/_/g, ' ')}</option>)}
           </select>
-          <div className="flex-1 min-w-[180px]"><FormInput label="Families (comma-separated)" value={familiesText} onChange={(e) => setFamiliesText(e.target.value)} /></div>
+          <div className="w-full sm:flex-1 sm:min-w-[180px]"><FormInput label="Families (comma-separated)" value={familiesText} onChange={(e) => setFamiliesText(e.target.value)} /></div>
           <Button size="sm" loading={busy} onClick={handleSave}>Save Models</Button>
         </div>
       )}

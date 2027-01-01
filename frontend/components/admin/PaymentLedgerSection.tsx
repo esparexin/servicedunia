@@ -75,7 +75,7 @@ export function PaymentLedgerSection({
 
       {isSuperAdmin && (summary.refundableCredit > 0 || payments.some((p) => p.status === 'RECORDED')) && (
         <div className="flex flex-wrap items-end gap-2 bg-slate-50 p-3 rounded-xl border border-[var(--brand-border)]">
-          <div className="flex-1 min-w-[220px]">
+          <div className="w-full sm:flex-1 sm:min-w-[220px]">
             <FormInput
               label="Super Admin Audit Reason"
               required

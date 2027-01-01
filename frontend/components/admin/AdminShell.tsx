@@ -80,7 +80,7 @@ export function AdminShell({
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   onClick={() => setSidebarOpen(false)}
-                  className={`block rounded-lg px-3.5 py-2.5 text-sm transition-colors ${
+                  className={`min-h-[44px] flex items-center rounded-lg px-3.5 py-2.5 text-sm transition-colors ${
                     active ? 'bg-[var(--brand-primary-light)] text-[var(--brand-primary)] font-semibold' : 'text-[var(--brand-muted)] hover:bg-slate-100 hover:text-[var(--brand-text)] font-medium'
                   }`}
                 >
