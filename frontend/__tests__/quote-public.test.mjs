@@ -16,6 +16,8 @@ test('public /quote navigation, hero CTA, SEO sitemap, and privacy isolation are
   assert.ok(readFrontend('app/robots.ts').includes('/quote/basket'));
   assert.ok(readFrontend('next.config.ts').includes('/quote/history'));
   assert.ok(readFrontend('next.config.ts').includes('/quote/basket'));
+  assert.ok(readFrontend('next.config.ts').includes('/quote/search'));
+  assert.ok(readFrontend('app/quote/search/page.tsx').includes('noIndex: true'));
   assert.ok(readFrontend('proxy.ts').includes("'/quote'"));
   assert.ok(readFrontend('app/quote/history/page.tsx').includes('noIndex: true'));
   assert.ok(readFrontend('app/quote/basket/page.tsx').includes('noIndex: true'));
@@ -42,7 +44,9 @@ test('public quote storefront strictly omits pricing while keeping guest enquiry
   assert.ok(readFrontend('hooks/usePullDownBack.ts').includes('PULL_THRESHOLD_PX') && readFrontend('hooks/usePullDownBack.ts').includes('readTop() > 2'));
   assert.ok(readFrontend('components/quote/QuoteFilterDialog.tsx').includes('h-dvh') && readFrontend('components/quote/QuoteFilterDialog.tsx').includes('Apply Filters') && readFrontend('components/quote/QuoteFilterDialog.tsx').includes('usePullDownBack'));
   assert.ok(storefront.includes('QuoteDiscoveryHome') && storefront.includes('QuoteFixedFooter'));
-  assert.ok(discovery.includes('Browse by Category') && discovery.includes('Browse by Brand'));
+  assert.ok(discovery.includes('Shop by Category') && discovery.includes('Shop by Brand'));
+  assert.ok(discovery.indexOf('Featured Hardware') < discovery.indexOf('Shop by Brand'));
+  assert.ok(discovery.includes('QuoteBrandLogo'));
   assert.ok(fixedFooter.includes('useMobileKeyboardOpen') && fixedFooter.includes('View Cart') && mobileBar.includes('useMobileKeyboardOpen'));
   assert.ok(readFrontend('app/globals.css').includes('.sd-quote-shell'));
 
@@ -63,8 +67,10 @@ test('public quote storefront strictly omits pricing while keeping guest enquiry
   assert.ok(basketHook.includes('useSyncExternalStore'));
   assert.ok(cartStorage.includes('BASKET_STORAGE_KEY') && cartStorage.includes('CART_COOKIE_NAME'));
   assert.ok(mainHeader.includes('hasCart') && mainHeader.includes('/quote/basket'));
-  assert.ok(quoteShell.includes('QuoteHeader') && quoteShell.includes('QuoteFooter'));
-  assert.ok(quoteHeader.includes('href="/"') && !quoteHeader.includes('/services') && !quoteHeader.includes('/about'));
+  assert.ok(quoteShell.includes('QuoteHeader') && quoteShell.includes('QuoteFooter') && quoteShell.includes('/quote/search'));
+  assert.ok(quoteHeader.includes('href="/"') && quoteHeader.includes('SearchIcon') && !quoteHeader.includes('/services'));
+  const searchView = readFrontend('components/quote/QuoteSearchView.tsx');
+  assert.ok(searchView.includes('useDebouncedValue') && searchView.includes('usePullDownBack') && searchView.includes('consumeSearchReturnTarget'));
   assert.ok(readFrontend('lib/quote-api.ts').includes("credentials: 'include'"));
   assert.ok(!readFrontend('components/quote/QuoteBasketList.tsx').includes('overflow-y-auto'));
   assert.ok(readFrontend('components/quote/QuoteHistoryDetailView.tsx').includes('text-base sm:text-sm'));

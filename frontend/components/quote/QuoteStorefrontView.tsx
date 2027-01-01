@@ -50,11 +50,13 @@ export function QuoteStorefrontView() {
 
   return (
     <>
-      <div className={`${mobileFilterOpen ? 'hidden md:block ' : ''}${cat.isListing ? 'md:hidden ' : ''}sticky top-14 z-30 border-b border-[var(--brand-border)] bg-white/95 backdrop-blur px-3 py-2 sm:px-6 lg:px-8`}>
-        <div className="mx-auto max-w-7xl">
-          <QuoteSearchInput value={cat.search} onChange={cat.setSearch} placeholder="Search products..." className="max-w-xl" />
+      {!cat.isListing && (
+        <div className="hidden md:block sticky top-14 z-30 border-b border-[var(--brand-border)] bg-white/95 backdrop-blur px-6 py-2.5 lg:px-8">
+          <div className="mx-auto max-w-7xl">
+            <QuoteSearchInput value={cat.search} onChange={cat.setSearch} placeholder="Search products..." className="max-w-xl" />
+          </div>
         </div>
-      </div>
+      )}
 
       <div className={`mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-5 lg:px-8 ${hasCartItems ? 'pb-12 md:pb-16' : ''}`}>
         <h1 className="sr-only">ServiceDunia Hardware Catalogue</h1>

@@ -13,6 +13,7 @@ export interface QuoteCatalogueSnapshot {
 }
 
 let cachedSnapshot: QuoteCatalogueSnapshot | null = null;
+let searchOrigin: { url: string; scrollY: number } | null = null;
 let mobileFiltersOpen = false;
 const filterListeners = new Set<() => void>();
 
@@ -29,6 +30,18 @@ export function setMobileFiltersOpen(next: boolean): void {
   if (mobileFiltersOpen === next) return;
   mobileFiltersOpen = next;
   for (const listener of filterListeners) listener();
+}
+
+export function saveSearchReturnTarget(url: string, scrollY: number): void {
+  searchOrigin = { url, scrollY };
+}
+
+export function consumeSearchReturnTarget(): string {
+  const origin = searchOrigin;
+  searchOrigin = null;
+  if (!origin) return '/quote';
+  if (cachedSnapshot) cachedSnapshot.pendingRestoreScrollY = origin.scrollY;
+  return origin.url || '/quote';
 }
 
 export function readQuoteCatalogueSnapshot(): QuoteCatalogueSnapshot | null {
