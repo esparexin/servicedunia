@@ -29,7 +29,7 @@ const MACBOOK_SERVICES_SEED = [
     description:
       'Complete power and charging inspection for MacBook Air and MacBook Pro: battery cycle and swelling checks, ' +
       'MagSafe connector cleaning or replacement, and USB-C Thunderbolt charging IC and rail testing.',
-    metaTitle: 'MacBook Battery & Charging Repair Macherla | ServiceDunia',
+    metaTitle: 'MacBook Battery & Charging Repair Macherla',
     metaDescription: 'MacBook Air and Pro battery replacement, MagSafe and USB-C charging port repair in Macherla, Palnadu.',
     keywords: ['macbook battery replacement macherla', 'macbook usb c charging repair', 'magsafe repair palnadu'],
   }),
@@ -42,7 +42,7 @@ const MACBOOK_SERVICES_SEED = [
     description:
       'Model-matched Retina and Liquid Retina display replacement for Intel and M-series MacBooks: cracked panel swaps, ' +
       'black or white screen, vertical display lines, True Tone, backlight flicker, and stage-light flex cable diagnosis.',
-    metaTitle: 'MacBook Retina Screen Replacement Macherla | ServiceDunia',
+    metaTitle: 'MacBook Retina Screen Replacement Macherla',
     metaDescription: 'MacBook Air and Pro Retina display, backlight, and screen assembly replacement in Macherla, Palnadu.',
     keywords: ['macbook screen replacement macherla', 'macbook retina display repair palnadu'],
   }),
@@ -54,7 +54,7 @@ const MACBOOK_SERVICES_SEED = [
     description:
       'Restore reliable typing and cursor control on MacBook Air and MacBook Pro: non-responsive key or keyboard assembly swaps, ' +
       'Force Touch trackpad, haptic click, and ribbon cable service verified against battery swelling first.',
-    metaTitle: 'MacBook Keyboard & Trackpad Repair Macherla | ServiceDunia',
+    metaTitle: 'MacBook Keyboard & Trackpad Repair Macherla',
     metaDescription: 'MacBook keyboard replacement, Force Touch trackpad, and flex cable repair in Macherla, Palnadu.',
     keywords: ['macbook keyboard repair macherla', 'macbook trackpad repair palnadu'],
   }),
@@ -66,7 +66,7 @@ const MACBOOK_SERVICES_SEED = [
     description:
       'Mechanical casing and hinge service for MacBook Air and MacBook Pro: loose or clicking screen hinge adjustment, ' +
       'cracked display bezel and lid housing restoration, top-case/palm-rest swaps, and dented bottom-cover alignment.',
-    metaTitle: 'MacBook Hinge & Body Casing Repair Macherla | ServiceDunia',
+    metaTitle: 'MacBook Hinge & Body Casing Repair Macherla',
     metaDescription: 'MacBook display hinge alignment, top case, palm rest, and bottom cover service in Macherla, Palnadu.',
     keywords: ['macbook hinge repair macherla', 'macbook top case bottom cover palnadu'],
   }),
@@ -78,7 +78,7 @@ const MACBOOK_SERVICES_SEED = [
     description:
       'Prevent thermal throttling and loud fan noise during video calls or rendering: internal heatsink dust cleanup, ' +
       'noisy fan replacement, and fresh thermal compound application verified under load.',
-    metaTitle: 'MacBook Cooling & Fan Service Macherla | ServiceDunia',
+    metaTitle: 'MacBook Cooling & Fan Service Macherla',
     metaDescription: 'Fix MacBook overheating, noisy fans, and thermal throttling in Macherla, Palnadu.',
     keywords: ['macbook overheating service macherla', 'macbook fan cleaning palnadu'],
   }),
@@ -90,7 +90,7 @@ const MACBOOK_SERVICES_SEED = [
     description:
       'Connectivity servicing for Intel and M-series MacBooks: USB-C/Thunderbolt port and I/O flex-board replacement, ' +
       'HDMI and SD slot checks on MacBook Pro, 3.5mm audio jack repair, and Wi-Fi/Bluetooth antenna troubleshooting.',
-    metaTitle: 'MacBook USB-C, Ports & Wi-Fi Repair Macherla | ServiceDunia',
+    metaTitle: 'MacBook USB-C, Ports & Wi-Fi Repair Macherla',
     metaDescription: 'MacBook USB-C Thunderbolt ports, HDMI, SD slot, audio jack, Wi-Fi, and Bluetooth repair in Macherla.',
     keywords: ['macbook usb c port repair macherla', 'macbook wifi bluetooth repair palnadu'],
   }),
@@ -102,7 +102,7 @@ const MACBOOK_SERVICES_SEED = [
     description:
       'Built-in audio and camera repair for MacBook Air and MacBook Pro: distorted or silent speaker replacement, ' +
       'FaceTime HD camera detection checks, and internal microphone array diagnostics.',
-    metaTitle: 'MacBook Speaker, Webcam & Mic Repair Macherla | ServiceDunia',
+    metaTitle: 'MacBook Speaker, Webcam & Mic Repair Macherla',
     metaDescription: 'Fix crackling MacBook speakers, FaceTime webcam, and internal microphone issues in Macherla, Palnadu.',
     keywords: ['macbook speaker replacement macherla', 'macbook webcam mic repair palnadu'],
   }),
@@ -115,7 +115,7 @@ const MACBOOK_SERVICES_SEED = [
     description:
       'Immediate power-disconnected spill triage for MacBook Air and Pro: battery isolation, board-level corrosion cleanup, ' +
       'keyboard and trackpad connector checks, and transparent repair feasibility quotes.',
-    metaTitle: 'MacBook Liquid Spill Repair in Macherla | ServiceDunia',
+    metaTitle: 'MacBook Liquid Spill Repair in Macherla',
     metaDescription: 'Fast liquid spill triage and corrosion cleanup for MacBook Air and Pro in Macherla, Palnadu.',
     keywords: ['macbook water damage macherla', 'macbook liquid spill repair palnadu'],
   }),
@@ -127,7 +127,7 @@ const MACBOOK_SERVICES_SEED = [
     description:
       'Software and storage troubleshooting for Apple MacBooks: macOS recovery and DFU/firmware checks, ' +
       'flashing question-mark boot troubleshooting, legacy Intel SSD upgrade verification (M-series/T2 SSDs are soldered), and pre-repair Time Machine backup.',
-    metaTitle: 'MacBook macOS Recovery & Backup Macherla | ServiceDunia',
+    metaTitle: 'MacBook macOS Recovery & Backup Macherla',
     metaDescription: 'macOS reinstall, boot error recovery, legacy Intel SSD check, and safe MacBook backup in Macherla.',
     keywords: ['macos recovery macherla', 'macbook data backup palnadu'],
   }),

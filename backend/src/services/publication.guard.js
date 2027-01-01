@@ -76,10 +76,31 @@ function assertCanTransitionStatus(targetStatus, actor, allowed = CONTENT_ALLOWE
   return targetStatus;
 }
 
+const UNPUBLISHABLE_PATTERNS = [
+  /\(\s*draft\b/i,
+  /\bpending bench evidence\b/i,
+  /\bdraft case study shell\b/i,
+  /pending genuine technician bench evidence/i,
+  /\[(?:add|record|document)\s+(?:verified|itemized|read-only)\b/i,
+];
+
+function assertPublishableContent(doc = {}, targetStatus = CONTENT_STATUS.PUBLISHED) {
+  if (targetStatus !== CONTENT_STATUS.PUBLISHED) return;
+  const fields = [doc.title, doc.name, doc.excerpt, doc.quickAnswer, doc.content, doc.shortDescription, doc.description];
+  const combined = fields.filter((v) => typeof v === 'string' && v.trim()).join('\n');
+  if (combined && UNPUBLISHABLE_PATTERNS.some((re) => re.test(combined))) {
+    throw Object.assign(
+      new Error('Draft or placeholder content cannot be published until verified details replace pending placeholders'),
+      { status: 400 },
+    );
+  }
+}
+
 module.exports = {
   isSuperAdmin,
   stripLegacyFlags,
   resolveCreateStatus,
   assertCanUpdateContent,
   assertCanTransitionStatus,
+  assertPublishableContent,
 };

@@ -17,6 +17,7 @@ const categorySchema = new mongoose.Schema(
     icon: { type: String, trim: true },
     deviceTypes: { type: [{ type: String, enum: Object.values(DEVICE_TYPES) }], default: [] },
     images: { type: [galleryImageSchema], default: [] },
+    sortOrder: { type: Number, min: 0, max: 10000 },
     seo: { type: seoSchema, default: () => ({}) },
     faqItems: [faqItemSchema],
     reviewSummary: reviewSummarySchema,
@@ -48,6 +49,6 @@ categorySchema.pre('validate', function (next) {
 });
 
 categorySchema.index({ slug: 1, status: 1 });
-categorySchema.index({ status: 1, name: 1 });
+categorySchema.index({ status: 1, sortOrder: 1, name: 1 });
 
 module.exports = mongoose.model('Category', categorySchema);

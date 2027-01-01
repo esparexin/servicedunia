@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import {
   BUSINESS_SETTINGS,
   SEO_LIMITS,
+  composePageTitle,
   resolveBrandAssets,
   resolveBusinessSettings,
   resolveCanonicalUrl,
@@ -35,30 +36,28 @@ export interface PageSeoInput {
   description: string;
   path: string;
   canonicalUrl?: string;
-  keywords?: string[];
   ogImage?: string;
   ogType?: 'website' | 'article';
   noIndex?: boolean;
 }
 
 export function buildPageMetadata(input: PageSeoInput): Metadata {
-  const title = clampText(input.title, SEO_LIMITS.TITLE_MAX);
+  const isHome = input.path === '/';
+  const { pageTitle, fullTitle } = composePageTitle(input.title, { isHome });
   const description = clampText(input.description, SEO_LIMITS.DESCRIPTION_MAX);
   const canonicalUrl = resolveCanonicalUrl(input.path, input.canonicalUrl);
-  const brand = resolveBrandAssets();
-  const imageUrl = resolveAbsoluteUrl(input.ogImage, brand.fallbackLogo, BUSINESS_SETTINGS.domain);
+  const imageUrl = resolveAbsoluteUrl(input.ogImage, resolveBrandAssets().fallbackLogo, BUSINESS_SETTINGS.domain);
 
   return {
-    title,
+    title: isHome ? { absolute: pageTitle } : pageTitle,
     description,
-    keywords: input.keywords,
     alternates: { canonical: canonicalUrl },
     robots: input.noIndex ? { index: false, follow: false } : { index: true, follow: true },
     openGraph: {
-      title, description, url: canonicalUrl, siteName: BUSINESS_SETTINGS.brandName,
-      locale: 'en_IN', type: input.ogType || 'website', images: [{ url: imageUrl, alt: title }],
+      title: fullTitle, description, url: canonicalUrl, siteName: BUSINESS_SETTINGS.brandName,
+      locale: 'en_IN', type: input.ogType || 'website', images: [{ url: imageUrl, alt: fullTitle }],
     },
-    twitter: { card: 'summary_large_image', title, description, images: [imageUrl] },
+    twitter: { card: 'summary_large_image', title: fullTitle, description, images: [imageUrl] },
   };
 }
 
@@ -66,13 +65,9 @@ export function buildOrganizationJsonLd(settings?: SiteSettingsDto | null) {
   const biz = resolveBusinessSettings(settings);
   const brand = resolveBrandAssets(settings);
   const logo = resolveAbsoluteUrl(settings?.headerLogo, brand.fallbackLogo, biz.domain);
-
   return {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    '@id': `${biz.domain}/#organization`,
-    name: biz.brandName,
-    url: biz.domain,
+    '@context': 'https://schema.org', '@type': 'Organization', '@id': `${biz.domain}/#organization`,
+    name: biz.brandName, url: biz.domain,
     logo: { '@type': 'ImageObject', url: logo, caption: `${biz.brandName} — Computer & Laptop Repair in ${biz.address.city}` },
     contactPoint: { '@type': 'ContactPoint', telephone: biz.phoneDisplay, email: biz.email, contactType: 'customer service', areaServed: biz.serviceAreas },
     ...(biz.googleBusinessProfileUrl ? { sameAs: [biz.googleBusinessProfileUrl] } : {}),
@@ -82,13 +77,8 @@ export function buildOrganizationJsonLd(settings?: SiteSettingsDto | null) {
 export function buildWebSiteJsonLd(settings?: SiteSettingsDto | null) {
   const biz = resolveBusinessSettings(settings);
   return {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    '@id': `${biz.domain}/#website`,
-    url: biz.domain,
-    name: biz.brandName,
-    inLanguage: 'en-IN',
-    publisher: { '@id': `${biz.domain}/#organization` },
+    '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${biz.domain}/#website`,
+    url: biz.domain, name: biz.brandName, inLanguage: 'en-IN', publisher: { '@id': `${biz.domain}/#organization` },
   };
 }
 
@@ -98,27 +88,17 @@ export function buildLocalBusinessJsonLd(settings?: SiteSettingsDto | null) {
   const logo = resolveAbsoluteUrl(settings?.headerLogo, brand.fallbackLogo, biz.domain);
   const gallery = collectImageUrls([...(settings?.heroGallery || []), ...(settings?.centerGallery || [])], biz.domain);
   const images = gallery.length > 0 ? Array.from(new Set([logo, ...gallery])) : logo;
-
   return {
-    '@context': 'https://schema.org',
-    '@type': 'LocalBusiness',
-    '@id': `${biz.domain}/#localbusiness`,
+    '@context': 'https://schema.org', '@type': 'LocalBusiness', '@id': `${biz.domain}/#localbusiness`,
     parentOrganization: { '@id': `${biz.domain}/#organization` },
-    name: biz.brandName,
-    url: biz.domain,
-    image: images,
-    telephone: biz.phoneDisplay,
-    email: biz.email,
+    name: biz.brandName, url: biz.domain, image: images, telephone: biz.phoneDisplay, email: biz.email,
     address: {
       '@type': 'PostalAddress', streetAddress: biz.address.street, addressLocality: biz.address.city,
       addressRegion: biz.address.stateCode, postalCode: biz.address.postalCode, addressCountry: biz.address.country,
     },
     geo: { '@type': 'GeoCoordinates', latitude: biz.geo.latitude, longitude: biz.geo.longitude },
-    openingHoursSpecification: [
-      { '@type': 'OpeningHoursSpecification', dayOfWeek: biz.openingHours.days, opens: biz.openingHours.opens, closes: biz.openingHours.closes },
-    ],
-    areaServed: biz.serviceAreas,
-    hasMap: biz.googleMapsUrl,
+    openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: biz.openingHours.days, opens: biz.openingHours.opens, closes: biz.openingHours.closes }],
+    areaServed: biz.serviceAreas, hasMap: biz.googleMapsUrl,
     ...(biz.googleBusinessProfileUrl ? { sameAs: [biz.googleBusinessProfileUrl] } : {}),
   };
 }
@@ -228,7 +208,8 @@ export function buildArticleJsonLd(blog: BlogDto, settings?: SiteSettingsDto | n
 
 export function buildCollectionJsonLd(input: {
   name: string; description: string; path: string;
-  imageUrls?: Array<string | undefined>; settings?: SiteSettingsDto | null; type?: 'CollectionPage' | 'AboutPage';
+  imageUrls?: Array<string | undefined>; settings?: SiteSettingsDto | null;
+  type?: 'CollectionPage' | 'AboutPage' | 'ContactPage' | 'WebPage';
 }) {
   const biz = resolveBusinessSettings(input.settings);
   const images = Array.from(

@@ -14,16 +14,16 @@ const MAX_RAW_BRAND_TITLE = SEO_LIMITS.TITLE_MAX - TEMPLATE_SUFFIX_LEN;
 
 const BRAND_SEO_MAP: Record<string, BrandSeoProfile> = {
   apple: {
-    title: 'Looking for an Apple Service Centre in Macherla?',
+    title: 'Apple MacBook Repair & Service in Macherla',
     description:
-      "Looking for MacBook repair in Macherla? Explore ServiceDunia's independent repair services for hardware, software, logic board & data recovery problems.",
+      'Independent MacBook Air, MacBook Pro & iMac repair in Macherla. Out-of-warranty logic board, screen, battery & data recovery options + official Apple links.',
     officialSupportUrl: 'https://support.apple.com/en-in/repair',
     officialSupportLabel: 'Official Apple Support & Authorised Repair Locator',
   },
   dell: {
-    title: 'Looking for a Dell Service Centre in Macherla?',
+    title: 'Dell Laptop Repair & Independent Service Macherla',
     description:
-      'Need Dell laptop or desktop repair in Macherla? Explore independent Inspiron, Latitude, Vostro & XPS diagnostics, motherboard repair & data recovery.',
+      'Independent Dell Inspiron, Latitude, Vostro & XPS laptop repair in Macherla. Screen, hinge, motherboard diagnostics, data recovery & official Dell support links.',
     officialSupportUrl: 'https://www.dell.com/support/home/en-in',
     officialSupportLabel: 'Official Dell India Support & Service Locator',
   },
@@ -35,9 +35,9 @@ const BRAND_SEO_MAP: Record<string, BrandSeoProfile> = {
     officialSupportLabel: 'Official Dell & Alienware Support Locator',
   },
   hp: {
-    title: 'Looking for an HP Service Centre in Macherla?',
+    title: 'HP Laptop Repair & Independent Service Macherla',
     description:
-      'Searching for an HP service centre in Macherla? Get independent HP Pavilion, EliteBook, Victus & desktop diagnostics, out-of-warranty repair & official links.',
+      'Independent HP Pavilion, EliteBook, ProBook & Victus laptop repair in Macherla. Out-of-warranty screen, hinge, board & data checks + official HP locator.',
     officialSupportUrl: 'https://support.hp.com/in-en/service-center',
     officialSupportLabel: 'Official HP India Service Centre Locator',
   },
@@ -49,30 +49,30 @@ const BRAND_SEO_MAP: Record<string, BrandSeoProfile> = {
     officialSupportLabel: 'Official HP Support & Service Locator',
   },
   lenovo: {
-    title: 'Looking for a Lenovo Service Centre in Macherla?',
+    title: 'Lenovo Laptop Repair & Independent Service Macherla',
     description:
-      'Need Lenovo laptop repair in Macherla? Explore independent ThinkPad, IdeaPad, Yoga & Legion diagnostics, hinge/board repair & data recovery options.',
+      'Independent Lenovo ThinkPad, IdeaPad, Yoga & Legion repair in Macherla. Screen, hinge, motherboard repair & data recovery + official Lenovo locator.',
     officialSupportUrl: 'https://pcsupport.lenovo.com/in/en/lenovo-service-provider',
     officialSupportLabel: 'Official Lenovo India Service Provider Locator',
   },
   asus: {
-    title: 'Looking for an ASUS Service Centre in Macherla?',
+    title: 'ASUS Laptop Repair & Independent Service Macherla',
     description:
-      'Searching for ASUS laptop repair in Macherla? Independent VivoBook, ZenBook, ROG & TUF Gaming cooling, display, motherboard & data recovery support.',
+      'Independent ASUS VivoBook, ZenBook, ROG & TUF Gaming repair in Macherla. Cooling, screen, hinge, motherboard diagnostics & official ASUS locator links.',
     officialSupportUrl: 'https://www.asus.com/in/support/Service-Center/India/',
     officialSupportLabel: 'Official ASUS India Service Centre Locator',
   },
   acer: {
-    title: 'Looking for an Acer Service Centre in Macherla?',
+    title: 'Acer Laptop Repair & Independent Service Macherla',
     description:
-      'Looking for an Acer service centre in Macherla? Independent Aspire, Nitro, Swift & Predator diagnostics, screen, hinge, board & SSD repair services.',
+      'Independent Acer Aspire, Nitro, Swift & Predator repair in Macherla. Screen, hinge, motherboard & SSD diagnostics + official Acer service locator.',
     officialSupportUrl: 'https://www.acer.com/in-en/support/service-centers',
     officialSupportLabel: 'Official Acer India Service Centre Locator',
   },
   msi: {
-    title: 'Looking for an MSI Service Centre in Macherla?',
+    title: 'MSI Laptop Repair & Independent Service Macherla',
     description:
-      'Need MSI laptop repair in Macherla? Independent Katana, Modern, Prestige & GF gaming thermal service, hinge repair & out-of-warranty diagnostics.',
+      'Independent MSI Katana, Modern, Prestige & GF gaming laptop repair in Macherla. Cooling, hinge, board diagnostics & official MSI locator links.',
     officialSupportUrl: 'https://in.msi.com/page/service-location-new',
     officialSupportLabel: 'Official MSI India Service Location Finder',
   },
@@ -84,9 +84,9 @@ const BRAND_SEO_MAP: Record<string, BrandSeoProfile> = {
     officialSupportLabel: 'Official Microsoft Device Repair & Warranty Support',
   },
   samsung: {
-    title: 'Samsung Galaxy Book & SSD Support in Macherla',
+    title: 'Samsung Laptop & SSD Data Recovery in Macherla',
     description:
-      'Independent Samsung Galaxy Book diagnostics, USB-C charging & Samsung SSD data recovery in Macherla, Palnadu, with official Samsung locator links.',
+      'Independent Samsung Galaxy Book laptop diagnostics, USB-C charging & Samsung SSD data recovery in Macherla, Palnadu, with official Samsung locator links.',
     officialSupportUrl: 'https://www.samsung.com/in/support/service-center/',
     officialSupportLabel: 'Official Samsung India Service Centre Locator',
   },

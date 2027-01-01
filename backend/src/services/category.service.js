@@ -9,16 +9,31 @@ const { applySlugUpdateToPayload, resolveSlugForCreate, syncSlugLockOnStatus } =
 const {
   assertCanTransitionStatus,
   assertCanUpdateContent,
+  assertPublishableContent,
   resolveCreateStatus,
   stripLegacyFlags,
 } = require('./publication.guard');
+
+const DEVICE_TYPE_PRIORITY = { LAPTOP: 10, MACBOOK: 20, DESKTOP: 30, STORAGE: 40 };
+
+function resolveCategorySortOrder(cat) {
+  if (typeof cat?.sortOrder === 'number' && Number.isFinite(cat.sortOrder)) return cat.sortOrder;
+  const types = Array.isArray(cat?.deviceTypes) ? cat.deviceTypes : [];
+  for (const [dt, order] of Object.entries(DEVICE_TYPE_PRIORITY)) {
+    if (types.includes(dt)) return order;
+  }
+  return 100;
+}
 
 const list = async (isAdmin = false, { navOnly = false } = {}) => {
   const filter = isAdmin ? {} : { status: CONTENT_STATUS.PUBLISHED };
   if (!isAdmin && navOnly) {
     filter.navVisible = { $ne: false };
   }
-  return await Category.find(filter).sort({ name: 1 });
+  const categories = await Category.find(filter).sort({ sortOrder: 1, name: 1 });
+  return [...categories].sort(
+    (a, b) => resolveCategorySortOrder(a) - resolveCategorySortOrder(b) || (a.name || '').localeCompare(b.name || ''),
+  );
 };
 
 const listAdminPaginated = async (query = {}) => {
@@ -33,7 +48,7 @@ const listAdminPaginated = async (query = {}) => {
   return await paginateModel(Category, {
     filter,
     query,
-    allowedSortFields: ['name', 'createdAt', 'status'],
+    allowedSortFields: ['name', 'sortOrder', 'createdAt', 'status'],
     defaultSortField: 'name',
     defaultSortOrder: 'asc',
   });
@@ -49,6 +64,7 @@ const get = async (slug, isAdmin = false) => {
 const create = async (data, actor) => {
   const status = resolveCreateStatus(data, actor);
   const payload = stripLegacyFlags(data);
+  assertPublishableContent(payload, status);
   if (Array.isArray(payload.images)) payload.images = normalizeGalleryInput(payload.images);
   const slug = await resolveSlugForCreate({
     sourceText: payload.name,
@@ -79,6 +95,7 @@ const update = async (id, data, actor) => {
   }
 
   Object.assign(category, payload);
+  assertPublishableContent(category, category.status);
   syncSlugLockOnStatus(category, category.status, payload.status);
   await category.save();
   if (previousImages.length > 0) {
@@ -94,6 +111,7 @@ const updateStatus = async (id, status, actor) => {
   const nextStatus = assertCanTransitionStatus(status, actor);
   const category = await Category.findById(id);
   if (!category) throw Object.assign(new Error('Category not found'), { status: 404 });
+  assertPublishableContent(category, nextStatus);
   const prevStatus = category.status;
   category.status = nextStatus;
   syncSlugLockOnStatus(category, prevStatus, nextStatus);

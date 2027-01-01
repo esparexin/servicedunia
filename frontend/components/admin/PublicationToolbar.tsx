@@ -13,6 +13,7 @@ export const ADMIN_SORT_OPTIONS: Record<string, FilterOption[]> = {
     { label: 'Popular', value: 'isPopular' },
   ],
   CATEGORY: [
+    { label: 'Display Order', value: 'sortOrder' },
     { label: 'Name', value: 'name' },
     { label: 'Newest', value: 'createdAt' },
     { label: 'Status', value: 'status' },

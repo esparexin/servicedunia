@@ -1,8 +1,4 @@
 import Link from 'next/link';
-import { NAVIGATION_CONFIG, resolveBusinessSettings } from '@servicedunia/contracts';
-import type { SiteSettings } from '@/lib/api';
-import { BrandLogo } from '@/components/ui/BrandLogo';
-
 export default function Footer({ settings }: { settings?: SiteSettings }) {
   const year = new Date().getFullYear();
   const biz = resolveBusinessSettings(settings);
@@ -52,7 +48,19 @@ export default function Footer({ settings }: { settings?: SiteSettings }) {
               <h3 className="font-semibold text-slate-900 mb-1.5 sm:mb-2 text-xs sm:text-sm">Contact</h3>
               <ul className="space-y-1 text-[11px] sm:text-xs text-slate-600 leading-snug break-words">
                 <li className="hidden sm:list-item">{biz.address.street}, {biz.address.city}, {biz.address.district}, {biz.address.stateCode} {biz.address.postalCode}</li>
-                <li><a href={biz.whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-[24px] py-0.5 hover:text-[var(--brand-primary)] font-semibold">{biz.whatsappDisplay}</a></li>
+                <li>
+                  <TrackedActionLink
+                    eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK}
+                    placement="footer"
+                    targetType="whatsapp"
+                    href={biz.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center min-h-[24px] py-0.5 hover:text-[var(--brand-primary)] font-semibold"
+                  >
+                    {biz.whatsappDisplay}
+                  </TrackedActionLink>
+                </li>
                 <li>
                   <a href={`mailto:${biz.email}`} className="inline-flex items-center min-h-[24px] py-0.5 hover:text-[var(--brand-primary)] sm:break-all">
                     <span className="sm:hidden">Email Us</span>
@@ -61,9 +69,17 @@ export default function Footer({ settings }: { settings?: SiteSettings }) {
                 </li>
                 <li className="hidden sm:list-item">{biz.openingHours.label}</li>
                 <li>
-                  <a href={biz.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-[24px] py-0.5 text-[var(--brand-primary)] hover:underline font-semibold">
+                  <TrackedActionLink
+                    eventName={ANALYTICS_EVENTS.GOOGLE_MAPS_CLICK}
+                    placement="footer"
+                    targetType="google_maps"
+                    href={biz.googleMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center min-h-[24px] py-0.5 text-[var(--brand-primary)] hover:underline font-semibold"
+                  >
                     Google Maps →
-                  </a>
+                  </TrackedActionLink>
                 </li>
               </ul>
             </div>

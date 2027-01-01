@@ -57,8 +57,11 @@ export function LocationDetailView({
           </h1>
           <p className="text-sm sm:text-base text-[var(--brand-muted)] max-w-3xl leading-relaxed">
             {isHub
-              ? `${biz.brandName} provides diagnostics, hardware repairs, upgrades, and logical data recovery at our ${biz.address.city} repair centre.`
-              : `Customers from ${area.name} can visit ${biz.brandName}'s primary repair centre in ${biz.address.city} for device inspection, transparent quotes, hardware service, and data recovery.`}
+              ? `${biz.brandName} operates our physical repair centre at ${hubAddress}, providing free initial bench ` +
+                'diagnosis, transparent quotes, laptop, MacBook & desktop repairs, and read-only data recovery.'
+              : `${biz.brandName} operates solely from our ${biz.address.city} repair centre (no branch shop or ` +
+                `doorstep van in ${area.name}). Visitors from ${area.name} can message WhatsApp first and bring ` +
+                `devices to ${biz.address.city} for free diagnosis and written quotes.`}
           </p>
           {area.geoNote && <p className="text-xs sm:text-sm text-[var(--brand-muted)] max-w-3xl">{area.geoNote}</p>}
           {area.aliases && area.aliases.length > 0 && <p className="text-xs text-[var(--brand-muted)]">Also searched as: {area.aliases.join(', ')}</p>}
@@ -94,8 +97,26 @@ export function LocationDetailView({
           <div className="min-w-0 space-y-0.5">
             <p className="font-semibold text-[var(--brand-text)]">Contact &amp; Directions</p>
             <p className="flex flex-wrap gap-x-3 gap-y-1 mt-0.5">
-              <a href={biz.phoneHref} className="font-semibold text-[var(--brand-primary)] hover:underline">{biz.phoneDisplay}</a>
-              <a href={biz.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--brand-primary)] hover:underline">Google Maps →</a>
+              <TrackedActionLink
+                eventName={ANALYTICS_EVENTS.PHONE_CALL_CLICK}
+                placement="location_details"
+                targetType="phone"
+                href={biz.phoneHref}
+                className="font-semibold text-[var(--brand-primary)] hover:underline"
+              >
+                {biz.phoneDisplay}
+              </TrackedActionLink>
+              <TrackedActionLink
+                eventName={ANALYTICS_EVENTS.GOOGLE_MAPS_CLICK}
+                placement="location_details"
+                targetType="google_maps"
+                href={biz.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[var(--brand-primary)] hover:underline"
+              >
+                Google Maps →
+              </TrackedActionLink>
             </p>
           </div>
         </div>

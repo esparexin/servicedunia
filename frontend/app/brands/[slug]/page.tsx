@@ -7,7 +7,7 @@ import { buildBrandSeoMetadata } from '@/lib/brandMetadata';
 import { filterServicesByBrand } from '@/lib/laptopCatalogue';
 import { pickPrimaryImageUrl } from '@/lib/media';
 import { isNotFoundError } from '@/lib/public-cache';
-import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildLocalBusinessJsonLd, buildPageMetadata } from '@/lib/seo';
+import { buildBreadcrumbJsonLd, buildCollectionJsonLd, buildFaqJsonLd, buildPageMetadata } from '@/lib/seo';
 import { BrandDetailView } from '@/components/public/BrandDetailView';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
@@ -79,10 +79,18 @@ export default async function BrandDetailPage({ params }: Props) {
   );
   const faqs = buildBrandFaqs(brand);
   const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }, { label: brand.name, href: `/brands/${brand.slug}` }];
+  const seo = buildBrandSeoMetadata(brand);
+  const brandPageLd = buildCollectionJsonLd({
+    name: `${brand.name} Repair & Diagnostics in ${BUSINESS_SETTINGS.address.city}`,
+    description: seo.description,
+    path: `/brands/${brand.slug}`,
+    settings,
+    type: 'WebPage',
+  });
 
   return (
     <>
-      <JsonLdScript data={[buildLocalBusinessJsonLd(settings), buildBreadcrumbJsonLd(breadcrumbs), buildFaqJsonLd(faqs)]} />
+      <JsonLdScript data={[brandPageLd, buildBreadcrumbJsonLd(breadcrumbs), buildFaqJsonLd(faqs)]} />
       <BrandDetailView brand={brand} services={matchingServices} relatedBrands={relatedBrands} guides={guides} faqs={faqs} settings={settings} breadcrumbs={breadcrumbs} />
     </>
   );

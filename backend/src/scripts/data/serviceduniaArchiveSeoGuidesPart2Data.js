@@ -33,7 +33,7 @@ const SERVICEDUNIA_ARCHIVE_SEO_GUIDES_PART2 = [
       '2. **Check Read-Only Extraction First:** At ServiceDunia Macherla, we inspect drive visibility read-only and explain honest limits (such as mechanical clicking or SSD TRIM) before any paid work.',
       '3. **Claim Manufacturer RMA Afterward:** Once your important folders are safely backed up, submit the failing hardware through the brand official warranty portal.',
     ].join('\n\n'),
-    seoTitle: 'Hard Drive Warranty Replacement vs Data Recovery | ServiceDunia',
+    seoTitle: 'Hard Drive Warranty Replacement vs Data Recovery',
     seoDescription:
       'Understand why Seagate, WD & SanDisk warranty replacements erase data—and how to recover files safely first in Macherla.',
     faqItems: [
@@ -80,7 +80,7 @@ const SERVICEDUNIA_ARCHIVE_SEO_GUIDES_PART2 = [
       '4. **Bring Your Original Charger:** Adapter voltage drops or frayed cables frequently mimic dead-motherboard symptoms.',
       '5. **Note Exact Symptoms & Spill Timing:** Tell technicians whether a drop, Windows/BIOS update, or liquid spill occurred first.',
     ].join('\n\n'),
-    seoTitle: 'Checklist Before Submitting Your Laptop for Repair | ServiceDunia',
+    seoTitle: 'Checklist Before Submitting Your Laptop for Repair',
     seoDescription:
       'Protect files, save BitLocker keys, and prepare your charger and symptom notes before laptop repair in Macherla, Palnadu.',
     faqItems: [
@@ -128,7 +128,7 @@ const SERVICEDUNIA_ARCHIVE_SEO_GUIDES_PART2 = [
       '4. **Exact Model & Part Matching:** Confirms RAM slots, eDP screen pins, and battery part codes by serial number.',
       '5. **Written Job Sheet & Data Privacy:** Tracks every check, estimate approval, and repair warranty clearly without altering personal files.',
     ].join('\n\n'),
-    seoTitle: 'Choose a Reliable Laptop Repair Centre in Macherla | ServiceDunia',
+    seoTitle: 'Choose a Reliable Laptop Repair Centre in Macherla',
     seoDescription:
       'What to check before handing over your laptop in Macherla & Palnadu: written quotes, data safety, parts matching & independent transparency.',
     faqItems: [

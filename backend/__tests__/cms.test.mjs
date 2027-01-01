@@ -112,6 +112,19 @@ test('categoryService.list and serviceService.listPublic enforce parent category
       isDeleted: false,
       category: { $in: ['507f1f77bcf86cd799439011'] },
     });
+
+    Category.find = () => ({
+      sort: async () => [
+        { name: 'Annual Maintenance (AMC)', deviceTypes: [] }, { name: 'Data Recovery', deviceTypes: ['STORAGE'] },
+        { name: 'MacBook Repair', deviceTypes: ['MACBOOK'] }, { name: 'Laptop Repair', deviceTypes: ['LAPTOP'] },
+        { name: 'Desktop Repair', deviceTypes: ['DESKTOP'] },
+      ],
+    });
+    const ordered = await categoryService.list(false, { navOnly: true });
+    assert.deepEqual(
+      ordered.map((c) => c.name),
+      ['Laptop Repair', 'MacBook Repair', 'Desktop Repair', 'Data Recovery', 'Annual Maintenance (AMC)'],
+    );
   } finally {
     Category.find = origCatFind;
     Service.find = origSvcFind;

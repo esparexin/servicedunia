@@ -4,6 +4,7 @@ export interface ServiceTechnicalGuide {
   possibleCauses: string[];
   diagnosisOptions: string[];
   repairVsReplace: string;
+  costAndWarranty: string;
   limitations: string[];
 }
 
@@ -68,6 +69,53 @@ const SLUG_GUIDES: Record<string, Partial<ServiceTechnicalGuide>> = {
     repairVsReplace: 'Bonded touchscreens are replaced as complete display modules; uncracked image panels can sometimes disable touch safely.',
     limitations: ['Most modern 2-in-1 and Microsoft Surface displays are optically bonded; glass cannot be separated safely from the LCD.'],
   },
+  'macbook-air-pro-repair-macherla': {
+    possibleCauses: ['USB-C PD controller or MagSafe power rail short circuit', 'Swollen battery blocking startup or liquid corrosion near logic board', 'T2/Apple Silicon firmware or display backlight sleep-wake hang'],
+    diagnosisOptions: ['USB-C voltage/amperage draw and MagSafe rail isolation check', 'Battery disconnection, logic board visual inspection, and external monitor check', 'Honest disclosure of AppleCare vs. independent repair feasibility'],
+    repairVsReplace: 'Localized power-rail or I/O flex faults are repaired where safe; severe logic board damage is quoted transparently against replacement.',
+    costAndWarranty: 'Initial diagnosis is free; part-specific repair warranty and estimated turnaround are confirmed on your written Job Sheet before work.',
+  },
+  'macbook-retina-display-screen-replacement-macherla': {
+    possibleCauses: ['Cracked Retina / Liquid Retina LCD panel or impact bruise', 'Backlight flex cable wear (stage-light / black screen at certain lid angles)', 'Tinted lines or liquid seepage behind display layers'],
+    diagnosisOptions: ['External HDMI/USB-C display check to confirm logic board GPU output', 'Exact Apple model/year (A-number) and display assembly compatibility match', 'Hinge alignment check to protect the new display flex cable'],
+    repairVsReplace: 'Retina assemblies are replaced as matched sealed display modules rather than separating bonded glass layers.',
+    costAndWarranty: 'Display pricing depends on Intel vs. M-series model; part lead time and applicable warranty terms are stated on your Job Sheet.',
+  },
+  'desktop-pc-repair-smps-upgrade-macherla': {
+    possibleCauses: ['Faulty ATX SMPS power supply failing under 12V/5V load', 'Unseated DDR RAM, CMOS battery drain, or surge-damaged motherboard rail', 'Overheating CPU or failing boot HDD/SSD'],
+    diagnosisOptions: ['Bench SMPS rail load test with a verified test power supply', 'POST beep/debug check, RAM reseating, and monitor cable isolation', 'Written estimate before ordering SMPS, motherboard, or storage parts'],
+    repairVsReplace: 'Modular SMPS units, RAM, and SSDs are quick swaps; burnt motherboards are evaluated honestly against replacement value.',
+  },
+  'hard-drive-ssd-data-recovery-macherla': {
+    possibleCauses: ['Logical file-system corruption, bad sectors, or accidental Quick Format', 'Failing SATA/NVMe SSD controller or read/write firmware lock', 'Mechanical HDD head wear or drop shock causing clicking sounds'],
+    diagnosisOptions: ['Read-only interface and SMART health inspection at zero diagnosis fee', 'Sector-by-sector imaging onto separate clean storage without writing to source', 'Upfront disclosure of BitLocker/FileVault keys and SSD TRIM limits'],
+    repairVsReplace: 'Failing storage drives are imaged read-only and replaced with new drives rather than reused for active OS work.',
+    costAndWarranty: 'Recovery estimates depend on logical vs. media complexity and drive capacity—shared only after free inspection; no fee if unrecoverable.',
+  },
+  'external-hard-drive-portable-ssd-recovery-macherla': {
+    possibleCauses: ['Damaged USB Micro-B/Type-C bridge board or loose cable', 'Unsafe ejection causing RAW partition or Format Disk prompts', 'Mechanical platter/head impact after a desk drop'],
+    diagnosisOptions: ['Cable, enclosure power, and USB bridge health inspection', 'Read-only sector scan before any partition or file-table action', 'Guidance on recovering files prior to Seagate/WD warranty RMA swaps'],
+    repairVsReplace: 'We prioritize rescuing readable files onto clean target media before you retire or RMA-replace the failing drive.',
+    costAndWarranty: 'Initial readability check is free; recovery pricing and turnaround are quoted on your Job Sheet before imaging begins.',
+  },
+  'deleted-files-formatted-partition-recovery-macherla': {
+    possibleCauses: ['Accidental Shift+Delete, Recycle Bin empty, or Quick Format', 'Windows partition resize/reinstall or RAW filesystem error', 'Sudden power cut during folder transfer'],
+    diagnosisOptions: ['Read-only file-header and directory structure scan without writing source sectors', 'Drive-type check (mechanical HDD vs. TRIM-enabled NVMe/SATA SSD)', 'Preview verification of recoverable folders before saving to target media'],
+    repairVsReplace: 'Recovered folders are copied strictly to separate healthy storage so remaining blocks on the source drive stay untouched.',
+    costAndWarranty: 'Scan feasibility is checked free first; pricing depends on volume and partition state, with zero charge if files are already TRIM-cleared.',
+  },
+  'dead-laptop-desktop-storage-extraction-macherla': {
+    possibleCauses: ['Dead laptop motherboard, liquid spill, or broken hinge blocking boot', 'Windows boot loop or corrupted OS preventing desktop login', 'Power surge stopping PC tower startup while SSD/HDD remains intact'],
+    diagnosisOptions: ['Safe physical removal of SATA HDD/SSD or M.2 NVMe module', 'SMART health check and BitLocker/FileVault recovery key verification', 'Same-day verification of Tally, billing, exam, and photo folders where readable'],
+    repairVsReplace: 'Healthy drives are extracted directly onto customer-supplied storage or migrated into a replacement system.',
+    costAndWarranty: 'Initial drive check is free; extraction turnaround is typically same-day for healthy unencrypted/unlocked drives.',
+  },
+  'usb-pendrive-sd-memory-card-recovery-macherla': {
+    possibleCauses: ['Unsafe removal causing RAW filesystem or 0-byte folder symptoms', 'Accidental camera/phone card format or deleted photo batch', 'Controller wear or bent USB flash connector'],
+    diagnosisOptions: ['Write-protected read-only scan of SD, microSD, and USB flash media', 'File-signature recovery check for photos, PDFs, and office documents', 'Verification of recovered files before copying to clean storage'],
+    repairVsReplace: 'Unreliable flash drives and SD cards should be retired after extraction rather than reused for critical backups.',
+    costAndWarranty: 'Free initial check in Macherla; estimated cost and turnaround are shared on your Job Sheet before paid extraction.',
+  },
 };
 
 const SYMPTOM_CAUSES: Record<string, string> = {
@@ -95,6 +143,9 @@ export function getServiceTechnicalGuide(service: ServiceDto, categorySlug: stri
   const repairVsReplace =
     custom.repairVsReplace ||
     'Modular parts (batteries, fans, SSDs, screens, keyboards) are replaced cleanly; repairs are recommended only when safe and cost-effective.';
+  const costAndWarranty =
+    custom.costAndWarranty ||
+    'Cost and turnaround depend on exact model part availability and fault scope. Written estimates, timelines, and applicable repair warranty terms are shared on your Job Sheet before paid work.';
 
   const limitations = [...(custom.limitations || [])];
   if (categorySlug === 'macbook-repair') {
@@ -104,5 +155,5 @@ export function getServiceTechnicalGuide(service: ServiceDto, categorySlug: stri
   }
   limitations.push('Exact model compatibility and genuine-spec part availability are confirmed after intake inspection and before customer approval.');
 
-  return { possibleCauses, diagnosisOptions, repairVsReplace, limitations };
+  return { possibleCauses, diagnosisOptions, repairVsReplace, costAndWarranty, limitations };
 }

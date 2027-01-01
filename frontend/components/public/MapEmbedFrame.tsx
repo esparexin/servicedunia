@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { isTrustedGoogleMapsEmbedUrl } from '@servicedunia/contracts';
+import { ANALYTICS_EVENTS, isTrustedGoogleMapsEmbedUrl } from '@servicedunia/contracts';
+import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
 
 type MapEmbedFrameProps = {
   title: string;
@@ -25,14 +26,17 @@ export function MapEmbedFrame({ title, embedUrl, fallbackAddress, directionsUrl 
       >
         <p className="text-sm font-semibold text-[var(--brand-text)]">Map preview unavailable</p>
         <p className="text-xs sm:text-sm text-[var(--brand-muted)] leading-relaxed">{fallbackAddress}</p>
-        <a
+        <TrackedActionLink
+          eventName={ANALYTICS_EVENTS.GOOGLE_MAPS_CLICK}
+          placement="map_fallback"
+          targetType="google_maps"
           href={directionsUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="min-h-[44px] inline-flex items-center text-sm font-semibold text-[var(--brand-primary)] hover:underline"
         >
           Open location in Google Maps →
-        </a>
+        </TrackedActionLink>
       </div>
     );
   }
