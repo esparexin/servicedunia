@@ -1,7 +1,9 @@
 'use client';
 
+import { useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { getMobileFiltersOpen, subscribeMobileFiltersOpen } from '@/lib/quote-catalogue-state';
 import { CartIcon, DocumentIcon, GridIcon, HomeIcon } from '@/components/ui/Icons';
 import { useMobileKeyboardOpen } from '@/components/ui/MobileActionBar';
 
@@ -19,6 +21,7 @@ interface QuoteFixedFooterProps {
 export function QuoteFixedFooter({ variant, isListing = false, totalQuantity, isMounted }: QuoteFixedFooterProps) {
   const pathname = usePathname() || '/quote';
   const keyboardOpen = useMobileKeyboardOpen(true);
+  const filtersOpen = useSyncExternalStore(subscribeMobileFiltersOpen, getMobileFiltersOpen, () => false);
   if (keyboardOpen) return null;
 
   const hasItems = isMounted && totalQuantity > 0;
@@ -36,21 +39,23 @@ export function QuoteFixedFooter({ variant, isListing = false, totalQuantity, is
     <>
       {variant === 'storefront' && hasItems && (
         <>
-          <div
-            role="region"
-            aria-label="Quote cart actions"
-            className="md:hidden fixed inset-x-0 bottom-[calc(3.4rem+env(safe-area-inset-bottom,0px))] z-30 border-t border-[var(--brand-primary)]/20 bg-[var(--brand-primary)] px-3.5 py-2 text-white shadow-[0_-2px_10px_rgba(15,23,42,0.1)] print:hidden"
-          >
-            <Link href="/quote/basket" className="flex items-center justify-between gap-2 text-xs font-semibold">
-              <span className="inline-flex items-center gap-2 tabular-nums">
-                <CartIcon className="w-4 h-4 shrink-0" />
-                <span>{totalQuantity} {totalQuantity === 1 ? 'item' : 'items'} in Quote Cart</span>
-              </span>
-              <span className="rounded-md bg-white px-2.5 py-1 text-[11px] font-bold text-[var(--brand-primary)]">
-                View Cart &rarr;
-              </span>
-            </Link>
-          </div>
+          {!filtersOpen && (
+            <div
+              role="region"
+              aria-label="Quote cart actions"
+              className="md:hidden fixed inset-x-0 bottom-[calc(3.4rem+env(safe-area-inset-bottom,0px))] z-30 border-t border-[var(--brand-primary)]/20 bg-[var(--brand-primary)] px-3.5 py-2 text-white shadow-[0_-2px_10px_rgba(15,23,42,0.1)] print:hidden"
+            >
+              <Link href="/quote/basket" className="flex items-center justify-between gap-2 text-xs font-semibold">
+                <span className="inline-flex items-center gap-2 tabular-nums">
+                  <CartIcon className="w-4 h-4 shrink-0" />
+                  <span>{totalQuantity} {totalQuantity === 1 ? 'item' : 'items'} in Quote Cart</span>
+                </span>
+                <span className="rounded-md bg-white px-2.5 py-1 text-[11px] font-bold text-[var(--brand-primary)]">
+                  View Cart &rarr;
+                </span>
+              </Link>
+            </div>
+          )}
 
           <div
             role="region"
@@ -70,10 +75,11 @@ export function QuoteFixedFooter({ variant, isListing = false, totalQuantity, is
         </>
       )}
 
-      <nav
-        aria-label="Storefront navigation"
-        className="md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-[var(--brand-border)] bg-white pb-[env(safe-area-inset-bottom,0px)] print:hidden"
-      >
+      {!filtersOpen && (
+        <nav
+          aria-label="Storefront navigation"
+          className="md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-[var(--brand-border)] bg-white pb-[env(safe-area-inset-bottom,0px)] print:hidden"
+        >
         <div className="grid grid-cols-4">
           <Link href="/quote" aria-current={isStoreActive ? 'page' : undefined} className={tabCls(isStoreActive)}>
             <HomeIcon className="h-5 w-5 shrink-0" />
@@ -99,7 +105,8 @@ export function QuoteFixedFooter({ variant, isListing = false, totalQuantity, is
             <span className="truncate">My Quotes</span>
           </Link>
         </div>
-      </nav>
+        </nav>
+      )}
     </>
   );
 }

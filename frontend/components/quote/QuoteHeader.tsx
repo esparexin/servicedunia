@@ -1,9 +1,11 @@
 'use client';
 
+import { useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { resolveBusinessSettings } from '@servicedunia/contracts';
 import type { SiteSettings } from '@/lib/api';
+import { getMobileFiltersOpen, subscribeMobileFiltersOpen } from '@/lib/quote-catalogue-state';
 import { useQuoteBasket } from '@/hooks/useQuoteBasket';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { CartIcon } from '@/components/ui/Icons';
@@ -14,6 +16,7 @@ export function QuoteHeader({ settings }: { settings?: SiteSettings }) {
   const searchParams = useSearchParams();
   const biz = resolveBusinessSettings(settings);
   const { totalQuantity, isMounted } = useQuoteBasket();
+  const filtersOpen = useSyncExternalStore(subscribeMobileFiltersOpen, getMobileFiltersOpen, () => false);
 
   const isListingQuery = Boolean(
     searchParams.get('view') || searchParams.get('category') || searchParams.get('brand') || searchParams.get('q') || searchParams.get('specs'),
@@ -34,7 +37,7 @@ export function QuoteHeader({ settings }: { settings?: SiteSettings }) {
     }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--brand-border)] bg-white print:hidden">
+    <header className={`${filtersOpen ? 'hidden md:block ' : ''}sticky top-0 z-40 border-b border-[var(--brand-border)] bg-white print:hidden`}>
       <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
         <div className="flex h-13 md:h-14 items-center justify-between gap-2 md:gap-6">
           <div className="flex min-w-0 items-center gap-6">

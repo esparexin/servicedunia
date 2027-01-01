@@ -39,8 +39,8 @@ test('public quote storefront strictly omits pricing while keeping guest enquiry
   const gallery = readFrontend('components/quote/QuoteProductGallery.tsx');
   assert.ok(gallery.includes('data-gesture-ignore="true"') && gallery.includes('useImageGallery') && gallery.includes('sd-gallery-track'));
   assert.ok(!gallery.includes('GalleryNavButtons') && !gallery.toLowerCase().includes('swipe left'));
-  assert.ok(readFrontend('hooks/usePullDownBack.ts').includes('PULL_THRESHOLD_PX') && readFrontend('hooks/usePullDownBack.ts').includes('window.scrollY > 2'));
-  assert.ok(readFrontend('components/quote/QuoteFilterDialog.tsx').includes('rounded-t-2xl') && readFrontend('components/quote/QuoteFilterDialog.tsx').includes('Apply Filters'));
+  assert.ok(readFrontend('hooks/usePullDownBack.ts').includes('PULL_THRESHOLD_PX') && readFrontend('hooks/usePullDownBack.ts').includes('readTop() > 2'));
+  assert.ok(readFrontend('components/quote/QuoteFilterDialog.tsx').includes('h-dvh') && readFrontend('components/quote/QuoteFilterDialog.tsx').includes('Apply Filters') && readFrontend('components/quote/QuoteFilterDialog.tsx').includes('usePullDownBack'));
   assert.ok(storefront.includes('QuoteDiscoveryHome') && storefront.includes('QuoteFixedFooter'));
   assert.ok(discovery.includes('Browse by Category') && discovery.includes('Browse by Brand'));
   assert.ok(fixedFooter.includes('useMobileKeyboardOpen') && fixedFooter.includes('View Cart') && mobileBar.includes('useMobileKeyboardOpen'));

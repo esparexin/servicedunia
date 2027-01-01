@@ -13,6 +13,23 @@ export interface QuoteCatalogueSnapshot {
 }
 
 let cachedSnapshot: QuoteCatalogueSnapshot | null = null;
+let mobileFiltersOpen = false;
+const filterListeners = new Set<() => void>();
+
+export function subscribeMobileFiltersOpen(listener: () => void): () => void {
+  filterListeners.add(listener);
+  return () => { filterListeners.delete(listener); };
+}
+
+export function getMobileFiltersOpen(): boolean {
+  return mobileFiltersOpen;
+}
+
+export function setMobileFiltersOpen(next: boolean): void {
+  if (mobileFiltersOpen === next) return;
+  mobileFiltersOpen = next;
+  for (const listener of filterListeners) listener();
+}
 
 export function readQuoteCatalogueSnapshot(): QuoteCatalogueSnapshot | null {
   return cachedSnapshot;

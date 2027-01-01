@@ -198,13 +198,10 @@ dialog.sd-lightbox::backdrop { background: rgba(15, 23, 42, 0.88); overflow: hid
 }
 
 /* Native Modal Dialogs */
-dialog.sd-dialog {
-  margin: auto; padding: 0; border: 1px solid var(--brand-border); border-radius: 1rem;
-  background: var(--brand-surface); color: var(--brand-text);
-  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.28);
-  max-width: min(92vw, 34rem); max-height: 90dvh; overflow-y: auto;
+@layer components {
+  dialog.sd-dialog { margin: auto; padding: 0; border: 1px solid var(--brand-border); border-radius: 1rem; background: var(--brand-surface); color: var(--brand-text); box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.28); max-width: min(92vw, 34rem); max-height: 90dvh; overflow-y: auto; }
+  dialog.sd-dialog::backdrop { background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(4px); overscroll-behavior: contain; }
 }
-dialog.sd-dialog::backdrop { background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(4px); overscroll-behavior: contain; }
 .sd-table-container { container: sd-table / inline-size; }
 .sd-pill-track {
   display: flex;
