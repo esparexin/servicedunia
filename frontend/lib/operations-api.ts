@@ -1,6 +1,5 @@
 import {
   API_ENDPOINTS,
-  PAGINATION_DEFAULTS,
   type AdminJobSheetDto,
   type ApiSuccess,
   type BulkPublicationResultDto,
@@ -56,12 +55,6 @@ export const adminUpdateCustomer = (token: string, id: string, body: UpdateCusto
 export const adminListDevices = (token: string, customerId?: string, signal?: AbortSignal) =>
   opFetch<ApiSuccess<DeviceDto[]>>(
     `${API_ENDPOINTS.ADMIN.DEVICES}${customerId ? `?customerId=${encodeURIComponent(customerId)}` : ''}`,
-    { headers: authHeader(token), signal },
-  );
-
-export const adminListDevicesPaginated = (token: string, params?: AdminListParams, signal?: AbortSignal) =>
-  opFetch<ApiSuccess<PaginatedList<DeviceDto>>>(
-    `${API_ENDPOINTS.ADMIN.DEVICES}${buildListQueryString({ page: PAGINATION_DEFAULTS.DEFAULT_PAGE, limit: PAGINATION_DEFAULTS.DEFAULT_LIMIT, ...params })}`,
     { headers: authHeader(token), signal },
   );
 
