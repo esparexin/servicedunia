@@ -127,7 +127,9 @@ test('customer Job Sheet financials and printable documents never expose private
   assert.ok(deskConfig.includes('role="tablist"') && deskConfig.includes('Brands & Models') && deskConfig.includes('Desk Settings'));
 
   const brandRow = readFrontend('components/desk/BrandRegistryRow.tsx');
-  assert.ok(brandRow.includes('aria-expanded={expanded}') && brandRow.includes('ChoiceChip') && brandRow.includes("onClick={toggleExpand}"));
+  const brandMgr = readFrontend('components/desk/BrandManagerSection.tsx');
+  assert.ok(brandRow.includes('aria-expanded={expanded}') && brandRow.includes('Edit Models') && brandRow.includes('Website: Live') && brandRow.includes('Desk: Shown'));
+  assert.ok(brandMgr.includes('expandedId') && brandMgr.includes('useUnsavedChangesGuard') && brandMgr.includes('ConfirmDialog'));
 
   const lifecycle = readFrontend('components/admin/LifecycleHistoryPanel.tsx');
   const warranty = readFrontend('components/admin/WarrantyDeliveryPanel.tsx');
