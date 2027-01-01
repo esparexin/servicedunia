@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { loginSchema, parseWithContractSchema, ROLES } from '@servicedunia/contracts';
 import { adminLogin } from '@/lib/api';
 import { buildDeskUrl } from '@/lib/desk-url';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Button } from '@/components/ui/Button';
 import { FormInput } from '@/components/ui/FormField';
 import { StateBanner } from '@/components/ui/StateBanner';
@@ -58,9 +59,12 @@ export function StaffLoginForm({
   return (
     <div className="min-h-screen bg-[var(--brand-bg)] flex items-center justify-center px-4">
       <div className="w-full max-w-md space-y-6">
-        <div className="text-center">
-          <h1 className="text-2xl font-extrabold text-[var(--brand-text)]">{title}</h1>
-          <p className="text-sm text-[var(--brand-muted)] mt-1">{subtitle}</p>
+        <div className="text-center space-y-2">
+          <div className="flex justify-center">
+            <BrandLogo size="lg" />
+          </div>
+          <h1 className="text-xl font-extrabold text-[var(--brand-text)]">{title}</h1>
+          <p className="text-sm text-[var(--brand-muted)]">{subtitle}</p>
         </div>
         <div className="bg-white border border-[var(--brand-border)] rounded-xl p-6 sm:p-8">
           <h2 className="text-lg font-bold mb-5 text-[var(--brand-text)]">Sign In</h2>

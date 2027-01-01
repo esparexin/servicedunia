@@ -1,5 +1,6 @@
 import type { AdminJobSheetDto } from '@servicedunia/contracts';
 import { resolveBusinessSettings } from '@servicedunia/contracts';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Button } from '@/components/ui/Button';
 
 export function JobSheetPrintView({
@@ -15,8 +16,9 @@ export function JobSheetPrintView({
   return (
     <section aria-label="Printable Job Sheet" className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
-        <div>
-          <h2 className="text-xl font-extrabold text-[var(--brand-primary)]">{biz.brandName} — Job Sheet Acknowledgement</h2>
+        <div className="space-y-1.5">
+          <BrandLogo size="sm" />
+          <h2 className="text-lg font-extrabold text-[var(--brand-primary)]">Job Sheet Acknowledgement</h2>
           <p className="text-xs text-slate-600">
             {biz.address.street}, {biz.address.city}, {biz.address.district}, {biz.address.state} · {biz.phoneDisplay}
           </p>

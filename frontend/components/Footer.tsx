@@ -1,35 +1,25 @@
 import Link from 'next/link';
-import { NAVIGATION_CONFIG, resolveBrandAssets, resolveBusinessSettings } from '@servicedunia/contracts';
-import { resolveAssetUrl, type SiteSettings } from '@/lib/api';
+import { NAVIGATION_CONFIG, resolveBusinessSettings } from '@servicedunia/contracts';
+import type { SiteSettings } from '@/lib/api';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 
 export default function Footer({ settings }: { settings?: SiteSettings }) {
   const year = new Date().getFullYear();
   const biz = resolveBusinessSettings(settings);
-  const brand = resolveBrandAssets(settings);
-  const customLogoSrc = settings?.footerLogo
-    ? resolveAssetUrl(settings.footerLogo)
-    : settings?.headerLogo
-      ? resolveAssetUrl(settings.headerLogo)
-      : '';
-  const logoSrc = customLogoSrc || brand.fallbackLogo;
 
   return (
     <footer className="bg-white border-t border-slate-200 mt-6 sm:mt-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-20 sm:py-10">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
           <div className="min-w-0">
-            <picture>
-              {!customLogoSrc && <source type="image/webp" srcSet="/logo.webp" />}
-              <img
-                src={logoSrc}
-                alt={`${biz.brandName} — Computer, Laptop & Data Recovery Center in ${biz.address.city}`}
-                width={188}
-                height={30}
-                loading="lazy"
-                decoding="async"
-                className="h-6 sm:h-7 w-auto max-w-[168px] sm:max-w-[188px] object-contain mb-0 sm:mb-2.5"
-              />
-            </picture>
+            <BrandLogo
+              settings={settings}
+              variant="footer"
+              size="sm"
+              lazy
+              alt={`${biz.brandName} — Computer, Laptop & Data Recovery Center in ${biz.address.city}`}
+              className="mb-0 sm:mb-2.5"
+            />
             <p className="hidden sm:block text-slate-600 text-sm leading-relaxed max-w-sm">
               Laptop, MacBook, desktop repair, data recovery &amp; IT support in {biz.address.city}, {biz.address.district}.
             </p>

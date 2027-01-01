@@ -1,5 +1,6 @@
 import type { AdminJobSheetDto } from '@servicedunia/contracts';
 import { resolveBusinessSettings } from '@servicedunia/contracts';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 
 export function BillReceiptPrintView({ jobSheet }: { jobSheet: AdminJobSheetDto }) {
   const bill = jobSheet.bill;
@@ -12,8 +13,9 @@ export function BillReceiptPrintView({ jobSheet }: { jobSheet: AdminJobSheetDto 
   return (
     <section aria-label="Printable Non-GST Bill and Receipts" className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-3">
-        <div>
-          <h2 className="text-lg font-extrabold text-[var(--brand-primary)]">{biz.brandName} — Customer Bill &amp; Receipts</h2>
+        <div className="space-y-1">
+          <BrandLogo size="sm" />
+          <h2 className="text-lg font-extrabold text-[var(--brand-primary)]">Customer Bill &amp; Receipts</h2>
           <p className="text-xs text-slate-600">{biz.address.street}, {biz.address.city}, {biz.address.state} · {biz.phoneDisplay}</p>
         </div>
         <div className="text-right text-xs text-slate-700">

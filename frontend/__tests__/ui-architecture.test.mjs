@@ -25,6 +25,7 @@ function listTsxFiles(dirRel) {
 
 test('centralized UI primitives and hooks exist', () => {
   const required = [
+    'components/ui/BrandLogo.tsx',
     'components/ui/Button.tsx',
     'components/ui/Card.tsx',
     'components/ui/DataTable.tsx',

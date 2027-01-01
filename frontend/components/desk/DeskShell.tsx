@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ROLES } from '@servicedunia/contracts';
 import type { AdminSessionUser } from '@/hooks/useAdminAuth';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Button } from '@/components/ui/Button';
 
 export function DeskShell({
@@ -53,8 +54,11 @@ export function DeskShell({
       <header className="sticky top-0 z-40 bg-white border-b border-[var(--brand-border)] no-print">
         <div ref={barRef} className="relative z-40 bg-white max-w-5xl mx-auto px-4 sm:px-6 flex items-center justify-between min-h-14 gap-3">
           <div className="flex items-center gap-4 min-w-0">
-            <Link href="/desk/job-sheets" onClick={() => setMenuOpenPath(null)} className="font-extrabold text-base text-[var(--brand-primary)] whitespace-nowrap">
-              ServiceDunia Desk
+            <Link href="/desk/job-sheets" onClick={() => setMenuOpenPath(null)} className="inline-flex items-center gap-2.5 shrink-0">
+              <BrandLogo size="sm" />
+              <span className="text-xs font-bold uppercase tracking-wider text-[var(--brand-primary)] border-l border-[var(--brand-border)] pl-2.5">
+                Desk
+              </span>
             </Link>
             <nav aria-label="Service Desk sections" className="hidden md:flex items-center gap-1">
               {navItems.map((item) => {

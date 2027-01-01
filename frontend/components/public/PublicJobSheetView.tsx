@@ -9,6 +9,7 @@ import {
 } from '@servicedunia/contracts';
 import { confirmPublicJobSheetDecision, getPublicJobSheetByToken } from '@/lib/operations-api';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
 import { ErrorView } from '@/components/ui/ErrorView';
@@ -96,8 +97,9 @@ export function PublicJobSheetView({
       <div className="max-w-3xl mx-auto space-y-5">
         <SectionCard className="border-t-4 border-t-[var(--brand-primary)]">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--brand-green)]">{BUSINESS_SETTINGS.brandName} Service Status</p>
+            <div className="space-y-1.5">
+              <BrandLogo size="sm" />
+              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--brand-green)]">{BUSINESS_SETTINGS.brandName} Repair Status</p>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">{jobSheet.jobNumber}</h1>
               <p className="text-xs text-[var(--brand-muted)] mt-1">
                 Customer: <strong>{jobSheet.customerName}</strong> · Received {new Date(jobSheet.receivedAt).toLocaleDateString('en-IN')}

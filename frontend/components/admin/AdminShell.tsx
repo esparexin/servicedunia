@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import type { AdminSessionUser } from '@/hooks/useAdminAuth';
 import { buildDeskUrl } from '@/lib/desk-url';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Button } from '@/components/ui/Button';
 
 const NAV_ITEMS = [
@@ -37,20 +38,14 @@ export function AdminShell({
 
   useEffect(() => {
     if (!sidebarOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setSidebarOpen(false);
-      }
-    };
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') setSidebarOpen(false); };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [sidebarOpen]);
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
-      <a href="#admin-main" className="skip-link">
-        Skip to admin workspace
-      </a>
+      <a href="#admin-main" className="skip-link">Skip to admin workspace</a>
       <div className="flex min-h-screen">
         <aside
           id={sidebarId}
@@ -59,11 +54,11 @@ export function AdminShell({
             sidebarOpen ? 'translate-x-0' : '-translate-x-full'
           } lg:translate-x-0 lg:static lg:z-auto flex flex-col`}
         >
-          <div className="px-6 py-5 border-b border-slate-700 flex items-center justify-between">
-            <div>
-              <p className="text-xs uppercase tracking-wide text-slate-400">ServiceDunia</p>
-              <h2 className="mt-0.5 text-lg font-bold text-white">Admin Panel</h2>
-            </div>
+          <div className="px-6 py-5 border-b border-slate-700 flex items-center justify-between gap-2">
+            <Link href="/admin/dashboard" onClick={() => setSidebarOpen(false)} className="inline-flex items-center gap-2 min-w-0">
+              <BrandLogo size="sm" className="brightness-0 invert" />
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300 border-l border-slate-700 pl-2">Admin</span>
+            </Link>
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
