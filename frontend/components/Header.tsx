@@ -3,8 +3,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { NAVIGATION_CONFIG, resolveBrandAssets, resolveBusinessSettings } from '@servicedunia/contracts';
-import { resolveAssetUrl, type SiteSettings } from '@/lib/api';
+import { NAVIGATION_CONFIG, resolveBusinessSettings } from '@servicedunia/contracts';
+import type { SiteSettings } from '@/lib/api';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 
 export default function Header({ settings }: { settings?: SiteSettings }) {
   const [openPath, setOpenPath] = useState<string | null>(null);
@@ -14,11 +15,6 @@ export default function Header({ settings }: { settings?: SiteSettings }) {
   const pathname = usePathname() || '/';
   const isOpen = openPath === pathname;
   const biz = resolveBusinessSettings(settings);
-  const brand = resolveBrandAssets(settings);
-  const customLogoSrc = settings?.headerLogo ? resolveAssetUrl(settings.headerLogo) : '';
-  const [failedLogoSrc, setFailedLogoSrc] = useState<string | null>(null);
-  const useCustomLogo = Boolean(customLogoSrc) && failedLogoSrc !== customLogoSrc;
-  const imgSrc = useCustomLogo ? customLogoSrc : brand.fallbackLogo;
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
 
   useEffect(() => {
@@ -46,18 +42,12 @@ export default function Header({ settings }: { settings?: SiteSettings }) {
       <a href="#main-content" className="skip-link">Skip to main content</a>
       <div ref={headerBarRef} className="relative z-40 bg-white max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between min-h-16 gap-3">
         <Link href="/" onClick={() => setOpenPath(null)} className="flex items-center flex-shrink-0 min-w-0">
-          <picture>
-            {!useCustomLogo && <source type="image/webp" srcSet="/logo.webp" />}
-            <img
-              src={imgSrc}
-              alt={`${biz.brandName} — Laptop, MacBook & Desktop Repair in ${biz.address.city}, ${biz.address.district}`}
-              width={200}
-              height={32}
-              decoding="async"
-              onError={() => useCustomLogo && setFailedLogoSrc(customLogoSrc)}
-              className="h-7 sm:h-8 w-auto max-w-[175px] sm:max-w-[200px] object-contain"
-            />
-          </picture>
+          <BrandLogo
+            settings={settings}
+            variant="header"
+            size="md"
+            alt={`${biz.brandName} — Laptop, MacBook & Desktop Repair in ${biz.address.city}, ${biz.address.district}`}
+          />
         </Link>
 
         <nav aria-label="Primary" className="hidden md:flex items-center gap-2 lg:gap-4">

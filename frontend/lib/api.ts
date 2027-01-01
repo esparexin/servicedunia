@@ -72,11 +72,18 @@ export type DashboardStats = DashboardStatsDto;
 
 const adminHeaders = (token: string): HeadersInit => ({ Authorization: `Bearer ${token}` });
 
-const adminJson = <T>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, token: string, body?: unknown) =>
+const adminJson = <T>(
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+  path: string,
+  token: string,
+  body?: unknown,
+  signal?: AbortSignal,
+) =>
   requestJson<ApiSuccess<T>>(path, {
     method,
     headers: adminHeaders(token),
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    ...(signal ? { signal } : {}),
   });
 
 const isRecord = (v: unknown): v is Record<string, unknown> => Boolean(v && typeof v === 'object' && !Array.isArray(v));
@@ -150,19 +157,19 @@ export const adminLogin = (email: string, password: string) =>
 export const adminLogout = (token: string) =>
   adminJson<{ message: string }>('POST', API_ENDPOINTS.ADMIN.LOGOUT, token);
 
-export const adminGetDashboardStats = (token: string) => adminJson<DashboardStats>('GET', API_ENDPOINTS.ADMIN.DASHBOARD_STATS, token);
+export const adminGetDashboardStats = (token: string, signal?: AbortSignal) => adminJson<DashboardStats>('GET', API_ENDPOINTS.ADMIN.DASHBOARD_STATS, token, undefined, signal);
 
-export const adminGetRequests = (token: string, params?: string | AdminListParams) => {
+export const adminGetRequests = (token: string, params?: string | AdminListParams, signal?: AbortSignal) => {
   const opts = typeof params === 'string' ? { status: params } : params || {};
-  return adminJson<HistoricalBookingsListDto>('GET', `${API_ENDPOINTS.ADMIN.BOOKINGS}${buildListQueryString(opts)}`, token);
+  return adminJson<HistoricalBookingsListDto>('GET', `${API_ENDPOINTS.ADMIN.BOOKINGS}${buildListQueryString(opts)}`, token, undefined, signal);
 };
 export const adminUpdateRequestStatus = (token: string, id: string, status: string) =>
   adminJson<ServiceRequest>('PATCH', API_ENDPOINTS.ADMIN.BOOKING_STATUS(id), token, { status });
 export const adminDeleteRequest = (token: string, id: string) =>
   adminJson<{ message: string }>('DELETE', API_ENDPOINTS.ADMIN.BOOKING_BY_ID(id), token);
 
-export const adminGetCategories = (token: string, params?: AdminListParams) =>
-  adminJson<PaginatedList<Category>>('GET', `${API_ENDPOINTS.ADMIN.CATEGORIES}${buildListQueryString(params)}`, token);
+export const adminGetCategories = (token: string, params?: AdminListParams, signal?: AbortSignal) =>
+  adminJson<PaginatedList<Category>>('GET', `${API_ENDPOINTS.ADMIN.CATEGORIES}${buildListQueryString(params)}`, token, undefined, signal);
 export const adminCreateCategory = (token: string, data: Partial<Category>) => adminJson<Category>('POST', API_ENDPOINTS.ADMIN.CATEGORIES, token, data);
 export const adminUpdateCategory = (token: string, id: string, data: Partial<Category>) => adminJson<Category>('PUT', API_ENDPOINTS.ADMIN.CATEGORY_BY_ID(id), token, data);
 export const adminUpdateCategoryStatus = (token: string, id: string, status: ContentStatus) => adminJson<Category>('PATCH', API_ENDPOINTS.ADMIN.CATEGORY_STATUS(id), token, { status });
@@ -170,8 +177,8 @@ export const adminBulkUpdateCategoriesStatus = (token: string, ids: string[], st
   adminJson<BulkPublicationResultDto>('PATCH', API_ENDPOINTS.ADMIN.CATEGORIES_BULK_STATUS, token, { ids, status });
 export const adminDeleteCategory = (token: string, id: string) => adminJson<{ message: string }>('DELETE', API_ENDPOINTS.ADMIN.CATEGORY_BY_ID(id), token);
 
-export const adminGetServices = (token: string, params?: AdminListParams) =>
-  adminJson<PaginatedList<Service>>('GET', `${API_ENDPOINTS.ADMIN.SERVICES}${buildListQueryString(params)}`, token);
+export const adminGetServices = (token: string, params?: AdminListParams, signal?: AbortSignal) =>
+  adminJson<PaginatedList<Service>>('GET', `${API_ENDPOINTS.ADMIN.SERVICES}${buildListQueryString(params)}`, token, undefined, signal);
 export const adminCreateService = (token: string, data: Partial<Service> & { categoryId?: string }) =>
   adminJson<Service>('POST', API_ENDPOINTS.ADMIN.SERVICES, token, data);
 export const adminUpdateService = (token: string, id: string, data: Partial<Service> & { categoryId?: string }) =>
@@ -183,8 +190,8 @@ export const adminBulkUpdateServicesStatus = (token: string, ids: string[], stat
 export const adminToggleServicePopular = (token: string, id: string) => adminJson<Service>('PATCH', API_ENDPOINTS.ADMIN.SERVICE_TOGGLE_POPULAR(id), token);
 export const adminDeleteService = (token: string, id: string) => adminJson<{ message: string }>('DELETE', API_ENDPOINTS.ADMIN.SERVICE_BY_ID(id), token);
 
-export const adminGetBlogs = (token: string, params?: AdminListParams) =>
-  adminJson<PaginatedList<Blog>>('GET', `${API_ENDPOINTS.ADMIN.BLOGS}${buildListQueryString(params)}`, token);
+export const adminGetBlogs = (token: string, params?: AdminListParams, signal?: AbortSignal) =>
+  adminJson<PaginatedList<Blog>>('GET', `${API_ENDPOINTS.ADMIN.BLOGS}${buildListQueryString(params)}`, token, undefined, signal);
 export const adminGetBlogPreview = (token: string, id: string) => adminJson<Blog>('GET', API_ENDPOINTS.ADMIN.BLOG_PREVIEW(id), token);
 export const adminCreateBlog = (token: string, data: Partial<Blog>) => adminJson<Blog>('POST', API_ENDPOINTS.ADMIN.BLOGS, token, data);
 export const adminUpdateBlog = (token: string, id: string, data: Partial<Blog>) => adminJson<Blog>('PUT', API_ENDPOINTS.ADMIN.BLOG_BY_ID(id), token, data);
@@ -192,8 +199,8 @@ export const adminUpdateBlogStatus = (token: string, id: string, status: Content
   adminJson<Blog>('PATCH', API_ENDPOINTS.ADMIN.BLOG_STATUS(id), token, { status });
 export const adminBulkUpdateBlogsStatus = (token: string, ids: string[], status: ContentStatus) =>
   adminJson<BulkPublicationResultDto>('PATCH', API_ENDPOINTS.ADMIN.BLOGS_BULK_STATUS, token, { ids, status });
-export const adminGetPublicationAudit = (token: string, params?: AdminListParams) =>
-  adminJson<PaginatedList<PublicationAuditLogDto>>('GET', `${API_ENDPOINTS.ADMIN.PUBLICATION_AUDIT}${buildListQueryString(params)}`, token);
+export const adminGetPublicationAudit = (token: string, params?: AdminListParams, signal?: AbortSignal) =>
+  adminJson<PaginatedList<PublicationAuditLogDto>>('GET', `${API_ENDPOINTS.ADMIN.PUBLICATION_AUDIT}${buildListQueryString(params)}`, token, undefined, signal);
 export const adminDeleteBlog = (token: string, id: string) => adminJson<{ message: string }>('DELETE', API_ENDPOINTS.ADMIN.BLOG_BY_ID(id), token);
 
 export const adminUploadFile = (token: string, file: File, endpoint: string) => {
@@ -231,8 +238,8 @@ export const adminUpdateAbout = (token: string, data: UpdateAboutInput) => admin
 export const adminUpdateAboutStatus = (token: string, status: AboutStatus) =>
   adminJson<AboutData>('PATCH', API_ENDPOINTS.ADMIN.ABOUT_STATUS, token, { status });
 
-export const adminGetUsers = (token: string, params?: AdminListParams) =>
-  adminJson<PaginatedList<AdminUser>>('GET', `${API_ENDPOINTS.ADMIN.USERS}${buildListQueryString(params)}`, token);
+export const adminGetUsers = (token: string, params?: AdminListParams, signal?: AbortSignal) =>
+  adminJson<PaginatedList<AdminUser>>('GET', `${API_ENDPOINTS.ADMIN.USERS}${buildListQueryString(params)}`, token, undefined, signal);
 export const adminCreateUser = (token: string, data: CreateAdminInput) => adminJson<AdminUser>('POST', API_ENDPOINTS.ADMIN.USERS, token, data);
 export const adminUpdateUser = (token: string, id: string, data: UpdateAdminInput) => adminJson<AdminUser>('PUT', API_ENDPOINTS.ADMIN.USER_BY_ID(id), token, data);
 export const adminDeleteUser = (token: string, id: string) => adminJson<{ message: string }>('DELETE', API_ENDPOINTS.ADMIN.USER_BY_ID(id), token);

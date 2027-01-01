@@ -87,12 +87,9 @@ export function BillingPaymentsPanel({
   };
 
   return (
-    <SectionCard className="space-y-4 no-print">
+    <SectionCard className="space-y-3.5 no-print">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-lg font-bold text-[var(--brand-primary)]">Non-GST Billing &amp; Cash/UPI Payments</h2>
-          <p className="text-xs text-[var(--brand-muted)]">Sequential Non-GST bills &amp; Cash/UPI receipts. Reversals &amp; refunds require Super Admin.</p>
-        </div>
+        <h2 className="text-base font-bold text-[var(--brand-primary)]">Billing &amp; Payments (Non-GST)</h2>
         {jobSheet.bill && <StatusBadge tone={summary.balanceDue === 0 ? 'success' : 'warning'}>{jobSheet.bill.billNumber} · {jobSheet.bill.status}</StatusBadge>}
       </div>
 
@@ -105,27 +102,27 @@ export function BillingPaymentsPanel({
       )}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs bg-slate-50 p-3 rounded-xl border border-[var(--brand-border)]">
-        <div><span className="text-slate-500 block">Bill Total</span><strong className="text-sm text-slate-900">₹{(jobSheet.bill?.totalAmount ?? 0).toFixed(2)}</strong></div>
-        <div><span className="text-slate-500 block">Paid</span><strong className="text-sm text-emerald-700">₹{summary.totalPaid.toFixed(2)}</strong></div>
-        <div><span className="text-slate-500 block">Advance</span><strong className="text-sm text-slate-800">₹{summary.totalAdvance.toFixed(2)}</strong></div>
-        <div><span className="text-slate-500 block">Balance Due</span><strong className="text-sm text-amber-700">₹{summary.balanceDue.toFixed(2)}</strong></div>
-        <div><span className="text-slate-500 block">Customer Credit</span><strong className="text-sm text-[var(--brand-primary)]">₹{summary.refundableCredit.toFixed(2)}</strong></div>
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs bg-[var(--brand-surface-subtle)] p-2.5 rounded-lg border border-[var(--brand-border)]">
+        <div><span className="text-[var(--brand-muted)] block">Bill Total</span><strong className="text-sm text-[var(--brand-text)]">₹{(jobSheet.bill?.totalAmount ?? 0).toFixed(2)}</strong></div>
+        <div><span className="text-[var(--brand-muted)] block">Paid</span><strong className="text-sm text-[var(--brand-success)]">₹{summary.totalPaid.toFixed(2)}</strong></div>
+        <div><span className="text-[var(--brand-muted)] block">Advance</span><strong className="text-sm text-[var(--brand-text)]">₹{summary.totalAdvance.toFixed(2)}</strong></div>
+        <div><span className="text-[var(--brand-muted)] block">Balance Due</span><strong className="text-sm text-[var(--brand-warning)]">₹{summary.balanceDue.toFixed(2)}</strong></div>
+        <div><span className="text-[var(--brand-muted)] block">Customer Credit</span><strong className="text-sm text-[var(--brand-primary)]">₹{summary.refundableCredit.toFixed(2)}</strong></div>
       </div>
 
       {!isClosed && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end border-t border-slate-100 pt-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end border-t border-[var(--brand-border-subtle)] pt-3">
           <FormInput id="billDiscount" label="Discount (₹)" type="number" min={0} step="0.01" error={fieldErrors.discountAmount} value={discountAmount} onChange={(e) => { clearFieldError('discountAmount'); setDiscountAmount(e.target.value); }} />
           <FormInput id="billNotes" label="Bill Note (Optional)" error={fieldErrors.notes} value={billNotes} onChange={(e) => { clearFieldError('notes'); setBillNotes(e.target.value); }} placeholder="Non-GST customer note" />
           <div className="flex flex-wrap gap-2">
-            <Button type="button" size="sm" variant="primary" loading={busy} onClick={() => handleFinalize(false)}>Finalize Bill</Button>
-            <Button type="button" size="sm" variant="secondary" loading={busy} onClick={() => handleFinalize(true)}>Zero-Charge Bill</Button>
+            <Button size="sm" type="button" variant="primary" loading={busy} onClick={() => handleFinalize(false)}>Finalize Bill</Button>
+            <Button size="sm" type="button" variant="outline" loading={busy} onClick={() => handleFinalize(true)}>Zero-Charge</Button>
           </div>
         </div>
       )}
 
       {!isClosed && (
-        <form onSubmit={handlePay} className="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end border-t border-slate-100 pt-3">
+        <form onSubmit={handlePay} className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 items-end border-t border-[var(--brand-border-subtle)] pt-3">
           <FormSelect id="payMethod" label="Method" required value={method} onChange={(e) => { setMethod(e.target.value as PaymentMethod); resetAttempt(); }}>
             {enabledMethods.map((m) => <option key={m} value={m}>{m === PAYMENT_METHODS.UPI ? 'UPI' : 'Cash'}</option>)}
           </FormSelect>
@@ -136,7 +133,7 @@ export function BillingPaymentsPanel({
           </FormSelect>
           <FormInput id="payAmt" label="Amount (₹)" type="number" min={0.01} step="0.01" required error={fieldErrors.amount} value={amount} onChange={(e) => { clearFieldError('amount'); setAmount(e.target.value); resetAttempt(); }} />
           <FormInput id="payRef" label="UPI / Receipt Ref" error={fieldErrors.referenceNumber} value={referenceNumber} onChange={(e) => { clearFieldError('referenceNumber'); setReferenceNumber(e.target.value); }} placeholder="UPI UTR or Ref" />
-          <Button type="submit" variant="accent" loading={busy}>Record Payment</Button>
+          <Button size="sm" type="submit" variant="accent" loading={busy} className="col-span-2 sm:col-span-1">Record Payment</Button>
         </form>
       )}
 

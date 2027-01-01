@@ -18,6 +18,7 @@ import { useBulkSelection } from '@/hooks/useBulkSelection';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { Button } from '@/components/ui/Button';
+import { PageHeader } from '@/components/ui/Card';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { PaginationBar } from '@/components/ui/PaginationBar';
 import { StateBanner } from '@/components/ui/StateBanner';
@@ -39,8 +40,8 @@ export function CategoryManagerPanel() {
   const pq = usePaginatedQuery({ initialFilters: { status: 'all' }, initialSortBy: 'name', initialSortOrder: 'asc' });
   const sel = useBulkSelection();
 
-  const { data, loading, error, reload } = useAsyncResource(
-    () => adminGetCategories(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, status: pq.filters.status, sortBy: pq.sortBy, sortOrder: pq.sortOrder }).then((res) => res.data),
+  const { data, loading, initialLoading, error, reload } = useAsyncResource(
+    (signal) => adminGetCategories(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, status: pq.filters.status, sortBy: pq.sortBy, sortOrder: pq.sortOrder }, signal).then((res) => res.data),
     { items: [] as Category[], pagination: EMPTY_PAGINATION },
     [token, pq.page, pq.limit, pq.debouncedQuery, pq.filters.status, pq.sortBy, pq.sortOrder],
     Boolean(token),
@@ -84,16 +85,15 @@ export function CategoryManagerPanel() {
   const pageIds = categories.map((c) => c._id);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-blue-900">Manage Categories</h1>
-          <p className="text-slate-600 text-sm">New categories default to Draft. Only Super Admin may publish or archive categories.</p>
-        </div>
-        <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? resetForm() : setShowForm(true))}>
-          {showForm ? 'Cancel' : '+ Add Category'}
-        </Button>
-      </div>
+    <div className="space-y-3.5">
+      <PageHeader
+        title="Categories"
+        action={
+          <Button size="sm" variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? resetForm() : setShowForm(true))}>
+            {showForm ? 'Cancel' : '+ Add Category'}
+          </Button>
+        }
+      />
 
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
@@ -122,8 +122,8 @@ export function CategoryManagerPanel() {
         />
       )}
 
-      {loading ? <StateBanner tone="loading" message="Loading categories..." /> : categories.length === 0 ? <StateBanner tone="empty" message="No categories found." /> : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {initialLoading ? <StateBanner tone="loading" message="Loading categories..." /> : categories.length === 0 ? <StateBanner tone="empty" message="No categories found." /> : (
+        <div aria-busy={loading} className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 transition-opacity ${loading ? 'opacity-70' : ''}`}>
           {categories.map((cat) => (
             <CategoryItemCard
               key={cat._id}
@@ -142,7 +142,7 @@ export function CategoryManagerPanel() {
           ))}
         </div>
       )}
-      {!loading && <PaginationBar {...data.pagination} onPageChange={(p) => { sel.clearSelection(); pq.setPage(p); }} onLimitChange={(l) => { sel.clearSelection(); pq.setLimit(l); }} itemLabel="categories" />}
+      {!initialLoading && <PaginationBar {...data.pagination} onPageChange={(p) => { sel.clearSelection(); pq.setPage(p); }} onLimitChange={(l) => { sel.clearSelection(); pq.setLimit(l); }} itemLabel="categories" />}
 
       <ConfirmDialog open={Boolean(pendingDelete)} title="Delete Category" message={`Delete category "${pendingDelete?.name || ''}"?`} confirmLabel="Delete" loading={busy} onConfirm={confirmDelete} onCancel={() => setPendingDelete(null)} />
     </div>

@@ -7,6 +7,7 @@ import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { Button } from '@/components/ui/Button';
+import { PageHeader } from '@/components/ui/Card';
 import { DataTable, type TableColumn } from '@/components/ui/DataTable';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { SearchFilterBar, type FilterOption } from '@/components/ui/SearchFilterBar';
@@ -30,8 +31,8 @@ export function InquiriesManagerPanel() {
   const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
   const pq = usePaginatedQuery({ initialFilters: { status: 'all' } });
 
-  const { data, loading, error, reload } = useAsyncResource(
-    () =>
+  const { data, loading, initialLoading, error, reload } = useAsyncResource(
+    (signal) =>
       adminGetRequests(token || '', {
         status: pq.filters.status,
         q: pq.debouncedQuery,
@@ -39,7 +40,7 @@ export function InquiriesManagerPanel() {
         limit: pq.limit,
         sortBy: pq.sortBy,
         sortOrder: pq.sortOrder,
-      }).then((res) => res.data),
+      }, signal).then((res) => res.data),
     { bookings: [] as ServiceRequest[], pagination: EMPTY_PAGINATION },
     [token, pq.filters.status, pq.debouncedQuery, pq.page, pq.limit, pq.sortBy, pq.sortOrder],
     Boolean(token),
@@ -51,7 +52,7 @@ export function InquiriesManagerPanel() {
       header: 'Customer & Message',
       render: (r) => (
         <div>
-          <p className="font-bold text-blue-900">{r.customerName}</p>
+          <p className="font-bold text-[var(--brand-primary)]">{r.customerName}</p>
           <a href={`tel:${r.phone}`} className="text-xs text-slate-600 hover:underline">{r.phone}</a>
           {r.message && <p className="text-xs text-slate-500 mt-1 line-clamp-2">{r.message}</p>}
         </div>
@@ -74,7 +75,7 @@ export function InquiriesManagerPanel() {
             value={r.status}
             disabled={busy}
             onChange={(e) => runMutation(() => adminUpdateRequestStatus(token || '', r._id, e.target.value), 'Status updated.').then((ok) => ok && reload())}
-            className="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800"
+            className="sd-compact sd-select h-9 bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-lg px-2.5 text-xs font-semibold text-[var(--brand-text)]"
           >
             {STATUS_FILTERS.filter((s) => s.value !== 'all').map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
           </select>
@@ -85,11 +86,8 @@ export function InquiriesManagerPanel() {
   ];
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-blue-900">Historical Inquiries</h1>
-        <p className="text-slate-600 text-sm">Preserved historical customer inquiry records (Total: {data.pagination.total}).</p>
-      </div>
+    <div className="space-y-3.5">
+      <PageHeader title="Historical Inquiries" />
 
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
@@ -108,12 +106,13 @@ export function InquiriesManagerPanel() {
         onSortChange={pq.setSort}
       />
 
-      {loading ? <StateBanner tone="loading" message="Loading historical inquiries..." /> : (
+      {initialLoading ? <StateBanner tone="loading" message="Loading historical inquiries..." /> : (
         <DataTable
           caption="Historical inquiries table"
           columns={columns}
           rows={data.bookings || []}
           rowKey={(r) => r._id}
+          loading={loading}
           emptyMessage="No historical inquiries match this filter."
           pagination={{ ...data.pagination, onPageChange: pq.setPage, onLimitChange: pq.setLimit, itemLabel: 'inquiries' }}
         />

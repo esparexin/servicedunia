@@ -51,8 +51,8 @@ export function BusinessSettingsForm({
     <SectionCard className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-lg font-bold text-blue-900">Business &amp; Search Configuration</h2>
-          <p className="text-xs text-slate-600">Central source of truth for NAP, WhatsApp Free Diagnosis, Maps, and Analytics verification IDs.</p>
+          <h2 className="text-lg font-bold text-[var(--brand-primary)]">Business &amp; Search Configuration</h2>
+          <p className="text-xs text-[var(--brand-muted)]">Central source of truth for NAP, WhatsApp Free Diagnosis, Maps, and Analytics verification IDs.</p>
         </div>
       </div>
 

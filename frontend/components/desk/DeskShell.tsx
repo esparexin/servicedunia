@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ROLES } from '@servicedunia/contracts';
 import type { AdminSessionUser } from '@/hooks/useAdminAuth';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Button } from '@/components/ui/Button';
 
 export function DeskShell({
@@ -50,11 +51,14 @@ export function DeskShell({
     <div className="min-h-screen bg-[var(--brand-bg)] text-[var(--brand-text)] flex flex-col">
       <a href="#desk-main" className="skip-link">Skip to Service Desk workspace</a>
 
-      <header className="sticky top-0 z-40 bg-white border-b border-[var(--brand-border)] no-print">
-        <div ref={barRef} className="relative z-40 bg-white max-w-5xl mx-auto px-4 sm:px-6 flex items-center justify-between min-h-14 gap-3">
-          <div className="flex items-center gap-4 min-w-0">
-            <Link href="/desk/job-sheets" onClick={() => setMenuOpenPath(null)} className="font-extrabold text-base text-[var(--brand-primary)] whitespace-nowrap">
-              ServiceDunia Desk
+      <header className={`${isOpen ? 'sticky top-0' : 'md:sticky md:top-0'} z-40 bg-[var(--brand-surface)] border-b border-[var(--brand-border)] no-print`}>
+        <div ref={barRef} className="relative z-40 bg-[var(--brand-surface)] max-w-5xl mx-auto px-3 sm:px-6 flex items-center justify-between min-h-14 gap-2 sm:gap-3">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+            <Link href="/desk/job-sheets" onClick={() => setMenuOpenPath(null)} className="inline-flex items-center gap-2 sm:gap-2.5 shrink-0">
+              <BrandLogo size="sm" />
+              <span className="hidden min-[360px]:inline text-xs font-bold uppercase tracking-wider text-[var(--brand-primary)] border-l border-[var(--brand-border)] pl-2.5">
+                Desk
+              </span>
             </Link>
             <nav aria-label="Service Desk sections" className="hidden md:flex items-center gap-1">
               {navItems.map((item) => {
@@ -64,8 +68,8 @@ export function DeskShell({
                     key={item.href}
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
-                    className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${
-                      active ? 'text-[var(--brand-primary)] font-semibold bg-[var(--brand-primary-light)]' : 'text-slate-700 hover:bg-slate-100 font-medium'
+                    className={`sd-compact min-h-[36px] inline-flex items-center px-3 py-1 text-sm rounded-lg transition-colors ${
+                      active ? 'text-[var(--brand-primary)] font-semibold bg-[var(--brand-primary-light)]' : 'text-[var(--brand-text)] hover:bg-[var(--brand-surface-subtle)] font-medium'
                     }`}
                   >
                     {item.label}
@@ -76,15 +80,17 @@ export function DeskShell({
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="hidden sm:inline text-xs text-[var(--brand-muted)]">{admin?.email}</span>
-            <Button variant="ghost" size="sm" onClick={onLogout}>Logout</Button>
+            <div className="hidden md:flex items-center gap-2.5">
+              <span className="text-xs text-[var(--brand-muted)]">{admin?.email}</span>
+              <Button variant="ghost" size="sm" onClick={onLogout}>Logout</Button>
+            </div>
             <button
               type="button"
               onClick={() => setMenuOpenPath(isOpen ? null : pathname)}
               aria-label={isOpen ? 'Close desk menu' : 'Open desk menu'}
               aria-expanded={isOpen}
               aria-controls={menuId}
-              className="md:hidden min-w-[44px] min-h-[44px] p-2 inline-flex items-center justify-center text-slate-800 rounded-lg"
+              className="md:hidden min-w-[44px] min-h-[44px] p-2 inline-flex items-center justify-center text-[var(--brand-text)] rounded-lg"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.25} d={isOpen ? 'M6 18L18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'} />
@@ -105,20 +111,24 @@ export function DeskShell({
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
                     onClick={() => setMenuOpenPath(null)}
-                    className={`block py-2.5 px-2 text-sm border-b border-slate-100 ${
-                      active ? 'text-[var(--brand-primary)] font-semibold' : 'text-slate-800 font-medium'
+                    className={`min-h-[44px] flex items-center px-2 text-sm border-b border-[var(--brand-border-subtle)] ${
+                      active ? 'text-[var(--brand-primary)] font-semibold' : 'text-[var(--brand-text)] font-medium'
                     }`}
                   >
                     {item.label}
                   </Link>
                 );
               })}
+              <div className="flex items-center justify-between gap-2 pt-2 pb-1 px-2">
+                <span className="text-xs text-[var(--brand-muted)] truncate">{admin?.email}</span>
+                <Button variant="ghost" size="sm" onClick={() => { setMenuOpenPath(null); onLogout(); }}>Logout</Button>
+              </div>
             </nav>
           </>
         )}
       </header>
 
-      <main id="desk-main" tabIndex={-1} className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-24 focus:outline-none">
+      <main id="desk-main" tabIndex={-1} className="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 pt-3 sm:pt-5 pb-8 focus:outline-none">
         {children}
       </main>
     </div>

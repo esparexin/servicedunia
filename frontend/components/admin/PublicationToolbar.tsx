@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import type { ContentStatus, PublicationEntityType } from '@servicedunia/contracts';
 import { SearchFilterBar, type FilterOption } from '@/components/ui/SearchFilterBar';
 import { BulkPublicationBar, PUBLICATION_STATUS_FILTERS } from './BulkPublicationBar';
@@ -75,6 +76,11 @@ export function PublicationToolbar<F extends Record<string, string>>({
   searchLabel,
   pageIds,
   busy,
+  collapsibleSearch = true,
+  filterVariant = 'select',
+  showAuditButton = true,
+  trailingAction,
+  summaryLabel,
   onBulkUpdate,
 }: {
   token: string;
@@ -87,22 +93,30 @@ export function PublicationToolbar<F extends Record<string, string>>({
   searchLabel: string;
   pageIds: string[];
   busy: boolean;
+  collapsibleSearch?: boolean;
+  filterVariant?: 'pills' | 'select';
+  showAuditButton?: boolean;
+  trailingAction?: ReactNode;
+  summaryLabel?: string;
   onBulkUpdate: (status: ContentStatus) => Promise<void>;
 }) {
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <SearchFilterBar
         query={pq.query}
         onQueryChange={(v) => { sel.clearSelection(); pq.setQuery(v); }}
         placeholder={searchPlaceholder}
         searchLabel={searchLabel}
+        collapsibleSearch={collapsibleSearch}
         filters={PUBLICATION_STATUS_FILTERS}
         activeFilter={pq.filters[statusKey]}
         onFilterChange={(v) => { sel.clearSelection(); pq.setFilter(statusKey, v as F[keyof F]); }}
+        filterVariant={filterVariant}
         sortOptions={pq.setSort ? ADMIN_SORT_OPTIONS[entityType] : undefined}
         activeSort={pq.sortBy}
         sortOrder={pq.sortOrder}
         onSortChange={pq.setSort ? (sb, so) => { sel.clearSelection(); pq.setSort?.(sb, so); } : undefined}
+        trailingAction={trailingAction}
       />
       <BulkPublicationBar
         token={token}
@@ -112,6 +126,8 @@ export function PublicationToolbar<F extends Record<string, string>>({
         selectedIds={sel.selectedIds}
         allSelected={sel.isAllSelected(pageIds)}
         busy={busy}
+        showAuditButton={showAuditButton}
+        summaryLabel={summaryLabel}
         onTogglePage={() => sel.togglePage(pageIds)}
         onClear={sel.clearSelection}
         onBulkUpdate={onBulkUpdate}

@@ -19,6 +19,7 @@ import {
   type NotificationTemplateKey,
 } from '../enums.js';
 import { objectIdSchema } from './common.js';
+import { parseIndianMobile } from '../phone.js';
 import type {
   BillDto,
   JobExpenseDto,
@@ -27,11 +28,23 @@ import type {
   WarrantyDto,
 } from './billing.js';
 
-const PHONE_RE = /^\+?[0-9\s-]{8,18}$/;
+export const indianMobileSchema = z
+  .string()
+  .trim()
+  .superRefine((val, ctx) => {
+    const parsed = parseIndianMobile(val);
+    if (!parsed.ok) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: parsed.message });
+    }
+  })
+  .transform((val) => {
+    const parsed = parseIndianMobile(val);
+    return parsed.ok ? parsed.value : val;
+  });
 
 export const createCustomerSchema = z.object({
-  name: z.string().trim().min(2, 'Customer name is required').max(120),
-  phone: z.string().trim().regex(PHONE_RE, 'Enter a valid mobile number'),
+  name: z.string().trim().min(2, 'Customer name must be at least 2 characters').max(120),
+  phone: indianMobileSchema,
   email: z.string().trim().email('Valid email address is required').max(160).toLowerCase(),
   emailConfirmedWithCustomer: z
     .boolean()
@@ -39,8 +52,8 @@ export const createCustomerSchema = z.object({
 });
 
 export const updateCustomerSchema = z.object({
-  name: z.string().trim().min(2).max(120).optional(),
-  phone: z.string().trim().regex(PHONE_RE, 'Enter a valid mobile number').optional(),
+  name: z.string().trim().min(2, 'Customer name must be at least 2 characters').max(120).optional(),
+  phone: indianMobileSchema.optional(),
   email: z.string().trim().email('Valid email address is required').max(160).toLowerCase().optional(),
   emailConfirmedWithCustomer: z.boolean().optional(),
   reason: z.string().trim().max(300).optional(),

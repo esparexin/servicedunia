@@ -74,8 +74,8 @@ export function PaymentLedgerSection({
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
       {isSuperAdmin && (summary.refundableCredit > 0 || payments.some((p) => p.status === 'RECORDED')) && (
-        <div className="flex flex-wrap items-end gap-2 bg-slate-50 p-3 rounded-xl border border-[var(--brand-border)]">
-          <div className="flex-1 min-w-[220px]">
+        <div className="flex flex-wrap items-end gap-2 bg-[var(--brand-surface-subtle)] p-3 rounded-lg border border-[var(--brand-border)]">
+          <div className="w-full sm:flex-1 sm:min-w-[220px]">
             <FormInput
               label="Super Admin Audit Reason"
               required
@@ -94,16 +94,16 @@ export function PaymentLedgerSection({
       )}
 
       {payments.length > 0 && (
-        <div className="divide-y divide-slate-100 border border-[var(--brand-border)] rounded-xl text-xs">
+        <div className="divide-y divide-[var(--brand-border-subtle)] border border-[var(--brand-border)] rounded-lg text-xs">
           {visiblePayments.map((tx) => (
             <div key={tx._id} className="px-3 py-2 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <strong className="text-slate-900">{tx.receiptNumber}</strong> · {tx.kind} · {tx.method}
-                {tx.referenceNumber && <span className="text-slate-500"> · Ref: {tx.referenceNumber}</span>}
-                {tx.reason && <span className="block text-slate-600">Reason: {tx.reason}</span>}
+                <strong className="text-[var(--brand-text)]">{tx.receiptNumber}</strong> · {tx.kind} · {tx.method}
+                {tx.referenceNumber && <span className="text-[var(--brand-muted)]"> · Ref: {tx.referenceNumber}</span>}
+                {tx.reason && <span className="block text-[var(--brand-muted)]">Reason: {tx.reason}</span>}
               </div>
               <div className="flex items-center gap-2">
-                <span className="font-bold text-slate-900">₹{Number(tx.signedAmount).toFixed(2)}</span>
+                <span className="font-bold text-[var(--brand-text)]">₹{Number(tx.signedAmount).toFixed(2)}</span>
                 <StatusBadge tone={tx.status === 'REVERSED' ? 'danger' : 'info'}>{tx.status}</StatusBadge>
                 {isSuperAdmin && tx.status === 'RECORDED' && (tx.kind === 'ADVANCE' || tx.kind === 'PARTIAL' || tx.kind === 'FULL') && (
                   <Button type="button" size="sm" variant="danger" disabled={busy} onClick={() => requestAction({ type: 'reverse', tx })}>

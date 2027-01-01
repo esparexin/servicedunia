@@ -59,27 +59,24 @@ export function JobExpensesPanel({
   };
 
   return (
-    <SectionCard className="space-y-4 border-amber-200 bg-amber-50/20 no-print">
+    <SectionCard className="space-y-3 border-[var(--brand-warning-border)] bg-[var(--brand-warning-bg)]/40 no-print">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-lg font-bold text-amber-900">Spare-Parts Purchase Expenses (Internal Only)</h2>
-          <p className="text-xs text-[var(--brand-muted)]">Private purchase tracking — never shown to customers or printed on customer documents.</p>
-        </div>
-        <span className="text-sm font-extrabold text-amber-900">Recorded Spend: ₹{totalSpend.toFixed(2)}</span>
+        <h2 className="text-base font-bold text-[var(--brand-warning)]">Purchase Expenses (Internal)</h2>
+        <span className="text-xs font-bold text-[var(--brand-warning)]">Spend: ₹{totalSpend.toFixed(2)}</span>
       </div>
 
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
       {expenses.length > 0 && (
-        <div className="divide-y divide-amber-100 rounded-xl border border-amber-200 bg-white text-sm">
+        <div className="divide-y divide-[var(--brand-border)] rounded-lg border border-[var(--brand-warning-border)] bg-[var(--brand-surface)] text-sm">
           {expenses.map((item) => (
             <div key={item._id} className="px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className="font-semibold text-slate-900">{item.partDescription} (x{item.quantity})</p>
-                {item.purchaseReference && <p className="text-xs text-slate-500">Ref: {item.purchaseReference}</p>}
+              <div className="min-w-0">
+                <p className="font-semibold text-[var(--brand-text)] truncate">{item.partDescription} (x{item.quantity})</p>
+                {item.purchaseReference && <p className="text-xs text-[var(--brand-muted)]">Ref: {item.purchaseReference}</p>}
               </div>
-              <div className="flex items-center gap-3">
-                <span className="font-bold text-slate-900">₹{Number(item.actualPurchaseCost).toFixed(2)}</span>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="font-bold text-[var(--brand-text)]">₹{Number(item.actualPurchaseCost).toFixed(2)}</span>
                 {!isClosed && (
                   <Button type="button" size="sm" variant="danger" onClick={() => setPendingDelete({ id: item._id, label: item.partDescription })} disabled={busy}>
                     Remove
@@ -92,8 +89,8 @@ export function JobExpensesPanel({
       )}
 
       {!isClosed && (
-        <form onSubmit={handleAdd} className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-1">
-          <div className="sm:col-span-2">
+        <form onSubmit={handleAdd} className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+          <div className="col-span-2">
             <FormInput
               id="expPart" label="Part Description" required error={fieldErrors.partDescription} value={partDescription}
               onChange={(e) => { clearFieldError('partDescription'); setPartDescription(e.target.value); }} placeholder="e.g., 15.6 FHD eDP Panel"
@@ -104,14 +101,14 @@ export function JobExpensesPanel({
             id="expCost" label="Purchase Cost (₹)" type="number" min={0} step="0.01" required error={fieldErrors.actualPurchaseCost}
             value={actualPurchaseCost} onChange={(e) => { clearFieldError('actualPurchaseCost'); setActualPurchaseCost(e.target.value); }}
           />
-          <div className="sm:col-span-3">
+          <div className="col-span-2 sm:col-span-3">
             <FormInput
               id="expRef" label="Supplier / Purchase Ref (Optional)" error={fieldErrors.purchaseReference} value={purchaseReference}
               onChange={(e) => { clearFieldError('purchaseReference'); setPurchaseReference(e.target.value); }} placeholder="Cash memo or local bill number"
             />
           </div>
-          <div className="flex items-end">
-            <Button type="submit" variant="secondary" loading={busy} className="w-full">Add Expense</Button>
+          <div className="col-span-2 sm:col-span-1 flex items-end">
+            <Button size="sm" type="submit" variant="secondary" loading={busy} className="w-full">Add Expense</Button>
           </div>
         </form>
       )}

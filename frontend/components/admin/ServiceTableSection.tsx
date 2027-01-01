@@ -8,6 +8,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 export function ServiceTableSection({
   services,
   pagination,
+  loading = false,
   isSuperAdmin,
   isSelected,
   onToggleSelect,
@@ -20,6 +21,7 @@ export function ServiceTableSection({
 }: {
   services: ServiceDto[];
   pagination: PaginationMeta;
+  loading?: boolean;
   isSuperAdmin: boolean;
   isSelected: (id: string) => boolean;
   onToggleSelect: (id: string) => void;
@@ -37,7 +39,7 @@ export function ServiceTableSection({
             key: 'select',
             header: 'Select',
             render: (s: ServiceDto) => (
-              <input type="checkbox" aria-label={`Select ${s.title}`} checked={isSelected(s._id)} onChange={() => onToggleSelect(s._id)} />
+              <input type="checkbox" className="w-4 h-4 accent-[var(--brand-primary)] cursor-pointer" aria-label={`Select ${s.title}`} checked={isSelected(s._id)} onChange={() => onToggleSelect(s._id)} />
             ),
           },
         ]
@@ -47,7 +49,7 @@ export function ServiceTableSection({
       header: 'Service Details',
       render: (s) => {
         const cat = typeof s.category === 'object' ? s.category : null;
-        return <div><p className="font-bold text-blue-900">{s.title}</p><p className="text-xs text-slate-500">{cat?.name || 'Uncategorized'}</p></div>;
+        return <div><p className="font-bold text-[var(--brand-primary)]">{s.title}</p><p className="text-xs text-[var(--brand-muted)]">{cat?.name || 'Uncategorized'}</p></div>;
       },
     },
     {
@@ -56,7 +58,7 @@ export function ServiceTableSection({
       render: (s) => {
         const status: ContentStatus = s.status || (s.isArchived ? 'ARCHIVED' : s.isActive === false ? 'DRAFT' : 'PUBLISHED');
         return (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             <StatusBadge tone={status === 'PUBLISHED' ? 'success' : status === 'ARCHIVED' ? 'warning' : 'neutral'}>{status}</StatusBadge>
             {isSuperAdmin && (
               <>
@@ -96,6 +98,7 @@ export function ServiceTableSection({
       columns={columns}
       rows={services}
       rowKey={(s) => s._id}
+      loading={loading}
       emptyMessage="No services found."
       pagination={{ ...pagination, onPageChange, onLimitChange, itemLabel: 'services' }}
     />

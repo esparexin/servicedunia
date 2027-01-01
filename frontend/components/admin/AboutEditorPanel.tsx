@@ -11,7 +11,7 @@ import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { Button } from '@/components/ui/Button';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
 import { GalleryManagerField } from '@/components/ui/GalleryManagerField';
-import { SectionCard } from '@/components/ui/Card';
+import { PageHeader, SectionCard } from '@/components/ui/Card';
 import { StateBanner } from '@/components/ui/StateBanner';
 
 type AboutFormState = {
@@ -74,14 +74,11 @@ export function AboutEditorPanel() {
   if (loading) return <StateBanner tone="loading" message="Loading About Us content..." />;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-blue-900">About Us Management</h1>
-          <p className="text-slate-600 text-sm">Draft by default. Only Super Admin may publish or modify published About Us copy.</p>
-        </div>
-        <Button variant="accent" loading={busy} disabled={isLockedForAdmin} onClick={handleSubmit}>Save Changes</Button>
-      </div>
+    <div className="space-y-4">
+      <PageHeader
+        title="About Us"
+        action={<Button size="sm" variant="accent" loading={busy} disabled={isLockedForAdmin} onClick={handleSubmit}>Save Changes</Button>}
+      />
 
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
@@ -104,7 +101,7 @@ export function AboutEditorPanel() {
           </div>
 
           <div className="space-y-5">
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div className="bg-[var(--brand-surface-subtle)] p-4 rounded-xl border border-[var(--brand-border)]">
               {isSuperAdmin ? (
                 <FormSelect label="Publish Status" value={form.status} onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as AboutStatus }))}>
                   <option value="DRAFT">DRAFT - Hidden from public</option>

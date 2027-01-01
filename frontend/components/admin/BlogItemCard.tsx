@@ -28,25 +28,24 @@ export function BlogItemCard({
   const canEdit = isSuperAdmin || status === 'DRAFT';
 
   return (
-    <SectionCard className="flex flex-col sm:flex-row gap-4">
+    <SectionCard className="flex flex-col sm:flex-row gap-3">
       {blog.image && (
-        <img src={resolveAssetUrl(blog.image)} alt={blog.title} className="w-full sm:w-28 h-28 object-cover rounded-xl flex-shrink-0" />
+        <img src={resolveAssetUrl(blog.image)} alt={blog.title} className="w-full sm:w-24 h-24 sm:h-20 object-cover rounded-lg flex-shrink-0" />
       )}
-      <div className="flex-1 min-w-0 flex flex-col">
-        <div className="flex items-start justify-between gap-2 mb-1">
-          <div className="flex items-start gap-2 min-w-0">
+      <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             {isSuperAdmin && (
-              <input type="checkbox" aria-label={`Select ${blog.title}`} checked={selected} onChange={onToggleSelect} className="mt-1" />
+              <input type="checkbox" aria-label={`Select ${blog.title}`} checked={selected} onChange={onToggleSelect} className="w-4 h-4 accent-[var(--brand-primary)] shrink-0" />
             )}
-            <h2 className="font-extrabold text-blue-900 text-base line-clamp-1">{blog.title}</h2>
+            <h2 className="font-bold text-sm text-[var(--brand-primary)] truncate">{blog.title}</h2>
           </div>
           <StatusBadge tone={status === 'PUBLISHED' ? 'success' : status === 'ARCHIVED' ? 'warning' : 'neutral'}>{status}</StatusBadge>
         </div>
-        <p className="text-[11px] font-bold uppercase text-slate-500 mb-1">{(blog.contentType || 'blog').replace('_', ' ')}</p>
-        <p className="text-slate-600 text-sm line-clamp-2 mb-3">{blog.excerpt || blog.content.replace(/<[^>]+>/g, '').slice(0, 100)}</p>
-        <div className="flex flex-wrap gap-2 mt-auto">
+        <p className="text-xs text-[var(--brand-muted)] line-clamp-2">{blog.excerpt || blog.content.replace(/<[^>]+>/g, '').slice(0, 100)}</p>
+        <div className="flex flex-wrap gap-1.5 mt-auto pt-1">
           <Button variant="ghost" size="sm" onClick={onPreview}>Preview</Button>
-          <Button variant="secondary" size="sm" disabled={!canEdit} onClick={() => onEdit(status)}>Edit</Button>
+          <Button variant="outline" size="sm" disabled={!canEdit} onClick={() => onEdit(status)}>Edit</Button>
           {isSuperAdmin && (
             <Button variant="ghost" size="sm" onClick={() => onToggleStatus(status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED')}>
               {status === 'PUBLISHED' ? 'Unpublish' : 'Publish'}

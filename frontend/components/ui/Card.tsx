@@ -9,7 +9,7 @@ export function SectionCard({
   className?: string;
 }) {
   return (
-    <div className={`bg-white border border-slate-200 rounded-xl p-5 sm:p-6 ${className}`}>
+    <div className={`bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-[var(--radius-card)] p-3.5 sm:p-4 ${className}`}>
       {children}
     </div>
   );
@@ -21,6 +21,32 @@ export interface BreadcrumbItem {
 }
 
 /** Accessible breadcrumb trail shared across public service, category, about, and blog pages. */
+export function PageHeader({
+  title,
+  subtitle,
+  action,
+  className = '',
+}: {
+  title: string;
+  subtitle?: string;
+  action?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={`flex flex-wrap items-center justify-between gap-2 ${className}`}>
+      <div className="min-w-[140px] flex-1">
+        <h1 className="text-lg sm:text-[1.375rem] font-extrabold tracking-tight leading-tight text-[var(--brand-primary)]">
+          {title}
+        </h1>
+        {subtitle && (
+          <p className="text-xs sm:text-sm text-[var(--brand-muted)] mt-0.5 leading-snug">{subtitle}</p>
+        )}
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
+    </div>
+  );
+}
+
 export function BreadcrumbNav({ items }: { items: BreadcrumbItem[] }) {
   return (
     <nav className="mb-5" aria-label="Breadcrumb">

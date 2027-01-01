@@ -26,18 +26,14 @@ export function CategoryItemCard({
   const canEdit = isSuperAdmin || status === 'DRAFT';
 
   return (
-    <SectionCard className="flex flex-col gap-4">
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-start gap-2.5">
+    <SectionCard className="flex flex-col gap-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
           {isSuperAdmin && (
-            <input type="checkbox" aria-label={`Select ${category.name}`} checked={selected} onChange={onToggleSelect} className="mt-1" />
+            <input type="checkbox" aria-label={`Select ${category.name}`} checked={selected} onChange={onToggleSelect} className="w-4 h-4 accent-[var(--brand-primary)] shrink-0" />
           )}
-          <div>
-            <p className="font-extrabold text-blue-900">{category.name}</p>
-            <div className="flex flex-wrap gap-1.5 mt-1">
-              <StatusBadge tone={status === 'PUBLISHED' ? 'success' : status === 'ARCHIVED' ? 'warning' : 'neutral'}>{status}</StatusBadge>
-            </div>
-          </div>
+          <p className="font-bold text-sm text-[var(--brand-primary)] truncate">{category.name}</p>
+          <StatusBadge tone={status === 'PUBLISHED' ? 'success' : status === 'ARCHIVED' ? 'warning' : 'neutral'}>{status}</StatusBadge>
         </div>
         {isSuperAdmin && (
           <Button size="sm" variant="ghost" onClick={() => onToggleStatus(status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED')}>
@@ -45,10 +41,10 @@ export function CategoryItemCard({
           </Button>
         )}
       </div>
-      <p className="text-slate-600 text-sm line-clamp-2 min-h-[40px]">{category.description || 'No description provided.'}</p>
-      <div className="flex gap-2 pt-3 border-t border-slate-100 mt-auto">
-        <Button variant="secondary" size="sm" className="flex-1" disabled={!canEdit} onClick={() => onEdit(status)}>Edit</Button>
-        <Button variant="danger" size="sm" className="flex-1" disabled={!canEdit} onClick={onDelete}>Delete</Button>
+      {category.description && <p className="text-[var(--brand-muted)] text-xs line-clamp-2">{category.description}</p>}
+      <div className="flex justify-end gap-1.5 pt-2 border-t border-[var(--brand-border-subtle)] mt-auto">
+        <Button variant="outline" size="sm" disabled={!canEdit} onClick={() => onEdit(status)}>Edit</Button>
+        <Button variant="danger" size="sm" disabled={!canEdit} onClick={onDelete}>Delete</Button>
       </div>
     </SectionCard>
   );

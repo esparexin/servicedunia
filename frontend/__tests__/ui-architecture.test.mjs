@@ -25,6 +25,7 @@ function listTsxFiles(dirRel) {
 
 test('centralized UI primitives and hooks exist', () => {
   const required = [
+    'components/ui/BrandLogo.tsx',
     'components/ui/Button.tsx',
     'components/ui/Card.tsx',
     'components/ui/DataTable.tsx',
@@ -79,9 +80,30 @@ test('globals.css enforces keyboard-only skip-link, touch targets, modal overscr
   assert.ok(css.includes('--target-size: 44px'), 'Coarse pointer touch target minimum missing');
   assert.ok(css.includes('overscroll-behavior: contain'), 'Modal overscroll containment missing');
   assert.ok(css.includes('@container sd-table'), 'Container-query responsive table rules missing');
+  assert.ok(css.includes('.sd-pill-track') && css.includes('flex: 0 0 auto'), 'Non-shrinking pill track CSS missing');
+  assert.ok(css.includes('.sd-select') && css.includes('::-webkit-search-cancel-button'), 'Centralized select chevron and search cancel normalization missing');
+
+  const filterBarSrc = readFrontend('components/ui/SearchFilterBar.tsx');
+  assert.ok(filterBarSrc.includes('sd-pill-track') && filterBarSrc.includes('shrink-0'), 'SearchFilterBar filter pills must use sd-pill-track and shrink-0');
 
   const cardSrc = readFrontend('components/ui/Card.tsx');
   assert.ok(cardSrc.includes('<ol'), 'BreadcrumbNav must use semantic ordered list markup');
+  assert.ok(cardSrc.includes('export function PageHeader'), 'Card.tsx must export shared PageHeader');
+  for (const rel of [
+    'components/admin/JobSheetListPanel.tsx',
+    'components/admin/CustomerManagerPanel.tsx',
+    'components/desk/DeskConfigPanel.tsx',
+    'components/admin/AdminUserManagerPanel.tsx',
+    'components/admin/ServiceManagerPanel.tsx',
+    'components/admin/CategoryManagerPanel.tsx',
+    'components/admin/BlogManagerPanel.tsx',
+    'components/admin/InquiriesManagerPanel.tsx',
+    'components/admin/AboutEditorPanel.tsx',
+    'app/admin/dashboard/page.tsx',
+    'app/admin/settings/page.tsx',
+  ]) {
+    assert.ok(readFrontend(rel).includes('<PageHeader'), `${rel} must reuse shared PageHeader`);
+  }
 
   const layoutSrc = readFrontend('app/layout.tsx');
   assert.ok(layoutSrc.includes('Plus_Jakarta_Sans'), 'RootLayout must load Plus Jakarta Sans display font');
@@ -108,6 +130,17 @@ test('branded electronics error views, route error boundaries, and clean public 
 
   for (const starter of ['file.svg', 'globe.svg', 'next.svg', 'vercel.svg', 'window.svg']) {
     assert.ok(!fs.existsSync(path.join(FRONTEND_ROOT, 'public', starter)), `Unused starter asset still present: ${starter}`);
+  }
+  assert.ok(!fs.existsSync(path.join(FRONTEND_ROOT, 'README.md')), 'Obsolete starter frontend/README.md must remain retired');
+
+  for (const rel of [
+    'components/admin/BillingPaymentsPanel.tsx',
+    'components/admin/JobExpensesPanel.tsx',
+    'components/admin/JobSheetDetailPanel.tsx',
+    'components/public/PublicJobSheetFinancials.tsx',
+  ]) {
+    const src = readFrontend(rel);
+    assert.ok(!/\b(?:text|bg|border)-(?:emerald|amber)-/.test(src), `${rel} must use --brand-* semantic tokens instead of hardcoded Tailwind colors`);
   }
 
   const banner = readFrontend('components/ui/StateBanner.tsx');

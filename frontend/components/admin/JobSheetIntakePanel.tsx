@@ -1,7 +1,7 @@
 'use client';
 
-import { useId, useState, type FormEvent } from 'react';
-import { DEVICE_TYPES, FULFILLMENT_MODES, type AdminJobSheetDto, type CustomerDto, type DeviceDto, type FulfillmentMode } from '@servicedunia/contracts';
+import { useState, type FormEvent } from 'react';
+import { createCustomerSchema, createJobSheetSchema, DEVICE_TYPES, FULFILLMENT_MODES, type AdminJobSheetDto, type CustomerDto, type DeviceDto, type FulfillmentMode } from '@servicedunia/contracts';
 import { adminCreateCustomer, adminCreateJobSheet, adminListDevices, adminSearchCustomers } from '@/lib/operations-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
@@ -22,8 +22,6 @@ const EMPTY_CUST: CustomerIntakeValues = { name: '', phone: '', email: '', email
 export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJobSheetDto) => void }) {
   const { token } = useAdminAuth();
   const { bootstrap, getBrandsForDeviceType, getSymptomsForDeviceType } = useDeskConfig();
-  const condListId = useId();
-  const accListId = useId();
 
   const [customerQuery, setCustomerQuery] = useState('');
   const [selectedCustomer, setSelectedCustomer] = useState<CustomerDto | null>(null);
@@ -31,8 +29,8 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
   const [showNewCustomer, setShowNewCustomer] = useState(false);
   const [custForm, setCustForm] = useState<CustomerIntakeValues>(EMPTY_CUST);
   const [jobForm, setJobForm] = useState({ fulfillmentMode: 'WALK_IN' as FulfillmentMode, reportedProblem: '', physicalCondition: '', receivedAccessories: '', staffNotes: '' });
-  const { busy, notice, fieldErrors, clearFieldError, clearNotice, runMutation } = useMutationFeedback();
-  const debouncedQuery = useDebouncedValue(customerQuery.trim(), 250);
+  const { busy, notice, fieldErrors, clearFieldError, clearNotice, validateField, runValidatedMutation } = useMutationFeedback();
+  const debouncedQuery = useDebouncedValue(customerQuery.trim());
   const isDirty = Boolean(custForm.name || custForm.phone || custForm.email || jobForm.reportedProblem || jobForm.staffNotes);
   useUnsavedChangesGuard(isDirty);
 
@@ -40,14 +38,14 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
   const enabledModes = bootstrap?.config.enabledFulfillmentModes || Object.values(FULFILLMENT_MODES);
 
   const { data: matches, error: matchesError, reload: reloadMatches } = useAsyncResource(
-    () => adminSearchCustomers(token || '', { q: debouncedQuery, limit: 20 }).then((res) => res.data.items),
+    (signal) => adminSearchCustomers(token || '', { q: debouncedQuery, limit: 20 }, signal).then((res) => res.data.items),
     [] as CustomerDto[],
     [token, debouncedQuery],
     Boolean(token && !selectedCustomer),
   );
 
   const { data: devices, error: devicesError, reload: reloadDevices } = useAsyncResource(
-    () => adminListDevices(token || '', selectedCustomer?._id).then((res) => res.data),
+    (signal) => adminListDevices(token || '', selectedCustomer?._id, signal).then((res) => res.data),
     [] as DeviceDto[],
     [token, selectedCustomer?._id],
     Boolean(token && selectedCustomer?._id),
@@ -56,17 +54,15 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
   const createCustomerStep = async (e: FormEvent) => {
     e.preventDefault();
     if (!token) return;
-    const res = await runMutation(() => adminCreateCustomer(token, custForm), 'Customer registered.');
+    const res = await runValidatedMutation(createCustomerSchema, custForm, (valid) => adminCreateCustomer(token, valid), 'Customer registered.');
     if (res?.data) { setSelectedCustomer(res.data); setShowNewCustomer(false); setCustForm(EMPTY_CUST); }
   };
 
   const submitJobSheet = async (e: FormEvent) => {
     e.preventDefault();
     if (!token || !selectedCustomer || !selectedDeviceId) return;
-    const res = await runMutation(
-      () => adminCreateJobSheet(token, { customerId: selectedCustomer._id, deviceId: selectedDeviceId, ...jobForm }),
-      'Job Sheet created with secure customer access link.',
-    );
+    const payload = { customerId: selectedCustomer._id, deviceId: selectedDeviceId, ...jobForm };
+    const res = await runValidatedMutation(createJobSheetSchema, payload, (valid) => adminCreateJobSheet(token, valid), 'Job Sheet created with secure customer access link.');
     if (res?.data) onCreated(res.data);
   };
 
@@ -74,8 +70,7 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
   const symptomPresets = getSymptomsForDeviceType(selectedDeviceType);
 
   return (
-    <SectionCard className="space-y-5">
-      <h2 className="text-lg font-extrabold text-[var(--brand-primary)]">New Job Sheet Intake</h2>
+    <SectionCard className="space-y-4">
       {(matchesError || devicesError) && (
         <StateBanner tone="error" message={matchesError || devicesError} onRetry={matchesError ? reloadMatches : reloadDevices} />
       )}
@@ -94,13 +89,17 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
           onSelectCustomer={(c) => { setSelectedCustomer(c); setSelectedDeviceId(''); }}
           onChangeForm={setCustForm}
           onClearError={clearFieldError}
+          onValidateField={(field) => validateField(createCustomerSchema, custForm, field)}
           onSubmitNew={createCustomerStep}
         />
       ) : (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-[var(--brand-primary-light)] p-3 rounded-xl border border-[var(--brand-info-border)] text-sm">
-            <span><strong>Customer:</strong> {selectedCustomer.name} ({selectedCustomer.phone} · {selectedCustomer.email})</span>
-            <Button size="sm" variant="ghost" onClick={() => { setSelectedCustomer(null); setSelectedDeviceId(''); }}>Change</Button>
+          <div className="flex items-center justify-between gap-3 border-b border-[var(--brand-border)] pb-3 text-sm">
+            <div className="min-w-0">
+              <p className="font-bold text-[var(--brand-text)] truncate">{selectedCustomer.name}</p>
+              <p className="text-xs text-[var(--brand-muted)] truncate">{selectedCustomer.phone} · {selectedCustomer.email}</p>
+            </div>
+            <Button size="sm" variant="ghost" className="shrink-0" onClick={() => { setSelectedCustomer(null); setSelectedDeviceId(''); }}>Change</Button>
           </div>
 
           <DeviceStepSection
@@ -114,34 +113,35 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
             getBrandsForDeviceType={getBrandsForDeviceType}
           />
 
-          <form onSubmit={submitJobSheet} className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
-            <FormSelect label="Service Mode" value={jobForm.fulfillmentMode} onChange={(e) => setJobForm((f) => ({ ...f, fulfillmentMode: e.target.value as FulfillmentMode }))}>
-              {enabledModes.map((m) => <option key={m} value={m}>{m.replace(/_/g, ' ')}</option>)}
-            </FormSelect>
-            <FormInput
-              label="Physical Condition" list={condListId} error={fieldErrors.physicalCondition} placeholder="e.g. Minor hinge scratch"
-              value={jobForm.physicalCondition} onChange={(e) => setJobForm((f) => ({ ...f, physicalCondition: e.target.value }))}
-            />
-            <FormInput
-              label="Received Accessories" list={accListId} error={fieldErrors.receivedAccessories} placeholder="e.g. Charger, Laptop Bag"
-              value={jobForm.receivedAccessories} onChange={(e) => setJobForm((f) => ({ ...f, receivedAccessories: e.target.value }))}
-            />
-            <datalist id={condListId}>{(bootstrap?.config.physicalConditionPresets || []).map((p) => <option key={p} value={p} />)}</datalist>
-            <datalist id={accListId}>{(bootstrap?.config.receivedAccessoriesPresets || []).map((p) => <option key={p} value={p} />)}</datalist>
-            <div className="col-span-full">
-              <SymptomPresetSelector presets={symptomPresets} reportedProblem={jobForm.reportedProblem} onSelectReportedProblem={(reportedProblem) => { clearFieldError('reportedProblem'); setJobForm((f) => ({ ...f, reportedProblem })); }} />
-            </div>
-            <div className="col-span-full">
-              <FormTextarea
-                label="Reported Problem" required rows={2} error={fieldErrors.reportedProblem} value={jobForm.reportedProblem}
-                onChange={(e) => { clearFieldError('reportedProblem'); setJobForm((f) => ({ ...f, reportedProblem: e.target.value })); }}
+          {selectedDeviceId && (
+            <form onSubmit={submitJobSheet} noValidate className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-[var(--brand-border)]">
+              <p className="col-span-full text-sm font-bold text-[var(--brand-primary)]">3. Job Details</p>
+              <FormSelect label="Service Mode" value={jobForm.fulfillmentMode} onChange={(e) => setJobForm((f) => ({ ...f, fulfillmentMode: e.target.value as FulfillmentMode }))}>
+                {enabledModes.map((m) => <option key={m} value={m}>{m.replace(/_/g, ' ')}</option>)}
+              </FormSelect>
+              <FormInput
+                label="Physical Condition" suggestions={bootstrap?.config.physicalConditionPresets} error={fieldErrors.physicalCondition} placeholder="e.g. Minor hinge scratch"
+                value={jobForm.physicalCondition} onChange={(e) => setJobForm((f) => ({ ...f, physicalCondition: e.target.value }))}
               />
-            </div>
-            <div className="col-span-full">
-              <FormTextarea label="Internal Staff Notes (Never Customer-Visible)" rows={2} error={fieldErrors.staffNotes} value={jobForm.staffNotes} onChange={(e) => setJobForm((f) => ({ ...f, staffNotes: e.target.value }))} />
-            </div>
-            <div className="col-span-full"><Button type="submit" variant="accent" loading={busy} disabled={!selectedDeviceId}>Create Job Sheet</Button></div>
-          </form>
+              <FormInput
+                label="Received Accessories" suggestions={bootstrap?.config.receivedAccessoriesPresets} error={fieldErrors.receivedAccessories} placeholder="e.g. Charger, Laptop Bag"
+                value={jobForm.receivedAccessories} onChange={(e) => setJobForm((f) => ({ ...f, receivedAccessories: e.target.value }))}
+              />
+              <div className="col-span-full">
+                <SymptomPresetSelector presets={symptomPresets} reportedProblem={jobForm.reportedProblem} onSelectReportedProblem={(reportedProblem) => { clearFieldError('reportedProblem'); setJobForm((f) => ({ ...f, reportedProblem })); }} />
+              </div>
+              <div className="col-span-full">
+                <FormTextarea
+                  label="Reported Problem" required rows={2} error={fieldErrors.reportedProblem} value={jobForm.reportedProblem}
+                  onChange={(e) => { clearFieldError('reportedProblem'); setJobForm((f) => ({ ...f, reportedProblem: e.target.value })); }}
+                />
+              </div>
+              <div className="col-span-full">
+                <FormTextarea label="Internal Staff Notes (Never Customer-Visible)" rows={2} error={fieldErrors.staffNotes} value={jobForm.staffNotes} onChange={(e) => setJobForm((f) => ({ ...f, staffNotes: e.target.value }))} />
+              </div>
+              <div className="col-span-full"><Button type="submit" variant="accent" className="w-full sm:w-auto" loading={busy}>Create Job Sheet</Button></div>
+            </form>
+          )}
         </div>
       )}
     </SectionCard>

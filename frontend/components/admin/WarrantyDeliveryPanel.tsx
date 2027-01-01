@@ -75,15 +75,15 @@ export function WarrantyDeliveryPanel({
   };
 
   return (
-    <div className="space-y-5 no-print">
+    <div className="space-y-4 no-print">
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
-      <SectionCard className="space-y-4">
-        <h2 className="text-lg font-bold text-[var(--brand-primary)]">Optional Repair-Specific Warranty &amp; Delivery</h2>
-        <form onSubmit={handleSaveWarranty} className="space-y-3 border-b border-slate-100 pb-4">
-          <label className="flex items-center gap-2 text-sm font-semibold text-slate-800 cursor-pointer">
+      <SectionCard className="space-y-3.5">
+        <h2 className="text-base font-bold text-[var(--brand-primary)]">Warranty &amp; Delivery</h2>
+        <form onSubmit={handleSaveWarranty} className="space-y-2.5 border-b border-[var(--brand-border-subtle)] pb-3.5">
+          <label className="sd-compact flex items-center gap-2 text-xs sm:text-sm font-semibold text-[var(--brand-text)] cursor-pointer">
             <input type="checkbox" checked={applicable} disabled={isClosed} onChange={(e) => setApplicable(e.target.checked)} />
-            <span>Repair-specific warranty applies to this Job Sheet</span>
+            <span>Repair-specific warranty applies</span>
           </label>
           {applicable && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -96,7 +96,7 @@ export function WarrantyDeliveryPanel({
               <FormInput id="warExcl" label="Exclusions" disabled={isClosed} error={fieldErrors.exclusions} value={exclusions} onChange={(e) => setExclusions(e.target.value)} placeholder="Liquid damage, physical cracks" />
             </div>
           )}
-          {!isClosed && <Button type="submit" size="sm" variant="secondary" loading={busy}>Save Warranty</Button>}
+          {!isClosed && <Button size="sm" type="submit" variant="outline" loading={busy}>Save Warranty</Button>}
         </form>
 
         {!isClosed ? (
@@ -107,7 +107,7 @@ export function WarrantyDeliveryPanel({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <FormInput id="delName" label="Received By" error={fieldErrors.receivedByName} value={receivedByName} onChange={(e) => { clearFieldError('receivedByName'); setReceivedByName(e.target.value); }} placeholder="Customer or bearer name" />
               <FormInput id="delNotes" label="Delivery Note (Optional)" error={fieldErrors.deliveryNotes} value={deliveryNotes} onChange={(e) => setDeliveryNotes(e.target.value)} placeholder="Checked power & display at pickup" />
-              <Button type="submit" variant="primary" disabled={busy || balanceDue > 0}>Deliver &amp; Close Job Sheet</Button>
+              <Button size="sm" type="submit" variant="primary" disabled={busy || balanceDue > 0}>Deliver &amp; Close</Button>
             </div>
           </form>
         ) : (
@@ -117,23 +117,21 @@ export function WarrantyDeliveryPanel({
         )}
       </SectionCard>
 
-      <SectionCard className="space-y-3">
-        <h3 className="text-base font-bold text-[var(--brand-primary)]">Warranty Repeat Repair (Linked Job Sheet)</h3>
+      <details open={isClosed || Boolean(createdRepeat)} className="bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-[var(--radius-card)] p-4 sm:p-5">
+        <summary className="cursor-pointer text-sm font-bold text-[var(--brand-primary)] select-none">Warranty Repeat Repair (Linked Job Sheet)</summary>
         {createdRepeat && (
-          <p className="text-xs font-semibold text-[var(--brand-green)]">
+          <p className="mt-3 text-xs font-semibold text-[var(--brand-green)]">
             Created <Link href={`/desk/job-sheets/${createdRepeat.id}`} className="underline font-bold">{createdRepeat.jobNumber}</Link> linked to {jobSheet.jobNumber}.
           </p>
         )}
-        <form onSubmit={handleRepeat} className="flex flex-wrap gap-3 items-end">
-          <div className="flex-1 min-w-[240px]">
-            <FormInput
-              id="repeatProb" label="Repeat Issue Reported" required error={fieldErrors.reportedProblem} value={repeatProblem}
-              onChange={(e) => { clearFieldError('reportedProblem'); setRepeatProblem(e.target.value); }} placeholder="Describe recurring fault under warranty"
-            />
+        <form onSubmit={handleRepeat} className="mt-3 flex flex-wrap gap-3 items-end">
+          <div className="w-full sm:flex-1 sm:min-w-[240px]">
+            <FormInput id="repeatProb" label="Repeat Issue Reported" required error={fieldErrors.reportedProblem} value={repeatProblem}
+              onChange={(e) => { clearFieldError('reportedProblem'); setRepeatProblem(e.target.value); }} placeholder="Describe recurring fault under warranty" />
           </div>
-          <Button type="submit" size="sm" variant="secondary" loading={busy}>Create Linked Job Sheet</Button>
+          <Button type="submit" variant="secondary" loading={busy}>Create Linked Job Sheet</Button>
         </form>
-      </SectionCard>
+      </details>
 
       <ConfirmDialog
         open={confirmDeliver}

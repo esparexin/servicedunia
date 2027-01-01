@@ -1,3 +1,4 @@
+const { getIndianMobileLookupVariants, normalizeIndianMobile } = require('@servicedunia/contracts');
 const Customer = require('../models/customer.model');
 const JobSheet = require('../models/jobSheet.model');
 const RepairApprovalRequest = require('../models/repairApprovalRequest.model');
@@ -5,30 +6,33 @@ const { APPROVAL_STATUS } = require('../constants');
 const { normalizePhoneDigits } = require('../utils/tokens');
 const { escapeRegex, paginateModel } = require('../utils/pagination');
 
-async function searchCustomers(queryText = '') {
+function buildCustomerSearchFilter(queryText = '') {
   const q = String(queryText || '').trim();
-  if (!q) {
-    return await Customer.find().sort({ createdAt: -1 }).limit(50);
-  }
+  if (!q) return {};
   const rx = new RegExp(escapeRegex(q), 'i');
-  const digits = normalizePhoneDigits(q);
   const orConditions = [{ name: rx }, { email: rx }, { phone: rx }];
-  if (digits.length >= 3) {
-    orConditions.push({ normalizedPhone: new RegExp(escapeRegex(digits)) });
+  for (const variant of getIndianMobileLookupVariants(q)) {
+    if (variant.length >= 3) {
+      orConditions.push({ normalizedPhone: new RegExp(escapeRegex(variant)) });
+    }
   }
-  return await Customer.find({ $or: orConditions }).sort({ createdAt: -1 }).limit(50);
+  return { $or: orConditions };
+}
+
+function buildPhoneMatchCondition(phoneInput) {
+  const variants = getIndianMobileLookupVariants(phoneInput);
+  if (variants.length > 0) {
+    return { normalizedPhone: { $in: variants } };
+  }
+  return { normalizedPhone: normalizePhoneDigits(phoneInput) };
+}
+
+async function searchCustomers(queryText = '') {
+  return await Customer.find(buildCustomerSearchFilter(queryText)).sort({ createdAt: -1 }).limit(50);
 }
 
 async function listCustomersPaginated(query = {}) {
-  const q = typeof query.q === 'string' ? query.q.trim() : '';
-  const filter = {};
-  if (q) {
-    const rx = new RegExp(escapeRegex(q), 'i');
-    const digits = normalizePhoneDigits(q);
-    const orConditions = [{ name: rx }, { email: rx }, { phone: rx }];
-    if (digits.length >= 3) orConditions.push({ normalizedPhone: new RegExp(escapeRegex(digits)) });
-    filter.$or = orConditions;
-  }
+  const filter = buildCustomerSearchFilter(typeof query.q === 'string' ? query.q : '');
   return await paginateModel(Customer, {
     filter,
     query,
@@ -44,10 +48,11 @@ async function getCustomerById(id) {
 
 async function createCustomer(data) {
   const email = String(data.email || '').trim().toLowerCase();
-  const normalizedPhone = normalizePhoneDigits(data.phone);
+  const canonicalPhone = normalizeIndianMobile(data.phone) || String(data.phone || '').trim();
+  const normalizedPhone = normalizePhoneDigits(canonicalPhone);
 
   const existing = await Customer.findOne({
-    $or: [{ email }, { normalizedPhone }],
+    $or: [{ email }, buildPhoneMatchCondition(canonicalPhone)],
   });
 
   if (existing) {
@@ -58,8 +63,8 @@ async function createCustomer(data) {
   }
 
   return await Customer.create({
-    name: data.name,
-    phone: data.phone,
+    name: String(data.name || '').trim(),
+    phone: canonicalPhone,
     normalizedPhone,
     email,
     emailConfirmedAt: new Date(),
@@ -72,21 +77,23 @@ async function updateCustomer(id, data, adminId) {
   if (!customer) throw Object.assign(new Error('Customer not found'), { status: 404 });
 
   const nextEmail = data.email ? String(data.email).trim().toLowerCase() : customer.email;
-  const nextPhone = data.phone ? String(data.phone).trim() : customer.phone;
+  const nextPhone = data.phone ? (normalizeIndianMobile(data.phone) || String(data.phone).trim()) : customer.phone;
   const nextNormalizedPhone = normalizePhoneDigits(nextPhone);
+  const currentCanonicalPhone = normalizeIndianMobile(customer.normalizedPhone || customer.phone) || customer.normalizedPhone;
 
-  if (nextEmail !== customer.email || nextNormalizedPhone !== customer.normalizedPhone) {
+  const emailChanged = nextEmail !== customer.email;
+  const phoneChanged = nextNormalizedPhone !== currentCanonicalPhone;
+
+  if (emailChanged || phoneChanged) {
     const conflict = await Customer.findOne({
       _id: { $ne: id },
-      $or: [{ email: nextEmail }, { normalizedPhone: nextNormalizedPhone }],
+      $or: [{ email: nextEmail }, buildPhoneMatchCondition(nextPhone)],
     });
     if (conflict) {
       throw Object.assign(new Error('Another customer already uses this email or mobile number'), { status: 409 });
     }
   }
 
-  const emailChanged = nextEmail !== customer.email;
-  const phoneChanged = nextNormalizedPhone !== customer.normalizedPhone;
   if (emailChanged && data.emailConfirmedWithCustomer !== true) {
     throw Object.assign(new Error('Confirm the updated email address with the customer before saving'), { status: 400 });
   }

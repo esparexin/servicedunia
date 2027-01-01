@@ -58,14 +58,14 @@ export function EstimateEditorPanel({
   const approvalStatus = jobSheet.latestApproval?.status || 'NOT_REQUESTED';
 
   return (
-    <SectionCard className="space-y-5 no-print">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-extrabold text-[var(--brand-primary)]">Diagnosis, Repair Estimate &amp; Approval</h2>
-          <p className="text-xs text-[var(--brand-muted)]">Current Estimate Version: v{jobSheet.currentEstimateVersion || 0}</p>
+    <SectionCard className="space-y-4 no-print">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <h2 className="text-base font-bold text-[var(--brand-primary)]">Estimate &amp; Approval</h2>
+          <span className="text-xs font-semibold text-[var(--brand-muted)]">v{jobSheet.currentEstimateVersion || 0}</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <StatusBadge tone={approvalStatus === 'APPROVED' ? 'success' : approvalStatus === 'REJECTED' ? 'danger' : 'info'}>Approval: {approvalStatus}</StatusBadge>
+          <StatusBadge tone={approvalStatus === 'APPROVED' ? 'success' : approvalStatus === 'REJECTED' ? 'danger' : 'info'}>{approvalStatus}</StatusBadge>
           {jobSheet.currentEstimateVersion > 0 && approvalStatus !== 'APPROVED' && (
             <Button
               size="sm"
@@ -73,7 +73,7 @@ export function EstimateEditorPanel({
               loading={busy}
               onClick={() => setConfirmApproval(approvalStatus === 'REJECTED' || approvalStatus === 'PENDING' || approvalStatus === 'EXPIRED')}
             >
-              {approvalStatus === 'NOT_REQUESTED' ? 'Send Approval Request' : 'Resend Approval Request'}
+              {approvalStatus === 'NOT_REQUESTED' ? 'Send Approval' : 'Resend Approval'}
             </Button>
           )}
         </div>
@@ -81,36 +81,48 @@ export function EstimateEditorPanel({
 
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
-      <form onSubmit={handleSaveEstimate} className="space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormTextarea label="Customer-Visible Diagnosis" required rows={3} error={fieldErrors.diagnosis} value={diagnosis} onChange={(e) => { clearFieldError('diagnosis'); setDiagnosis(e.target.value); }} />
-          <FormTextarea label="Proposed Repair Activities" required rows={3} error={fieldErrors.proposedRepair} value={proposedRepair} onChange={(e) => { clearFieldError('proposedRepair'); setProposedRepair(e.target.value); }} />
+      <form onSubmit={handleSaveEstimate} className="space-y-3.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <FormTextarea label="Customer-Visible Diagnosis" required rows={2} error={fieldErrors.diagnosis} value={diagnosis} onChange={(e) => { clearFieldError('diagnosis'); setDiagnosis(e.target.value); }} />
+          <FormTextarea label="Proposed Repair Activities" required rows={2} error={fieldErrors.proposedRepair} value={proposedRepair} onChange={(e) => { clearFieldError('proposedRepair'); setProposedRepair(e.target.value); }} />
         </div>
-        <FormTextarea label="Internal Technician Notes (Private — never customer-visible)" rows={2} error={fieldErrors.internalNotes} value={internalNotes} onChange={(e) => setInternalNotes(e.target.value)} />
+        <FormTextarea label="Internal Technician Notes (Private)" rows={2} error={fieldErrors.internalNotes} value={internalNotes} onChange={(e) => setInternalNotes(e.target.value)} />
 
-        <div className="space-y-3 bg-slate-50 p-4 rounded-xl border border-[var(--brand-border)]">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-bold uppercase text-[var(--brand-primary)]">Itemized Estimate Charges</p>
-            <Button size="sm" variant="secondary" onClick={() => setLineItems((prev) => [...prev, { label: '', chargeType: 'SPARE_PART', quantity: 1, unitAmount: 0 }])}>
-              + Add Line Item
+        <div className="pt-3 border-t border-[var(--brand-border)] space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-bold uppercase text-[var(--brand-primary)]">Line Items</p>
+            <Button size="sm" variant="outline" onClick={() => setLineItems((prev) => [...prev, { label: '', chargeType: 'SPARE_PART', quantity: 1, unitAmount: 0 }])}>
+              + Add Item
             </Button>
           </div>
-          {lineItems.map((item, idx) => (
-            <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-white p-3 rounded-lg border border-slate-200 items-end">
-              <div className="sm:col-span-5"><FormInput label="Description" required value={item.label} onChange={(e) => setLineItems((rows) => rows.map((r, i) => (i === idx ? { ...r, label: e.target.value } : r)))} /></div>
-              <div className="sm:col-span-3">
-                <FormSelect label="Type" value={item.chargeType} onChange={(e) => setLineItems((rows) => rows.map((r, i) => (i === idx ? { ...r, chargeType: e.target.value as 'SERVICE' | 'SPARE_PART' } : r)))}>
-                  <option value="SERVICE">Service Charge</option>
-                  <option value="SPARE_PART">Spare Part Charge</option>
-                </FormSelect>
+          <div className="divide-y divide-[var(--brand-border-subtle)]">
+            {lineItems.map((item, idx) => (
+              <div key={idx} className="py-2 grid grid-cols-2 sm:grid-cols-12 gap-2 items-end">
+                <div className="col-span-2 sm:col-span-5"><FormInput label="Description" required value={item.label} onChange={(e) => setLineItems((rows) => rows.map((r, i) => (i === idx ? { ...r, label: e.target.value } : r)))} /></div>
+                <div className="col-span-2 sm:col-span-3">
+                  <FormSelect label="Type" value={item.chargeType} onChange={(e) => setLineItems((rows) => rows.map((r, i) => (i === idx ? { ...r, chargeType: e.target.value as 'SERVICE' | 'SPARE_PART' } : r)))}>
+                    <option value="SERVICE">Service Charge</option>
+                    <option value="SPARE_PART">Spare Part</option>
+                  </FormSelect>
+                </div>
+                <div className="sm:col-span-2">
+                  <FormInput
+                    label="Qty" type="number" min={1} required value={item.quantity}
+                    onChange={(e) => setLineItems((rows) => rows.map((r, i) => (i === idx ? { ...r, quantity: Number(e.target.value) } : r)))}
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <FormInput
+                    label="Unit ₹" type="number" min={0} required value={item.unitAmount}
+                    onChange={(e) => setLineItems((rows) => rows.map((r, i) => (i === idx ? { ...r, unitAmount: Number(e.target.value) } : r)))}
+                  />
+                </div>
               </div>
-              <div className="sm:col-span-2"><FormInput label="Qty" type="number" min={1} required value={item.quantity} onChange={(e) => setLineItems((rows) => rows.map((r, i) => (i === idx ? { ...r, quantity: Number(e.target.value) } : r)))} /></div>
-              <div className="sm:col-span-2"><FormInput label="Unit ₹" type="number" min={0} required value={item.unitAmount} onChange={(e) => setLineItems((rows) => rows.map((r, i) => (i === idx ? { ...r, unitAmount: Number(e.target.value) } : r)))} /></div>
-            </div>
-          ))}
-          <div className="flex flex-wrap items-center justify-between pt-2">
-            <p className="font-extrabold text-[var(--brand-primary)]">Calculated Total: ₹{estimatedTotal.toFixed(2)}</p>
-            <Button type="submit" loading={busy}>Save Estimate v{(jobSheet.currentEstimateVersion || 0) + 1}</Button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--brand-border-subtle)]">
+            <p className="font-bold text-sm text-[var(--brand-primary)]">Total: ₹{estimatedTotal.toFixed(2)}</p>
+            <Button size="sm" type="submit" loading={busy}>Save Estimate v{(jobSheet.currentEstimateVersion || 0) + 1}</Button>
           </div>
         </div>
       </form>

@@ -7,8 +7,10 @@ import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useDeskConfig } from '@/hooks/useDeskConfig';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { Button } from '@/components/ui/Button';
+import { PageHeader } from '@/components/ui/Card';
 import { FormInput, FormTextarea } from '@/components/ui/FormField';
 import { StateBanner } from '@/components/ui/StateBanner';
+import { PublicationAuditModal } from '@/components/admin/PublicationAuditModal';
 import { BrandManagerSection } from './BrandManagerSection';
 
 function ConfigFormInner({
@@ -57,23 +59,28 @@ function ConfigFormInner({
   };
 
   return (
-    <form onSubmit={handleSave} className="bg-white border border-[var(--brand-border)] rounded-xl p-5 space-y-4">
+    <form onSubmit={handleSave} className="bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-xl p-4 sm:p-5 space-y-4">
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-[var(--brand-muted)] bg-slate-50 p-3 rounded-lg">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--brand-muted)] border-b border-[var(--brand-border-subtle)] pb-3">
         <span>Prefixes: <strong>{bootstrap.prefixes.jobSheet}</strong> / <strong>{bootstrap.prefixes.bill}</strong> / <strong>{bootstrap.prefixes.receipt}</strong></span>
         <span>Approval TTL: <strong>{bootstrap.approvalRequestTtlHours}h</strong></span>
         <span>Post-close Expiry: <strong>{bootstrap.postClosureAccessDays} days</strong></span>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <FormInput label="Default Warranty (Days)" type="number" min={0} max={3650} disabled={!isSuperAdmin} value={defaultWarrantyDays} onChange={(e) => setDefaultWarrantyDays(e.target.value)} />
         <FormInput label="Non-GST Notice" disabled={!isSuperAdmin} value={nonGstNotice} onChange={(e) => setNonGstNotice(e.target.value)} />
-        <FormTextarea label="Physical Condition Presets (1 per line)" rows={4} disabled={!isSuperAdmin} value={conditionPresets} onChange={(e) => setConditionPresets(e.target.value)} />
-        <FormTextarea label="Received Accessories Presets (1 per line)" rows={4} disabled={!isSuperAdmin} value={accessoryPresets} onChange={(e) => setAccessoryPresets(e.target.value)} />
-        <div className="sm:col-span-2">
-          <FormTextarea label="Common Problem Presets (key | label | DEVICE_TYPE,...)" rows={4} disabled={!isSuperAdmin} value={symptomText} onChange={(e) => setSymptomText(e.target.value)} />
-        </div>
       </div>
-      {isSuperAdmin && <Button type="submit" size="sm" loading={busy}>Save Configuration</Button>}
+      <details className="border-t border-[var(--brand-border-subtle)] pt-3">
+        <summary className="cursor-pointer text-xs font-bold text-[var(--brand-primary)] select-none">Intake &amp; Problem Presets</summary>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-3">
+          <FormTextarea label="Physical Condition Presets (1 per line)" rows={4} disabled={!isSuperAdmin} value={conditionPresets} onChange={(e) => setConditionPresets(e.target.value)} />
+          <FormTextarea label="Received Accessories Presets (1 per line)" rows={4} disabled={!isSuperAdmin} value={accessoryPresets} onChange={(e) => setAccessoryPresets(e.target.value)} />
+          <div className="sm:col-span-2">
+            <FormTextarea label="Common Problem Presets (key | label | DEVICE_TYPE,...)" rows={4} disabled={!isSuperAdmin} value={symptomText} onChange={(e) => setSymptomText(e.target.value)} />
+          </div>
+        </div>
+      </details>
+      {isSuperAdmin && <Button type="submit" size="sm" className="w-full sm:w-auto" loading={busy}>Save Configuration</Button>}
     </form>
   );
 }
@@ -81,20 +88,53 @@ function ConfigFormInner({
 export function DeskConfigPanel() {
   const { token, admin } = useAdminAuth();
   const { bootstrap, loading, error, reload } = useDeskConfig();
+  const [activeTab, setActiveTab] = useState<'brands' | 'settings'>('brands');
+  const [auditOpen, setAuditOpen] = useState(false);
   const isSuperAdmin = admin?.role === ROLES.SUPER_ADMIN;
 
   if (loading) return <StateBanner tone="loading" message="Loading Service Desk configuration..." />;
   if (error || !bootstrap) return <StateBanner tone="error" message={error || 'Unable to load configuration.'} onRetry={reload} />;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--brand-text)]">Job Sheet Configuration &amp; Brands</h1>
-        <p className="text-sm text-[var(--brand-muted)]">Backend-controlled defaults, intake presets, and device brand registry.</p>
-      </div>
+    <div className="space-y-3.5">
+      <PageHeader title="Brands & Config" />
       {!isSuperAdmin && <StateBanner tone="info" message="View only: only Super Admin can modify Desk configuration or publish brands." />}
-      <ConfigFormInner key={bootstrap.config.updatedAt || 'init'} token={token || ''} isSuperAdmin={isSuperAdmin} bootstrap={bootstrap} onSaved={reload} />
-      <BrandManagerSection token={token || ''} isSuperAdmin={isSuperAdmin} onChanged={reload} />
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--brand-border)] pb-2.5">
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Desk configuration sections">
+          {([
+            ['brands', 'Brands & Models'],
+            ['settings', 'Desk Settings'],
+          ] as const).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === key}
+              onClick={() => setActiveTab(key)}
+              className={`sd-compact min-h-[36px] inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                activeTab === key
+                  ? 'bg-[var(--brand-primary)] text-white border-[var(--brand-primary)]'
+                  : 'bg-[var(--brand-surface)] text-[var(--brand-text)] border-[var(--brand-border)] hover:border-[var(--brand-primary)]'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {isSuperAdmin && activeTab === 'settings' && (
+          <Button size="sm" variant="ghost" onClick={() => setAuditOpen(true)}>Audit History</Button>
+        )}
+      </div>
+      <div role="tabpanel">
+        {activeTab === 'brands' ? (
+          <BrandManagerSection token={token || ''} isSuperAdmin={isSuperAdmin} onChanged={reload} />
+        ) : (
+          <ConfigFormInner key={bootstrap.config.updatedAt || 'init'} token={token || ''} isSuperAdmin={isSuperAdmin} bootstrap={bootstrap} onSaved={reload} />
+        )}
+      </div>
+      {isSuperAdmin && (
+        <PublicationAuditModal open={auditOpen} onClose={() => setAuditOpen(false)} token={token || ''} entityType="BRAND" />
+      )}
     </div>
   );
 }

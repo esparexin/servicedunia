@@ -18,6 +18,8 @@ export interface DataTableProps<T> {
   rows: T[];
   rowKey: (row: T) => string;
   emptyMessage?: string;
+  emptyAction?: ReactNode;
+  loading?: boolean;
   pagination?: PaginationProps;
 }
 
@@ -28,13 +30,16 @@ export function DataTable<T>({
   rows,
   rowKey,
   emptyMessage = 'No records found.',
+  emptyAction,
+  loading = false,
   pagination,
 }: DataTableProps<T>) {
   if (rows.length === 0) {
     return (
-      <div className="space-y-3">
-        <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-sm font-medium text-slate-600">
-          {emptyMessage}
+      <div className={`space-y-3 transition-opacity ${loading ? 'opacity-70' : ''}`} aria-busy={loading}>
+        <div className="bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-xl px-4 py-7 text-center space-y-3">
+          <p className="text-sm font-medium text-[var(--brand-muted)]">{emptyMessage}</p>
+          {emptyAction && <div className="flex justify-center">{emptyAction}</div>}
         </div>
         {pagination && pagination.total > 0 && <PaginationBar {...pagination} />}
       </div>
@@ -42,32 +47,32 @@ export function DataTable<T>({
   }
 
   return (
-    <div className="space-y-3">
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden sd-table-container">
+    <div className={`space-y-2.5 transition-opacity ${loading ? 'opacity-70' : ''}`} aria-busy={loading}>
+      <div className="bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-xl overflow-hidden sd-table-container">
         <div className="overflow-x-auto" role="region" aria-label={caption} tabIndex={0}>
           <table className="w-full text-left text-sm sd-responsive-table">
             <caption className="visually-hidden">{caption}</caption>
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold text-xs uppercase tracking-wider">
+            <thead className="bg-[var(--brand-surface-subtle)] border-b border-[var(--brand-border)] text-[var(--brand-muted)] font-bold text-xs uppercase tracking-wider">
               <tr>
                 {columns.map((col) => (
                   <th
                     key={col.key}
                     scope="col"
-                    className={`px-4 py-3 ${col.align === 'right' ? 'text-right' : 'text-left'}`}
+                    className={`px-3.5 py-2.5 ${col.align === 'right' ? 'text-right' : 'text-left'}`}
                   >
                     {col.header}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[var(--brand-border-subtle)]">
               {rows.map((row) => (
-                <tr key={rowKey(row)} className="hover:bg-slate-50 transition-colors">
+                <tr key={rowKey(row)} className="hover:bg-[var(--brand-primary-light)]/40 transition-colors">
                   {columns.map((col) => (
                     <td
                       key={col.key}
                       data-label={col.header}
-                      className={`px-4 py-3 ${col.align === 'right' ? 'text-right' : 'text-left'}`}
+                      className={`px-3.5 py-2.5 ${col.align === 'right' ? 'text-right' : 'text-left'}`}
                     >
                       {col.render(row)}
                     </td>

@@ -24,6 +24,7 @@ import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { Button } from '@/components/ui/Button';
+import { PageHeader } from '@/components/ui/Card';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { formatBulkPublicationNotice } from './BulkPublicationBar';
@@ -50,12 +51,12 @@ export function ServiceManagerPanel() {
   const isDirty = showForm && Boolean(form.title || form.description || form.shortDescription);
   const { confirmOpen, guardAction, confirmDiscard, cancelDiscard } = useUnsavedChangesGuard(isDirty);
 
-  const { data, loading, error, reload } = useAsyncResource(
-    async () => {
+  const { data, loading, initialLoading, error, reload } = useAsyncResource(
+    async (signal) => {
       const [sRes, cRes, dRes] = await Promise.all([
-        adminGetServices(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, status: pq.filters.status, sortBy: pq.sortBy, sortOrder: pq.sortOrder }),
-        adminGetCategories(token || '', { limit: 100 }),
-        adminGetDeskBootstrap(token || ''),
+        adminGetServices(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, status: pq.filters.status, sortBy: pq.sortBy, sortOrder: pq.sortOrder }, signal),
+        adminGetCategories(token || '', { limit: 100 }, signal),
+        adminGetDeskBootstrap(token || '', signal),
       ]);
       return {
         services: sRes.data.items,
@@ -92,14 +93,11 @@ export function ServiceManagerPanel() {
   const pageIds = data.services.map((s) => s._id);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-blue-900">Manage Services</h1>
-          <p className="text-slate-600 text-sm">New services save as Draft by default. Only Super Admin may publish, archive, or edit live services.</p>
-        </div>
-        <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? guardAction(resetForm) : setShowForm(true))}>{showForm ? 'Cancel' : '+ Add Service'}</Button>
-      </div>
+    <div className="space-y-3.5">
+      <PageHeader
+        title="Services"
+        action={<Button size="sm" variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? guardAction(resetForm) : setShowForm(true))}>{showForm ? 'Cancel' : '+ Add Service'}</Button>}
+      />
 
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
@@ -117,10 +115,11 @@ export function ServiceManagerPanel() {
           onUploadError={(msg) => setNotice({ tone: 'error', message: msg })}
         />
       )}
-      {loading ? <StateBanner tone="loading" message="Loading services..." /> : (
+      {initialLoading ? <StateBanner tone="loading" message="Loading services..." /> : (
         <ServiceTableSection
           services={data.services}
           pagination={data.pagination}
+          loading={loading}
           isSuperAdmin={isSuperAdmin}
           isSelected={sel.isSelected}
           onToggleSelect={sel.toggleId}

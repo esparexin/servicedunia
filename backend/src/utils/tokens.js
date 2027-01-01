@@ -1,4 +1,5 @@
 const crypto = require('node:crypto');
+const { normalizeIndianMobile } = require('@servicedunia/contracts');
 
 function generateSecureToken() {
   return crypto.randomBytes(32).toString('base64url');
@@ -17,7 +18,7 @@ function maskEmail(email) {
 }
 
 function normalizePhoneDigits(phone) {
-  return String(phone || '').replace(/\D/g, '');
+  return normalizeIndianMobile(phone) || String(phone || '').replace(/\D/g, '');
 }
 
 module.exports = {

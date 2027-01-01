@@ -68,9 +68,9 @@ export function StateBanner({ tone, message, submessage, action, onRetry, retryL
     <div
       role={role}
       aria-live={liveMode}
-      className={`rounded-xl border px-4 py-3 text-sm font-semibold flex flex-wrap items-center justify-between gap-3 ${TONE_CLASSES[tone]}`}
+      className={`rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm font-semibold flex flex-wrap items-center justify-between gap-2.5 ${TONE_CLASSES[tone]}`}
     >
-      <div className="flex items-start gap-2.5 min-w-0 flex-1">
+      <div className="flex items-start gap-2 min-w-0 flex-1">
         <span className="mt-0.5">
           <ToneIcon tone={tone} />
         </span>
@@ -86,7 +86,7 @@ export function StateBanner({ tone, message, submessage, action, onRetry, retryL
             <button
               type="button"
               onClick={onRetry}
-              className="text-xs underline font-bold px-2.5 py-1 rounded hover:opacity-80 min-h-[36px]"
+              className="sd-compact text-xs underline font-bold px-2.5 py-1 rounded hover:opacity-80 min-h-[36px]"
             >
               {retryLabel}
             </button>
@@ -96,7 +96,7 @@ export function StateBanner({ tone, message, submessage, action, onRetry, retryL
               type="button"
               onClick={onDismiss}
               aria-label="Dismiss notification"
-              className="text-xs underline font-bold px-2 py-1 rounded hover:opacity-80 min-h-[36px]"
+              className="sd-compact text-xs underline font-bold px-2 py-1 rounded hover:opacity-80 min-h-[36px]"
             >
               Dismiss
             </button>

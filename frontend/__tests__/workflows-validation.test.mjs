@@ -2,6 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import {
+  createCustomerSchema,
+  INDIAN_MOBILE_MESSAGES,
+  parseWithContractSchema,
+  updateCustomerSchema,
+  validateContractField,
+} from '@servicedunia/contracts';
 
 const FRONTEND_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 
@@ -76,4 +83,54 @@ test('PublicJobSheetView and public archive/category grids use branded ErrorView
 
   const catGrid = readFrontend('components/public/CategoryCardGrid.tsx');
   assert.ok(catGrid.includes('tone="warning"'));
+});
+
+test('frontend forms consume shared @servicedunia/contracts schemas and Indian mobile validation', () => {
+  const feedbackHook = readFrontend('hooks/useMutationFeedback.ts');
+  assert.ok(feedbackHook.includes('parseWithContractSchema'));
+  assert.ok(feedbackHook.includes('validateContractField'));
+  assert.ok(feedbackHook.includes('runValidatedMutation'));
+
+  const custMgr = readFrontend('components/admin/CustomerManagerPanel.tsx');
+  assert.ok(custMgr.includes('createCustomerSchema') && custMgr.includes('updateCustomerSchema'));
+  assert.ok(custMgr.includes('type="tel"') && custMgr.includes('inputMode="tel"'));
+  assert.ok(custMgr.includes('fieldErrors.emailConfirmedWithCustomer'));
+
+  const custStep = readFrontend('components/admin/CustomerStepSection.tsx');
+  assert.ok(custStep.includes('type="tel"') && custStep.includes('inputMode="tel"'));
+  assert.ok(custStep.includes('fieldErrors.emailConfirmedWithCustomer'));
+
+  const intake = readFrontend('components/admin/JobSheetIntakePanel.tsx');
+  assert.ok(intake.includes('createCustomerSchema') && intake.includes('createJobSheetSchema'));
+  assert.ok(intake.includes('runValidatedMutation'));
+
+  const deviceStep = readFrontend('components/admin/DeviceStepSection.tsx');
+  assert.ok(deviceStep.includes('createDeviceSchema') && deviceStep.includes('runValidatedMutation'));
+
+  const userMgr = readFrontend('components/admin/AdminUserManagerPanel.tsx');
+  assert.ok(userMgr.includes('createAdminSchema') && userMgr.includes('updateAdminSchema'));
+
+  const loginForm = readFrontend('components/auth/StaffLoginForm.tsx');
+  assert.ok(loginForm.includes('loginSchema') && loginForm.includes('parseWithContractSchema'));
+
+  const badPhone = parseWithContractSchema(createCustomerSchema, {
+    name: 'Swapna',
+    phone: '98852857466666666',
+    email: 'swapna@example.com',
+    emailConfirmedWithCustomer: true,
+  });
+  assert.equal(badPhone.ok, false);
+  assert.equal(badPhone.fieldErrors.phone, INDIAN_MOBILE_MESSAGES.INVALID_LENGTH);
+  assert.equal(
+    validateContractField(updateCustomerSchema, { phone: '+1 9876543210' }, 'phone'),
+    INDIAN_MOBILE_MESSAGES.UNSUPPORTED_COUNTRY_CODE,
+  );
+  const okPhone = parseWithContractSchema(createCustomerSchema, {
+    name: 'Swapna',
+    phone: '+91 98765 43210',
+    email: 'swapna@example.com',
+    emailConfirmedWithCustomer: true,
+  });
+  assert.equal(okPhone.ok, true);
+  assert.equal(okPhone.data.phone, '9876543210');
 });

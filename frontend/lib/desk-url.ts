@@ -1,4 +1,4 @@
-/** Resolves canonical Service Desk URL (desk.servicedunia.com in prod or /desk/* locally). */
+/** Resolves Service Desk URL (/desk/* on the active host by default, or NEXT_PUBLIC_DESK_ORIGIN when configured). */
 export function buildDeskUrl(path: string): string {
   const normalized = path.startsWith('/') ? path : `/${path}`;
   const origin = (process.env.NEXT_PUBLIC_DESK_ORIGIN || '').trim().replace(/\/+$/, '');

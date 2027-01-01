@@ -16,9 +16,9 @@ export function FaqItemsEditor({
   };
 
   return (
-    <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+    <div className="bg-[var(--brand-surface-subtle)] p-4 rounded-xl border border-[var(--brand-border)] space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-bold text-blue-900 uppercase tracking-wider">FAQ Items (AEO / Structured Data)</p>
+        <p className="text-xs font-bold text-[var(--brand-primary)] uppercase tracking-wider">FAQ Items (AEO / Structured Data)</p>
         <Button size="sm" variant="secondary" onClick={() => onChange([...items, { question: '', answer: '' }])}>
           + Add FAQ
         </Button>

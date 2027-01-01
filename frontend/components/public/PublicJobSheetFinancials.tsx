@@ -51,11 +51,11 @@ export function PublicJobSheetFinancials({ jobSheet }: { jobSheet: PublicJobShee
       {paymentSummary && (paymentSummary.totalPaid > 0 || paymentSummary.balanceDue > 0 || paymentSummary.refundableCredit > 0) && (
         <SectionCard className="space-y-3">
           <h2 className="text-base font-bold text-slate-900">Payment Summary &amp; Receipts</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs bg-slate-50 rounded-lg p-3 border border-slate-200">
-            <div><span className="text-slate-500 block">Paid</span><strong>₹{paymentSummary.totalPaid.toFixed(2)}</strong></div>
-            <div><span className="text-slate-500 block">Balance Due</span><strong className="text-amber-700">₹{paymentSummary.balanceDue.toFixed(2)}</strong></div>
-            <div><span className="text-slate-500 block">Refunded</span><strong>₹{paymentSummary.totalRefunded.toFixed(2)}</strong></div>
-            <div><span className="text-slate-500 block">Customer Credit</span><strong className="text-[var(--brand-primary)]">₹{paymentSummary.refundableCredit.toFixed(2)}</strong></div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs bg-[var(--brand-surface-subtle)] rounded-lg p-3 border border-[var(--brand-border)]">
+            <div><span className="text-[var(--brand-muted)] block">Paid</span><strong>₹{paymentSummary.totalPaid.toFixed(2)}</strong></div>
+            <div><span className="text-[var(--brand-muted)] block">Balance Due</span><strong className="text-[var(--brand-warning)]">₹{paymentSummary.balanceDue.toFixed(2)}</strong></div>
+            <div><span className="text-[var(--brand-muted)] block">Refunded</span><strong>₹{paymentSummary.totalRefunded.toFixed(2)}</strong></div>
+            <div><span className="text-[var(--brand-muted)] block">Customer Credit</span><strong className="text-[var(--brand-primary)]">₹{paymentSummary.refundableCredit.toFixed(2)}</strong></div>
           </div>
           {payments && payments.length > 0 && (
             <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl text-xs">
@@ -71,8 +71,8 @@ export function PublicJobSheetFinancials({ jobSheet }: { jobSheet: PublicJobShee
       )}
 
       {warranty?.applicable && (
-        <SectionCard className="space-y-2 border-emerald-200 bg-emerald-50/20 text-sm">
-          <h2 className="text-base font-bold text-emerald-900">Repair-Specific Warranty ({warranty.durationDays || 0} Days)</h2>
+        <SectionCard className="space-y-2 border-[var(--brand-success-border)] bg-[var(--brand-success-bg)]/40 text-sm">
+          <h2 className="text-base font-bold text-[var(--brand-success)]">Repair-Specific Warranty ({warranty.durationDays || 0} Days)</h2>
           {warranty.expiresAt && <p className="text-xs text-slate-600">Valid until: {new Date(warranty.expiresAt).toLocaleDateString('en-IN')}</p>}
           {warranty.coveredScope && <p><strong>Covered Scope:</strong> {warranty.coveredScope}</p>}
           {warranty.terms && <p className="text-xs text-slate-700"><strong>Terms:</strong> {warranty.terms}</p>}

@@ -39,20 +39,20 @@ export function PaginationBar({
   const pageNumbers = getPageNumbers(page, safePages);
 
   return (
-    <div className="border border-slate-200 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 text-xs font-semibold text-slate-700">
-      <div className="flex flex-wrap items-center gap-3">
-        <span>
-          {total === 0 ? `0 ${itemLabel}` : `Showing ${start}–${end} of ${total} ${itemLabel}`}
+    <div className="pt-1 px-0.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--brand-muted)]">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <span className="font-medium">
+          {total === 0 ? `0 ${itemLabel}` : `${start}–${end} of ${total} ${itemLabel}`}
         </span>
         {onLimitChange && (
-          <label htmlFor={selectId} className="inline-flex items-center gap-1.5 text-slate-600">
-            <span>Rows:</span>
+          <label htmlFor={selectId} className="sd-compact inline-flex items-center gap-1">
+            <span>Rows</span>
             <select
               id={selectId}
               aria-label="Records per page"
               value={limit}
               onChange={(e) => onLimitChange(Number(e.target.value))}
-              className="bg-white border border-slate-300 rounded-md px-2 py-1 text-xs font-semibold text-slate-800"
+              className="sd-compact sd-select h-9 bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-lg px-2.5 text-xs font-semibold text-[var(--brand-text)]"
             >
               {PAGINATION_DEFAULTS.PAGE_SIZE_OPTIONS.map((opt) => (
                 <option key={opt} value={opt}>
@@ -64,36 +64,36 @@ export function PaginationBar({
         )}
       </div>
 
-      <nav aria-label="Pagination" className="flex flex-wrap items-center gap-1.5">
-        <Button variant="ghost" size="sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
-          Previous
-        </Button>
-        {pageNumbers.map((entry, idx) =>
-          entry === 'ellipsis' ? (
-            <span key={`e-${idx}`} className="px-1.5 text-slate-400" aria-hidden="true">
-              …
-            </span>
-          ) : (
-            <button
-              key={entry}
-              type="button"
-              aria-label={`Page ${entry}`}
-              aria-current={entry === page ? 'page' : undefined}
-              onClick={() => onPageChange(entry)}
-              className={`min-w-[36px] min-h-[36px] px-2.5 py-1 rounded-md text-xs font-bold transition-colors ${
-                entry === page
-                  ? 'bg-[var(--brand-primary)] text-white'
-                  : 'bg-white border border-slate-200 text-slate-700 hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]'
-              }`}
-            >
-              {entry}
-            </button>
-          ),
-        )}
-        <Button variant="ghost" size="sm" disabled={page >= safePages} onClick={() => onPageChange(page + 1)}>
-          Next
-        </Button>
-      </nav>
+      {safePages > 1 && (
+        <nav aria-label="Pagination" className="flex flex-wrap items-center gap-1">
+          <Button variant="ghost" size="sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
+            Prev
+          </Button>
+          {pageNumbers.map((entry, idx) =>
+            entry === 'ellipsis' ? (
+              <span key={`e-${idx}`} className="px-1 text-[var(--brand-muted)]" aria-hidden="true">…</span>
+            ) : (
+              <button
+                key={entry}
+                type="button"
+                aria-label={`Page ${entry}`}
+                aria-current={entry === page ? 'page' : undefined}
+                onClick={() => onPageChange(entry)}
+                className={`sd-compact min-w-[36px] min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                  entry === page
+                    ? 'bg-[var(--brand-primary)] text-white'
+                    : 'bg-[var(--brand-surface)] border border-[var(--brand-border)] text-[var(--brand-text)] hover:border-[var(--brand-primary)]'
+                }`}
+              >
+                {entry}
+              </button>
+            ),
+          )}
+          <Button variant="ghost" size="sm" disabled={page >= safePages} onClick={() => onPageChange(page + 1)}>
+            Next
+          </Button>
+        </nav>
+      )}
     </div>
   );
 }
