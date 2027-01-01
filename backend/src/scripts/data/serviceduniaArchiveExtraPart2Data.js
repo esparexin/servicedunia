@@ -20,7 +20,7 @@ const SERVICEDUNIA_ARCHIVE_EXTRA_PART2_SEED = [
       '## Workshop Spill Triage & Expectations',
       '- In Macherla, we isolate internal battery power immediately, clean corroded board areas, inspect keyboard membranes and display connectors, and report honest component feasibility via Job Sheet before repair.',
     ].join('\n\n'),
-    seoTitle: 'Laptop & MacBook Liquid Spill First Aid Guide | ServiceDunia',
+    seoTitle: 'Laptop & MacBook Liquid Spill First Aid Guide',
     seoDescription: 'Follow safe immediate steps after water, tea, or coffee spills on Windows laptops or MacBooks in Macherla.',
     faqItems: [
       { question: 'Why does ServiceDunia advise against putting a wet laptop in uncooked rice?', answer: 'Rice pulls minimal moisture from sealed chassis cavities while shedding starch dust into cooling fans and sticky key switches.' },
@@ -46,7 +46,7 @@ const SERVICEDUNIA_ARCHIVE_EXTRA_PART2_SEED = [
       '2. Leave your SSD untouched; BIOS chip faults live on motherboard SPI flash memory rather than your OS drive.',
       '- At ServiceDunia Macherla, technicians verify CMOS/RTC coin-cell health, vendor UEFI recovery key combos, and SPI BIOS chip integrity while protecting BitLocker/TPM keys where feasible.',
     ].join('\n\n'),
-    seoTitle: 'BIOS Update Failure & Black Screen Recovery Guide | ServiceDunia',
+    seoTitle: 'BIOS Update Failure & Black Screen Recovery Guide',
     seoDescription: 'Diagnose black-screen boot symptoms after interrupted BIOS/UEFI updates and CMOS faults in Macherla, Palnadu.',
     faqItems: [
       { question: 'Can Windows Update trigger a BIOS black screen?', answer: 'Yes. Windows Push Capsule firmware updates flash the BIOS on reboot; power cuts or forced shutdown mid-flash corrupt UEFI blocks.' },
@@ -71,7 +71,7 @@ const SERVICEDUNIA_ARCHIVE_EXTRA_PART2_SEED = [
       '- Most modern touchscreens bond the digitizer glass directly to the LCD/OLED layer; outer glass cannot be cleanly peeled off alone.',
       '- Where image clarity remains healthy and budget prefers economy, ServiceDunia Macherla can test disabling the HID touch layer safely vs quoting a matched full bonded assembly.',
     ].join('\n\n'),
-    seoTitle: '2-in-1 Touchscreen & Ghost Touch Repair Guide | ServiceDunia',
+    seoTitle: '2-in-1 Touchscreen & Ghost Touch Repair Guide',
     seoDescription: 'Diagnose phantom ghost touch, cracked digitizers, and bonded 2-in-1 touchscreen assemblies in Macherla.',
     faqItems: [
       { question: 'Can cracked outer glass on a Surface or Lenovo Yoga be swapped separately from the LCD?', answer: 'Almost never safely; modern 2-in-1 displays use full optical bonding, requiring a complete display+digitizer module.' },
@@ -98,7 +98,7 @@ const SERVICEDUNIA_ARCHIVE_EXTRA_PART2_SEED = [
       '3. Clean intake vents gently and schedule annual thermal servicing before peak summer temperatures.',
       '4. Maintain a second copy of Tally GST folders, college projects, and photos on an external drive or cloud backup.',
     ].join('\n\n'),
-    seoTitle: 'Laptop & Data Care Checklist for Palnadu & Macherla | ServiceDunia',
+    seoTitle: 'Laptop & Data Care Checklist for Palnadu & Macherla',
     seoDescription: 'Practical surge protection, heat care, and Tally/photo backup habits for students and offices across Palnadu.',
     faqItems: [
       { question: 'Can voltage spikes damage a laptop even when the charger still works?', answer: 'Yes. Power transients can weaken adapter smoothing capacitors or stress motherboard input MOSFETs over time.' },

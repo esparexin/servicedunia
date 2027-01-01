@@ -30,12 +30,6 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description:
       'ServiceDunia offers trusted laptop repair, MacBook repair, desktop service, and data recovery in Macherla, Palnadu. Share symptoms on WhatsApp before visiting.',
-    keywords: [
-      'laptop repair Macherla',
-      'MacBook repair Palnadu',
-      'desktop repair Macherla',
-      'data recovery Macherla',
-    ],
     verification: Object.keys(verification).length > 0 ? verification : undefined,
     openGraph: {
       type: 'website',

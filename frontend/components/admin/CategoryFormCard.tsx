@@ -11,6 +11,7 @@ export interface CategoryFormState {
   name: string;
   description: string;
   icon: string;
+  sortOrder: number;
   images: GalleryImageDto[];
   status: ContentStatus;
   navVisible: boolean;
@@ -46,7 +47,7 @@ export function CategoryFormCard({
       <form onSubmit={onSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <h2 className="col-span-full text-lg font-bold text-blue-900">{editId ? 'Edit Category' : 'Create Draft Category'}</h2>
         <FormInput label="Category Name" required placeholder="e.g. Laptop Repair" error={fieldErrors.name} value={form.name} onChange={(e) => { onClearError?.('name'); onChange((f) => ({ ...f, name: e.target.value })); }} />
-        <FormInput label="Icon (Optional)" placeholder="e.g. Laptop" value={form.icon} onChange={(e) => onChange((f) => ({ ...f, icon: e.target.value }))} />
+        <FormInput label="Display Order" type="number" min={0} max={10000} value={form.sortOrder} onChange={(e) => onChange((f) => ({ ...f, sortOrder: Number(e.target.value) || 0 }))} />
         <div className="col-span-full">
           <FormInput label="Description" placeholder="Brief description of this category" value={form.description} onChange={(e) => onChange((f) => ({ ...f, description: e.target.value }))} />
         </div>

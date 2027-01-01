@@ -64,4 +64,22 @@ export const ABOUT_FAQS: FaqItemDto[] = [
       `ServiceDunia operates at ${street}, ${city}, ${district}, ${state} (${postalCode}). ` +
       'Standard hardware repairs (screen, battery, keyboard, fan, SMPS) do not erase your drive, and storage recovery scans run read-only under strict privacy.',
   },
+  {
+    question: 'How long does laptop repair or data recovery usually take?',
+    answer:
+      'Initial bench diagnosis is typically same-day at our Macherla desk. Routine RAM/SSD upgrades, fan cleaning, or stocked part swaps turn around promptly once approved, ' +
+      'while special model panels, board-level diagnostics, and bad-sector imaging take longer and carry an expected timeframe on your Job Sheet.',
+  },
+  {
+    question: 'Does ServiceDunia provide warranty on repairs and spare parts?',
+    answer:
+      'Yes. Eligible spare parts and workmanship carry clear repair warranty terms documented on your written Job Sheet and invoice before approval, ' +
+      'excluding subsequent liquid spills, physical drops, or power-surge damage.',
+  },
+  {
+    question: 'What factors determine data recovery cost for HDDs, SSDs, and memory cards?',
+    answer:
+      'Initial read-only recoverability inspection is free. Quoted pricing depends on media type (HDD vs. SSD vs. USB/SD), ' +
+      'fault severity (accidental deletion or RAW partition vs. weak sectors or USB bridge repair), total readable capacity, and destination storage requirements.',
+  },
 ];

@@ -38,7 +38,7 @@ test('Public About Us and Contact Us routes exist without customer login/booking
   assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/about/page.tsx')));
   assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/contact/page.tsx')));
   assert.ok(readFrontend('app/about/page.tsx').includes('buildFaqJsonLd'));
-  assert.ok(readFrontend('app/contact/page.tsx').includes('buildLocalBusinessJsonLd'));
+  assert.ok(readFrontend('app/contact/page.tsx').includes("type: 'ContactPage'"));
   assert.ok(!readFrontend('app/contact/page.tsx').includes('FaqSection'));
   assert.ok(readFrontend('components/public/AboutView.tsx').includes('ServiceProcessTimeline'));
   const contactView = readFrontend('components/public/ContactView.tsx');
@@ -52,7 +52,8 @@ test('Public About Us and Contact Us routes exist without customer login/booking
   assert.ok(mapFrame.includes('isTrustedGoogleMapsEmbedUrl') && mapFrame.includes('Open location in Google Maps'));
   assert.ok(readFrontend('components/public/LocationDetailView.tsx').includes('CategoryCardGrid'));
   assert.ok(readFrontend('components/public/BrandDetailView.tsx').includes('ServiceProcessTimeline'));
-  assert.ok(!contactView.includes('PHONE_CALL_CLICK'));
+  assert.ok(contactView.includes('PHONE_CALL_CLICK'));
+  assert.ok(contactView.includes('GOOGLE_MAPS_CLICK'));
   assert.ok(!fs.existsSync(path.join(FRONTEND_ROOT, 'app/book/page.tsx')));
   assert.ok(!fs.existsSync(path.join(FRONTEND_ROOT, 'app/login/page.tsx')));
   assert.ok(!fs.existsSync(path.join(FRONTEND_ROOT, 'app/register/page.tsx')));

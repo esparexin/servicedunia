@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const { isPermittedCanonicalUrl, normalizeCanonicalUrl } = require('@servicedunia/contracts');
+const { isPermittedCanonicalUrl, normalizeCanonicalUrl, stripBrandSuffix } = require('@servicedunia/contracts');
 const { SEO_LIMITS } = require('../../constants');
 
 const SEO_TITLE_MAX = SEO_LIMITS.TITLE_MAX;
@@ -67,7 +67,8 @@ function normalizeSeoFields(doc, { titleFallback, descriptionFallback, canonical
   if (!doc.seo.metaTitle && titleFallback) doc.seo.metaTitle = titleFallback;
   if (!doc.seo.metaDescription && descriptionFallback) doc.seo.metaDescription = descriptionFallback;
 
-  doc.seo.metaTitle = (doc.seo.metaTitle || '').trim().slice(0, SEO_TITLE_MAX);
+  const cleanedMetaTitle = stripBrandSuffix(doc.seo.metaTitle || '') || (doc.seo.metaTitle || '').trim();
+  doc.seo.metaTitle = cleanedMetaTitle.slice(0, SEO_TITLE_MAX);
   doc.seo.metaDescription = (doc.seo.metaDescription || '').trim().slice(0, SEO_DESCRIPTION_MAX);
 
   if (canonicalPath && (!doc.seo.canonicalUrl || doc.isModified('slug'))) {

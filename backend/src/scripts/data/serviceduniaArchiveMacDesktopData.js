@@ -18,8 +18,14 @@ const SERVICEDUNIA_ARCHIVE_MACDESKTOP_SEED = [
       '- Apple optically laminates LCD, backlight, webcam, and aluminum top housing together—loose thin outer glass swaps are generally replaced as matched upper display assemblies.',
       '- **True Tone & Apple Silicon / T2 Security:** Replacing a screen on T2/M1–M4 MacBooks restores full resolution safely, while True Tone color calibration and Lid Angle Sensor pairing follow Apple model constraints.',
       '- **Data & Activation Lock:** M-series and T2 MacBooks encrypt soldered onboard storage natively; always keep your Apple ID and FileVault password safe.',
+      '## Post-Warranty MacBook Repair Scope (Intel vs. T2 & Apple Silicon)',
+      '| Subsystem | Typical Service Approach at ServiceDunia | Key Model Constraint |',
+      '|---|---|---|',
+      '| Battery & MagSafe / USB-C Port | Sealed battery swap or modular USB-C I/O board check | Test battery swelling early if trackpad loses click |',
+      '| Retina / Liquid Retina Display | Complete lid display assembly matched by Apple A-number | Verify True Tone / Lid Angle sensor rules on T2 & M-series |',
+      '| Storage & Logic Board | See [Apple MacBook service options](/brands/apple) in Macherla | SSD NAND is soldered on 2018+ T2 & M1–M4 boards |',
     ].join('\n\n'),
-    seoTitle: 'MacBook Retina Display, Flexgate & M-Series Guide | ServiceDunia',
+    seoTitle: 'MacBook Retina Display, Flexgate & M-Series Guide',
     seoDescription: 'Understand MacBook Retina screens, stage-light Flexgate cables, True Tone, and Apple Silicon/T2 limits in Macherla.',
     faqItems: [
       { question: 'Why does a MacBook Pro display turn completely black when opened wide?', answer: 'That classic Flexgate fault occurs when the thin display backlight flex cable wears out near the hinge; we verify cable vs panel assembly health first.' },
@@ -44,7 +50,7 @@ const SERVICEDUNIA_ARCHIVE_MACDESKTOP_SEED = [
       '- Force Touch trackpads use electronic Taptic motors with no mechanical travel—loss of click comes from swollen batteries, torn trackpad IPD flex cables, or trackpad board moisture.',
       '- Top-case keyboard swaps on modern unibody MacBooks involve full internal disassembly; Touch ID power sensors remain paired to the original logic board on T2/M-series units.',
     ].join('\n\n'),
-    seoTitle: 'MacBook Keyboard, Trackpad & Hinge Repair Guide | ServiceDunia',
+    seoTitle: 'MacBook Keyboard, Trackpad & Hinge Repair Guide',
     seoDescription: 'Diagnose MacBook keyboard keys, Force Touch trackpad click loss, top-case swaps, and lid hinges in Macherla.',
     faqItems: [
       { question: 'Why is Touch ID tied to the original MacBook logic board?', answer: 'Apple pairs the Touch ID sensor hardware securely with the T2/Apple Silicon enclave; replacing a top case keeps your original Touch ID button.' },
@@ -69,7 +75,7 @@ const SERVICEDUNIA_ARCHIVE_MACDESKTOP_SEED = [
       '- On many MacBook Air/Pro models, physical USB-C receptacles sit on small replaceable I/O sub-boards—avoiding full logic board swaps when ports wear out.',
       '- **Crucial Data Rule:** Intel MacBooks up to 2015/A1708 use removable SSDs, whereas T2 and Apple Silicon (M1–M4) solder NAND chips onto the logic board. Never run Disk Utility Erase before checking backup feasibility.',
     ].join('\n\n'),
-    seoTitle: 'MacBook USB-C Ports & macOS Boot Recovery Guide | ServiceDunia',
+    seoTitle: 'MacBook USB-C Ports & macOS Boot Recovery Guide',
     seoDescription: 'Fix MacBook flashing folder boot errors, modular USB-C I/O ports, Wi-Fi, and safe Time Machine backup checks in Macherla.',
     faqItems: [
       { question: 'What does a blinking question-mark folder on MacBook startup mean?', answer: 'It means the MacBook cannot locate a valid macOS startup partition—either the OS needs repair or the SSD/controller has failed.' },
@@ -96,7 +102,7 @@ const SERVICEDUNIA_ARCHIVE_MACDESKTOP_SEED = [
       '2. Inspect power cords and UPS output voltage; skip risky paperclip SMPS tests if unfamiliar with mains wiring.',
       '- In Macherla, ServiceDunia tests SMPS rails under load, checks DDR slots/BIOS/PCIe GPUs, and verifies both branded (OptiPlex/ProDesk/ThinkCentre/iMac) and assembled Intel/AMD towers.',
     ].join('\n\n'),
-    seoTitle: 'Desktop No-Power, SMPS & Monitor Signal Guide | ServiceDunia',
+    seoTitle: 'Desktop No-Power, SMPS & Monitor Signal Guide',
     seoDescription: 'Isolate dead ATX SMPS PSUs, motherboard no-POST errors, GPU output, and monitor No-Signal issues in Macherla.',
     faqItems: [
       { question: 'Why does a monitor show "No Signal" even when the PC tower fans are running?', answer: 'That usually indicates a RAM contact oxidation, CMOS hang, graphics card fault, or broken HDMI/VGA cable rather than the monitor itself.' },
@@ -122,7 +128,7 @@ const SERVICEDUNIA_ARCHIVE_MACDESKTOP_SEED = [
       '2. Clean heatsink dust, renew CPU thermal paste, and replace rattling fans.',
       '3. Clone or migrate Windows 10/11 onto an SSD paired with adequate DDR4/DDR5 RAM while retaining the old drive safely as secondary backup.',
     ].join('\n\n'),
-    seoTitle: 'Office Desktop Cooling, SSD & Tally Recovery Guide | ServiceDunia',
+    seoTitle: 'Office Desktop Cooling, SSD & Tally Recovery Guide',
     seoDescription: 'Keep shop and office PCs fast and stable in Macherla with dust cleaning, SSD/RAM upgrades, and safe Windows recovery.',
     faqItems: [
       { question: 'Will Tally, printer drivers, and billing databases survive a desktop SSD upgrade?', answer: 'Yes, when backed up or cloned cleanly before migration; we verify data folders before handing the PC back.' },

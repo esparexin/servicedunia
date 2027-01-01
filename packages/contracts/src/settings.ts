@@ -1,4 +1,4 @@
-import { CONTENT_STATUS } from './enums.js';
+import { CONTENT_STATUS, SEO_LIMITS } from './enums.js';
 import {
   CANONICAL_SITE_URL,
   DESK_SITE_URL,
@@ -222,4 +222,25 @@ export function resolveAnalyticsConfig(
     gscVerification,
     bingVerification,
   };
+}
+
+function clampSeoText(value: string, maxLength: number): string {
+  const clean = value.trim().replace(/\s+/g, ' ');
+  return clean.length > maxLength ? `${clean.slice(0, maxLength - 1).trimEnd()}…` : clean;
+}
+
+export function stripBrandSuffix(value: string, brandName: string = BUSINESS_SETTINGS.brandName): string {
+  const escaped = brandName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`(?:\\s*(?:\\||—|–|-)\\s*${escaped})+$`, 'i');
+  return value.trim().replace(/\s+/g, ' ').replace(re, '').trim();
+}
+
+export function composePageTitle(
+  rawTitle: string,
+  { isHome = false, brandName = BUSINESS_SETTINGS.brandName, maxLength = SEO_LIMITS.TITLE_MAX } = {},
+): { pageTitle: string; fullTitle: string } {
+  const clean = isHome ? rawTitle.trim().replace(/\s+/g, ' ') : stripBrandSuffix(rawTitle, brandName) || rawTitle;
+  const suffix = ` | ${brandName}`;
+  const pageTitle = isHome ? clampSeoText(clean, maxLength) : clampSeoText(clean, Math.max(10, maxLength - suffix.length));
+  return { pageTitle, fullTitle: isHome ? pageTitle : `${pageTitle}${suffix}` };
 }

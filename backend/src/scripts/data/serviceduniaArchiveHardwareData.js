@@ -21,7 +21,7 @@ const SERVICEDUNIA_ARCHIVE_HARDWARE_SEED = [
       '## Repair vs. Top-Case Assembly & Limits',
       'Individual loose keycaps can only be clipped back if plastic scissor hinges remain intact. Modern slim laptops heat-rivet the keyboard to the palm rest, requiring full keyboard-plus-palm-rest quoting after Macherla bench verification.',
     ].join('\n\n'),
-    seoTitle: 'Laptop Keyboard, Touchpad & Power Button Guide | ServiceDunia',
+    seoTitle: 'Laptop Keyboard, Touchpad & Power Button Guide',
     seoDescription: 'Understand laptop keyboard, backlit key, trackpad click, and integrated power button repairs in Macherla, Palnadu.',
     faqItems: [
       { question: 'Why is my power button not working even though the charger LED turns on?', answer: 'On many modern Dell, HP, and Lenovo laptops, the power switch lives inside the keyboard matrix; a failing keyboard blocks startup.' },
@@ -48,7 +48,7 @@ const SERVICEDUNIA_ARCHIVE_HARDWARE_SEED = [
       '## Power Switch vs. Battery Isolation',
       'Some laptops refuse to boot when a shorted internal battery pulls the main power rail down; bench battery-disconnect testing isolates battery vs motherboard faults cleanly.',
     ].join('\n\n'),
-    seoTitle: 'Swollen Laptop Battery Safety & Drain Guide | ServiceDunia',
+    seoTitle: 'Swollen Laptop Battery Safety & Drain Guide',
     seoDescription: 'Spot swollen laptop batteries safely, diagnose sudden battery shutoffs, and get sealed replacements in Macherla.',
     faqItems: [
       { question: 'Can I keep using my laptop plugged in if I notice the battery bulging?', answer: 'Do not keep a swollen battery installed under pressure—it can crack your trackpad, keyboard, or display and pose a safety hazard.' },
@@ -73,8 +73,14 @@ const SERVICEDUNIA_ARCHIVE_HARDWARE_SEED = [
       '## Bench Diagnostics & Repair vs. Replacement',
       '- At ServiceDunia Macherla, technicians measure 19V main rail, 3.3V/5V always-on step-down regulators, charging IC, and EC/KBC standby logic before quoting.',
       '- **Repair vs. Replace:** Single shorted capacitors, MOSFETs, or power ICs are quoted transparently when schematics allow; burnt multi-layer PCB traces or shorted integrated CPU/GPU dies require full motherboard replacement quotes.',
+      '## Localized Board Repair vs. Full Motherboard Replacement',
+      '| Factor | Component-Level Board Repair | Full Motherboard Replacement |',
+      '|---|---|---|',
+      '| Typical Qualifying Fault | Shorted 19V capacitor, charging IC, EC/KBC, DC rail | Burnt multi-layer PCB, severe spill corrosion, dead SoC/GPU |',
+      '| Cost & Turnaround | Often lower cost; board testing time depends on schematic clarity | Higher component cost; depends on exact motherboard stock arrival |',
+      '| Data & Approval Safety | Quoted itemized via [Job Sheet check](/services/laptop-repair/chip-level-laptop-motherboard-repair-macherla); SSD stays separate | Customer BitLocker key verified and drive extracted safely first |',
     ].join('\n\n'),
-    seoTitle: 'Laptop Motherboard Short Circuit & Power IC Guide | ServiceDunia',
+    seoTitle: 'Laptop Motherboard Short Circuit & Power IC Guide',
     seoDescription: 'Understand motherboard short circuits, 3V/5V power ICs, EC/KBC checks, and repair vs board replacement in Macherla.',
     faqItems: [
       { question: 'Why does the charger green/white light blink off as soon as I plug it into my laptop?', answer: 'A dead short on the laptop 19V input rail triggers the charger over-current protection immediately—unplug it to avoid extra board heat.' },
@@ -101,7 +107,7 @@ const SERVICEDUNIA_ARCHIVE_HARDWARE_SEED = [
       '2. Inspect USB ports visually for bent gold pins touching the metal shell.',
       '- Many laptops house USB/audio/LAN ports on replaceable I/O daughterboards; motherboard-mounted HDMI or USB-C sockets and lid-routed M.2 Wi-Fi antennas are inspected at Macherla (+91 79015 46167).',
     ].join('\n\n'),
-    seoTitle: 'Laptop USB, HDMI, LAN & Wi-Fi / Bluetooth Guide | ServiceDunia',
+    seoTitle: 'Laptop USB, HDMI, LAN & Wi-Fi / Bluetooth Guide',
     seoDescription: 'Troubleshoot bent USB ports, HDMI no-signal, audio jacks, and disappearing Wi-Fi/Bluetooth in Macherla, Palnadu.',
     faqItems: [
       { question: 'Can a broken plastic tongue inside a USB port stop my laptop from turning on?', answer: 'Yes. If bent pins short the 5V USB pin to the metal ground housing, motherboard over-current protection blocks power-on.' },
@@ -129,7 +135,7 @@ const SERVICEDUNIA_ARCHIVE_HARDWARE_SEED = [
       '## Workshop Repair & Limitations',
       'Speakers swap cleanly as left/right pairs; webcam flex cables pass inside the display lid (requiring careful bezel opening, especially on glued MacBook/thin panels).',
     ].join('\n\n'),
-    seoTitle: 'Laptop & MacBook Webcam, Speaker & Mic Guide | ServiceDunia',
+    seoTitle: 'Laptop & MacBook Webcam, Speaker & Mic Guide',
     seoDescription: 'Fix webcam not detected, crackling speakers, and internal mic issues on Windows laptops and MacBooks in Macherla.',
     faqItems: [
       { question: 'Why does my laptop camera work only at certain screen angles?', answer: 'A hairline break inside the lid hinge camera cable disconnects USB webcam signals whenever the screen flexes.' },

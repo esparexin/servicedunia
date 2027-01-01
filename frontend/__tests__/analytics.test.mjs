@@ -37,3 +37,20 @@ test('root layout wires Search Console and Bing Webmaster verification metadata 
   assert.ok(layoutSrc.includes('gscVerification'));
   assert.ok(layoutSrc.includes('msvalidate.01'));
 });
+
+test('public conversion triggers wire WhatsApp, phone, maps, and privacy-safe archive search events', () => {
+  const footer = readFrontend('components/Footer.tsx');
+  const contact = readFrontend('components/public/ContactView.tsx');
+  const location = readFrontend('components/public/LocationDetailView.tsx');
+  const mapFrame = readFrontend('components/public/MapEmbedFrame.tsx');
+  const archive = readFrontend('components/public/BlogArchiveView.tsx');
+
+  assert.ok(footer.includes('ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK'));
+  assert.ok(footer.includes('ANALYTICS_EVENTS.GOOGLE_MAPS_CLICK'));
+  assert.ok(contact.includes('ANALYTICS_EVENTS.PHONE_CALL_CLICK'));
+  assert.ok(location.includes('ANALYTICS_EVENTS.PHONE_CALL_CLICK'));
+  assert.ok(location.includes('ANALYTICS_EVENTS.GOOGLE_MAPS_CLICK'));
+  assert.ok(mapFrame.includes('ANALYTICS_EVENTS.GOOGLE_MAPS_CLICK'));
+  assert.ok(archive.includes('ANALYTICS_EVENTS.ARCHIVE_SEARCH'));
+  assert.ok(!archive.includes('target: query'), 'Archive search analytics must not transmit raw search query strings');
+});

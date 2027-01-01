@@ -21,7 +21,7 @@ const SERVICEDUNIA_ARCHIVE_REGIONAL_CASES_SEED = [
       '3. Standard diagnosis carries no repair charge, and paid repairs start only after your written Job Sheet approval.',
       '- *Policy Clarity:* We do not operate branch workshops outside Macherla or run home-visit repair vans.',
     ].join('\n\n'),
-    seoTitle: 'Palnadu Laptop Repair Hub Guide | ServiceDunia Macherla',
+    seoTitle: 'Palnadu Laptop Repair Hub Guide Macherla',
     seoDescription: 'Guide for customers visiting ServiceDunia Macherla from Gurazala, Piduguralla, Rentachintala, Veldurthi, Karempudi & Durgi.',
     faqItems: [
       {
@@ -50,7 +50,7 @@ const SERVICEDUNIA_ARCHIVE_REGIONAL_CASES_SEED = [
       '- **Bench Inspection Findings:** [Add verified mount boss condition, eDP/Wi-Fi cable routing check, and external monitor display confirmation].',
       '- **Work Performed & Outcome:** [Add verified hinge torque easing + structural mount restoration or matched lid replacement result, keeping zero fabricated customer quotes].',
     ].join('\n\n'),
-    seoTitle: 'Laptop Hinge Restoration Case Study (Draft) | ServiceDunia',
+    seoTitle: 'Laptop Hinge Restoration Case Study (Draft)',
     seoDescription: 'Verified bench hinge and bezel mount restoration case study template awaiting technician photos in Macherla.',
     faqItems: [
       { question: 'Why remain in DRAFT until bench photos are attached?', answer: 'ServiceDunia publishes only genuine verified repair case evidence rather than stock photos or synthetic outcomes.' },
@@ -74,7 +74,7 @@ const SERVICEDUNIA_ARCHIVE_REGIONAL_CASES_SEED = [
       '- **Bench Inspection Findings:** [Record verified adapter voltage, battery disconnect test, and primary rail / charging IC isolation].',
       '- **Customer Approval & Outcome:** [Record itemized Job Sheet approval and verified load/charging stability result without fabricated claims].',
     ].join('\n\n'),
-    seoTitle: 'Dead Laptop Power-Rail Case Study (Draft) | ServiceDunia',
+    seoTitle: 'Dead Laptop Power-Rail Case Study (Draft)',
     seoDescription: 'Verified bench no-power laptop diagnosis case study template awaiting technician documentation in Macherla.',
     faqItems: [
       { question: 'What checks verify motherboard recovery safely before return?', answer: 'Sustained battery charge verification, thermal load stability check, and confirmation that customer SSD files remained untouched.' },
@@ -98,7 +98,7 @@ const SERVICEDUNIA_ARCHIVE_REGIONAL_CASES_SEED = [
       '- **Extraction & Privacy Steps:** [Document read-only drive mounting, SMART sector status, BitLocker key unlock if encrypted, and clean copy verification].',
       '- **Honest Limitation Note:** Recoverability depends on readable sectors and non-soldered storage health.',
     ].join('\n\n'),
-    seoTitle: 'Unbootable Laptop Data Extraction Case Study | ServiceDunia',
+    seoTitle: 'Unbootable Laptop Data Extraction Case Study',
     seoDescription: 'Verified NVMe storage extraction and data preservation case study template awaiting bench evidence in Macherla.',
     faqItems: [
       { question: 'How is data privacy protected during bench extraction?', answer: 'Extracted files are copied strictly onto customer-approved target media and verified cleanly before disposal of temporary images.' },

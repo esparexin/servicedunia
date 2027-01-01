@@ -16,6 +16,7 @@ const {
 const {
   assertCanTransitionStatus,
   assertCanUpdateContent,
+  assertPublishableContent,
   resolveCreateStatus,
   stripLegacyFlags,
 } = require('./publication.guard');
@@ -119,6 +120,7 @@ const getById = async (id) => {
 const create = async (data, adminId, actor) => {
   const status = resolveCreateStatus(data, actor);
   const payload = stripLegacyFlags(data);
+  assertPublishableContent(payload, status);
 
   if (payload.categoryId && !payload.category) payload.category = payload.categoryId;
   delete payload.categoryId;
@@ -162,6 +164,7 @@ const update = async (id, data, actor) => {
   }
 
   Object.assign(service, payload);
+  assertPublishableContent(service, service.status);
   syncSlugLockOnStatus(service, service.status, payload.status);
   await service.save();
   const savedMedia = service.images || (service.image ? [service.image] : []);
@@ -180,6 +183,7 @@ const updateStatus = async (id, status, actor) => {
   const nextStatus = assertCanTransitionStatus(status, actor);
   const service = await Service.findById(id);
   if (!service) throw Object.assign(new Error('Service not found'), { status: 404 });
+  assertPublishableContent(service, nextStatus);
   const prevStatus = service.status;
   service.status = nextStatus;
   syncSlugLockOnStatus(service, prevStatus, nextStatus);

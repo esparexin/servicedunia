@@ -188,7 +188,8 @@ test('laptop-repair seed catalogue uses canonical slugs, SSOT brands, model fami
   }
 
   const screenSvc = laptopServices.find((s) => s.slug === 'laptop-screen-display-replacement-macherla');
-  assert.equal(screenSvc.seo.metaTitle, 'Laptop Screen Replacement in Macherla | ServiceDunia');
+  assert.equal(screenSvc.seo.metaTitle, 'Laptop Screen & Display Replacement in Macherla');
+  assert.ok(!screenSvc.seo.metaTitle.includes('| ServiceDunia'));
 
   const transferSvc = laptopServices.find((s) => s.slug === 'laptop-data-transfer-backup-recovery-macherla');
   assert.ok(transferSvc.description.includes('/services/data-recovery'), 'Expected Data Recovery cross-link in laptop transfer service');
