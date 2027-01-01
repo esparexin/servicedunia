@@ -33,13 +33,7 @@ export function QuoteFilterDialog({
 
   useEffect(() => {
     setMobileFiltersOpen(open);
-    if (!open || typeof document === 'undefined') return () => setMobileFiltersOpen(false);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      setMobileFiltersOpen(false);
-    };
+    return () => setMobileFiltersOpen(false);
   }, [open]);
 
   const curCat = draft ? draft.categorySlug : selectedCategory;

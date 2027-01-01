@@ -65,7 +65,12 @@ test('PublicShell omits auto-popup and Header provides skip-link & ARIA attribut
   assert.ok(header.includes('aria-expanded'), 'Header mobile button must declare aria-expanded');
   assert.ok(header.includes('aria-controls'), 'Header mobile button must declare aria-controls');
   assert.ok(header.includes('aria-current'), 'Header links must mark current page with aria-current');
-  assert.ok(header.includes('pointerdown'), 'Header mobile menu must close on outside pointerdown/backdrop click');
+  assert.ok(/pointerdown/i.test(header) && header.includes('useModalDialog'), 'Header mobile menu must use centralized top-layer dialog and backdrop pointerdown close');
+  assert.ok(header.includes('overscroll-y-contain') && header.includes('matchMedia'), 'Header mobile menu must isolate scroll chaining and close on desktop viewport change');
+
+  const modalHook = readFrontend('hooks/useModalDialog.ts');
+  assert.ok(modalHook.includes('acquirePageScrollLock') && modalHook.includes('touchmove') && modalHook.includes("behavior: 'instant'"), 'useModalDialog must centralize scroll lock, touch-scroll containment, and instant scroll restoration');
+  assert.ok(!readFrontend('components/quote/QuoteFilterDialog.tsx').includes('document.body.style.overflow'), 'QuoteFilterDialog must delegate scroll lock to useModalDialog without duplicating body overflow code');
 
   const shell = readFrontend('components/layout/PublicShell.tsx');
   assert.ok(!shell.includes('DiagnosisPopup'), 'PublicShell must not mount intrusive auto-popup');
@@ -78,7 +83,7 @@ test('globals.css enforces keyboard-only skip-link, touch targets, modal overscr
   assert.ok(css.includes('clip-path: inset(50%)'), 'Skip link must be visually clipped during normal browsing');
   assert.ok(css.includes('nav:not([aria-label="Breadcrumb"]) a'), 'Breadcrumbs must be excluded from 44px block-size distortion');
   assert.ok(css.includes('--target-size: 44px'), 'Coarse pointer touch target minimum missing');
-  assert.ok(css.includes('overscroll-behavior: contain'), 'Modal overscroll containment missing');
+  assert.ok(css.includes('overflow: hidden; overscroll-behavior: contain'), 'Modal backdrop scroll containment missing');
   assert.ok(css.includes('@container sd-table'), 'Container-query responsive table rules missing');
   assert.ok(css.includes('.sd-pill-track') && css.includes('flex: 0 0 auto'), 'Non-shrinking pill track CSS missing');
   assert.ok(css.includes('.sd-select') && css.includes('::-webkit-search-cancel-button'), 'Centralized select chevron and search cancel normalization missing');
