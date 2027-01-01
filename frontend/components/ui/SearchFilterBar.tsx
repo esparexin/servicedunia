@@ -21,6 +21,7 @@ export interface SearchFilterBarProps {
   activeSort?: string;
   sortOrder?: 'asc' | 'desc';
   onSortChange?: (sortBy: string, sortOrder?: 'asc' | 'desc') => void;
+  showSortDirection?: boolean;
   trailingAction?: ReactNode;
 }
 
@@ -37,9 +38,10 @@ const SEARCH_ICON = (
 export function SearchFilterBar({
   query, onQueryChange, placeholder = 'Search...', searchLabel = 'Search items',
   collapsibleSearch = false, filters, activeFilter, onFilterChange, filterVariant = 'pills',
-  sortOptions, activeSort, sortOrder = 'desc', onSortChange, trailingAction,
+  sortOptions, activeSort, sortOrder = 'desc', onSortChange, showSortDirection = true, trailingAction,
 }: SearchFilterBarProps) {
   const inputId = useId();
+  const filterId = useId();
   const sortId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [searchOpen, setSearchOpen] = useState(Boolean(query));
@@ -55,11 +57,11 @@ export function SearchFilterBar({
 
   return (
     <search className="space-y-2">
-      <div className="flex flex-wrap md:flex-nowrap items-center gap-2 text-xs">
+      <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 text-xs">
         {showInput ? (
           <div
             className={[
-              'bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-lg px-2.5 h-9 flex items-center gap-2 w-full md:w-auto md:flex-1 min-w-0',
+              'bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-lg px-2.5 h-9 flex items-center gap-2 w-full lg:w-auto lg:flex-1 min-w-[200px]',
               'focus-within:border-[var(--brand-primary)] has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-[var(--brand-focus)]/25 transition-colors',
             ].join(' ')}
           >
@@ -90,38 +92,25 @@ export function SearchFilterBar({
           </button>
         )}
 
-        <div className="flex flex-wrap items-center gap-1.5 flex-1 md:flex-none justify-between md:justify-end min-w-0">
+        <div className="flex flex-wrap items-center gap-1.5 flex-1 lg:flex-none justify-between lg:justify-end min-w-0">
           <div className="flex flex-wrap items-center gap-1.5 min-w-0">
             {hasFilters && filterVariant === 'select' && (
-              <select
-                aria-label="Filter by status" value={activeFilter} onChange={(e) => onFilterChange?.(e.target.value)}
-                className={`${CTRL_CLS} sd-select min-w-0 max-w-full px-2.5`}
-              >
+              <select id={filterId} name="statusFilter" aria-label="Filter by status" value={activeFilter} onChange={(e) => onFilterChange?.(e.target.value)} className={`${CTRL_CLS} sd-select min-w-0 max-w-full px-2.5`}>
                 {filters?.map((opt) => <option key={opt.value} value={opt.value}>Status: {opt.label}</option>)}
               </select>
             )}
-
             {hasSort && (
               <>
                 <label htmlFor={sortId} className="visually-hidden">Sort by</label>
-                <select
-                  id={sortId} aria-label="Sort by" value={activeSort || sortOptions?.[0]?.value || ''}
-                  onChange={(e) => onSortChange?.(e.target.value, sortOrder)}
-                  className={`${CTRL_CLS} sd-select min-w-0 max-w-full px-2.5`}
-                >
+                <select id={sortId} name="sortBy" aria-label="Sort by" value={activeSort || sortOptions?.[0]?.value || ''} onChange={(e) => onSortChange?.(e.target.value, sortOrder)} className={`${CTRL_CLS} sd-select min-w-0 max-w-full px-2.5`}>
                   {sortOptions?.map((opt) => <option key={opt.value} value={opt.value}>Sort: {opt.label}</option>)}
                 </select>
-                <button
-                  type="button"
-                  onClick={() => onSortChange?.(activeSort || sortOptions?.[0]?.value || '', sortOrder === 'asc' ? 'desc' : 'asc')}
-                  aria-label={`Sort direction: ${sortOrder === 'asc' ? 'ascending' : 'descending'}`}
-                  className={`${CTRL_CLS} shrink-0 inline-flex items-center gap-1 px-2.5 hover:bg-[var(--brand-surface-subtle)] whitespace-nowrap cursor-pointer`}
-                >
-                  <svg className={`w-3.5 h-3.5 shrink-0 transition-transform ${sortOrder === 'asc' ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v14m0 0l-5-5m5 5l5-5" />
-                  </svg>
-                  <span>{sortOrder === 'asc' ? 'Asc' : 'Desc'}</span>
-                </button>
+                {showSortDirection && (
+                  <button type="button" onClick={() => onSortChange?.(activeSort || sortOptions?.[0]?.value || '', sortOrder === 'asc' ? 'desc' : 'asc')} aria-label={`Sort direction: ${sortOrder === 'asc' ? 'ascending' : 'descending'}`} className={`${CTRL_CLS} shrink-0 inline-flex items-center gap-1 px-2.5 hover:bg-[var(--brand-surface-subtle)] whitespace-nowrap cursor-pointer`}>
+                    <svg className={`w-3.5 h-3.5 shrink-0 transition-transform ${sortOrder === 'asc' ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v14m0 0l-5-5m5 5l5-5" /></svg>
+                    <span>{sortOrder === 'asc' ? 'Asc' : 'Desc'}</span>
+                  </button>
+                )}
               </>
             )}
           </div>

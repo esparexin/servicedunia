@@ -18,6 +18,7 @@ export function QuoteProductCard({
   onViewDetails,
 }: QuoteProductCardProps) {
   const [selectedVariantId, setSelectedVariantId] = useState<string>(product.variants[0]?.id || '');
+  const [imgFailed, setImgFailed] = useState(false);
   const primaryImage = product.images.find((img) => img.isPrimary) || product.images[0] || null;
 
   return (
@@ -28,11 +29,12 @@ export function QuoteProductCard({
           onClick={onViewDetails}
           className="w-full aspect-[4/3] bg-[var(--brand-surface-subtle)] border-b border-[var(--brand-border-subtle)] flex items-center justify-center overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-[var(--brand-focus)]"
         >
-          {primaryImage ? (
+          {primaryImage && !imgFailed ? (
             <img
               src={primaryImage.url}
               alt={primaryImage.altText || product.name}
               loading="lazy"
+              onError={() => setImgFailed(true)}
               className="w-full h-full object-contain p-3"
             />
           ) : (
@@ -62,6 +64,7 @@ export function QuoteProductCard({
           <label className="block">
             <span className="visually-hidden">Select variant for {product.name}</span>
             <select
+              name={`variant-${product.id}`}
               value={selectedVariantId}
               onChange={(e) => setSelectedVariantId(e.target.value)}
               className="sd-compact sd-select w-full h-9 bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-lg px-2.5 text-xs font-medium text-[var(--brand-text)]"

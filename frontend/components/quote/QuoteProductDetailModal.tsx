@@ -19,6 +19,7 @@ interface QuoteProductDetailModalProps {
 export function QuoteProductDetailModal({ product, onClose, onAddToBasket }: QuoteProductDetailModalProps) {
   const [selectedVariantId, setSelectedVariantId] = useState<string>(() => product?.variants[0]?.id || '');
   const [quantity, setQuantity] = useState(1);
+  const [imgFailed, setImgFailed] = useState(false);
   const [recs, setRecs] = useState<PublicQuoteRecommendationItem[]>([]);
 
   useEffect(() => {
@@ -40,8 +41,8 @@ export function QuoteProductDetailModal({ product, onClose, onAddToBasket }: Quo
       <div className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
           <div className="sm:col-span-5 aspect-square bg-[var(--brand-surface-subtle)] border border-[var(--brand-border)] rounded-lg flex items-center justify-center overflow-hidden">
-            {primaryImage ? (
-              <img src={primaryImage.url} alt={primaryImage.altText || product.name} className="w-full h-full object-contain p-3" />
+            {primaryImage && !imgFailed ? (
+              <img src={primaryImage.url} alt={primaryImage.altText || product.name} onError={() => setImgFailed(true)} className="w-full h-full object-contain p-3" />
             ) : (
               <span className="text-xs text-[var(--brand-muted)]">No product photo</span>
             )}

@@ -84,6 +84,7 @@ export function QuoteHistoryItem({ quotation, expanded, onToggle, onSaveEmail }:
             <label className="text-xs font-medium text-[var(--brand-muted)]">
               Contact Email
               <input
+                name={`email-${quotation.id}`}
                 type="email"
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}

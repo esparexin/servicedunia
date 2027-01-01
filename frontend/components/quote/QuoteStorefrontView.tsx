@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import Link from 'next/link';
 import { PUBLIC_QUOTE_SORT_OPTIONS, type PublicQuoteProductDto, type QuoteProductSort } from '@servicedunia/contracts';
 import { useQuoteBasket } from '@/hooks/useQuoteBasket';
@@ -23,6 +23,8 @@ export function QuoteStorefrontView() {
   const [detailProduct, setDetailProduct] = useState<PublicQuoteProductDto | null>(null);
   const [basketOpen, setBasketOpen] = useState(false);
   const [unlistedOpen, setUnlistedOpen] = useState(false);
+  const catSelectId = useId();
+  const brandSelectId = useId();
 
   const basketQtyForProduct = (productId: string) =>
     basket.items.filter((i) => i.productId === productId).reduce((sum, i) => sum + i.quantity, 0);
@@ -64,25 +66,25 @@ export function QuoteStorefrontView() {
         onQueryChange={cat.setSearch}
         searchLabel="Search hardware catalogue"
         placeholder="Search cameras, NVR, model, MPN, or SKU..."
-        filters={cat.categories.map((c) => ({ label: c.name, value: c.slug }))}
-        activeFilter={cat.categorySlug}
-        onFilterChange={cat.setCategorySlug}
-        filterVariant="select"
         sortOptions={PUBLIC_QUOTE_SORT_OPTIONS.map((o) => ({ label: o.label, value: o.value }))}
         activeSort={cat.sort}
+        showSortDirection={false}
         onSortChange={(nextSort) => cat.setSort(nextSort as QuoteProductSort)}
         trailingAction={
-          cat.brands.length > 0 ? (
-            <select
-              aria-label="Filter by brand"
-              value={cat.brandSlug}
-              onChange={(e) => cat.setBrandSlug(e.target.value)}
-              className="sd-compact sd-select h-9 bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-lg px-2.5 text-xs font-semibold text-[var(--brand-text)]"
-            >
-              <option value="">All Brands</option>
-              {cat.brands.map((b) => <option key={b.id} value={b.slug}>{b.name}</option>)}
-            </select>
-          ) : null
+          <div className="flex flex-wrap items-center gap-1.5">
+            {cat.categories.length > 0 && (
+              <select id={catSelectId} name="categorySlug" aria-label="Filter by category" value={cat.categorySlug} onChange={(e) => cat.setCategorySlug(e.target.value)} className="sd-compact sd-select h-9 bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-lg px-2.5 text-xs font-semibold text-[var(--brand-text)]">
+                <option value="">All Categories</option>
+                {cat.categories.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}
+              </select>
+            )}
+            {cat.brands.length > 0 && (
+              <select id={brandSelectId} name="brandSlug" aria-label="Filter by brand" value={cat.brandSlug} onChange={(e) => cat.setBrandSlug(e.target.value)} className="sd-compact sd-select h-9 bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-lg px-2.5 text-xs font-semibold text-[var(--brand-text)]">
+                <option value="">All Brands</option>
+                {cat.brands.map((b) => <option key={b.id} value={b.slug}>{b.name}</option>)}
+              </select>
+            )}
+          </div>
         }
       />
 
