@@ -30,7 +30,7 @@ interface ApiEnvelope<T> {
   data: T;
 }
 
-const adminCall = <T>(
+export const adminCall = <T>(
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   path: string,
   token: string,

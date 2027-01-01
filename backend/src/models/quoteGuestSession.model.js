@@ -1,17 +1,5 @@
 const mongoose = require('mongoose');
-
-const customerAddressSchema = new mongoose.Schema(
-  {
-    line1: { type: String, required: true, trim: true },
-    line2: { type: String, default: null, trim: true },
-    city: { type: String, required: true, trim: true },
-    state: { type: String, required: true, trim: true },
-    postalCode: { type: String, required: true, trim: true },
-    country: { type: String, default: 'India', trim: true },
-    landmark: { type: String, default: null, trim: true },
-  },
-  { _id: false },
-);
+const { quoteAddressSchema } = require('./shared/quoteAddress.schema');
 
 const quoteGuestSessionSchema = new mongoose.Schema(
   {
@@ -20,7 +8,7 @@ const quoteGuestSessionSchema = new mongoose.Schema(
     customerName: { type: String, default: null, trim: true },
     customerEmail: { type: String, default: null, trim: true, lowercase: true },
     customerPhone: { type: String, default: null, trim: true },
-    customerAddress: { type: customerAddressSchema, default: null },
+    customerAddress: { type: quoteAddressSchema, default: null },
     expiresAt: { type: Date, required: true },
   },
   { timestamps: true },

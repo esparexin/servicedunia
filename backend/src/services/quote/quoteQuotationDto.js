@@ -32,7 +32,7 @@ function toQuotationItemDto(item) {
   };
 }
 
-function toAdminQuotationDetail(doc) {
+function toBaseQuotationHeader(doc) {
   return {
     id: String(doc._id),
     referenceNumber: doc.referenceNumber,
@@ -44,6 +44,12 @@ function toAdminQuotationDetail(doc) {
     status: doc.status,
     revisionNumber: doc.revisionNumber ?? 0,
     expectedResponseText: doc.expectedResponseText ?? null,
+  };
+}
+
+function toAdminQuotationDetail(doc) {
+  return {
+    ...toBaseQuotationHeader(doc),
     deliveryStatus: doc.deliveryStatus,
     subtotalPaise: doc.subtotalPaise ?? 0,
     discountTotalPaise: doc.discountTotalPaise ?? 0,
@@ -72,16 +78,7 @@ function toAdminQuotationDetail(doc) {
 function toGuestQuotationDetail(doc) {
   const issued = doc.status === QUOTE_STATUS.ISSUED || doc.status === QUOTE_STATUS.DELIVERED;
   return {
-    id: String(doc._id),
-    referenceNumber: doc.referenceNumber,
-    customerName: doc.customerName,
-    customerEmail: doc.customerEmail ?? null,
-    customerPhone: doc.customerPhone ?? null,
-    customerAddress: doc.customerAddress ?? null,
-    customerNotes: doc.customerNotes ?? null,
-    status: doc.status,
-    revisionNumber: doc.revisionNumber ?? 0,
-    expectedResponseText: doc.expectedResponseText ?? null,
+    ...toBaseQuotationHeader(doc),
     requestedItems: (doc.items || []).map(toBaseLineItemDto),
     issuedDocument: issued ? toAdminQuotationDetail(doc) : null,
     createdAt: toIso(doc.createdAt),

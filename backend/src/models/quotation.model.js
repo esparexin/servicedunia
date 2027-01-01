@@ -6,19 +6,7 @@ const {
   QUOTE_ITEM_TYPE,
   QUOTE_STATUS,
 } = require('../constants');
-
-const addressSnapshotSchema = new mongoose.Schema(
-  {
-    line1: { type: String, required: true, trim: true },
-    line2: { type: String, default: null, trim: true },
-    city: { type: String, required: true, trim: true },
-    state: { type: String, required: true, trim: true },
-    postalCode: { type: String, required: true, trim: true },
-    country: { type: String, default: 'India', trim: true },
-    landmark: { type: String, default: null, trim: true },
-  },
-  { _id: false },
-);
+const { quoteAddressSchema } = require('./shared/quoteAddress.schema');
 
 const quotationLineSchema = new mongoose.Schema(
   {
@@ -62,7 +50,7 @@ const quotationRevisionSchema = new mongoose.Schema(
     grandTotalPaise: { type: Number, default: 0, min: 0 },
     itemsSnapshot: { type: [mongoose.Schema.Types.Mixed], default: [] },
     companySnapshot: { type: mongoose.Schema.Types.Mixed, default: null },
-    customerAddressSnapshot: { type: addressSnapshotSchema, default: null },
+    customerAddressSnapshot: { type: quoteAddressSchema, default: null },
     createdAt: { type: Date, default: Date.now },
   },
   { _id: true },
@@ -82,7 +70,7 @@ const quotationSchema = new mongoose.Schema(
     customerName: { type: String, required: true, trim: true },
     customerEmail: { type: String, default: null, trim: true, lowercase: true },
     customerPhone: { type: String, default: null, trim: true },
-    customerAddress: { type: addressSnapshotSchema, default: null },
+    customerAddress: { type: quoteAddressSchema, default: null },
     customerNotes: { type: String, default: null, trim: true },
     status: { type: String, enum: Object.values(QUOTE_STATUS), default: QUOTE_STATUS.SUBMITTED, index: true },
     revisionNumber: { type: Number, default: 0, min: 0 },

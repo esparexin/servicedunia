@@ -7,26 +7,7 @@ import {
   type MasterUnitDto,
   type ResolvedProductForm,
 } from '@servicedunia/contracts';
-import { requestJson } from './http-client';
-
-interface ApiEnvelope<T> {
-  success: boolean;
-  data: T;
-}
-
-const masterCall = <T>(
-  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
-  path: string,
-  token: string,
-  body?: unknown,
-  signal?: AbortSignal,
-) =>
-  requestJson<ApiEnvelope<T>>(path, {
-    method,
-    headers: { Authorization: `Bearer ${token}` },
-    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-    ...(signal ? { signal } : {}),
-  }).then((res) => res.data);
+import { adminCall as masterCall } from './quote-admin-api';
 
 export const fetchMasterUnits = (token: string, signal?: AbortSignal) =>
   masterCall<{ items: MasterUnitDto[] }>('GET', API_ENDPOINTS.ADMIN.QUOTE_MASTER_UNITS, token, undefined, signal).then(
