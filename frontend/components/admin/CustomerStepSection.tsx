@@ -76,9 +76,12 @@ export function CustomerStepSection({
         </>
       ) : (
         <form onSubmit={onSubmitNew} noValidate className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
-          <FormInput label="Customer Name" required placeholder="e.g. Balaji" error={fieldErrors.name} value={custForm.name} onBlur={() => onValidateField?.('name')} onChange={(e) => { onClearError('name'); onChangeForm((f) => ({ ...f, name: e.target.value })); }} />
-          <FormInput label="Mobile Number" type="tel" inputMode="tel" autoComplete="tel" required placeholder="10-digit mobile (+91 / 0)" error={fieldErrors.phone} value={custForm.phone} onBlur={() => onValidateField?.('phone')} onChange={(e) => { onClearError('phone'); onChangeForm((f) => ({ ...f, phone: e.target.value })); }} />
-          <FormInput label="Email Address" type="email" autoComplete="email" required placeholder="customer@example.com" error={fieldErrors.email} value={custForm.email} onBlur={() => onValidateField?.('email')} onChange={(e) => { onClearError('email'); onChangeForm((f) => ({ ...f, email: e.target.value })); }} />
+          <FormInput label="Customer Name" required placeholder="e.g. Balaji" error={fieldErrors.name} value={custForm.name}
+            onBlur={() => onValidateField?.('name')} onChange={(e) => { onClearError('name'); onChangeForm((f) => ({ ...f, name: e.target.value })); }} />
+          <FormInput label="Mobile Number" type="tel" inputMode="tel" autoComplete="tel" required placeholder="10-digit mobile (+91 / 0)" error={fieldErrors.phone}
+            value={custForm.phone} onBlur={() => onValidateField?.('phone')} onChange={(e) => { onClearError('phone'); onChangeForm((f) => ({ ...f, phone: e.target.value })); }} />
+          <FormInput label="Email Address" type="email" autoComplete="email" required placeholder="customer@example.com" error={fieldErrors.email}
+            value={custForm.email} onBlur={() => onValidateField?.('email')} onChange={(e) => { onClearError('email'); onChangeForm((f) => ({ ...f, email: e.target.value })); }} />
           <label className="sd-compact col-span-full flex items-center gap-2 text-xs font-semibold text-[var(--brand-text)] cursor-pointer">
             <input
               type="checkbox"

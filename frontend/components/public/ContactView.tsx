@@ -112,9 +112,15 @@ export function ContactView({ settings, breadcrumbs }: { settings: SiteSettings;
           <h2 id="contact-details-heading" className="text-lg font-bold text-[var(--brand-text)] pb-1">Contact Details</h2>
           <ul className="divide-y divide-[var(--brand-border)] border-y border-[var(--brand-border)]">
             <li>
-              <a href={biz.phoneHref} className="min-h-[44px] py-3.5 flex items-center gap-3.5 group">
+              <TrackedActionLink
+                eventName={ANALYTICS_EVENTS.PHONE_CALL_CLICK}
+                placement="contact_card"
+                targetType="phone"
+                href={biz.phoneHref}
+                className="min-h-[44px] py-3.5 flex items-center gap-3.5 group"
+              >
                 <ContactRowShell icon="phone" tone={blueTone} label="Phone" value={biz.phoneDisplay} valueClass="text-[var(--brand-text)] group-hover:text-[var(--brand-primary)]" />
-              </a>
+              </TrackedActionLink>
             </li>
             <li className="hidden sm:block">
               <TrackedActionLink

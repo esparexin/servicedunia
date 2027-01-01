@@ -126,7 +126,8 @@ export function WarrantyDeliveryPanel({
         )}
         <form onSubmit={handleRepeat} className="mt-3 flex flex-wrap gap-3 items-end">
           <div className="w-full sm:flex-1 sm:min-w-[240px]">
-            <FormInput id="repeatProb" label="Repeat Issue Reported" required error={fieldErrors.reportedProblem} value={repeatProblem} onChange={(e) => { clearFieldError('reportedProblem'); setRepeatProblem(e.target.value); }} placeholder="Describe recurring fault under warranty" />
+            <FormInput id="repeatProb" label="Repeat Issue Reported" required error={fieldErrors.reportedProblem} value={repeatProblem}
+              onChange={(e) => { clearFieldError('reportedProblem'); setRepeatProblem(e.target.value); }} placeholder="Describe recurring fault under warranty" />
           </div>
           <Button type="submit" variant="secondary" loading={busy}>Create Linked Job Sheet</Button>
         </form>

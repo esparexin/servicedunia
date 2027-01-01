@@ -87,10 +87,6 @@ export function CustomerManagerPanel() {
     },
   ];
 
-  const emptyAction = pq.query ? (
-    <Button variant="secondary" size="sm" onClick={pq.resetAll}>Clear Search</Button>
-  ) : null;
-
   return (
     <div className="space-y-3">
       <PageHeader
@@ -109,12 +105,18 @@ export function CustomerManagerPanel() {
         <SectionCard>
           <form id="desk-customer-form" onSubmit={handleSubmit} noValidate className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
             {editId && <div className="col-span-full"><StateBanner tone="warning" message="Updating mobile or email revokes active Job Sheet links and pending approvals." /></div>}
-            <FormInput label="Full Name" required placeholder="e.g. Balaji" error={fieldErrors.name} value={form.name} onBlur={() => validateField(editId ? updateCustomerSchema : createCustomerSchema, form, 'name')} onChange={(e) => { clearFieldError('name'); setForm((f) => ({ ...f, name: e.target.value })); }} />
-            <FormInput label="Mobile Number" type="tel" inputMode="tel" autoComplete="tel" required placeholder="10-digit mobile (+91 / 0)" error={fieldErrors.phone} value={form.phone} onBlur={() => validateField(editId ? updateCustomerSchema : createCustomerSchema, form, 'phone')} onChange={(e) => { clearFieldError('phone'); setForm((f) => ({ ...f, phone: e.target.value })); }} />
-            <FormInput label="Email Address" type="email" autoComplete="email" required placeholder="customer@example.com" error={fieldErrors.email} value={form.email} onBlur={() => validateField(editId ? updateCustomerSchema : createCustomerSchema, form, 'email')} onChange={(e) => { clearFieldError('email'); setForm((f) => ({ ...f, email: e.target.value })); }} />
-            {editId && <FormInput label="Update Reason" error={fieldErrors.reason} placeholder="e.g. Customer requested email correction" value={form.reason} onChange={(e) => { clearFieldError('reason'); setForm((f) => ({ ...f, reason: e.target.value })); }} />}
+            <FormInput label="Full Name" required placeholder="e.g. Balaji" error={fieldErrors.name} value={form.name}
+              onBlur={() => validateField(editId ? updateCustomerSchema : createCustomerSchema, form, 'name')} onChange={(e) => { clearFieldError('name'); setForm((f) => ({ ...f, name: e.target.value })); }} />
+            <FormInput label="Mobile Number" type="tel" inputMode="tel" autoComplete="tel" required placeholder="10-digit mobile (+91 / 0)" error={fieldErrors.phone}
+              value={form.phone} onBlur={() => validateField(editId ? updateCustomerSchema : createCustomerSchema, form, 'phone')} onChange={(e) => { clearFieldError('phone'); setForm((f) => ({ ...f, phone: e.target.value })); }} />
+            <FormInput label="Email Address" type="email" autoComplete="email" required placeholder="customer@example.com" error={fieldErrors.email}
+              value={form.email} onBlur={() => validateField(editId ? updateCustomerSchema : createCustomerSchema, form, 'email')} onChange={(e) => { clearFieldError('email'); setForm((f) => ({ ...f, email: e.target.value })); }} />
+            {editId && (
+              <FormInput label="Update Reason" error={fieldErrors.reason} placeholder="e.g. Customer requested email correction" value={form.reason} onChange={(e) => { clearFieldError('reason'); setForm((f) => ({ ...f, reason: e.target.value })); }} />
+            )}
             <label className="sd-compact col-span-full flex items-center gap-2 text-xs sm:text-sm font-semibold text-[var(--brand-text)] cursor-pointer">
-              <input type="checkbox" required checked={form.emailConfirmedWithCustomer} onChange={(e) => { clearFieldError('emailConfirmedWithCustomer'); setForm((f) => ({ ...f, emailConfirmedWithCustomer: e.target.checked })); }} className="w-4 h-4 accent-[var(--brand-primary)] rounded shrink-0" />
+              <input type="checkbox" required checked={form.emailConfirmedWithCustomer} className="w-4 h-4 accent-[var(--brand-primary)] rounded shrink-0"
+                onChange={(e) => { clearFieldError('emailConfirmedWithCustomer'); setForm((f) => ({ ...f, emailConfirmedWithCustomer: e.target.checked })); }} />
               <span>Confirmed email address directly with the customer</span>
             </label>
             {fieldErrors.emailConfirmedWithCustomer && <p role="alert" className="col-span-full text-xs font-semibold text-red-700">{fieldErrors.emailConfirmedWithCustomer}</p>}
@@ -134,7 +136,7 @@ export function CustomerManagerPanel() {
               caption="Customer directory" columns={columns} rows={customers} rowKey={(c) => c._id}
               loading={loading}
               emptyMessage={pq.query ? 'No matching customers found.' : 'No customers registered yet.'}
-              emptyAction={emptyAction}
+              emptyAction={pq.query ? <Button variant="secondary" size="sm" onClick={pq.resetAll}>Clear Search</Button> : null}
               pagination={{ ...data.pagination, onPageChange: pq.setPage, onLimitChange: pq.setLimit, itemLabel: 'customers' }}
             />
           )}

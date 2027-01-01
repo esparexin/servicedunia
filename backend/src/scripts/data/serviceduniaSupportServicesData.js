@@ -14,7 +14,7 @@ const SUPPORT_SERVICES_SEED = [
     status: CONTENT_STATUS.DRAFT,
     location: LOCATION,
     seo: {
-      metaTitle: 'Wi-Fi, LAN & Business IT Support Macherla | ServiceDunia',
+      metaTitle: 'Wi-Fi, LAN & Business IT Support Macherla',
       metaDescription: 'Structured LAN cabling, router setup, shared office printing, and Windows IT support in Macherla, Palnadu.',
       keywords: ['networking setup macherla', 'office it support palnadu'],
     },
@@ -31,7 +31,7 @@ const SUPPORT_SERVICES_SEED = [
     status: CONTENT_STATUS.DRAFT,
     location: LOCATION,
     seo: {
-      metaTitle: 'Doorstep Computer & Printer Repair Macherla | ServiceDunia',
+      metaTitle: 'Doorstep Computer & Printer Repair Macherla',
       metaDescription: 'On-site doorstep technician visit in Macherla for desktop, Wi-Fi, printer, and CCTV troubleshooting.',
       keywords: ['doorstep laptop repair macherla', 'home pc technician palnadu'],
     },
@@ -48,7 +48,7 @@ const SUPPORT_SERVICES_SEED = [
     status: CONTENT_STATUS.DRAFT,
     location: LOCATION,
     seo: {
-      metaTitle: 'Laptop Pickup & Return Service in Macherla | ServiceDunia',
+      metaTitle: 'Laptop Pickup & Return Service in Macherla',
       metaDescription: 'Scheduled doorstep device pickup and return across Macherla, Durgi, Rentachintala, and Gurazala.',
       keywords: ['device pickup delivery macherla', 'repair pickup palnadu'],
     },
@@ -65,7 +65,7 @@ const SUPPORT_SERVICES_SEED = [
     status: CONTENT_STATUS.DRAFT,
     location: LOCATION,
     seo: {
-      metaTitle: 'Laptop & Desktop Spare Parts Macherla | ServiceDunia',
+      metaTitle: 'Laptop & Desktop Spare Parts Macherla',
       metaDescription: 'Verify and order matched laptop batteries, adapters, screens, keyboards, RAM, and SSDs in Macherla.',
       keywords: ['laptop spare parts macherla', 'laptop adapter battery palnadu'],
     },
@@ -82,7 +82,7 @@ const SUPPORT_SERVICES_SEED = [
     status: CONTENT_STATUS.DRAFT,
     location: LOCATION,
     seo: {
-      metaTitle: 'IT & Computer AMC Services in Macherla | ServiceDunia',
+      metaTitle: 'IT & Computer AMC Services in Macherla',
       metaDescription: 'Annual Maintenance Contracts for office PCs, printers, networks, and CCTV systems in Macherla and Palnadu.',
       keywords: ['computer amc macherla', 'office it contract palnadu'],
     },
@@ -99,7 +99,7 @@ const SUPPORT_SERVICES_SEED = [
     status: CONTENT_STATUS.DRAFT,
     location: LOCATION,
     seo: {
-      metaTitle: 'CCTV Camera Installation & Repair Macherla | ServiceDunia',
+      metaTitle: 'CCTV Camera Installation & Repair Macherla',
       metaDescription: 'Complete HD/IP CCTV installation, DVR hard disk repair, cabling, and phone app setup in Macherla, Palnadu.',
       keywords: ['cctv camera installation macherla', 'cctv repair near me'],
     },
@@ -116,7 +116,7 @@ const SUPPORT_SERVICES_SEED = [
     status: CONTENT_STATUS.DRAFT,
     location: LOCATION,
     seo: {
-      metaTitle: 'Laptop Rentals in Macherla & Palnadu | ServiceDunia',
+      metaTitle: 'Laptop Rentals in Macherla & Palnadu',
       metaDescription: 'Flexible short-term and monthly laptop rental inquiries for students and offices in Macherla, Palnadu.',
       keywords: ['laptop on rent macherla', 'laptop rental palnadu'],
     },

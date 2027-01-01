@@ -33,8 +33,15 @@ const SERVICEDUNIA_ARCHIVE_SEO_GUIDES_PART1 = [
       '- **Diagnostics, Spare Parts & Repair Warranty:** At ServiceDunia Macherla, initial bench inspection is free, ' +
         'compatible parts are matched by exact serial/part number, and approved repairs carry written Job Sheet warranty terms.',
       '- **Data Preservation:** Warranty board or drive exchanges often erase storage. Independent repairs preserve healthy drives and prioritize read-only extraction when data matters.',
+      '## Comparison: Authorised Brand Centre vs. Independent Repair',
+      '| Decision Factor | Manufacturer-Authorised Centre | ServiceDunia (Independent Macherla Centre) |',
+      '|---|---|---|',
+      '| Manufacturer Warranty & AppleCare | Required for free warranty or accidental protection claims | Not affiliated; preserves consumer clarity on [our About page](/about) |',
+      '| Board & Physical Damage Approach | Usually swaps whole motherboard or top-lid assembly | Evaluates localized board, hinge, DC port & cable fixes alongside swaps |',
+      '| Data Privacy & File Safety | Standard policy often wipes or replaces entire storage | Leaves healthy drives intact and prioritizes read-only backup first |',
+      '| Out-of-Warranty Diagnosis | Typically carries inspection/handling rules per OEM | Free initial intake inspection + itemized written Job Sheet quote |',
     ].join('\n\n'),
-    seoTitle: 'Authorised vs Independent Laptop Service Centres | ServiceDunia',
+    seoTitle: 'Authorised vs Independent Laptop Service Centres',
     seoDescription:
       'Compare authorised brand service centres vs independent laptop repair in Macherla on warranty, board repair, parts & data safety.',
     faqItems: [
@@ -85,7 +92,7 @@ const SERVICEDUNIA_ARCHIVE_SEO_GUIDES_PART1 = [
       '- **Charging, Battery & Trackpad:** USB-C/MagSafe rail testing and swollen battery checks that often explain stiff Force Touch trackpads.',
       '- **Retina Displays, Spills & Logic Boards:** External monitor checks, display flex/assembly matching, and honest disclosure of T2/Apple Silicon soldered-SSD limits before any work.',
     ].join('\n\n'),
-    seoTitle: 'Looking for an Apple Service Centre in Macherla? | ServiceDunia',
+    seoTitle: 'Looking for an Apple Service Centre in Macherla?',
     seoDescription:
       'Explore Apple warranty vs independent MacBook Air & Pro repair options in Macherla, Palnadu for battery, screen, board & data issues.',
     faqItems: [
@@ -134,7 +141,7 @@ const SERVICEDUNIA_ARCHIVE_SEO_GUIDES_PART1 = [
       '2. **Compare Repair Cost vs. Device Value:** At ServiceDunia Macherla, you receive a free inspection and a written Job Sheet estimate so you can weigh repair against upgrading.',
       '3. **Protect Your Data Either Way:** If replacement makes more sense, extract your SSD/HDD files cleanly before retiring or trading in the laptop.',
     ].join('\n\n'),
-    seoTitle: 'Laptop Warranty Expired? Repair vs Replacement Guide | ServiceDunia',
+    seoTitle: 'Laptop Warranty Expired? Repair vs Replacement Guide',
     seoDescription:
       'Learn what to do when laptop warranty expires or full replacement is recommended—independent diagnosis & board repair options in Macherla.',
     faqItems: [

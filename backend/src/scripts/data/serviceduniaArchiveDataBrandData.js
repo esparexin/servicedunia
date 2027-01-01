@@ -20,7 +20,7 @@ const SERVICEDUNIA_ARCHIVE_DATA_BRAND_SEED = [
       '- **Soldered Storage Limits:** Microsoft Surface (select variants), newer thin ultrabooks, and T2/Apple Silicon (M1–M4) MacBooks solder NAND storage onto the motherboard, requiring logic board power restoration before data access.',
       '- All drives are handled under strict customer privacy without modifying original user partitions.',
     ].join('\n\n'),
-    seoTitle: 'Dead Laptop Data Extraction & BitLocker Guide | ServiceDunia',
+    seoTitle: 'Dead Laptop Data Extraction & BitLocker Guide',
     seoDescription: 'Extract Tally, photos, and documents from dead or unbootable laptops safely—understanding NVMe, BitLocker, and soldered SSDs.',
     faqItems: [
       { question: 'My laptop motherboard stopped turning on—are my files lost?', answer: 'On most laptops with removable M.2 NVMe or SATA drives, files stay intact and can be extracted cleanly once checked.' },
@@ -45,8 +45,14 @@ const SERVICEDUNIA_ARCHIVE_DATA_BRAND_SEED = [
       '## Honest Technical Limitations',
       '- **USB Bridge vs. Head Crash:** If only a loose USB micro-B/Type-C bridge fails, read-only imaging succeeds well; severe read/write head clicks or scratched platters require specialized cleanroom labs, which we disclose honestly.',
       '- **SSD / Flash TRIM:** Modern portable SSDs and UHS cards clear erased cells via TRIM/garbage collection—quick imaging preserves remaining sectors only when brought early.',
+      '## Storage Media & Recovery Feasibility Summary',
+      '| Storage Device | Read-Only Bench Scope | What Affects Turnaround & Cost |',
+      '|---|---|---|',
+      '| External HDD (WD, Seagate, Toshiba) | Logical partition recovery, bad-sector imaging, USB bridge checks | Drive capacity (500GB–4TB+), sector speed, target storage need |',
+      '| Portable SSD (SanDisk, Samsung, Crucial) | Prompt read-only scan before TRIM/garbage collection erases blocks | Controller health and whether files were overwritten or TRIM-cleared |',
+      '| Pen Drive & Camera SD Card | Photo/video recovery from RAW, 0-byte, or quick-formatted cards | Chip readability; check [USB & SD recovery](/services/data-recovery/usb-pendrive-sd-memory-card-recovery-macherla) |',
     ].join('\n\n'),
-    seoTitle: 'External HDD, Pen Drive & SD Card Recovery Guide | ServiceDunia',
+    seoTitle: 'External HDD, Pen Drive & SD Card Recovery Guide',
     seoDescription: 'Understand safe external HDD, SanDisk/Kingston pen drive, and SD card recovery boundaries in Macherla, Palnadu.',
     faqItems: [
       { question: 'What should I do if my WD or Seagate external drive clicks when plugged in?', answer: 'Unplug the USB cable immediately and do not retry powering it on; repeated spins worsen platter scratches.' },
@@ -71,7 +77,7 @@ const SERVICEDUNIA_ARCHIVE_DATA_BRAND_SEED = [
       '## Repair vs. Replacement Economics',
       'At ServiceDunia Macherla, we confirm genuine spare part lead times and honest total cost via Job Sheet before ordering niche parts for discontinued chassis.',
     ].join('\n\n'),
-    seoTitle: 'Toshiba, Dynabook, VAIO, Fujitsu, Compaq & Honor Guide | ServiceDunia',
+    seoTitle: 'Toshiba, Dynabook, VAIO, Fujitsu, Compaq & Honor Guide',
     seoDescription: 'Service feasibility, SATA/NVMe upgrades, and part availability for Toshiba/Dynabook, Sony/VAIO, Fujitsu, Compaq, and Honor.',
     faqItems: [
       { question: 'Is it worth upgrading an older Sony VAIO, Toshiba Satellite, or Compaq Presario?', answer: 'If motherboard, hinges, and LCD remain healthy, a SATA SSD upgrade plus fan cleaning revives everyday browsing and office use economically.' },
@@ -98,7 +104,7 @@ const SERVICEDUNIA_ARCHIVE_DATA_BRAND_SEED = [
       '## Safe Inspection First in Macherla',
       'Always share your exact bottom-cover model string via WhatsApp (+91 79015 46167) or walk into ServiceDunia Macherla so parts feasibility and lead times are confirmed before approval.',
     ].join('\n\n'),
-    seoTitle: 'Infinix, Avita, Xiaomi, Realme, Gigabyte & Razer Guide | ServiceDunia',
+    seoTitle: 'Infinix, Avita, Xiaomi, Realme, Gigabyte & Razer Guide',
     seoDescription: 'Hardware limits, USB-C charging, thermal maintenance, and parts checks for Infinix, Avita, Xiaomi, Realme, Gigabyte & Razer.',
     faqItems: [
       { question: 'Why do Xiaomi, RedmiBook, Infinix, and realme Book laptops stop charging with phone chargers?', answer: 'Laptop USB-C PD ports require 45W–65W+ USB-C Power Delivery negotiation; standard smartphone bricks do not supply 20V rails.' },

@@ -9,6 +9,7 @@ const { applySlugUpdateToPayload, resolveSlugForCreate, syncSlugLockOnStatus } =
 const {
   assertCanTransitionStatus,
   assertCanUpdateContent,
+  assertPublishableContent,
   resolveCreateStatus,
   stripLegacyFlags,
 } = require('./publication.guard');
@@ -80,6 +81,7 @@ const blogRevalidationPaths = (blog) => [
 const createBlog = async (data, actor) => {
   const status = resolveCreateStatus(data, actor);
   const payload = stripLegacyFlags(data);
+  assertPublishableContent(payload, status);
   if (Array.isArray(payload.images)) {
     payload.images = normalizeGalleryInput(payload.images);
     payload.image = payload.images[0]?.secure_url || '';
@@ -122,6 +124,7 @@ const updateBlog = async (id, data, actor) => {
   }
 
   Object.assign(blog, payload);
+  assertPublishableContent(blog, blog.status);
   syncSlugLockOnStatus(blog, blog.status, payload.status);
   await blog.save();
   if (previousImages.length > 0) {
@@ -137,6 +140,7 @@ const updateBlogStatus = async (id, status, actor) => {
   const nextStatus = assertCanTransitionStatus(status, actor);
   const blog = await Blog.findById(id);
   if (!blog) throw Object.assign(new Error('Blog post not found'), { status: 404 });
+  assertPublishableContent(blog, nextStatus);
   const prevStatus = blog.status;
   blog.status = nextStatus;
   syncSlugLockOnStatus(blog, prevStatus, nextStatus);

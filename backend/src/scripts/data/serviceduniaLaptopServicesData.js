@@ -66,8 +66,8 @@ const CORE_LAPTOP_SERVICES = [
     description:
       'Complete bench diagnosis in Macherla before repair: dead laptop and no-power checks, intermittent power and automatic shutdown isolation, ' +
       'power button testing, black-screen verification, and stability checks under load with clear written approval quotes.',
-    metaTitle: 'Dead Laptop & No-Power Diagnosis Macherla | ServiceDunia',
-    metaDescription: 'Free diagnosis for dead laptops, no-power, random shutdown, and boot failures across all brands in Macherla.',
+    metaTitle: 'Computer & Dead Laptop Repair Diagnosis Macherla',
+    metaDescription: 'Free initial diagnosis for dead laptops, no-power PCs, random shutdowns, and computer repair across all brands in Macherla, Palnadu.',
     keywords: ['dead laptop repair macherla', 'no power laptop diagnosis palnadu'],
   }),
   svc({
@@ -80,7 +80,7 @@ const CORE_LAPTOP_SERVICES = [
     description:
       'Power and charging service covering battery health testing, safe swollen battery replacement, adapter verification, DC jack replacement, ' +
       'USB-C Power Delivery port repair, charging IC diagnostics, and power delivery rail checks matched to exact model specs.',
-    metaTitle: 'Laptop Battery & Charging Repair in Macherla | ServiceDunia',
+    metaTitle: 'Laptop Battery & Charging Repair in Macherla',
     metaDescription: 'Safe swollen laptop battery replacement, DC jack, USB-C PD, and charging IC repair in Macherla, Palnadu.',
     keywords: ['laptop battery replacement macherla', 'laptop charging ic usb c repair palnadu'],
   }),
@@ -100,8 +100,8 @@ const CORE_LAPTOP_SERVICES = [
     description:
       'Matched LCD, LED-backlit and OLED panel replacement for cracked displays, vertical lines, flickering, dim backlight, and black or white screens. ' +
       'Includes eDP display cable checks, external monitor isolation, and 120Hz–240Hz high-refresh gaming panels verified by serial number.',
-    metaTitle: 'Laptop Screen Replacement in Macherla | ServiceDunia',
-    metaDescription: 'Laptop LCD, OLED, backlight, display lines, and 144Hz panel replacement across all brands in Macherla.',
+    metaTitle: 'Laptop Screen & Display Replacement in Macherla',
+    metaDescription: 'Cracked laptop LCD, LED, OLED & 144Hz screen replacement in Macherla with eDP pin matching and hinge checks across Dell, HP, Lenovo, Asus & Acer.',
     keywords: ['laptop screen replacement macherla', 'laptop display backlight repair palnadu'],
   }),
   svc({
@@ -114,8 +114,8 @@ const CORE_LAPTOP_SERVICES = [
     description:
       'Structured motherboard troubleshooting in Macherla: power-rail and short-circuit isolation, power IC and EC/KBC controller checks, ' +
       'component-level board remediation or full board replacement quotes, and dedicated graphics rail diagnostics where schematics permit.',
-    metaTitle: 'Laptop Motherboard Repair in Macherla | ServiceDunia',
-    metaDescription: 'Laptop motherboard, short circuit, power IC, EC/KBC, and logic board diagnostics in Macherla, Palnadu.',
+    metaTitle: 'Laptop & Computer Motherboard Repair in Macherla',
+    metaDescription: 'Independent laptop and computer motherboard repair in Macherla: short-circuit, power IC, EC/KBC & charging rail diagnostics with written quotes.',
     keywords: ['laptop motherboard repair macherla', 'laptop short circuit power ic palnadu'],
   }),
   svc({
@@ -128,7 +128,7 @@ const CORE_LAPTOP_SERVICES = [
     description:
       'Input and power-switch service covering full keyboard replacement, single damaged keys where practical, backlit keyboards, liquid-damaged key membranes, ' +
       'trackpad/touchpad click buttons, ribbon cables, and power button switches after checking riveted palm-rest compatibility.',
-    metaTitle: 'Laptop Keyboard & Trackpad Repair in Macherla | ServiceDunia',
+    metaTitle: 'Laptop Keyboard & Trackpad Repair in Macherla',
     metaDescription: 'Laptop keyboard, backlit key, liquid-damaged keyboard, trackpad, and power button repair in Macherla.',
     keywords: ['laptop keyboard replacement macherla', 'laptop trackpad power button repair palnadu'],
   }),
@@ -140,8 +140,8 @@ const CORE_LAPTOP_SERVICES = [
     description:
       'Structural casing restoration for cracked, loose, or stiff laptops: hinge repair and replacement, broken brass mount reinforcement, ' +
       'and model-matched display back cover, LCD bezel, top panel, palm rest, and bottom panel replacement.',
-    metaTitle: 'Laptop Hinge & Body Casing Repair Macherla | ServiceDunia',
-    metaDescription: 'Broken laptop hinge mount repair, back cover, bezel, palm rest, and bottom panel replacement in Macherla.',
+    metaTitle: 'Laptop Hinge & Body Casing Repair in Macherla',
+    metaDescription: 'Broken laptop hinge repair, brass mount reinforcement, bezel, lid & palm rest replacement for Dell, HP, Lenovo, Asus & Acer in Macherla.',
     keywords: ['laptop hinge repair macherla', 'laptop body panel palmrest repair palnadu'],
   }),
   svc({
@@ -155,7 +155,7 @@ const CORE_LAPTOP_SERVICES = [
     description:
       'Prevent thermal throttling and sudden heat shutdowns: overheating check under load, internal vent and heatsink dust cleaning, ' +
       'cooling fan replacement, and thermal paste and pad renewal verified with temperature monitoring.',
-    metaTitle: 'Laptop Cooling, Fan & Overheating Repair Macherla | ServiceDunia',
+    metaTitle: 'Laptop Cooling, Fan & Overheating Repair Macherla',
     metaDescription: 'Laptop cooling fan replacement, heatsink dust cleaning, thermal paste, and overheating repair in Macherla.',
     keywords: ['laptop overheating clean macherla', 'laptop cooling fan heatsink palnadu'],
   }),
@@ -169,7 +169,7 @@ const CORE_LAPTOP_SERVICES = [
     description:
       'Speed and capacity upgrades: DDR4/DDR5 RAM upgrade and slot testing, HDD/SSD/NVMe replacement, storage detection checks, ' +
       'and safe disk cloning. Soldered-LPDDR models (XPS, Yoga, Swift, Surface, Gram, Galaxy Book, MateBook, ZenBook) are verified first.',
-    metaTitle: 'Laptop RAM, HDD & NVMe SSD Upgrade Macherla | ServiceDunia',
+    metaTitle: 'Laptop RAM, HDD & NVMe SSD Upgrade Macherla',
     metaDescription: 'Compatible laptop RAM, NVMe/SATA SSD upgrades, slot checks, and OS cloning in Macherla, Palnadu.',
     keywords: ['laptop ssd upgrade macherla', 'laptop ram nvme replacement palnadu'],
   }),

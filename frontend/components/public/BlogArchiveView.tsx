@@ -1,8 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { ANALYTICS_EVENTS } from '@servicedunia/contracts';
 import type { Blog } from '@/lib/api';
+import { trackConversionEvent } from '@/lib/analytics';
 import { filterPublishedGuides } from '@/lib/relatedServices';
 import { CardMediaThumb } from '@/components/public/CardMediaThumb';
 import { StateBanner } from '@/components/ui/StateBanner';
@@ -25,6 +27,18 @@ export function BlogArchiveView({ initialBlogs, unavailable = false }: { initial
   const [query, setQuery] = useState('');
   const visibleBlogs = initialBlogs.filter((b) => b.navVisible !== false);
   const filtered = filterPublishedGuides(visibleBlogs, selectedType, query);
+
+  useEffect(() => {
+    if (query.trim().length < 2) return;
+    const timer = window.setTimeout(() => {
+      // Never transmit raw user query text to avoid inadvertent PII leakage.
+      trackConversionEvent(ANALYTICS_EVENTS.ARCHIVE_SEARCH, {
+        placement: 'blog_archive',
+        contentType: selectedType,
+      });
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [query, selectedType]);
 
   if (unavailable && visibleBlogs.length === 0) {
     return (

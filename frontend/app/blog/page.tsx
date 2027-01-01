@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { data: blogs } = await tryFetchPublicList(getBlogs);
   const ogImage = blogs.map((b) => pickPrimaryImageUrl(b.images, b.image)).find(Boolean);
   return buildPageMetadata({
-    title: 'Knowledge Base, Guides & Tech Blog — ServiceDunia',
+    title: 'Knowledge Base, Repair Guides & Tech Blog',
     description: 'Search repair guides, troubleshooting articles, and ServiceDunia technical updates in Macherla, Palnadu.',
     path: '/blog',
     ogImage,
