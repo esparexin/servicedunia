@@ -23,7 +23,7 @@ import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { formatBulkPublicationNotice } from '@/components/admin/BulkPublicationBar';
 import { PublicationToolbar } from '@/components/admin/PublicationToolbar';
-import { Button } from '@/components/ui/Button';
+import { Button, ChoiceChip } from '@/components/ui/Button';
 import { FormInput } from '@/components/ui/FormField';
 import { PaginationBar } from '@/components/ui/PaginationBar';
 import { StateBanner } from '@/components/ui/StateBanner';
@@ -40,6 +40,7 @@ export function BrandManagerSection({
   isSuperAdmin: boolean;
   onChanged: () => void;
 }) {
+  const [showAdd, setShowAdd] = useState(false);
   const [name, setName] = useState('');
   const [familiesText, setFamiliesText] = useState('');
   const [types, setTypes] = useState<DeviceType[]>([DEVICE_TYPES.LAPTOP]);
@@ -66,7 +67,7 @@ export function BrandManagerSection({
       () => adminCreateBrand(token, { name, deviceTypes: types, modelFamilies, deskEnabled: true, publicStatus: CONTENT_STATUS.DRAFT, sortOrder: 100 }),
       'Brand registered in centralized registry.',
     );
-    if (res) { setName(''); setFamiliesText(''); reload(); onChanged(); }
+    if (res) { setName(''); setFamiliesText(''); setShowAdd(false); reload(); onChanged(); }
   };
 
   const toggleDesk = async (b: DeviceBrandDto) => {
@@ -95,32 +96,35 @@ export function BrandManagerSection({
   };
 
   return (
-    <section className="space-y-4">
-      <div>
-        <h2 className="text-lg font-bold text-[var(--brand-text)]">Centralized Brand Registry</h2>
-        <p className="text-xs text-[var(--brand-muted)]">Service Desk availability and public website publication are independently controlled.</p>
+    <section className="space-y-3.5">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-semibold text-[var(--brand-muted)]">{data.pagination.total} registered brand(s)</p>
+        {isSuperAdmin && (
+          <Button size="sm" variant={showAdd ? 'ghost' : 'accent'} onClick={() => setShowAdd((v) => !v)}>
+            {showAdd ? 'Close' : '+ Add Brand'}
+          </Button>
+        )}
       </div>
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
-      {isSuperAdmin && (
-        <form onSubmit={handleAdd} className="bg-white border border-[var(--brand-border)] rounded-xl p-4 space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
-            <FormInput label="Add Device Brand" required placeholder="e.g. Framework" value={name} onChange={(e) => setName(e.target.value)} />
+      {showAdd && isSuperAdmin && (
+        <form onSubmit={handleAdd} className="bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-xl p-4 space-y-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <FormInput label="Brand Name" required placeholder="e.g. Framework" value={name} onChange={(e) => setName(e.target.value)} />
             <FormInput label="Model Families (optional)" placeholder="e.g. Inspiron, Latitude" value={familiesText} onChange={(e) => setFamiliesText(e.target.value)} />
-            <Button type="submit" loading={busy} disabled={types.length === 0}>+ Add Brand</Button>
           </div>
           <div className="space-y-1.5">
-            <p className="text-xs font-bold text-slate-800">Applicable Device Types</p>
-            <div className="flex flex-wrap gap-2">
+            <p className="text-xs font-bold text-[var(--brand-text)]">Applicable Device Types</p>
+            <div className="flex flex-wrap gap-1.5">
               {ALL_TYPES.map((dt) => (
-                <label key={dt} className="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
-                  <input type="checkbox" checked={types.includes(dt)} onChange={() => toggleType(dt)} />
-                  <span>{dt.replace(/_/g, ' ')}</span>
-                </label>
+                <ChoiceChip key={dt} selected={types.includes(dt)} onClick={() => toggleType(dt)}>
+                  {dt.replace(/_/g, ' ')}
+                </ChoiceChip>
               ))}
             </div>
           </div>
+          <Button type="submit" className="w-full sm:w-auto" loading={busy} disabled={types.length === 0}>Save Brand</Button>
         </form>
       )}
 

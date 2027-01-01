@@ -68,15 +68,19 @@ export function BulkPublicationBar({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button size="sm" variant="primary" disabled={selectedIds.length === 0 || busy} onClick={() => setConfirmStatus(CONTENT_STATUS.PUBLISHED)}>
-          Publish Selected
-        </Button>
-        <Button size="sm" variant="secondary" disabled={selectedIds.length === 0 || busy} onClick={() => setConfirmStatus(CONTENT_STATUS.DRAFT)}>
-          Set Draft
-        </Button>
-        <Button size="sm" variant="ghost" disabled={selectedIds.length === 0 || busy} onClick={() => setConfirmStatus(CONTENT_STATUS.ARCHIVED)}>
-          Archive
-        </Button>
+        {selectedIds.length > 0 && (
+          <>
+            <Button size="sm" variant="primary" disabled={busy} onClick={() => setConfirmStatus(CONTENT_STATUS.PUBLISHED)}>
+              Publish
+            </Button>
+            <Button size="sm" variant="secondary" disabled={busy} onClick={() => setConfirmStatus(CONTENT_STATUS.DRAFT)}>
+              Set Draft
+            </Button>
+            <Button size="sm" variant="ghost" disabled={busy} onClick={() => setConfirmStatus(CONTENT_STATUS.ARCHIVED)}>
+              Archive
+            </Button>
+          </>
+        )}
         <Button size="sm" variant="ghost" onClick={() => setAuditOpen(true)}>
           Audit History
         </Button>

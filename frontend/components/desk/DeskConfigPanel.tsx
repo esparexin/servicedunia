@@ -89,11 +89,8 @@ export function DeskConfigPanel() {
   if (error || !bootstrap) return <StateBanner tone="error" message={error || 'Unable to load configuration.'} onRetry={reload} />;
 
   return (
-    <div className="space-y-5">
-      <PageHeader
-        title="Brands & Desk Configuration"
-        subtitle="Manage centralized device brands, model families, and Job Sheet presets."
-      />
+    <div className="space-y-4">
+      <PageHeader title="Brands & Config" />
       {!isSuperAdmin && <StateBanner tone="info" message="View only: only Super Admin can modify Desk configuration or publish brands." />}
       <div className="flex flex-wrap gap-2 border-b border-[var(--brand-border)] pb-3" role="tablist" aria-label="Desk configuration sections">
         {([
