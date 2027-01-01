@@ -29,7 +29,7 @@ export function FieldChrome({
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-1">
+    <div className="space-y-1 min-w-0">
       <label htmlFor={fieldId} className="block text-xs font-semibold text-[var(--brand-text)]">
         {label}
         {required && <span className="text-[var(--brand-error)] ml-0.5" aria-hidden="true">*</span>}

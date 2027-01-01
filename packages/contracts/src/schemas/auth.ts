@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ROLES, type Role } from '../enums.js';
+import { ROLES } from '../enums.js';
 
 export const PASSWORD_POLICY = {
   MIN_LENGTH: 15,
@@ -35,16 +35,20 @@ export type LoginInput = z.infer<typeof loginSchema>;
 export type CreateAdminInput = z.infer<typeof createAdminSchema>;
 export type UpdateAdminInput = z.infer<typeof updateAdminSchema>;
 
-export interface AdminUserDto {
-  _id?: string;
-  id?: string;
-  email: string;
-  role: Role;
-  isActive?: boolean;
-  createdAt?: string;
-}
+export const adminUserDtoSchema = z.object({
+  _id: z.string().optional(),
+  id: z.string().optional(),
+  email: z.string().email(),
+  role: z.enum([ROLES.SUPER_ADMIN, ROLES.ADMIN]),
+  isActive: z.boolean().optional(),
+  createdAt: z.string().optional(),
+  updatedAt: z.string().optional(),
+});
 
-export interface LoginResultDto {
-  token: string;
-  data: AdminUserDto;
-}
+export const loginResultDtoSchema = z.object({
+  token: z.string().min(1),
+  data: adminUserDtoSchema,
+});
+
+export type AdminUserDto = z.infer<typeof adminUserDtoSchema>;
+export type LoginResultDto = z.infer<typeof loginResultDtoSchema>;

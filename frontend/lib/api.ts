@@ -230,10 +230,12 @@ export const adminCleanupMedia = (token: string, publicId: string) =>
   adminJson<{ deleted: boolean; reason?: string }>('POST', API_ENDPOINTS.ADMIN.MEDIA_CLEANUP, token, {
     public_id: publicId,
   });
-export const adminGetSettings = (token: string) => adminJson<SiteSettings>('GET', API_ENDPOINTS.ADMIN.SETTINGS, token);
+export const adminGetSettings = (token: string, signal?: AbortSignal) =>
+  adminJson<SiteSettings>('GET', API_ENDPOINTS.ADMIN.SETTINGS, token, undefined, signal);
 export const adminUpdateSettings = (token: string, data: UpdateSiteSettingsInput) => adminJson<SiteSettings>('PUT', API_ENDPOINTS.ADMIN.SETTINGS, token, data);
 export const adminUploadLogo = (token: string, type: string, file: File) => adminUploadFile(token, file, API_ENDPOINTS.ADMIN.SETTINGS_UPLOAD(type));
-export const adminGetAbout = (token: string) => adminJson<AboutData>('GET', API_ENDPOINTS.ADMIN.ABOUT, token);
+export const adminGetAbout = (token: string, signal?: AbortSignal) =>
+  adminJson<AboutData>('GET', API_ENDPOINTS.ADMIN.ABOUT, token, undefined, signal);
 export const adminUpdateAbout = (token: string, data: UpdateAboutInput) => adminJson<AboutData>('PUT', API_ENDPOINTS.ADMIN.ABOUT, token, data);
 export const adminUpdateAboutStatus = (token: string, status: AboutStatus) =>
   adminJson<AboutData>('PATCH', API_ENDPOINTS.ADMIN.ABOUT_STATUS, token, { status });

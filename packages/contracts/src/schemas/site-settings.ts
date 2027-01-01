@@ -1,6 +1,12 @@
 import { z } from 'zod';
 import { CONTENT_STATUS } from '../enums.js';
-import { isTrustedGoogleMapsEmbedUrl, isValidGoogleMapsLink } from '../settings.js';
+import {
+  isTrustedGoogleMapsEmbedUrl,
+  isValidGoogleMapsLink,
+  isVerifiedServiceDuniaEmbedUrl,
+  isVerifiedServiceDuniaMapsUrl,
+  isVerifiedServiceDuniaProfileUrl,
+} from '../maps.js';
 import { galleryListSchema, heroGalleryListSchema } from './common.js';
 
 export const serviceAreaSchema = z.object({
@@ -68,18 +74,30 @@ export const updateSiteSettingsSchema = z.object({
     .trim()
     .max(1000)
     .refine(isValidGoogleMapsLink, 'Google Maps URL must be an HTTPS link on a trusted Google Maps domain.')
+    .refine(
+      isVerifiedServiceDuniaMapsUrl,
+      'Google Maps Link must reference the verified ServiceDunia listing or Place ID.',
+    )
     .optional(),
   googleMapsEmbedUrl: z
     .string()
     .trim()
     .max(1500)
     .refine(isTrustedGoogleMapsEmbedUrl, 'Google Maps Embed URL must use https://www.google.com/maps/embed or output=embed.')
+    .refine(
+      isVerifiedServiceDuniaEmbedUrl,
+      'Google Maps Embed URL must embed the verified ServiceDunia business listing.',
+    )
     .optional(),
   googleBusinessProfileUrl: z
     .string()
     .trim()
     .max(500)
     .refine(isValidGoogleMapsLink, 'Google Business Profile URL must be an HTTPS link on a trusted Google domain.')
+    .refine(
+      isVerifiedServiceDuniaProfileUrl,
+      'Google Business Profile URL must reference the verified ServiceDunia listing.',
+    )
     .optional(),
   serviceAreas: z.array(serviceAreaSchema).max(50).optional(),
   heroGallery: heroGalleryListSchema.optional(),

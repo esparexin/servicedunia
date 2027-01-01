@@ -12,7 +12,8 @@ function readFrontend(relPath) {
 test('AdminShell links to canonical Service Desk without duplicating /admin operational UIs', () => {
   const shell = readFrontend('components/admin/AdminShell.tsx');
   assert.ok(shell.includes("buildDeskUrl('/job-sheets')"));
-  assert.ok(shell.includes("buildDeskUrl('/customers')"));
+  assert.ok(!shell.includes("buildDeskUrl('/customers')"));
+  assert.ok(shell.includes('whitespace-nowrap shrink-0'));
   assert.ok(!shell.includes("href: '/admin/job-sheets'"));
   assert.ok(!shell.includes("href: '/admin/customers'"));
 
@@ -103,7 +104,17 @@ test('/jobsheet/[token] is isolated from analytics, indexing, caching, and navig
 
 test('customer Job Sheet financials and printable documents never expose private purchase expenses', () => {
   const adminShell = readFrontend('components/admin/AdminShell.tsx');
-  assert.ok(adminShell.includes('superAdminOnly'), 'AdminShell must hide owner-only settings/users navigation for ADMIN');
+  assert.ok(adminShell.includes('superAdminOnly'), 'AdminShell must preserve superAdminOnly nav support');
+  assert.ok(!adminShell.includes("href: '/admin/about'") && !adminShell.includes("href: '/admin/users'"));
+  assert.ok(adminShell.includes("href: '/admin/settings'"));
+
+  const settingsWorkspace = readFrontend('components/admin/AdminSettingsWorkspace.tsx');
+  assert.ok(settingsWorkspace.includes('TabsNav') && settingsWorkspace.includes("id: 'about'") && settingsWorkspace.includes("id: 'users'"));
+  assert.ok(settingsWorkspace.includes('superAdminOnly: true') && settingsWorkspace.includes('hidden={!isFormTab}'));
+  assert.ok(readFrontend('app/admin/about/page.tsx').includes("redirect('/admin/settings?tab=about')"));
+  assert.ok(readFrontend('app/admin/users/page.tsx').includes("redirect('/admin/settings?tab=users')"));
+  assert.ok(readFrontend('components/ui/Tabs.tsx').includes('ArrowRight'));
+  assert.ok(readFrontend('components/ui/CollapsibleSection.tsx').includes('<details'));
 
   const loginForm = readFrontend('components/auth/StaffLoginForm.tsx');
   const pwdField = readFrontend('components/auth/PasswordInputField.tsx');

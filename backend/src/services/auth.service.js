@@ -40,7 +40,7 @@ const login = async (email, password) => {
 
   return {
     data: {
-      id: admin._id,
+      id: String(admin._id),
       email: admin.email,
       role: admin.role,
     },

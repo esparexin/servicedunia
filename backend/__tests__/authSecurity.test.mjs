@@ -83,3 +83,41 @@ test('centralized rate limiters match approved thresholds and emit 429 with Retr
   assert.ok(Number(headers['retry-after']) >= 1);
   assert.equal(blockedRes.body.code, 'RATE_LIMITED');
 });
+
+test('mapAdminUserDto and loginResultDtoSchema enforce contract symmetry and strip sensitive/null fields', () => {
+  const { adminUserDtoSchema, loginResultDtoSchema } = require('@servicedunia/contracts');
+  const { mapAdminUserDto, mapPaginatedDto } = require('../src/mappers/content.mapper.js');
+
+  const mapped = mapAdminUserDto({
+    _id: 'adm1',
+    email: 'staff@servicedunia.com',
+    password: '$2a$10$hashedpassword',
+    tokenVersion: 3,
+    role: 'SUPER_ADMIN',
+    isActive: true,
+    createdAt: new Date('2027-01-01T00:00:00.000Z'),
+    updatedAt: null,
+  });
+
+  assert.equal(mapped.email, 'staff@servicedunia.com');
+  assert.equal('password' in mapped, false);
+  assert.equal('tokenVersion' in mapped, false);
+  assert.equal('updatedAt' in mapped, false);
+
+  const paged = mapPaginatedDto(
+    {
+      items: [{ _id: 'adm1', email: 'staff@servicedunia.com', role: 'ADMIN', password: 'secret' }],
+      pagination: { page: 1, limit: 20, total: 1, pages: 1 },
+    },
+    adminUserDtoSchema,
+    mapAdminUserDto,
+  );
+  assert.equal(paged.items.length, 1);
+  assert.equal('password' in paged.items[0], false);
+
+  const parsedLogin = loginResultDtoSchema.parse({
+    token: 'jwt-token-value',
+    data: { id: 'adm1', email: 'staff@servicedunia.com', role: 'SUPER_ADMIN' },
+  });
+  assert.equal(parsedLogin.data.role, 'SUPER_ADMIN');
+});

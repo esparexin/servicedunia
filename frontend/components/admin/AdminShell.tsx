@@ -8,17 +8,14 @@ import { buildDeskUrl } from '@/lib/desk-url';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Button } from '@/components/ui/Button';
 
-const NAV_ITEMS = [
+const NAV_ITEMS: Array<{ href: string; label: string; superAdminOnly?: boolean }> = [
   { href: '/admin/dashboard', label: 'Dashboard' },
   { href: buildDeskUrl('/job-sheets'), label: 'Service Desk' },
-  { href: buildDeskUrl('/customers'), label: 'Desk Customers' },
   { href: '/admin/inquiries', label: 'Inquiries' },
   { href: '/admin/services', label: 'Services' },
   { href: '/admin/categories', label: 'Categories' },
   { href: '/admin/blogs', label: 'Blogs' },
-  { href: '/admin/about', label: 'About Us' },
-  { href: '/admin/settings', label: 'Settings', superAdminOnly: true },
-  { href: '/admin/users', label: 'Users', superAdminOnly: true },
+  { href: '/admin/settings', label: 'Settings' },
 ];
 
 export function AdminShell({
@@ -54,10 +51,10 @@ export function AdminShell({
             sidebarOpen ? 'translate-x-0' : '-translate-x-full'
           } lg:translate-x-0 lg:static lg:z-auto flex flex-col`}
         >
-          <div className="px-5 py-4 border-b border-[var(--brand-border)] flex items-center justify-between gap-2">
-            <Link href="/admin/dashboard" onClick={() => setSidebarOpen(false)} className="inline-flex items-center gap-2 min-w-0">
-              <BrandLogo size="sm" />
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--brand-primary)] border-l border-[var(--brand-border)] pl-2">Admin</span>
+          <div className="px-3.5 lg:px-4 py-3.5 border-b border-[var(--brand-border)] flex items-center justify-between gap-2">
+            <Link href="/admin/dashboard" onClick={() => setSidebarOpen(false)} className="inline-flex items-center gap-1.5 lg:gap-2 min-w-0 shrink-0">
+              <BrandLogo size="xs" />
+              <span className="whitespace-nowrap shrink-0 text-[11px] font-bold uppercase tracking-wider text-[var(--brand-primary)] border-l border-[var(--brand-border)] pl-1.5 lg:pl-2">Admin</span>
             </Link>
             <button
               type="button"
@@ -73,7 +70,10 @@ export function AdminShell({
 
           <nav aria-label="Admin sections" className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
             {visibleNavItems.map((item) => {
-              const active = pathname.startsWith(item.href);
+              const active =
+                pathname.startsWith(item.href) ||
+                (item.href === '/admin/settings' &&
+                  (pathname.startsWith('/admin/about') || pathname.startsWith('/admin/users')));
               return (
                 <Link
                   key={item.href}
@@ -136,7 +136,7 @@ export function AdminShell({
             </div>
           </header>
 
-          <main id="admin-main" tabIndex={-1} className="flex-1 p-4 sm:p-6 md:p-8 focus:outline-none">
+          <main id="admin-main" tabIndex={-1} className="flex-1 min-w-0 p-4 sm:p-6 md:p-8 focus:outline-none">
             <div className="mx-auto max-w-7xl">{children}</div>
           </main>
         </div>

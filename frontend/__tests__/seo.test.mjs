@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { BUSINESS_SETTINGS, SEO_LIMITS, composePageTitle, resolveCanonicalUrl, stripBrandSuffix } from '@servicedunia/contracts';
+import { BUSINESS_SETTINGS, SEO_LIMITS, composePageTitle, resolveBusinessSettings, resolveCanonicalUrl, stripBrandSuffix } from '@servicedunia/contracts';
 import { buildBrandSeoMetadata, getBrandOfficialSupport } from '../lib/brandMetadata.ts';
 import { ABOUT_FAQS } from '../lib/publicFaqs.ts';
 
@@ -184,4 +184,10 @@ test('composePageTitle strips duplicate brand suffixes, seo.ts omits meta-keywor
   assert.ok(svcTitle.fullTitle.length <= SEO_LIMITS.TITLE_MAX);
   const homeTitle = composePageTitle('ServiceDunia | Independent Laptop, MacBook & PC Repair in Macherla', { isHome: true });
   assert.equal(homeTitle.pageTitle, 'ServiceDunia | Independent Laptop, MacBook & PC Repair in Macherla');
+  const resolved = resolveBusinessSettings({
+    googleMapsUrl: 'https://www.google.com/maps/dir/?api=1&destination=16.470440762015613,79.43290008632346',
+  });
+  assert.equal(resolved.geo.latitude, 16.470461);
+  assert.equal(resolved.geo.longitude, 79.4328846);
+  assert.ok(resolved.googleMapsUrl.includes('destination_place_id=ChIJ2SxLO_swrI8RKu_D0DxabMU'));
 });

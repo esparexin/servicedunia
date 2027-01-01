@@ -187,6 +187,7 @@ dialog.sd-lightbox::backdrop { background: rgba(15, 23, 42, 0.88); overflow: hid
 }
 
 .section-pad { padding-block: var(--space-section); }
+.sd-floating-clearance { padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)); }
 .section-heading { margin-bottom: 1.25rem; }
 @media (min-width: 640px) { .section-heading { margin-bottom: 1.75rem; } }
 

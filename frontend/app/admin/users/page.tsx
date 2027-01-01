@@ -1,5 +1,5 @@
-import { AdminUserManagerPanel } from '@/components/admin/AdminUserManagerPanel';
+import { redirect } from 'next/navigation';
 
 export default function AdminUsersPage() {
-  return <AdminUserManagerPanel />;
+  redirect('/admin/settings?tab=users');
 }
