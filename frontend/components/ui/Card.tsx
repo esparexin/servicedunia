@@ -34,7 +34,7 @@ export function PageHeader({
 }) {
   return (
     <div className={`flex flex-wrap items-center justify-between gap-3 ${className}`}>
-      <div className="min-w-0">
+      <div className="min-w-[140px] flex-1">
         <h1 className="text-[1.375rem] sm:text-[1.625rem] font-extrabold tracking-tight leading-tight text-[var(--brand-primary)]">
           {title}
         </h1>

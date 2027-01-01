@@ -70,8 +70,7 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
   const symptomPresets = getSymptomsForDeviceType(selectedDeviceType);
 
   return (
-    <SectionCard className="space-y-5">
-      <h2 className="text-lg font-extrabold text-[var(--brand-primary)]">New Job Sheet Intake</h2>
+    <SectionCard className="space-y-4">
       {(matchesError || devicesError) && (
         <StateBanner tone="error" message={matchesError || devicesError} onRetry={matchesError ? reloadMatches : reloadDevices} />
       )}
@@ -95,9 +94,12 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
         />
       ) : (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-[var(--brand-primary-light)] p-3 rounded-xl border border-[var(--brand-info-border)] text-sm">
-            <span><strong>Customer:</strong> {selectedCustomer.name} ({selectedCustomer.phone} · {selectedCustomer.email})</span>
-            <Button size="sm" variant="ghost" onClick={() => { setSelectedCustomer(null); setSelectedDeviceId(''); }}>Change</Button>
+          <div className="flex items-center justify-between gap-3 border-b border-[var(--brand-border)] pb-3 text-sm">
+            <div className="min-w-0">
+              <p className="font-bold text-[var(--brand-text)] truncate">{selectedCustomer.name}</p>
+              <p className="text-xs text-[var(--brand-muted)] truncate">{selectedCustomer.phone} · {selectedCustomer.email}</p>
+            </div>
+            <Button size="sm" variant="ghost" className="shrink-0" onClick={() => { setSelectedCustomer(null); setSelectedDeviceId(''); }}>Change</Button>
           </div>
 
           <DeviceStepSection
@@ -111,9 +113,9 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
             getBrandsForDeviceType={getBrandsForDeviceType}
           />
 
-          {selectedDeviceId ? (
-            <form onSubmit={submitJobSheet} noValidate className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-slate-200">
-              <p className="col-span-full text-sm font-semibold text-slate-700">3. Job Sheet details</p>
+          {selectedDeviceId && (
+            <form onSubmit={submitJobSheet} noValidate className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-[var(--brand-border)]">
+              <p className="col-span-full text-sm font-bold text-[var(--brand-primary)]">3. Job Details</p>
               <FormSelect label="Service Mode" value={jobForm.fulfillmentMode} onChange={(e) => setJobForm((f) => ({ ...f, fulfillmentMode: e.target.value as FulfillmentMode }))}>
                 {enabledModes.map((m) => <option key={m} value={m}>{m.replace(/_/g, ' ')}</option>)}
               </FormSelect>
@@ -137,10 +139,8 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
               <div className="col-span-full">
                 <FormTextarea label="Internal Staff Notes (Never Customer-Visible)" rows={2} error={fieldErrors.staffNotes} value={jobForm.staffNotes} onChange={(e) => setJobForm((f) => ({ ...f, staffNotes: e.target.value }))} />
               </div>
-              <div className="col-span-full"><Button type="submit" variant="accent" loading={busy}>Create Job Sheet</Button></div>
+              <div className="col-span-full"><Button type="submit" variant="accent" className="w-full sm:w-auto" loading={busy}>Create Job Sheet</Button></div>
             </form>
-          ) : (
-            <p className="text-xs text-slate-500 pt-2 border-t border-slate-100">Select or save a device above to continue to Job Sheet details.</p>
           )}
         </div>
       )}

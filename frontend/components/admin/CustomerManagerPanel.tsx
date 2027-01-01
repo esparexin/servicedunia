@@ -80,18 +80,16 @@ export function CustomerManagerPanel() {
 
   const emptyAction = pq.query ? (
     <Button variant="secondary" size="sm" onClick={pq.resetAll}>Clear Search</Button>
-  ) : (
-    <Button variant="accent" size="sm" onClick={() => setShowForm(true)}>+ Register Customer</Button>
-  );
+  ) : null;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <PageHeader
-        title="Customers"
-        subtitle="Search existing customers before registering a new record."
+        title={showForm ? (editId ? 'Edit Customer' : 'Register Customer') : 'Customers'}
+        subtitle={showForm ? undefined : 'Search and manage customer contacts.'}
         action={
           showForm
-            ? <Button variant="ghost" onClick={() => guardAction(resetForm)}>Back to Customers</Button>
+            ? <Button size="sm" variant="ghost" onClick={() => guardAction(resetForm)}>Back</Button>
             : <Button variant="accent" onClick={() => setShowForm(true)}>+ New Customer</Button>
         }
       />
@@ -102,20 +100,18 @@ export function CustomerManagerPanel() {
       {showForm ? (
         <SectionCard>
           <form id="desk-customer-form" onSubmit={handleSubmit} noValidate className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <h2 className="col-span-full text-lg font-bold text-[var(--brand-primary)]">{editId ? 'Update Customer Contact' : 'Register Customer'}</h2>
             {editId && <div className="col-span-full"><StateBanner tone="warning" message="Changing mobile or email automatically revokes active Job Sheet access links and supersedes pending approval requests." /></div>}
             <FormInput label="Full Name" required placeholder="e.g. Balaji" error={fieldErrors.name} value={form.name} onBlur={() => validateField(editId ? updateCustomerSchema : createCustomerSchema, form, 'name')} onChange={(e) => { clearFieldError('name'); setForm((f) => ({ ...f, name: e.target.value })); }} />
             <FormInput label="Mobile Number" type="tel" inputMode="tel" autoComplete="tel" required placeholder="10-digit mobile (+91 / 0)" error={fieldErrors.phone} value={form.phone} onBlur={() => validateField(editId ? updateCustomerSchema : createCustomerSchema, form, 'phone')} onChange={(e) => { clearFieldError('phone'); setForm((f) => ({ ...f, phone: e.target.value })); }} />
             <FormInput label="Email Address" type="email" autoComplete="email" required placeholder="customer@example.com" error={fieldErrors.email} value={form.email} onBlur={() => validateField(editId ? updateCustomerSchema : createCustomerSchema, form, 'email')} onChange={(e) => { clearFieldError('email'); setForm((f) => ({ ...f, email: e.target.value })); }} />
             {editId && <FormInput label="Update Reason" error={fieldErrors.reason} placeholder="e.g. Customer requested email correction" value={form.reason} onChange={(e) => { clearFieldError('reason'); setForm((f) => ({ ...f, reason: e.target.value })); }} />}
-            <label className="col-span-full flex items-center gap-2 text-sm font-semibold text-slate-800 bg-[var(--brand-primary-light)] p-3 rounded-xl border border-[var(--brand-info-border)] cursor-pointer">
+            <label className="col-span-full flex items-center gap-2 text-sm font-semibold text-slate-800 cursor-pointer">
               <input type="checkbox" required checked={form.emailConfirmedWithCustomer} onChange={(e) => { clearFieldError('emailConfirmedWithCustomer'); setForm((f) => ({ ...f, emailConfirmedWithCustomer: e.target.checked })); }} className="w-4 h-4 rounded" />
               <span>Confirmed email address directly with the customer</span>
             </label>
             {fieldErrors.emailConfirmedWithCustomer && <p role="alert" className="col-span-full text-xs font-semibold text-red-700">{fieldErrors.emailConfirmedWithCustomer}</p>}
-            <div className="col-span-full flex flex-wrap items-center gap-2.5 pt-1">
-              <Button type="submit" variant="primary" loading={busy}>{editId ? 'Save Changes' : 'Create Customer'}</Button>
-              <Button variant="ghost" onClick={() => guardAction(resetForm)}>Cancel</Button>
+            <div className="col-span-full pt-1">
+              <Button type="submit" variant="primary" className="w-full sm:w-auto" loading={busy}>{editId ? 'Save Changes' : 'Create Customer'}</Button>
             </div>
           </form>
         </SectionCard>

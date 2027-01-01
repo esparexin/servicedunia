@@ -88,22 +88,20 @@ export function JobSheetListPanel() {
   ];
 
   const hasFilters = Boolean(pq.query || pq.filters.status !== 'all');
-  const toggleButton = (
-    <Button variant={showIntake ? 'ghost' : 'accent'} onClick={() => setShowIntake((v) => !v)}>
-      {showIntake ? 'Back to Job Sheets' : '+ New Job Sheet'}
-    </Button>
+  const toggleButton = showIntake ? (
+    <Button size="sm" variant="ghost" onClick={() => setShowIntake(false)}>Back</Button>
+  ) : (
+    <Button variant="accent" onClick={() => setShowIntake(true)}>+ New Job Sheet</Button>
   );
   const emptyAction = hasFilters ? (
     <Button variant="secondary" size="sm" onClick={pq.resetAll}>Clear Filters</Button>
-  ) : !showIntake ? (
-    <Button variant="accent" size="sm" onClick={() => setShowIntake(true)}>+ Create First Job Sheet</Button>
   ) : null;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <PageHeader
-        title="Job Sheets"
-        subtitle="Intake devices, manage diagnosis/estimates, track customer approval & repair progress."
+        title={showIntake ? 'New Job Sheet' : 'Job Sheets'}
+        subtitle={showIntake ? undefined : 'Search, filter, and track device repairs.'}
         action={toggleButton}
       />
 

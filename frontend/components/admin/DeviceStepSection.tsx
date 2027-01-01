@@ -67,14 +67,14 @@ export function DeviceStepSection({
   };
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-slate-700">2. Select customer device or register a new device</p>
-        <Button size="sm" variant="secondary" onClick={() => setShowNew((v) => !v)}>{showNew ? 'Cancel' : '+ Add Device'}</Button>
+    <div className="space-y-3.5">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-bold text-[var(--brand-primary)]">2. Device</p>
+        <Button size="sm" variant="secondary" className="shrink-0" onClick={() => setShowNew((v) => !v)}>{showNew ? 'Cancel' : '+ Add Device'}</Button>
       </div>
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
       {showNew ? (
-        <form onSubmit={handleCreate} noValidate className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+        <form onSubmit={handleCreate} noValidate className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-1">
           <FormSelect
             label="Type"
             value={devForm.deviceType}
@@ -119,7 +119,7 @@ export function DeviceStepSection({
               ))}
             </div>
           )}
-          <div className="col-span-full"><Button type="submit" loading={busy}>Save Device</Button></div>
+          <div className="col-span-full pt-1"><Button type="submit" className="w-full sm:w-auto" loading={busy}>Save Device</Button></div>
         </form>
       ) : (
         <FormSelect label="Select Device" required value={selectedDeviceId} onChange={(e) => onSelectDevice(e.target.value)}>
