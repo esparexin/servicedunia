@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getCategories, getPublicAbout, getPublicSettings, tryFetchPublicList } from '@/lib/api';
 import { pickPrimaryImageUrl } from '@/lib/media';
 import { ABOUT_FAQS } from '@/lib/publicFaqs';
-import { buildBreadcrumbJsonLd, buildCollectionJsonLd, buildFaqJsonLd, buildLocalBusinessJsonLd, buildPageMetadata } from '@/lib/seo';
+import { buildBreadcrumbJsonLd, buildCollectionJsonLd, buildFaqJsonLd, buildPageMetadata } from '@/lib/seo';
 import { AboutView } from '@/components/public/AboutView';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
@@ -44,7 +44,7 @@ export default async function AboutPage() {
 
   return (
     <>
-      <JsonLdScript data={[buildLocalBusinessJsonLd(settings), aboutPageLd, buildBreadcrumbJsonLd(breadcrumbs), buildFaqJsonLd(ABOUT_FAQS)]} />
+      <JsonLdScript data={[aboutPageLd, buildBreadcrumbJsonLd(breadcrumbs), buildFaqJsonLd(ABOUT_FAQS)]} />
       <AboutView about={aboutSettled.data} categories={categories} faqs={ABOUT_FAQS} settings={settings} breadcrumbs={breadcrumbs} unavailable={unavailable} />
     </>
   );

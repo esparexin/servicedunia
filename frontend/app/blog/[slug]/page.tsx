@@ -29,7 +29,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: blog.seoDescription || blog.seo?.metaDescription || blog.excerpt || blog.title,
       path: `/blog/${slug}`,
       canonicalUrl: blog.seo?.canonicalUrl,
-      keywords: blog.tags?.length ? blog.tags : blog.seo?.keywords,
       ogImage: pickPrimaryImageUrl(blog.images, blog.image),
       ogType: 'article',
       noIndex: isHidden,

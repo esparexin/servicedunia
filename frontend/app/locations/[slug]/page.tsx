@@ -6,7 +6,7 @@ import { findPublishedArea, buildLocationFaqs } from '@/lib/locationHelpers';
 import { matchLocationGuides } from '@/lib/relatedServices';
 import { pickPrimaryImageUrl } from '@/lib/media';
 import { isNotFoundError } from '@/lib/public-cache';
-import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildLocalBusinessJsonLd, buildPageMetadata } from '@/lib/seo';
+import { buildBreadcrumbJsonLd, buildCollectionJsonLd, buildFaqJsonLd, buildPageMetadata } from '@/lib/seo';
 import { LocationDetailView } from '@/components/public/LocationDetailView';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
@@ -61,10 +61,18 @@ export default async function LocationDetailPage({ params }: Props) {
 
   const faqs = buildLocationFaqs(area);
   const breadcrumbs = [{ label: 'Home', href: '/' }, { label: area.name, href: `/locations/${area.slug}` }];
+  const region = area.district || BUSINESS_SETTINGS.address.district;
+  const locationPageLd = buildCollectionJsonLd({
+    name: `Laptop & Computer Repair in ${area.name}, ${region}`,
+    description: area.geoNote || `Independent laptop, MacBook, desktop repair & data recovery for ${area.name} at ServiceDunia ${BUSINESS_SETTINGS.address.city}.`,
+    path: `/locations/${area.slug}`,
+    settings,
+    type: 'WebPage',
+  });
 
   return (
     <>
-      <JsonLdScript data={[buildLocalBusinessJsonLd(settings), buildBreadcrumbJsonLd(breadcrumbs), buildFaqJsonLd(faqs)]} />
+      <JsonLdScript data={[locationPageLd, buildBreadcrumbJsonLd(breadcrumbs), buildFaqJsonLd(faqs)]} />
       <LocationDetailView
         area={area}
         categories={(catRes.data || []).filter((c) => c.navVisible !== false)}

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { BUSINESS_SETTINGS, SEO_LIMITS, resolveCanonicalUrl } from '@servicedunia/contracts';
+import { BUSINESS_SETTINGS, SEO_LIMITS, composePageTitle, resolveCanonicalUrl, stripBrandSuffix } from '@servicedunia/contracts';
 import { buildBrandSeoMetadata, getBrandOfficialSupport } from '../lib/brandMetadata.ts';
 import { ABOUT_FAQS } from '../lib/publicFaqs.ts';
 
@@ -166,4 +166,22 @@ test('brand metadata, independent repair clarity, and expanded FAQs preserve SEO
   assert.ok(questions.some((q) => q.includes('motherboard be repaired')));
   assert.ok(questions.some((q) => q.includes('hdd or ssd')));
   assert.ok(questions.some((q) => q.includes('manufacturer warranty')));
+});
+
+test('composePageTitle strips duplicate brand suffixes, seo.ts omits meta-keywords, and pages avoid duplicate LocalBusiness JSON-LD', () => {
+  assert.ok(readFrontend('app/layout.tsx').includes('buildLocalBusinessJsonLd'));
+  for (const rel of ['app/about/page.tsx', 'app/contact/page.tsx', 'app/brands/[slug]/page.tsx', 'app/locations/[slug]/page.tsx']) {
+    assert.ok(!readFrontend(rel).includes('buildLocalBusinessJsonLd'), `${rel} must not duplicate root LocalBusiness JSON-LD`);
+  }
+  const seoSrc = readFrontend('lib/seo.ts');
+  assert.ok(seoSrc.includes('composePageTitle'));
+  assert.ok(!seoSrc.includes('keywords?: string[]') && !seoSrc.includes('keywords: input.keywords'));
+  assert.ok(!readFrontend('app/layout.tsx').includes('keywords: ['));
+  assert.ok(!readFrontend('app/blog/[slug]/page.tsx').includes('keywords:'));
+  assert.equal(stripBrandSuffix('Laptop Repair in Macherla | ServiceDunia | ServiceDunia'), 'Laptop Repair in Macherla');
+  const svcTitle = composePageTitle('Laptop Screen Replacement & Display Repair in Macherla | ServiceDunia');
+  assert.ok(!svcTitle.pageTitle.includes('ServiceDunia'));
+  assert.ok(svcTitle.fullTitle.length <= SEO_LIMITS.TITLE_MAX);
+  const homeTitle = composePageTitle('ServiceDunia | Independent Laptop, MacBook & PC Repair in Macherla', { isHome: true });
+  assert.equal(homeTitle.pageTitle, 'ServiceDunia | Independent Laptop, MacBook & PC Repair in Macherla');
 });

@@ -13,12 +13,26 @@ const {
   stripLegacyFlags,
 } = require('./publication.guard');
 
+const DEVICE_TYPE_PRIORITY = { LAPTOP: 10, MACBOOK: 20, DESKTOP: 30, STORAGE: 40 };
+
+function resolveCategorySortOrder(cat) {
+  if (typeof cat?.sortOrder === 'number' && Number.isFinite(cat.sortOrder)) return cat.sortOrder;
+  const types = Array.isArray(cat?.deviceTypes) ? cat.deviceTypes : [];
+  for (const [dt, order] of Object.entries(DEVICE_TYPE_PRIORITY)) {
+    if (types.includes(dt)) return order;
+  }
+  return 100;
+}
+
 const list = async (isAdmin = false, { navOnly = false } = {}) => {
   const filter = isAdmin ? {} : { status: CONTENT_STATUS.PUBLISHED };
   if (!isAdmin && navOnly) {
     filter.navVisible = { $ne: false };
   }
-  return await Category.find(filter).sort({ name: 1 });
+  const categories = await Category.find(filter).sort({ sortOrder: 1, name: 1 });
+  return [...categories].sort(
+    (a, b) => resolveCategorySortOrder(a) - resolveCategorySortOrder(b) || (a.name || '').localeCompare(b.name || ''),
+  );
 };
 
 const listAdminPaginated = async (query = {}) => {
@@ -33,7 +47,7 @@ const listAdminPaginated = async (query = {}) => {
   return await paginateModel(Category, {
     filter,
     query,
-    allowedSortFields: ['name', 'createdAt', 'status'],
+    allowedSortFields: ['name', 'sortOrder', 'createdAt', 'status'],
     defaultSortField: 'name',
     defaultSortOrder: 'asc',
   });
