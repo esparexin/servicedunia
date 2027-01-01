@@ -89,7 +89,7 @@ export function BrandRegistryRow({ brand, isSuperAdmin, busy, expanded, selected
               disabled={!isSuperAdmin || busy}
               value={brand.publicStatus}
               onChange={(e) => onChangePublic(brand, e.target.value as ContentStatus)}
-              className="sd-compact min-h-[36px] bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-lg px-2.5 py-1 text-xs font-semibold text-[var(--brand-text)]"
+              className="sd-compact sd-select min-h-[36px] bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-lg pl-2.5 py-1 text-xs font-semibold text-[var(--brand-text)]"
             >
               <option value={CONTENT_STATUS.DRAFT}>Website: Draft</option>
               <option value={CONTENT_STATUS.PUBLISHED}>Website: Live</option>
@@ -100,7 +100,7 @@ export function BrandRegistryRow({ brand, isSuperAdmin, busy, expanded, selected
               disabled={!isSuperAdmin || busy}
               value={brand.deskEnabled ? 'shown' : 'hidden'}
               onChange={(e) => { if ((e.target.value === 'shown') !== brand.deskEnabled) onToggleDesk(brand); }}
-              className="sd-compact min-h-[36px] bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-lg px-2.5 py-1 text-xs font-semibold text-[var(--brand-text)]"
+              className="sd-compact sd-select min-h-[36px] bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-lg pl-2.5 py-1 text-xs font-semibold text-[var(--brand-text)]"
             >
               <option value="shown">Desk: Shown</option>
               <option value="hidden">Desk: Hidden</option>
@@ -120,7 +120,7 @@ export function BrandRegistryRow({ brand, isSuperAdmin, busy, expanded, selected
                   aria-label={`Device type for ${brand.name} models`}
                   value={deviceType}
                   onChange={(e) => handleDeviceTypeChange(e.target.value as DeviceType)}
-                  className="sd-compact min-h-[36px] bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-lg px-2.5 py-1 text-xs font-semibold"
+                  className="sd-compact sd-select min-h-[36px] bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-lg pl-2.5 py-1 text-xs font-semibold"
                 >
                   {brand.deviceTypes.map((dt) => <option key={dt} value={dt}>{dt.replace(/_/g, ' ')}</option>)}
                 </select>

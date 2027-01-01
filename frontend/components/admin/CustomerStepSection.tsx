@@ -60,26 +60,26 @@ export function CustomerStepSection({
             placeholder="Search by customer name, phone, or email..."
             searchLabel="Search customer for Job Sheet"
           />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-60 overflow-y-auto">
+          <div className="divide-y divide-[var(--brand-border)] border border-[var(--brand-border)] rounded-lg bg-[var(--brand-surface)] max-h-56 overflow-y-auto">
             {matches.map((c) => (
               <button
                 key={c._id}
                 type="button"
                 onClick={() => onSelectCustomer(c)}
-                className="text-left p-3 rounded-xl border border-[var(--brand-border)] hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)] transition-colors"
+                className="sd-compact w-full text-left px-3 py-2 hover:bg-[var(--brand-primary-light)] transition-colors flex items-center justify-between gap-2"
               >
-                <p className="font-bold text-[var(--brand-primary)] text-sm">{c.name}</p>
-                <p className="text-xs text-[var(--brand-muted)]">{c.phone} · {c.email}</p>
+                <span className="font-semibold text-[var(--brand-primary)] text-sm truncate">{c.name}</span>
+                <span className="text-xs text-[var(--brand-muted)] truncate">{c.phone} · {c.email}</span>
               </button>
             ))}
           </div>
         </>
       ) : (
-        <form onSubmit={onSubmitNew} noValidate className="grid grid-cols-1 md:grid-cols-3 gap-3.5 pt-1">
+        <form onSubmit={onSubmitNew} noValidate className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
           <FormInput label="Customer Name" required placeholder="e.g. Balaji" error={fieldErrors.name} value={custForm.name} onBlur={() => onValidateField?.('name')} onChange={(e) => { onClearError('name'); onChangeForm((f) => ({ ...f, name: e.target.value })); }} />
           <FormInput label="Mobile Number" type="tel" inputMode="tel" autoComplete="tel" required placeholder="10-digit mobile (+91 / 0)" error={fieldErrors.phone} value={custForm.phone} onBlur={() => onValidateField?.('phone')} onChange={(e) => { onClearError('phone'); onChangeForm((f) => ({ ...f, phone: e.target.value })); }} />
           <FormInput label="Email Address" type="email" autoComplete="email" required placeholder="customer@example.com" error={fieldErrors.email} value={custForm.email} onBlur={() => onValidateField?.('email')} onChange={(e) => { onClearError('email'); onChangeForm((f) => ({ ...f, email: e.target.value })); }} />
-          <label className="col-span-full flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+          <label className="sd-compact col-span-full flex items-center gap-2 text-xs font-semibold text-[var(--brand-text)] cursor-pointer">
             <input
               type="checkbox"
               required
@@ -89,7 +89,7 @@ export function CustomerStepSection({
             <span>Confirmed email address directly with the customer</span>
           </label>
           {fieldErrors.emailConfirmedWithCustomer && (
-            <p role="alert" className="col-span-full text-xs font-semibold text-red-700">{fieldErrors.emailConfirmedWithCustomer}</p>
+            <p role="alert" className="col-span-full text-xs font-semibold text-[var(--brand-error)]">{fieldErrors.emailConfirmedWithCustomer}</p>
           )}
           <div className="col-span-full pt-1">
             <Button type="submit" className="w-full sm:w-auto" loading={busy}>Register &amp; Select Customer</Button>

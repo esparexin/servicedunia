@@ -75,7 +75,7 @@ export function InquiriesManagerPanel() {
             value={r.status}
             disabled={busy}
             onChange={(e) => runMutation(() => adminUpdateRequestStatus(token || '', r._id, e.target.value), 'Status updated.').then((ok) => ok && reload())}
-            className="sd-compact min-h-[36px] bg-white border border-[var(--brand-border)] rounded-lg px-2.5 py-1 text-xs font-semibold text-[var(--brand-text)]"
+            className="sd-compact sd-select min-h-[36px] bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-lg pl-2.5 py-1 text-xs font-semibold text-[var(--brand-text)]"
           >
             {STATUS_FILTERS.filter((s) => s.value !== 'all').map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
           </select>

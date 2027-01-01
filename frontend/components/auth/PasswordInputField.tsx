@@ -33,7 +33,7 @@ export function PasswordInputField({
           required={required}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className={`${INPUT_BASE} pr-16 ${error ? 'border-red-400' : 'border-slate-200 focus:border-[var(--brand-primary)]'} ${className}`}
+          className={`${INPUT_BASE} pr-16 ${error ? 'border-[var(--brand-error)]' : 'border-[var(--brand-border)] focus:border-[var(--brand-primary)]'} ${className}`}
           {...props}
         />
         <button
@@ -41,7 +41,7 @@ export function PasswordInputField({
           aria-pressed={visible}
           aria-label={visible ? 'Hide password' : 'Show password'}
           onClick={() => setVisible((prev) => !prev)}
-          className="absolute right-1.5 min-h-[44px] min-w-[44px] px-2 inline-flex items-center justify-center text-xs font-semibold text-[var(--brand-primary)] hover:underline rounded-lg"
+          className="sd-compact absolute right-1.5 min-h-[36px] min-w-[36px] px-2 inline-flex items-center justify-center text-xs font-semibold text-[var(--brand-primary)] hover:underline rounded-md"
         >
           {visible ? 'Hide' : 'Show'}
         </button>

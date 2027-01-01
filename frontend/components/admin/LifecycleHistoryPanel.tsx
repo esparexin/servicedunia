@@ -57,19 +57,19 @@ export function LifecycleHistoryPanel({ token, jobSheet, onUpdated }: {
     <div className="space-y-5 no-print">
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
-      <SectionCard className="space-y-4">
+      <SectionCard className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-extrabold text-[var(--brand-primary)]">Repair Operations &amp; Lifecycle</h2>
+          <h2 className="text-base font-bold text-[var(--brand-primary)]">Repair Operations &amp; Lifecycle</h2>
           {!jobSheet.closedAt && (
-            <Button size="sm" variant="danger" onClick={() => setShowReturn(true)}>Return Device Without Repair</Button>
+            <Button size="sm" variant="danger" onClick={() => setShowReturn(true)}>Return Without Repair</Button>
           )}
         </div>
-        <form onSubmit={handleLifecycleSubmit} className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+        <form onSubmit={handleLifecycleSubmit} className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
           <FormSelect label="Repair Stage" value={lifecycle} onChange={(e) => setLifecycle(e.target.value)}>
             {LIFECYCLE_CHOICES.map((st) => <option key={st} value={st}>{st.replace(/_/g, ' ')}</option>)}
           </FormSelect>
           <FormInput label="Testing / QA Result" error={fieldErrors.testingSummary} placeholder="e.g. Stress test passed 30m" value={testingSummary} onChange={(e) => { clearFieldError('testingSummary'); setTestingSummary(e.target.value); }} />
-          <Button type="submit" loading={busy}>Update Repair Stage</Button>
+          <Button size="sm" type="submit" loading={busy}>Update Stage</Button>
         </form>
       </SectionCard>
 

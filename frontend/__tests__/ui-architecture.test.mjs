@@ -81,6 +81,7 @@ test('globals.css enforces keyboard-only skip-link, touch targets, modal overscr
   assert.ok(css.includes('overscroll-behavior: contain'), 'Modal overscroll containment missing');
   assert.ok(css.includes('@container sd-table'), 'Container-query responsive table rules missing');
   assert.ok(css.includes('.sd-pill-track') && css.includes('flex: 0 0 auto'), 'Non-shrinking pill track CSS missing');
+  assert.ok(css.includes('.sd-select') && css.includes('::-webkit-search-cancel-button'), 'Centralized select chevron and search cancel normalization missing');
 
   const filterBarSrc = readFrontend('components/ui/SearchFilterBar.tsx');
   assert.ok(filterBarSrc.includes('sd-pill-track') && filterBarSrc.includes('shrink-0'), 'SearchFilterBar filter pills must use sd-pill-track and shrink-0');

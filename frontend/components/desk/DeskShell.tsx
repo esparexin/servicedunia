@@ -68,8 +68,8 @@ export function DeskShell({
                     key={item.href}
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
-                    className={`min-h-[36px] inline-flex items-center px-3 py-1.5 text-sm rounded-lg transition-colors ${
-                      active ? 'text-[var(--brand-primary)] font-semibold bg-[var(--brand-primary-light)]' : 'text-slate-700 hover:bg-slate-100 font-medium'
+                    className={`sd-compact min-h-[36px] inline-flex items-center px-3 py-1 text-sm rounded-lg transition-colors ${
+                      active ? 'text-[var(--brand-primary)] font-semibold bg-[var(--brand-primary-light)]' : 'text-[var(--brand-text)] hover:bg-[var(--brand-surface-subtle)] font-medium'
                     }`}
                   >
                     {item.label}
@@ -90,7 +90,7 @@ export function DeskShell({
               aria-label={isOpen ? 'Close desk menu' : 'Open desk menu'}
               aria-expanded={isOpen}
               aria-controls={menuId}
-              className="md:hidden min-w-[44px] min-h-[44px] p-2 inline-flex items-center justify-center text-slate-800 rounded-lg"
+              className="md:hidden min-w-[44px] min-h-[44px] p-2 inline-flex items-center justify-center text-[var(--brand-text)] rounded-lg"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.25} d={isOpen ? 'M6 18L18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'} />
@@ -111,8 +111,8 @@ export function DeskShell({
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
                     onClick={() => setMenuOpenPath(null)}
-                    className={`min-h-[44px] flex items-center px-2 text-sm border-b border-slate-100 ${
-                      active ? 'text-[var(--brand-primary)] font-semibold' : 'text-slate-800 font-medium'
+                    className={`min-h-[44px] flex items-center px-2 text-sm border-b border-[var(--brand-border-subtle)] ${
+                      active ? 'text-[var(--brand-primary)] font-semibold' : 'text-[var(--brand-text)] font-medium'
                     }`}
                   >
                     {item.label}
@@ -128,7 +128,7 @@ export function DeskShell({
         )}
       </header>
 
-      <main id="desk-main" tabIndex={-1} className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-8 focus:outline-none">
+      <main id="desk-main" tabIndex={-1} className="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 pt-3.5 sm:pt-5 pb-8 focus:outline-none">
         {children}
       </main>
     </div>

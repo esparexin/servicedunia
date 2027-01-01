@@ -107,7 +107,7 @@ export function DeviceStepSection({
           />
           {familySuggestions.length > 0 && (
             <div className="col-span-full flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-medium text-slate-600 mr-1">Model family:</span>
+              <span className="text-xs font-medium text-[var(--brand-muted)] mr-1">Model family:</span>
               {familySuggestions.map((mf) => (
                 <ChoiceChip
                   key={mf.name}

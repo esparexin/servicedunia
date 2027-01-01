@@ -116,11 +116,20 @@ body {
 }
 
 @layer base {
-  :where(button:not(.sd-compact), select:not(.sd-compact), textarea, input:not([type="checkbox"], [type="radio"]), [role="button"]:not(.sd-compact), nav:not([aria-label="Breadcrumb"]) a, label:has(input[type="checkbox"], input[type="radio"]):not(.sd-compact)) {
+  :where(
+    button:not(.sd-compact), select:not(.sd-compact), textarea, input:not([type="checkbox"], [type="radio"]),
+    [role="button"]:not(.sd-compact), nav:not([aria-label="Breadcrumb"]) a, label:has(input[type="checkbox"], input[type="radio"]):not(.sd-compact)
+  ) {
     min-block-size: var(--target-size);
     min-inline-size: var(--target-size);
   }
   .sd-compact { min-block-size: 36px; min-inline-size: 36px; }
+  input[type="checkbox"] { inline-size: 1rem; block-size: 1rem; accent-color: var(--brand-primary); flex-shrink: 0; }
+  input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+  .sd-select { appearance: none; padding-inline-end: 2rem; text-overflow: ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 0.55rem center; background-size: 1rem;
+  }
 
   img, video {
     max-inline-size: 100%;
@@ -152,11 +161,7 @@ body {
 }
 .sd-gallery-track::-webkit-scrollbar { display: none; }
 .sd-gallery-slide { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; }
-dialog.sd-lightbox {
-  margin: 0; padding: 0; border: 0;
-  width: 100vw; height: 100dvh; max-width: 100vw; max-height: 100dvh;
-  background: rgba(15, 23, 42, 0.94); color: #FFFFFF;
-}
+dialog.sd-lightbox { margin: 0; padding: 0; border: 0; width: 100vw; height: 100dvh; max-width: 100vw; max-height: 100dvh; background: rgba(15, 23, 42, 0.94); color: #FFFFFF; }
 dialog.sd-dialog:modal,
 dialog.sd-lightbox:modal { overscroll-behavior: contain; }
 dialog.sd-lightbox::backdrop { background: rgba(15, 23, 42, 0.88); overflow: hidden; overscroll-behavior: contain; }
@@ -210,15 +215,7 @@ dialog.sd-dialog::backdrop { background: rgba(15, 23, 42, 0.45); backdrop-filter
 @container sd-table (inline-size <= 42rem) {
   .sd-responsive-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
   .sd-responsive-table tbody { display: block; width: 100%; }
-  .sd-responsive-table tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.125rem 0.75rem;
-    align-items: center;
-    border-bottom: 1px solid var(--brand-border);
-    padding: 0.625rem 0.875rem;
-    background: var(--brand-surface);
-  }
+  .sd-responsive-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.125rem 0.75rem; align-items: center; border-bottom: 1px solid var(--brand-border); padding: 0.625rem 0.875rem; background: var(--brand-surface); }
   .sd-responsive-table tr:last-child { border-bottom: 0; }
   .sd-responsive-table td { display: block; min-width: 0; grid-column: 1; padding: 0; font-size: 0.8125rem; text-align: left; }
   .sd-responsive-table td:last-child { grid-column: 2; grid-row: 1 / span 4; align-self: center; width: auto; text-align: right; }

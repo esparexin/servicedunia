@@ -75,15 +75,15 @@ export function WarrantyDeliveryPanel({
   };
 
   return (
-    <div className="space-y-5 no-print">
+    <div className="space-y-4 no-print">
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
-      <SectionCard className="space-y-4">
-        <h2 className="text-lg font-bold text-[var(--brand-primary)]">Optional Repair-Specific Warranty &amp; Delivery</h2>
-        <form onSubmit={handleSaveWarranty} className="space-y-3 border-b border-slate-100 pb-4">
-          <label className="sd-compact flex items-center gap-2 text-sm font-semibold text-[var(--brand-text)] cursor-pointer">
-            <input type="checkbox" className="w-4 h-4 accent-[var(--brand-primary)] shrink-0" checked={applicable} disabled={isClosed} onChange={(e) => setApplicable(e.target.checked)} />
-            <span>Repair-specific warranty applies to this Job Sheet</span>
+      <SectionCard className="space-y-3.5">
+        <h2 className="text-base font-bold text-[var(--brand-primary)]">Warranty &amp; Delivery</h2>
+        <form onSubmit={handleSaveWarranty} className="space-y-2.5 border-b border-[var(--brand-border-subtle)] pb-3.5">
+          <label className="sd-compact flex items-center gap-2 text-xs sm:text-sm font-semibold text-[var(--brand-text)] cursor-pointer">
+            <input type="checkbox" checked={applicable} disabled={isClosed} onChange={(e) => setApplicable(e.target.checked)} />
+            <span>Repair-specific warranty applies</span>
           </label>
           {applicable && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -96,7 +96,7 @@ export function WarrantyDeliveryPanel({
               <FormInput id="warExcl" label="Exclusions" disabled={isClosed} error={fieldErrors.exclusions} value={exclusions} onChange={(e) => setExclusions(e.target.value)} placeholder="Liquid damage, physical cracks" />
             </div>
           )}
-          {!isClosed && <Button type="submit" variant="secondary" loading={busy}>Save Warranty</Button>}
+          {!isClosed && <Button size="sm" type="submit" variant="outline" loading={busy}>Save Warranty</Button>}
         </form>
 
         {!isClosed ? (
@@ -107,7 +107,7 @@ export function WarrantyDeliveryPanel({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <FormInput id="delName" label="Received By" error={fieldErrors.receivedByName} value={receivedByName} onChange={(e) => { clearFieldError('receivedByName'); setReceivedByName(e.target.value); }} placeholder="Customer or bearer name" />
               <FormInput id="delNotes" label="Delivery Note (Optional)" error={fieldErrors.deliveryNotes} value={deliveryNotes} onChange={(e) => setDeliveryNotes(e.target.value)} placeholder="Checked power & display at pickup" />
-              <Button type="submit" variant="primary" disabled={busy || balanceDue > 0}>Deliver &amp; Close Job Sheet</Button>
+              <Button size="sm" type="submit" variant="primary" disabled={busy || balanceDue > 0}>Deliver &amp; Close</Button>
             </div>
           </form>
         ) : (
