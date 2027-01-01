@@ -119,7 +119,12 @@ async function confirmProductImport(batchId, actor) {
   const batch = await QuoteImportBatch.findById(batchId);
   if (!batch) return null;
   if (batch.status === 'completed') {
-    return { batchId: String(batch._id), appliedRows: batch.appliedRows, skippedRows: batch.invalidRows };
+    return {
+      batchId: String(batch._id),
+      appliedRows: batch.appliedRows,
+      skippedRows: batch.invalidRows,
+      status: batch.status,
+    };
   }
   const validRows = await QuoteImportRow.find({ batchId: batch._id, status: 'valid' }).sort({ rowNumber: 1 });
   let appliedRows = 0;
@@ -139,7 +144,12 @@ async function confirmProductImport(batchId, actor) {
   batch.status = 'completed';
   batch.appliedRows = appliedRows;
   await batch.save();
-  return { batchId: String(batch._id), appliedRows, skippedRows: batch.totalRows - appliedRows };
+  return {
+    batchId: String(batch._id),
+    appliedRows,
+    skippedRows: batch.totalRows - appliedRows,
+    status: batch.status,
+  };
 }
 
 async function listImportBatches(query = {}) {

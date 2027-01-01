@@ -11,6 +11,10 @@ import { Button } from '@/components/ui/Button';
 const NAV_ITEMS: Array<{ href: string; label: string; superAdminOnly?: boolean }> = [
   { href: '/admin/dashboard', label: 'Dashboard' },
   { href: buildDeskUrl('/job-sheets'), label: 'Service Desk' },
+  { href: '/admin/quotations', label: 'Quotations' },
+  { href: '/admin/quote-products', label: 'Quote Catalogue' },
+  { href: '/admin/quote-master-data', label: 'Quote Master Data' },
+  { href: '/admin/quote-imports', label: 'Quote CSV Imports' },
   { href: '/admin/inquiries', label: 'Inquiries' },
   { href: '/admin/services', label: 'Services' },
   { href: '/admin/categories', label: 'Categories' },

@@ -116,7 +116,15 @@ async function previewProductImport({ csvContent, mode, fileName, actor, idempot
     const existing = await QuoteImportBatch.findOne({ idempotencyKey }).lean();
     if (existing) {
       const existingRows = await QuoteImportRow.find({ batchId: existing._id }).sort({ rowNumber: 1 }).lean();
-      return { batch: toBatchDto(existing), rows: existingRows.map(toRowDto) };
+      return {
+        batchId: String(existing._id),
+        mode: existing.mode,
+        totalRows: existing.totalRows,
+        validRows: existing.validRows,
+        invalidRows: existing.invalidRows,
+        errors: existingRows.flatMap((r) => r.errors || []),
+        previewRows: existingRows.map((r) => r.rawData || {}),
+      };
     }
   }
   const records = parseCsvRecords(csvContent);
@@ -171,11 +179,20 @@ async function previewProductImport({ csvContent, mode, fileName, actor, idempot
   batch.invalidRows = invalidRows;
   await batch.save();
 
-  return { batch: toBatchDto(batch.toObject()), rows: savedRows.map((r) => toRowDto(r.toObject())) };
+  return {
+    batchId: String(batch._id),
+    mode: batch.mode,
+    totalRows: batch.totalRows,
+    validRows,
+    invalidRows,
+    errors: savedRows.flatMap((r) => r.errors || []),
+    previewRows: savedRows.map((r) => r.rawData || {}),
+  };
 }
 
 const toBatchDto = (doc) => ({
   id: String(doc._id),
+  templateVersion: doc.templateVersion || 'v2',
   mode: doc.mode,
   status: doc.status,
   fileName: doc.fileName ?? null,

@@ -188,21 +188,20 @@ async function listPublicQuoteRecommendations(productIdOrSlug) {
 async function getPublicQuoteFacets(query) {
   const categoryCtx = await getPublishedCategoryContext();
   const brandFilter = await resolveBrandFilter(query);
-  if (brandFilter === 'MISSING') return { totalMatchingProducts: 0, facets: [] };
+  if (brandFilter === 'MISSING') return { attributes: [] };
   const built = buildPublicProductFilter(query, categoryCtx, brandFilter);
-  if (built.impossible) return { totalMatchingProducts: 0, facets: [] };
+  if (built.impossible) return { attributes: [] };
 
   const activeSpecs = parseSpecFilters(query.specs);
   const products = await QuoteProduct.find(built.filter).select('specifications variants.options').lean();
-  const matchingCount = products.filter((p) => matchesSpecMap(p, activeSpecs)).length;
-
   const [attributes, units] = await Promise.all([
     QuoteMasterAttribute.find({ isFilterable: { $ne: false } }).lean(),
     QuoteMasterUnit.find().lean(),
   ]);
   const unitById = new Map(units.map((u) => [String(u._id), u.symbol]));
   const attrBySlug = new Map(attributes.map((a) => [a.slug, a]));
-  const facets = [];
+  const facetAttributes = [];
+  let sortOrder = 0;
   for (const attr of attributes) {
     const counts = new Map();
     const others = Object.fromEntries(Object.entries(activeSpecs).filter(([k]) => k !== attr.slug));
@@ -216,22 +215,24 @@ async function getPublicQuoteFacets(query) {
     if (counts.size === 0 && !activeSpecs[attr.slug]) continue;
     const optMap = new Map((attr.options || []).map((o) => [o.value, o.label]));
     const unitSymbol = attr.unitId ? unitById.get(String(attr.unitId)) || null : null;
-    const options = [...counts.entries()].map(([value, count]) => ({
+    const values = [...counts.entries()].map(([value, count]) => ({
       value,
       label: formatSpecificationValue(attr.slug, value, { unitSymbol, optionLabels: optMap }) || value,
       count,
     }));
-    if (options.length > 0) {
-      facets.push({
-        key: attr.slug,
-        label: attrBySlug.get(attr.slug)?.name || formatSpecificationLabel(attr.slug),
-        unitSymbol,
+    if (values.length > 0) {
+      facetAttributes.push({
+        slug: attr.slug,
+        name: attrBySlug.get(attr.slug)?.name || formatSpecificationLabel(attr.slug),
         valueType: attr.valueType,
-        options,
+        unitSymbol,
+        sortOrder,
+        values,
       });
+      sortOrder += 1;
     }
   }
-  return { totalMatchingProducts: matchingCount, facets };
+  return { attributes: facetAttributes };
 }
 
 module.exports = {

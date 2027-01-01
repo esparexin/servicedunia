@@ -11,6 +11,7 @@ import { FormInput } from '@/components/ui/FormField';
 import { GalleryManagerField } from '@/components/ui/GalleryManagerField';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { BrandSeoSettingsFields } from './BrandSeoSettingsFields';
+import { QuoteSettingsSection } from './QuoteSettingsSection';
 import { buildSettingsFormState, ServiceCoverageFields } from './ServiceCoverageFields';
 
 export type SettingsFormTab = 'business' | 'coverage' | 'brand';
@@ -63,7 +64,6 @@ export function BusinessSettingsForm({
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4 min-w-0">
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
-
       <div hidden={activeTab !== 'business'} className="min-w-0">
         <CollapsibleSection title="Business Identity & Contact" hint="Brand, phone, WhatsApp & hours" defaultOpen>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
@@ -87,29 +87,14 @@ export function BusinessSettingsForm({
             <FormInput label="State Code" value={form.stateCode || ''} onChange={(e) => setField('stateCode', e.target.value)} />
           </div>
         </CollapsibleSection>
+        <QuoteSettingsSection form={form} onFieldChange={setField} onToggleAutoIssue={(quoteAutoIssue) => { setDirty(true); setForm((prev) => ({ ...prev, quoteAutoIssue })); }} />
       </div>
-
       <div hidden={activeTab !== 'coverage'} className="min-w-0">
         <CollapsibleSection title="Google Maps & Business Profile" hint="Verified ServiceDunia links" defaultOpen>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
-            <FormInput
-              label="Google Maps Link" type="url" error={fieldErrors.googleMapsUrl}
-              value={form.googleMapsUrl || ''}
-              onBlur={() => validateField(updateSiteSettingsSchema, form, 'googleMapsUrl')}
-              onChange={(e) => setField('googleMapsUrl', e.target.value)}
-            />
-            <FormInput
-              label="Google Maps Embed URL" type="url" error={fieldErrors.googleMapsEmbedUrl}
-              value={form.googleMapsEmbedUrl || ''}
-              onBlur={() => validateField(updateSiteSettingsSchema, form, 'googleMapsEmbedUrl')}
-              onChange={(e) => setField('googleMapsEmbedUrl', e.target.value)}
-            />
-            <FormInput
-              label="Google Business Profile URL" type="url" error={fieldErrors.googleBusinessProfileUrl}
-              value={form.googleBusinessProfileUrl || ''}
-              onBlur={() => validateField(updateSiteSettingsSchema, form, 'googleBusinessProfileUrl')}
-              onChange={(e) => setField('googleBusinessProfileUrl', e.target.value)}
-            />
+            <FormInput label="Google Maps Link" type="url" error={fieldErrors.googleMapsUrl} value={form.googleMapsUrl || ''} onBlur={() => validateField(updateSiteSettingsSchema, form, 'googleMapsUrl')} onChange={(e) => setField('googleMapsUrl', e.target.value)} />
+            <FormInput label="Google Maps Embed URL" type="url" error={fieldErrors.googleMapsEmbedUrl} value={form.googleMapsEmbedUrl || ''} onBlur={() => validateField(updateSiteSettingsSchema, form, 'googleMapsEmbedUrl')} onChange={(e) => setField('googleMapsEmbedUrl', e.target.value)} />
+            <FormInput label="Google Business Profile URL" type="url" error={fieldErrors.googleBusinessProfileUrl} value={form.googleBusinessProfileUrl || ''} onBlur={() => validateField(updateSiteSettingsSchema, form, 'googleBusinessProfileUrl')} onChange={(e) => setField('googleBusinessProfileUrl', e.target.value)} />
           </div>
         </CollapsibleSection>
         <CollapsibleSection title="Service Coverage Areas" hint={`${(form.serviceAreas || []).length} locations`}>
