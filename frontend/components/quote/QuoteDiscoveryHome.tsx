@@ -22,15 +22,15 @@ interface QuoteDiscoveryHomeProps {
   onRetry: () => void;
 }
 
-/** SmartQuote Discovery Home: horizontally swipeable mobile shelves expanding into clean desktop grids. */
+/** SmartQuote Discovery Home with compact adaptive category/brand chips and balanced hardware grid. */
 export function QuoteDiscoveryHome({
   categories, brands, products, loading, error,
   onBrowseAll, onSelectCategory, onSelectBrand,
   getBasketQty, onAddProduct, onSetBasketQty, onRetry,
 }: QuoteDiscoveryHomeProps) {
-  const byId = new Set(categories.map((c) => c.id));
-  const rootCats = categories.filter((c) => !c.parentId || !byId.has(c.parentId));
-  const visibleCats = (rootCats.length > 0 ? rootCats : categories).slice(0, 12);
+  const parentIds = new Set(categories.map((c) => c.parentId).filter(Boolean));
+  const leafOrAllCats = categories.length > 2 ? categories.filter((c) => !parentIds.has(c.id)) : categories;
+  const visibleCats = (leafOrAllCats.length > 0 ? leafOrAllCats : categories).slice(0, 12);
 
   return (
     <div className="space-y-6">
@@ -39,23 +39,20 @@ export function QuoteDiscoveryHome({
           <h2 id="quote-cat-heading" className="text-sm font-bold text-[var(--brand-text)] sm:text-base">
             Browse by Category
           </h2>
-          <div className="flex gap-2.5 overflow-x-auto pb-1 snap-x snap-mandatory sm:grid sm:grid-cols-3 sm:overflow-visible lg:grid-cols-4 xl:grid-cols-6">
+          <div className="flex gap-2 overflow-x-auto pb-1 snap-x snap-mandatory sm:flex-wrap sm:overflow-visible sm:pb-0">
             {visibleCats.map((cat) => (
               <button
                 key={cat.id}
                 type="button"
                 onClick={() => onSelectCategory(cat.slug)}
-                className="snap-start flex min-w-[164px] shrink-0 items-center gap-2.5 rounded-xl border border-[var(--brand-border)] bg-white p-3 text-left transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)]/35 sm:min-w-0"
+                className="snap-start inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border border-[var(--brand-border)] bg-white px-3.5 py-2 text-left text-xs sm:text-sm font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)]/40 hover:text-[var(--brand-primary)]"
               >
                 {cat.imageUrl && (
-                  <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-[var(--brand-border)] bg-white p-1">
-                    <QuoteProductThumb src={cat.imageUrl} alt={cat.name} className="h-full w-full object-contain" iconClassName="h-4 w-4 text-slate-300" />
-                  </div>
+                  <span className="h-6 w-6 shrink-0 overflow-hidden rounded bg-white">
+                    <QuoteProductThumb src={cat.imageUrl} alt={cat.name} className="h-full w-full object-contain" iconClassName="h-3.5 w-3.5 text-slate-300" />
+                  </span>
                 )}
-                <div className="min-w-0 flex-1">
-                  <span className="line-clamp-2 block text-xs font-semibold text-[var(--brand-text)] sm:text-sm">{cat.name}</span>
-                  <span className="block text-[11px] font-medium text-[var(--brand-muted)]">View products &rarr;</span>
-                </div>
+                <span className="whitespace-nowrap">{cat.name}</span>
               </button>
             ))}
           </div>
@@ -67,27 +64,27 @@ export function QuoteDiscoveryHome({
           <h2 id="quote-brand-heading" className="text-sm font-bold text-[var(--brand-text)] sm:text-base">
             Browse by Brand
           </h2>
-          <div className="flex gap-2.5 overflow-x-auto pb-1 snap-x snap-mandatory sm:grid sm:grid-cols-4 sm:overflow-visible md:grid-cols-6">
+          <div className="flex gap-2 overflow-x-auto pb-1 snap-x snap-mandatory sm:flex-wrap sm:overflow-visible sm:pb-0">
             {brands.slice(0, 12).map((brand) => (
               <button
                 key={brand.id}
                 type="button"
                 onClick={() => onSelectBrand(brand.slug)}
-                className="snap-start flex min-h-[52px] min-w-[120px] shrink-0 items-center justify-center rounded-xl border border-[var(--brand-border)] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)]/30 sm:min-w-0"
+                className="snap-start inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-xl border border-[var(--brand-border)] bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)]/35 hover:text-[var(--brand-primary)]"
               >
-                <span className="truncate">{brand.name}</span>
+                <span>{brand.name}</span>
               </button>
             ))}
           </div>
         </section>
       )}
 
-      <section aria-labelledby="quote-recent-heading" className="space-y-2.5">
+      <section aria-labelledby="quote-recent-heading" className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 id="quote-recent-heading" className="text-sm font-bold text-[var(--brand-text)] sm:text-base">
             Featured Hardware
           </h2>
-          <button type="button" onClick={onBrowseAll} className="sd-compact text-xs font-semibold text-[var(--brand-primary)] hover:underline">
+          <button type="button" onClick={onBrowseAll} className="sd-compact text-xs sm:text-sm font-semibold text-[var(--brand-primary)] hover:underline">
             Browse all &rarr;
           </button>
         </div>
@@ -98,7 +95,7 @@ export function QuoteDiscoveryHome({
         ) : products.length === 0 ? (
           <StateBanner tone="empty" message="No published catalogue products are currently available." />
         ) : (
-          <div className="flex gap-2.5 overflow-x-auto pb-1 snap-x snap-mandatory sm:grid sm:grid-cols-3 sm:gap-3 sm:overflow-visible lg:grid-cols-4">
+          <div className="flex gap-2.5 overflow-x-auto pb-1 snap-x snap-mandatory sm:grid sm:grid-cols-3 sm:gap-3.5 sm:overflow-visible lg:grid-cols-4">
             {products.slice(0, 8).map((product) => (
               <div key={product.id} className="snap-start w-[47vw] min-w-[162px] max-w-[208px] shrink-0 sm:w-auto sm:min-w-0 sm:max-w-none">
                 <QuoteProductCard

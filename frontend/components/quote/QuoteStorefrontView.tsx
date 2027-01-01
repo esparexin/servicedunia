@@ -52,34 +52,30 @@ export function QuoteStorefrontView() {
   const listingHeading = catLabel || (brandLabel ? `${brandLabel} Products` : cat.search.trim() ? `Results for "${cat.search.trim()}"` : 'All Products');
 
   return (
-    <div className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8 space-y-4">
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          {cat.isListing ? (
-            <div className="flex flex-wrap items-center gap-2 text-sm text-[var(--brand-muted)]">
-              <button type="button" onClick={resetAll} className="sd-compact font-medium hover:text-[var(--brand-primary)] hover:underline">Home</button>
-              <span aria-hidden="true">/</span>
-              <h1 className="text-base sm:text-xl font-bold tracking-tight text-[var(--brand-text)] truncate">{listingHeading}</h1>
-            </div>
-          ) : (
-            <div className="w-full border-b border-[var(--brand-border)] pb-3">
-              <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-[var(--brand-text)]">ServiceDunia Quote Store</h1>
-              <p className="text-xs sm:text-sm text-[var(--brand-muted)]">Official quotations replied within 24 hours</p>
-            </div>
-          )}
-        </div>
-
-        {cat.isListing ? (
+    <div className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-5 lg:px-8 space-y-5">
+      {cat.isListing ? (
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2 text-sm text-[var(--brand-muted)]">
+            <button type="button" onClick={resetAll} className="sd-compact font-medium hover:text-[var(--brand-primary)] hover:underline">Home</button>
+            <span aria-hidden="true">/</span>
+            <h1 className="text-base sm:text-xl font-bold tracking-tight text-[var(--brand-text)] truncate">{listingHeading}</h1>
+          </div>
           <QuoteListingToolbar
             query={cat.search} onQueryChange={cat.setSearch} sort={cat.sort} onSortChange={cat.setSort}
             hasFiltersAvailable={hasFiltersAvailable} sidebarOpen={sidebarOpen} activeFilterCount={activeFilterCount}
             shownCount={cat.products.length} totalCount={cat.total} loading={cat.loading}
             onOpenMobileFilters={() => setMobileFilterOpen(true)} onOpenDesktopSidebar={() => setSidebarOpen(true)}
           />
-        ) : (
-          <QuoteSearchInput value={cat.search} onChange={cat.setSearch} className="hidden md:block max-w-xl" />
-        )}
-      </div>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3 border-b border-[var(--brand-border)] pb-4 md:flex-row md:items-center md:justify-between md:gap-6">
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-[var(--brand-text)]">ServiceDunia Quote Store</h1>
+            <p className="text-xs sm:text-sm text-[var(--brand-muted)]">Official itemized quotations replied within 24 hours</p>
+          </div>
+          <QuoteSearchInput value={cat.search} onChange={cat.setSearch} className="hidden md:block md:w-96 lg:w-[26rem] shrink-0" />
+        </div>
+      )}
 
       {!cat.isListing ? (
         <QuoteDiscoveryHome categories={cat.categories} brands={cat.brands} products={cat.products} loading={cat.loading} error={cat.error} onBrowseAll={() => cat.setViewAll(true)} onSelectCategory={cat.setCategorySlug} onSelectBrand={cat.setBrandSlug} getBasketQty={basketQtyForProduct} onAddProduct={addProduct} onSetBasketQty={basket.setCatalogueItemQuantity} onRetry={cat.reload} />

@@ -11,7 +11,7 @@ interface QuoteProductCardProps {
   onSetBasketQty: (variantId: string | null, nextQty: number) => void;
 }
 
-/** SmartQuote e-commerce product card with tinted Add to Quote CTA and live cart stepper. */
+/** SmartQuote e-commerce product card matching crisp 4:3 studio presentation without boilerplate noise. */
 export function QuoteProductCard({
   product,
   inBasketQty,
@@ -24,16 +24,16 @@ export function QuoteProductCard({
   const metaLine = [product.brand?.name, product.categories[0]?.name].filter(Boolean).join(' · ');
 
   return (
-    <article className="group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] transition-colors hover:border-[var(--brand-border-strong)] focus-within:ring-2 focus-within:ring-[var(--brand-focus)] max-[359px]:flex-row">
-      <div className="relative flex aspect-[4/3] w-full shrink-0 items-center justify-center overflow-hidden border-b border-[var(--brand-border-subtle)] bg-white max-[359px]:aspect-auto max-[359px]:w-24 max-[359px]:border-b-0 max-[359px]:border-r">
+    <article className="group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-[var(--brand-border)] bg-white transition-colors hover:border-[var(--brand-border-strong)] focus-within:ring-2 focus-within:ring-[var(--brand-focus)] max-[359px]:flex-row">
+      <div className="relative flex aspect-[4/3] w-full shrink-0 items-center justify-center overflow-hidden border-b border-[var(--brand-border-subtle)] bg-slate-50/75 max-[359px]:aspect-auto max-[359px]:w-24 max-[359px]:border-b-0 max-[359px]:border-r">
         <QuoteProductThumb
           src={primaryImage?.url}
           alt={primaryImage?.altText || product.name}
-          className="h-full w-full object-contain p-2.5 transition-transform duration-200 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          className="h-full w-full object-contain p-3 transition-transform duration-200 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         />
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 p-3">
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5 p-3">
         <div className="min-w-0 space-y-1">
           {metaLine && <p className="truncate text-[11px] font-medium text-[var(--brand-muted)]">{metaLine}</p>}
           <h3 className="min-h-[2.375rem] line-clamp-2 break-words text-[13px] font-semibold leading-snug text-[var(--brand-text)] group-hover:text-[var(--brand-primary)] sm:text-sm">
@@ -44,7 +44,6 @@ export function QuoteProductCard({
           {product.model && !product.name.includes(product.model) && (
             <p className="truncate font-mono text-[11px] text-[var(--brand-muted)]">{product.model}</p>
           )}
-          <p className="text-[11px] text-[var(--brand-muted)]">Price via official quote</p>
         </div>
 
         <div className="relative z-10 pt-0.5">
