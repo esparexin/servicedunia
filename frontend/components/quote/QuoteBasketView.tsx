@@ -84,35 +84,37 @@ export function QuoteBasketView({ defaultUnlistedOpen = false }: { defaultUnlist
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-3 py-4 sm:px-6 sm:py-6 space-y-5">
-      <div>
-        <Link href="/quote?view=all" className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--brand-border)] bg-white px-3 text-xs font-semibold text-[var(--brand-text)] hover:border-[var(--brand-primary)]">
-          <ArrowLeftIcon /> Products
-        </Link>
-      </div>
-
-      {submitted ? (
-        <div className="space-y-4">
-          <StateBanner tone="success" message={`Quotation request ${submitted.referenceNumber} received!`} submessage={submitted.expectedResponseText ? `Expected response: ${submitted.expectedResponseText}` : undefined} />
-          <div className="flex flex-wrap gap-2">
-            <Link href="/quote" className="sd-compact inline-flex min-h-[42px] items-center rounded-xl border border-[var(--brand-border)] bg-white px-4 text-xs sm:text-sm font-semibold text-[var(--brand-text)]">Continue Browsing</Link>
-            <Link href="/quote/history" className="sd-compact inline-flex min-h-[42px] items-center rounded-xl bg-[var(--brand-primary)] px-4 text-xs sm:text-sm font-semibold text-white hover:bg-[var(--brand-primary-hover)]">View My Quotations</Link>
-          </div>
+    <div className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
+      <div className="mx-auto max-w-3xl space-y-5">
+        <div>
+          <Link href="/quote?view=all" className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 text-xs font-semibold text-[var(--brand-muted)] hover:text-[var(--brand-primary)]">
+            <ArrowLeftIcon /> Back to Products
+          </Link>
         </div>
-      ) : step === 'submit' && basket.items.length > 0 ? (
-        <QuoteBasketStepSubmit
-          items={basket.items} totalQuantity={basket.totalQuantity}
-          {...form} addressDraft={addressDraft} fieldErrors={fieldErrors} submitError={submitError} submitting={submitting}
-          onFieldChange={updateField} onAddressChange={setAddressDraft}
-          onBack={() => setStep('review')} onSubmit={handleSubmit}
-        />
-      ) : (
-        <QuoteBasketStepReview
-          items={basket.items} totalQuantity={basket.totalQuantity} defaultUnlistedOpen={defaultUnlistedOpen}
-          onUpdateQty={basket.updateQuantity} onRemoveItem={basket.removeItem} onClearBasket={basket.clearBasket}
-          onAddUnlisted={basket.addUnlistedItem} onContinue={() => setStep('submit')}
-        />
-      )}
+
+        {submitted ? (
+          <div className="space-y-4">
+            <StateBanner tone="success" message={`Quotation request ${submitted.referenceNumber} received!`} submessage={submitted.expectedResponseText ? `Expected response: ${submitted.expectedResponseText}` : undefined} />
+            <div className="flex flex-wrap gap-2">
+              <Link href="/quote" className="sd-compact inline-flex min-h-[42px] items-center rounded-xl border border-[var(--brand-border)] bg-white px-4 text-xs sm:text-sm font-semibold text-[var(--brand-text)]">Continue Browsing</Link>
+              <Link href="/quote/history" className="sd-compact inline-flex min-h-[42px] items-center rounded-xl bg-[var(--brand-primary)] px-4 text-xs sm:text-sm font-semibold text-white hover:bg-[var(--brand-primary-hover)]">View My Quotations</Link>
+            </div>
+          </div>
+        ) : step === 'submit' && basket.items.length > 0 ? (
+          <QuoteBasketStepSubmit
+            items={basket.items} totalQuantity={basket.totalQuantity}
+            {...form} addressDraft={addressDraft} fieldErrors={fieldErrors} submitError={submitError} submitting={submitting}
+            onFieldChange={updateField} onAddressChange={setAddressDraft}
+            onBack={() => setStep('review')} onSubmit={handleSubmit}
+          />
+        ) : (
+          <QuoteBasketStepReview
+            items={basket.items} totalQuantity={basket.totalQuantity} defaultUnlistedOpen={defaultUnlistedOpen}
+            onUpdateQty={basket.updateQuantity} onRemoveItem={basket.removeItem} onClearBasket={basket.clearBasket}
+            onAddUnlisted={basket.addUnlistedItem} onContinue={() => setStep('submit')}
+          />
+        )}
+      </div>
     </div>
   );
 }

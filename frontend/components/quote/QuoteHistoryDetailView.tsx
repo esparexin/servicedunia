@@ -22,10 +22,10 @@ export function QuoteHistoryDetailView({ id }: { id: string }) {
   const emailValue = emailDraft ?? quotation?.customerEmail ?? '';
 
   return (
-    <div className="mx-auto max-w-4xl px-3 py-4 sm:px-6 sm:py-6 space-y-5">
+    <div className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
-        <Link href="/quote/history" className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--brand-border)] bg-white px-3 text-xs font-semibold text-[var(--brand-text)] hover:border-[var(--brand-primary)]">
-          <ArrowLeftIcon /> My Quotations
+        <Link href="/quote/history" className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 text-xs font-semibold text-[var(--brand-muted)] hover:text-[var(--brand-primary)]">
+          <ArrowLeftIcon /> Back to My Quotations
         </Link>
         {quotation?.issuedDocument && (
           <div className="hidden md:flex items-center gap-2">

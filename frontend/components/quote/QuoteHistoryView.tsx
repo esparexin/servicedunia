@@ -16,9 +16,9 @@ export function QuoteHistoryView() {
   const { totalQuantity, isMounted } = useQuoteBasket();
 
   return (
-    <div className="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-5">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
       <div className="flex items-center justify-between gap-2">
-        <Link href="/quote" className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--brand-border)] bg-white px-3 text-xs font-semibold text-[var(--brand-text)] hover:border-[var(--brand-primary)]">
+        <Link href="/quote" className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 text-xs font-semibold text-[var(--brand-muted)] hover:text-[var(--brand-primary)]">
           <ArrowLeftIcon /> Quote Store
         </Link>
       </div>
