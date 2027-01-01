@@ -1,0 +1,43 @@
+import type { PublicAttributeFacet, PublicQuoteProductDto, QuoteCategoryResponse } from '@servicedunia/contracts';
+
+export interface QuoteCatalogueSnapshot {
+  url: string;
+  requestKey: string;
+  categories: QuoteCategoryResponse[];
+  brands: Array<{ id: string; name: string; slug: string }>;
+  products: PublicQuoteProductDto[];
+  facets: PublicAttributeFacet[];
+  total: number;
+  scrollY: number;
+  pendingRestoreScrollY: number | null;
+}
+
+let cachedSnapshot: QuoteCatalogueSnapshot | null = null;
+
+export function readQuoteCatalogueSnapshot(): QuoteCatalogueSnapshot | null {
+  return cachedSnapshot;
+}
+
+export function saveQuoteCatalogueSnapshot(next: Omit<QuoteCatalogueSnapshot, 'pendingRestoreScrollY'>): void {
+  cachedSnapshot = {
+    ...next,
+    pendingRestoreScrollY: cachedSnapshot?.pendingRestoreScrollY ?? null,
+  };
+}
+
+export function updateQuoteCatalogueScroll(scrollY: number): void {
+  if (cachedSnapshot) cachedSnapshot.scrollY = scrollY;
+}
+
+export function markQuoteRestoreScroll(): string {
+  if (!cachedSnapshot) return '/quote?view=all';
+  cachedSnapshot.pendingRestoreScrollY = cachedSnapshot.scrollY;
+  return cachedSnapshot.url || '/quote?view=all';
+}
+
+export function consumePendingQuoteRestoreScroll(): number | null {
+  if (!cachedSnapshot || cachedSnapshot.pendingRestoreScrollY === null) return null;
+  const y = cachedSnapshot.pendingRestoreScrollY;
+  cachedSnapshot.pendingRestoreScrollY = null;
+  return y;
+}

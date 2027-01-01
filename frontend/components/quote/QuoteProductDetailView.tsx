@@ -1,11 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { QUOTE_PRICING_DISCLOSURES, formatProductSpecifications, type PublicQuoteProductDto, type PublicQuoteRecommendationItem } from '@servicedunia/contracts';
+import { usePullDownBack } from '@/hooks/usePullDownBack';
 import { useQuoteBasket } from '@/hooks/useQuoteBasket';
 import { fetchQuoteProductBySlug, fetchQuoteProductRecommendations } from '@/lib/quote-api';
+import { markQuoteRestoreScroll } from '@/lib/quote-catalogue-state';
 import { Button } from '@/components/ui/Button';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { ErrorView } from '@/components/ui/ErrorView';
@@ -29,6 +31,7 @@ function QuantityControl({
 export function QuoteProductDetailView({ slug }: { slug: string }) {
   const router = useRouter();
   const basket = useQuoteBasket();
+  const containerRef = useRef<HTMLDivElement>(null);
   const [product, setProduct] = useState<PublicQuoteProductDto | null>(null);
   const [recs, setRecs] = useState<PublicQuoteRecommendationItem[]>([]);
   const [selectedVariantId, setSelectedVariantId] = useState('');
@@ -50,6 +53,12 @@ export function QuoteProductDetailView({ slug }: { slug: string }) {
     return () => c.abort();
   }, [slug]);
 
+  const handleBackToListing = useCallback(() => {
+    router.push(markQuoteRestoreScroll());
+  }, [router]);
+
+  usePullDownBack(containerRef, handleBackToListing, loadedSlug === slug && !error && Boolean(product));
+
   const addOne = (target: PublicQuoteProductDto, variantId: string | null) => {
     const variant = variantId ? target.variants.find((v) => v.id === variantId) || null : null;
     const primaryImage = target.images.find((img) => img.isPrimary) || target.images[0] || null;
@@ -60,7 +69,7 @@ export function QuoteProductDetailView({ slug }: { slug: string }) {
   if (error || !product) {
     return (
       <div className="mx-auto max-w-7xl px-3 py-6 sm:px-6 lg:px-8 space-y-4">
-        <Link href="/quote?view=all" className="sd-compact inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-primary)] hover:underline"><ArrowLeftIcon /> Back to Products</Link>
+        <button type="button" onClick={handleBackToListing} className="sd-compact inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-primary)] hover:underline"><ArrowLeftIcon /> Back to Products</button>
         <ErrorView message={error || 'Product not found.'} />
       </div>
     );
@@ -76,9 +85,9 @@ export function QuoteProductDetailView({ slug }: { slug: string }) {
   const handleRequestQuote = () => { if (cartQty === 0) addOne(product, activeVariantKey); router.push('/quote/basket'); };
 
   return (
-    <div className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8 space-y-4">
+    <div ref={containerRef} className="mx-auto max-w-7xl overscroll-y-contain px-3 py-4 pb-8 sm:px-6 sm:py-6 lg:px-8 space-y-4">
       <div className="md:hidden">
-        <Link href="/quote?view=all" className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 text-xs font-semibold text-[var(--brand-muted)] hover:text-[var(--brand-primary)]"><ArrowLeftIcon /> Back to Products</Link>
+        <button type="button" onClick={handleBackToListing} className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 text-xs font-semibold text-[var(--brand-muted)] hover:text-[var(--brand-primary)]"><ArrowLeftIcon /> Back to Products</button>
       </div>
       <div className="hidden md:block">
         <BreadcrumbNav items={[{ label: 'Store', href: '/quote' }, ...(product.categories[0] ? [{ label: product.categories[0].name, href: `/quote?category=${product.categories[0].slug}` }] : []), { label: product.name }]} />
@@ -88,8 +97,8 @@ export function QuoteProductDetailView({ slug }: { slug: string }) {
         <div className="lg:col-span-6 lg:sticky lg:top-20"><QuoteProductGallery productName={product.name} images={product.images} /></div>
         <div className="lg:col-span-6 space-y-4">
           <div className="space-y-1">
-            <p className="text-xs font-medium text-[var(--brand-primary)]">{[product.brand?.name, ...product.categories.map((c) => c.name)].filter(Boolean).join(' · ')}</p>
-            <h1 className="text-base sm:text-xl font-semibold tracking-tight text-[var(--brand-text)] leading-snug">{product.name}</h1>
+            <p className="text-xs font-semibold text-[var(--brand-primary)]">{[product.brand?.name, ...product.categories.map((c) => c.name)].filter(Boolean).join(' · ')}</p>
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--brand-text)]">{product.name}</h1>
             <p className="font-mono text-xs text-[var(--brand-muted)]">{[activeVariant?.model || product.model, activeVariant?.sku || product.mpn, `Unit: ${product.unit}`].filter(Boolean).join(' · ')}</p>
           </div>
           {product.description && (
@@ -123,17 +132,14 @@ export function QuoteProductDetailView({ slug }: { slug: string }) {
             <p className="mt-1.5 leading-relaxed">{QUOTE_PRICING_DISCLOSURES.PRIMARY}</p>
           </details>
           {specRows.length > 0 && (
-            <section className="border-t border-[var(--brand-border)] pt-3 space-y-2"><h2 className="text-xs font-semibold text-[var(--brand-muted)]">Specifications</h2><dl className="divide-y divide-[var(--brand-border-subtle)] border-t border-[var(--brand-border-subtle)] text-xs sm:text-sm">{specRows.map((row) => <div key={row.key} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] gap-3 py-2"><dt className="text-[var(--brand-muted)]">{row.label}</dt><dd className="font-medium text-[var(--brand-text)]">{row.value}</dd></div>)}</dl></section>
+            <section className="border-t border-[var(--brand-border)] pt-3 space-y-2"><h2 className="text-xs font-bold uppercase tracking-wide text-[var(--brand-muted)]">Specifications</h2><dl className="divide-y divide-[var(--brand-border-subtle)] border-t border-[var(--brand-border-subtle)] text-xs sm:text-sm">{specRows.map((row) => <div key={row.key} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] gap-3 py-2"><dt className="text-[var(--brand-muted)]">{row.label}</dt><dd className="font-semibold text-[var(--brand-text)]">{row.value}</dd></div>)}</dl></section>
           )}
           {recs.length > 0 && (
-            <section className="border-t border-[var(--brand-border)] pt-3 space-y-2"><h2 className="text-xs font-semibold text-[var(--brand-muted)]">Recommended items</h2><ul className="divide-y divide-[var(--brand-border-subtle)] border border-[var(--brand-border)] rounded-xl bg-white px-3">{recs.map((rec) => <li key={rec.product.id} className="py-2.5 flex items-center justify-between gap-2 text-xs"><Link href={`/quote/${rec.product.slug}`} className="min-w-0 flex-1 hover:text-[var(--brand-primary)]"><p className="font-medium truncate">{rec.product.name}</p><p className="text-[11px] text-[var(--brand-muted)]">{rec.relationshipType.replaceAll('_', ' ')}</p></Link><Button type="button" size="sm" variant="ghost" onClick={() => addOne(rec.product, rec.product.variants[0]?.id || null)}>+ Add</Button></li>)}</ul></section>
+            <section className="border-t border-[var(--brand-border)] pt-3 space-y-2"><h2 className="text-xs font-bold uppercase tracking-wide text-[var(--brand-muted)]">Recommended Items</h2><ul className="divide-y divide-[var(--brand-border-subtle)] border border-[var(--brand-border)] rounded-xl bg-white px-3">{recs.map((rec) => <li key={rec.product.id} className="py-2.5 flex items-center justify-between gap-2 text-xs"><Link href={`/quote/${rec.product.slug}`} className="min-w-0 flex-1 hover:text-[var(--brand-primary)]"><p className="font-semibold truncate">{rec.product.name}</p><p className="text-[11px] text-[var(--brand-muted)]">{rec.relationshipType.replaceAll('_', ' ')}</p></Link><Button type="button" size="sm" variant="ghost" onClick={() => addOne(rec.product, rec.product.variants[0]?.id || null)}>+ Add</Button></li>)}</ul></section>
           )}
         </div>
       </div>
       <MobileActionBar ariaLabel="Product quotation actions" hideOnKeyboard={false}>
-        <Link href="/quote?view=all" aria-label="Back to Products" className="sd-compact inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--brand-border-strong)] bg-white text-[var(--brand-text)] hover:border-[var(--brand-primary)]">
-          <ArrowLeftIcon className="w-4 h-4 shrink-0" />
-        </Link>
         {cartQty > 0 && <QuantityControl compact unit={product.unit} cartQty={cartQty} onDecrease={handleDec} onIncrease={handleInc} />}
         <Button type="button" variant="primary" className="flex-1" onClick={handleRequestQuote}>{cartQty > 0 ? 'View Quote Cart →' : 'Request Quote'}</Button>
       </MobileActionBar>

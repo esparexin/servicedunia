@@ -15,19 +15,19 @@ export function QuoteProductGallery({ productName, images }: { productName: stri
   const current = images[activeIdx] || images[0] || null;
 
   return (
-    <div className="space-y-2.5">
+    <div data-gesture-ignore="true" className="space-y-2.5">
       <button
         type="button"
         onClick={() => current?.url && setZoomOpen(true)}
         aria-label={current?.url ? `Zoom image of ${productName}` : productName}
         disabled={!current?.url}
-        className={`w-full ${current?.url ? 'aspect-[4/3]' : 'h-32 sm:aspect-[4/3]'} bg-white border border-[var(--brand-border)] rounded-xl flex items-center justify-center overflow-hidden p-4 hover:border-[var(--brand-border-strong)] disabled:cursor-default`}
+        className="w-full aspect-[4/3] sm:aspect-square bg-slate-50/75 border border-[var(--brand-border)] rounded-xl flex items-center justify-center overflow-hidden p-4 hover:border-[var(--brand-border-strong)] disabled:cursor-default"
       >
         <QuoteProductThumb src={current?.url} alt={current?.altText || productName} iconClassName="h-14 w-14 text-slate-300" />
       </button>
 
       {images.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Product images">
+        <div className="flex gap-2 overflow-x-auto pb-1 touch-pan-x" role="group" aria-label="Product images">
           {images.map((img, idx) => (
             <button
               key={`${img.url}-${idx}`}
