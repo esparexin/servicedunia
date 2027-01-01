@@ -62,14 +62,9 @@ export function QuoteStorefrontView() {
               <h1 className="text-base sm:text-xl font-bold tracking-tight text-[var(--brand-text)] truncate">{listingHeading}</h1>
             </div>
           ) : (
-            <div className="flex w-full items-baseline justify-between gap-2 border-b border-[var(--brand-border)] pb-3">
-              <div>
-                <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-[var(--brand-text)]">ServiceDunia Quote Store</h1>
-                <p className="text-xs sm:text-sm text-[var(--brand-muted)]">Official quotations replied within 24 hours</p>
-              </div>
-              <button type="button" onClick={() => cat.setViewAll(true)} className="sd-compact shrink-0 text-xs sm:text-sm font-semibold text-[var(--brand-primary)] hover:underline">
-                Browse All &rarr;
-              </button>
+            <div className="w-full border-b border-[var(--brand-border)] pb-3">
+              <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-[var(--brand-text)]">ServiceDunia Quote Store</h1>
+              <p className="text-xs sm:text-sm text-[var(--brand-muted)]">Official quotations replied within 24 hours</p>
             </div>
           )}
         </div>

@@ -36,14 +36,9 @@ export function QuoteDiscoveryHome({
     <div className="space-y-6">
       {visibleCats.length > 0 && (
         <section aria-labelledby="quote-cat-heading" className="space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <h2 id="quote-cat-heading" className="text-sm font-bold text-[var(--brand-text)] sm:text-base">
-              Browse by Category
-            </h2>
-            <button type="button" onClick={onBrowseAll} className="sd-compact text-xs font-semibold text-[var(--brand-primary)] hover:underline">
-              All categories &rarr;
-            </button>
-          </div>
+          <h2 id="quote-cat-heading" className="text-sm font-bold text-[var(--brand-text)] sm:text-base">
+            Browse by Category
+          </h2>
           <div className="flex gap-2.5 overflow-x-auto pb-1 snap-x snap-mandatory sm:grid sm:grid-cols-3 sm:overflow-visible lg:grid-cols-4 xl:grid-cols-6">
             {visibleCats.map((cat) => (
               <button

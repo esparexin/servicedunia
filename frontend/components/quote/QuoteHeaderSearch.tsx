@@ -1,16 +1,11 @@
 'use client';
 
 import { useEffect, useId, useState, type FormEvent } from 'react';
-import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { QUOTE_PRICING_DISCLOSURES, resolveBusinessSettings } from '@servicedunia/contracts';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import type { SiteSettings } from '@/lib/api';
-import { BrandLogo } from '@/components/ui/BrandLogo';
 import { CloseIcon, SearchIcon } from '@/components/ui/Icons';
-import { ModalDialog } from '@/components/ui/ModalDialog';
 
-/** Mobile-only sticky header search bar matching SmartQuote Row 2 placement. */
+/** Mobile-only header search bar synced with /quote?q=... via centralized debounce. */
 export function QuoteHeaderSearch() {
   const inputId = useId();
   const router = useRouter();
@@ -81,65 +76,5 @@ export function QuoteHeaderSearch() {
         )}
       </form>
     </search>
-  );
-}
-
-/** Secondary Shop Details & Disclosures modal drawer opened from mobile header menu button. */
-export function QuoteMenuDrawer({
-  open,
-  settings,
-  onClose,
-}: {
-  open: boolean;
-  settings?: SiteSettings;
-  onClose: () => void;
-}) {
-  const biz = resolveBusinessSettings(settings);
-  const [copied, setCopied] = useState(false);
-
-  const handleShare = async () => {
-    try {
-      if (typeof navigator.share === 'function') {
-        await navigator.share({ title: `${biz.brandName} Quote Store`, url: window.location.href });
-        return;
-      }
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(window.location.href);
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 2000);
-      }
-    } catch {
-      // Cancelled native share sheet
-    }
-  };
-
-  return (
-    <ModalDialog open={open} onClose={onClose} title="Store Details">
-      <div className="space-y-4 text-sm">
-        <div className="border-b border-[var(--brand-border)] pb-3 space-y-1.5">
-          <BrandLogo settings={settings} variant="header" size="sm" alt={biz.brandName} />
-          <p className="text-xs text-[var(--brand-muted)]">
-            {biz.address.street}, {biz.address.city}, {biz.address.district}
-          </p>
-          <p className="text-xs font-medium text-[var(--brand-primary)]">
-            Official quotations replied within 24 hours
-          </p>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <Link href="/" onClick={onClose} className="sd-compact inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[var(--brand-primary)] px-4 text-sm font-semibold text-white hover:bg-[var(--brand-primary-hover)]">
-            Return to {biz.brandName} Home
-          </Link>
-          <button type="button" onClick={() => void handleShare()} className="sd-compact inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[var(--brand-border-strong)] bg-white px-4 text-sm font-semibold text-[var(--brand-text)]">
-            {copied ? 'Link Copied' : 'Share Storefront'}
-          </button>
-        </div>
-
-        <details className="border-t border-[var(--brand-border)] pt-3 text-xs text-[var(--brand-muted)]">
-          <summary className="cursor-pointer select-none font-semibold text-[var(--brand-text)]">Pricing &amp; Quotation Policy</summary>
-          <p className="mt-2 leading-relaxed">{QUOTE_PRICING_DISCLOSURES.PRIMARY}</p>
-        </details>
-      </div>
-    </ModalDialog>
   );
 }
