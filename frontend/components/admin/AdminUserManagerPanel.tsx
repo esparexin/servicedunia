@@ -90,8 +90,20 @@ export function AdminUserManagerPanel({ embedded = false }: { embedded?: boolean
       ) : (
         <SectionCard>
           <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <FormInput label="Email Address" type="email" required placeholder="staff@servicedunia.com" error={fieldErrors.email} value={form.email} onBlur={() => validateField(activeSchema, form, 'email')} onChange={(e) => { clearFieldError('email'); setForm((f) => ({ ...f, email: e.target.value })); }} />
-            <PasswordInputField label={editId ? 'New Password (Optional)' : 'Password'} required={!editId} minLength={editId && !form.password ? undefined : PASSWORD_POLICY.MIN_LENGTH} autoComplete="new-password" hint={`Min ${PASSWORD_POLICY.MIN_LENGTH} chars (${PASSWORD_POLICY.MAX_UTF8_BYTES} bytes max)`} placeholder="Minimum 15 characters" error={fieldErrors.password} value={form.password} onChange={(e) => { clearFieldError('password'); setForm((f) => ({ ...f, password: e.target.value })); }} />
+            <FormInput
+              label="Email Address" type="email" required placeholder="staff@servicedunia.com"
+              error={fieldErrors.email} value={form.email}
+              onBlur={() => validateField(activeSchema, form, 'email')}
+              onChange={(e) => { clearFieldError('email'); setForm((f) => ({ ...f, email: e.target.value })); }}
+            />
+            <PasswordInputField
+              label={editId ? 'New Password (Optional)' : 'Password'} required={!editId}
+              minLength={editId && !form.password ? undefined : PASSWORD_POLICY.MIN_LENGTH}
+              autoComplete="new-password"
+              hint={`Min ${PASSWORD_POLICY.MIN_LENGTH} chars (${PASSWORD_POLICY.MAX_UTF8_BYTES} bytes max)`}
+              placeholder="Minimum 15 characters" error={fieldErrors.password} value={form.password}
+              onChange={(e) => { clearFieldError('password'); setForm((f) => ({ ...f, password: e.target.value })); }}
+            />
             <FormSelect label="Role" error={fieldErrors.role} value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value as Role }))}>
               <option value={ROLES.ADMIN}>Admin</option>
               <option value={ROLES.SUPER_ADMIN}>Super Admin</option>

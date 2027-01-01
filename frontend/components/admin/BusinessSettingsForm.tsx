@@ -92,9 +92,24 @@ export function BusinessSettingsForm({
       <div hidden={activeTab !== 'coverage'} className="min-w-0">
         <CollapsibleSection title="Google Maps & Business Profile" hint="Verified ServiceDunia links" defaultOpen>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
-            <FormInput label="Google Maps Link" type="url" error={fieldErrors.googleMapsUrl} value={form.googleMapsUrl || ''} onBlur={() => validateField(updateSiteSettingsSchema, form, 'googleMapsUrl')} onChange={(e) => setField('googleMapsUrl', e.target.value)} />
-            <FormInput label="Google Maps Embed URL" type="url" error={fieldErrors.googleMapsEmbedUrl} value={form.googleMapsEmbedUrl || ''} onBlur={() => validateField(updateSiteSettingsSchema, form, 'googleMapsEmbedUrl')} onChange={(e) => setField('googleMapsEmbedUrl', e.target.value)} />
-            <FormInput label="Google Business Profile URL" type="url" error={fieldErrors.googleBusinessProfileUrl} value={form.googleBusinessProfileUrl || ''} onBlur={() => validateField(updateSiteSettingsSchema, form, 'googleBusinessProfileUrl')} onChange={(e) => setField('googleBusinessProfileUrl', e.target.value)} />
+            <FormInput
+              label="Google Maps Link" type="url" error={fieldErrors.googleMapsUrl}
+              value={form.googleMapsUrl || ''}
+              onBlur={() => validateField(updateSiteSettingsSchema, form, 'googleMapsUrl')}
+              onChange={(e) => setField('googleMapsUrl', e.target.value)}
+            />
+            <FormInput
+              label="Google Maps Embed URL" type="url" error={fieldErrors.googleMapsEmbedUrl}
+              value={form.googleMapsEmbedUrl || ''}
+              onBlur={() => validateField(updateSiteSettingsSchema, form, 'googleMapsEmbedUrl')}
+              onChange={(e) => setField('googleMapsEmbedUrl', e.target.value)}
+            />
+            <FormInput
+              label="Google Business Profile URL" type="url" error={fieldErrors.googleBusinessProfileUrl}
+              value={form.googleBusinessProfileUrl || ''}
+              onBlur={() => validateField(updateSiteSettingsSchema, form, 'googleBusinessProfileUrl')}
+              onChange={(e) => setField('googleBusinessProfileUrl', e.target.value)}
+            />
           </div>
         </CollapsibleSection>
         <CollapsibleSection title="Service Coverage Areas" hint={`${(form.serviceAreas || []).length} locations`}>
@@ -106,8 +121,22 @@ export function BusinessSettingsForm({
         <BrandSeoSettingsFields token={token} settings={initial} form={form} fieldErrors={fieldErrors} onFieldChange={setField} onLogoUploaded={onSaved} />
         <CollapsibleSection title="Site & Center Galleries" hint="Hero & Macherla facility photos">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <GalleryManagerField label="Homepage Hero Images" token={token || ''} target={MEDIA_TARGETS.HERO} filenameHint="servicedunia-macherla-hero" defaultAlt="ServiceDunia computer and laptop repair bench in Macherla, Palnadu" maxItems={MEDIA_LIMITS.MAX_HERO_IMAGES} images={form.heroGallery || []} onChange={(heroGallery) => { setDirty(true); setForm((prev) => ({ ...prev, heroGallery })); }} onError={(msg) => setNotice({ tone: 'error', message: msg })} />
-            <GalleryManagerField label="Macherla Service Center Gallery" token={token || ''} target={MEDIA_TARGETS.LOCATIONS} filenameHint="servicedunia-macherla-center" defaultAlt="ServiceDunia laptop and desktop repair facility in Macherla" images={form.centerGallery || []} onChange={(centerGallery) => { setDirty(true); setForm((prev) => ({ ...prev, centerGallery })); }} onError={(msg) => setNotice({ tone: 'error', message: msg })} />
+            <GalleryManagerField
+              label="Homepage Hero Images" token={token || ''} target={MEDIA_TARGETS.HERO}
+              filenameHint="servicedunia-macherla-hero" maxItems={MEDIA_LIMITS.MAX_HERO_IMAGES}
+              defaultAlt="ServiceDunia computer and laptop repair bench in Macherla, Palnadu"
+              images={form.heroGallery || []}
+              onChange={(heroGallery) => { setDirty(true); setForm((prev) => ({ ...prev, heroGallery })); }}
+              onError={(msg) => setNotice({ tone: 'error', message: msg })}
+            />
+            <GalleryManagerField
+              label="Macherla Service Center Gallery" token={token || ''} target={MEDIA_TARGETS.LOCATIONS}
+              filenameHint="servicedunia-macherla-center"
+              defaultAlt="ServiceDunia laptop and desktop repair facility in Macherla"
+              images={form.centerGallery || []}
+              onChange={(centerGallery) => { setDirty(true); setForm((prev) => ({ ...prev, centerGallery })); }}
+              onError={(msg) => setNotice({ tone: 'error', message: msg })}
+            />
           </div>
         </CollapsibleSection>
       </div>
