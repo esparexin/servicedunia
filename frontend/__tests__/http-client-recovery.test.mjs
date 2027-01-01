@@ -151,3 +151,22 @@ test('requestJson with jobsheet audience sanitizes 5xx messages and PublicJobShe
   const jobSheetView = fs.readFileSync(path.join(FRONTEND_ROOT, 'components/public/PublicJobSheetView.tsx'), 'utf-8');
   assert.ok(!jobSheetView.includes('errorStatus || 410'), 'status=0 network error must never coerce to 410');
 });
+
+test('requestJson omits Content-Type on bodyless GET requests to avoid CORS preflights', async () => {
+  const origFetch = globalThis.fetch;
+  const captured = [];
+  try {
+    globalThis.fetch = async (_url, init) => {
+      captured.push(init);
+      return new Response(JSON.stringify({ success: true, data: { items: [], total: 0 } }), { status: 200 });
+    };
+    await requestJson('/public/quote/products');
+    await requestJson('/public/quote/guest/cart', { method: 'POST', body: JSON.stringify({ items: [] }) });
+    const getHeaders = new Headers(captured[0]?.headers);
+    const postHeaders = new Headers(captured[1]?.headers);
+    assert.equal(getHeaders.has('Content-Type'), false);
+    assert.equal(postHeaders.get('Content-Type'), 'application/json');
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+});

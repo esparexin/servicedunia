@@ -1,6 +1,6 @@
 const crypto = require('node:crypto');
 const { BUSINESS_SETTINGS, ERROR_CODES, QUOTE_STORAGE_KEYS } = require('@servicedunia/contracts');
-const { getAllowedOrigins, getJwtConfig } = require('../config/security');
+const { getJwtConfig, isOriginAllowed } = require('../config/security');
 const QuoteGuestSession = require('../models/quoteGuestSession.model');
 const { sendError } = require('../utils/response');
 const { generateSecureToken, hashToken } = require('../utils/tokens');
@@ -68,13 +68,12 @@ function enforceGuestCsrf(req, res, next) {
   } catch {
     return sendError(res, 'Forbidden origin', 403, req.originalUrl, { code: ERROR_CODES.FORBIDDEN });
   }
-  const allowed = new Set([...getAllowedOrigins(), BUSINESS_SETTINGS.domain]);
+  const extra = [BUSINESS_SETTINGS.domain];
   const hostHeader = req.get('host');
   if (hostHeader) {
-    allowed.add(`${req.protocol || 'http'}://${hostHeader}`);
-    allowed.add(`https://${hostHeader}`);
+    extra.push(`${req.protocol || 'http'}://${hostHeader}`, `https://${hostHeader}`);
   }
-  if (!allowed.has(candidateOrigin)) {
+  if (!isOriginAllowed(candidateOrigin, extra)) {
     return sendError(res, 'Cross-site request blocked', 403, req.originalUrl, { code: ERROR_CODES.FORBIDDEN });
   }
   return next();

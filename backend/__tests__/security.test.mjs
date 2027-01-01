@@ -79,6 +79,24 @@ test('CORS_ORIGINS rejects wildcard and unauthorized origins while honoring env 
     opts.origin('https://evil.example', (err) => {
       assert.equal(err.status, 403);
     });
+
+    process.env.NODE_ENV = 'development';
+    process.env.CORS_ORIGINS = 'http://localhost:3000';
+    const devCors = buildCorsOptions();
+    devCors.origin('http://127.0.0.1:3000', (err, ok) => {
+      assert.equal(err, null);
+      assert.equal(ok, true);
+    });
+    devCors.origin('https://evil.example', (err) => {
+      assert.equal(err.status, 403);
+    });
+
+    process.env.NODE_ENV = 'production';
+    process.env.CORS_ORIGINS = 'http://localhost:3000';
+    const prodLoopbackCors = buildCorsOptions();
+    prodLoopbackCors.origin('http://127.0.0.1:3000', (err) => {
+      assert.equal(err.status, 403);
+    });
   } finally {
     process.env = prevEnv;
   }
