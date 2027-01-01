@@ -55,13 +55,13 @@ export function BulkPublicationBar({
   if (!isSuperAdmin) return null;
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+    <div className="bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
       <div className="flex flex-wrap items-center gap-3">
-        <label className="inline-flex items-center gap-2 font-semibold text-slate-800 cursor-pointer">
+        <label className="inline-flex items-center gap-2 font-semibold text-[var(--brand-text)] cursor-pointer">
           <input type="checkbox" checked={allSelected} disabled={pageIds.length === 0} onChange={onTogglePage} />
           <span>Select page ({pageIds.length})</span>
         </label>
-        <span className="font-semibold text-slate-600">{selectedIds.length} selected</span>
+        <span className="font-semibold text-[var(--brand-muted)]">{selectedIds.length} selected</span>
         {selectedIds.length > 0 && (
           <Button size="sm" variant="ghost" onClick={onClear}>Clear</Button>
         )}

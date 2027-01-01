@@ -38,7 +38,7 @@ export function BlogItemCard({
             {isSuperAdmin && (
               <input type="checkbox" aria-label={`Select ${blog.title}`} checked={selected} onChange={onToggleSelect} className="mt-1" />
             )}
-            <h2 className="font-extrabold text-blue-900 text-base line-clamp-1">{blog.title}</h2>
+            <h2 className="font-extrabold text-[var(--brand-primary)] text-base line-clamp-1">{blog.title}</h2>
           </div>
           <StatusBadge tone={status === 'PUBLISHED' ? 'success' : status === 'ARCHIVED' ? 'warning' : 'neutral'}>{status}</StatusBadge>
         </div>

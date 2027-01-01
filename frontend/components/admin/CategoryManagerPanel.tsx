@@ -85,8 +85,8 @@ export function CategoryManagerPanel() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-blue-900">Manage Categories</h1>
-          <p className="text-slate-600 text-sm">New categories default to Draft. Only Super Admin may publish or archive categories.</p>
+          <h1 className="text-2xl font-extrabold text-[var(--brand-primary)]">Manage Categories</h1>
+          <p className="text-[var(--brand-muted)] text-sm">New categories default to Draft. Only Super Admin may publish or archive categories.</p>
         </div>
         <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? resetForm() : setShowForm(true))}>
           {showForm ? 'Cancel' : '+ Add Category'}

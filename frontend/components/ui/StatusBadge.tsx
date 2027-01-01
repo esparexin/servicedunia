@@ -3,12 +3,12 @@ import type { ReactNode } from 'react';
 export type BadgeTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'accent';
 
 const BADGE_CLASSES: Record<BadgeTone, string> = {
-  neutral: 'bg-slate-100 text-slate-700 border-slate-200',
-  success: 'bg-[#F4FAEB] text-[#2E6F00] border-[#BCE38A]',
-  warning: 'bg-amber-50 text-amber-900 border-amber-200',
-  danger: 'bg-red-50 text-red-800 border-red-200',
-  info: 'bg-[#EFF6FF] text-[#006BB6] border-[#BFDBFE]',
-  accent: 'bg-[#F4FAEB] text-[#2E6F00] border-[#BCE38A]',
+  neutral: 'bg-[var(--brand-surface-subtle)] text-[var(--brand-muted)] border-[var(--brand-border)]',
+  success: 'bg-[var(--brand-success-bg)] text-[var(--brand-success)] border-[var(--brand-success-border)]',
+  warning: 'bg-[var(--brand-warning-bg)] text-[var(--brand-warning)] border-[var(--brand-warning-border)]',
+  danger: 'bg-[var(--brand-error-bg)] text-[var(--brand-error)] border-[var(--brand-error-border)]',
+  info: 'bg-[var(--brand-info-bg)] text-[var(--brand-info)] border-[var(--brand-info-border)]',
+  accent: 'bg-[var(--brand-accent-light)] text-[var(--brand-accent)] border-[var(--brand-success-border)]',
 };
 
 export interface StatusBadgeProps {

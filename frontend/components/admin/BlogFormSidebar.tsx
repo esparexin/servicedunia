@@ -21,8 +21,8 @@ export function BlogFormSidebar({
 }) {
   return (
     <div className="space-y-4">
-      <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-        <p className="text-xs font-bold text-blue-900 uppercase tracking-wider">Classification &amp; Status</p>
+      <div className="bg-[var(--brand-surface-subtle)] p-4 rounded-xl border border-[var(--brand-border)] space-y-3">
+        <p className="text-xs font-bold text-[var(--brand-primary)] uppercase tracking-wider">Classification &amp; Status</p>
         <FormSelect label="Content Type" value={form.contentType} onChange={(e) => onChange((f) => ({ ...f, contentType: e.target.value as ContentType }))}>
           <option value="blog">Blog Article</option>
           <option value="knowledge_base">Knowledge Base</option>
@@ -71,8 +71,8 @@ export function BlogFormSidebar({
         onError={onUploadError}
       />
 
-      <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100 space-y-3">
-        <p className="text-xs font-bold text-blue-900 uppercase tracking-wider">SEO Configuration</p>
+      <div className="bg-[var(--brand-primary-light)]/60 p-4 rounded-xl border border-[var(--brand-info-border)] space-y-3">
+        <p className="text-xs font-bold text-[var(--brand-primary)] uppercase tracking-wider">SEO Configuration</p>
         <FormInput label="SEO Title" maxLength={70} value={form.seoTitle} onChange={(e) => onChange((f) => ({ ...f, seoTitle: e.target.value }))} />
         <FormTextarea label="SEO Description" rows={3} maxLength={160} value={form.seoDescription} onChange={(e) => onChange((f) => ({ ...f, seoDescription: e.target.value }))} />
       </div>

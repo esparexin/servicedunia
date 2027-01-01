@@ -95,8 +95,8 @@ export function ServiceManagerPanel() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-blue-900">Manage Services</h1>
-          <p className="text-slate-600 text-sm">New services save as Draft by default. Only Super Admin may publish, archive, or edit live services.</p>
+          <h1 className="text-2xl font-extrabold text-[var(--brand-primary)]">Manage Services</h1>
+          <p className="text-[var(--brand-muted)] text-sm">New services save as Draft by default. Only Super Admin may publish, archive, or edit live services.</p>
         </div>
         <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? guardAction(resetForm) : setShowForm(true))}>{showForm ? 'Cancel' : '+ Add Service'}</Button>
       </div>

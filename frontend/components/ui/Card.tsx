@@ -9,7 +9,7 @@ export function SectionCard({
   className?: string;
 }) {
   return (
-    <div className={`bg-white border border-slate-200 rounded-xl p-5 sm:p-6 ${className}`}>
+    <div className={`bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-[var(--radius-card)] p-5 sm:p-6 shadow-[var(--shadow-card)] ${className}`}>
       {children}
     </div>
   );

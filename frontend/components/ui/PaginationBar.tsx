@@ -39,20 +39,20 @@ export function PaginationBar({
   const pageNumbers = getPageNumbers(page, safePages);
 
   return (
-    <div className="border border-slate-200 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 text-xs font-semibold text-slate-700">
+    <div className="border border-[var(--brand-border)] rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[var(--brand-surface)] text-xs font-semibold text-[var(--brand-text)]">
       <div className="flex flex-wrap items-center gap-3">
         <span>
           {total === 0 ? `0 ${itemLabel}` : `Showing ${start}–${end} of ${total} ${itemLabel}`}
         </span>
         {onLimitChange && (
-          <label htmlFor={selectId} className="inline-flex items-center gap-1.5 text-slate-600">
+          <label htmlFor={selectId} className="inline-flex items-center gap-1.5 text-[var(--brand-muted)]">
             <span>Rows:</span>
             <select
               id={selectId}
               aria-label="Records per page"
               value={limit}
               onChange={(e) => onLimitChange(Number(e.target.value))}
-              className="bg-white border border-slate-300 rounded-md px-2 py-1 text-xs font-semibold text-slate-800"
+              className="min-h-[36px] bg-[var(--brand-surface-subtle)] border border-[var(--brand-border)] rounded-lg px-2.5 py-1 text-xs font-semibold text-[var(--brand-text)]"
             >
               {PAGINATION_DEFAULTS.PAGE_SIZE_OPTIONS.map((opt) => (
                 <option key={opt} value={opt}>
@@ -80,10 +80,10 @@ export function PaginationBar({
               aria-label={`Page ${entry}`}
               aria-current={entry === page ? 'page' : undefined}
               onClick={() => onPageChange(entry)}
-              className={`min-w-[36px] min-h-[36px] px-2.5 py-1 rounded-md text-xs font-bold transition-colors ${
+              className={`min-w-[36px] min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
                 entry === page
                   ? 'bg-[var(--brand-primary)] text-white'
-                  : 'bg-white border border-slate-200 text-slate-700 hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]'
+                  : 'bg-[var(--brand-surface)] border border-[var(--brand-border)] text-[var(--brand-text)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]'
               }`}
             >
               {entry}

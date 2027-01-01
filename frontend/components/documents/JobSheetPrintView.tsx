@@ -61,7 +61,7 @@ export function JobSheetPrintView({
 
       {est && (
         <div className="border-t border-slate-200 pt-4 space-y-2 text-sm">
-          <p className="font-bold text-blue-900">Estimate v{est.version} — Total: ₹{est.totalEstimatedAmount}</p>
+          <p className="font-bold text-[var(--brand-primary)]">Estimate v{est.version} — Total: ₹{est.totalEstimatedAmount}</p>
           <p className="text-slate-700"><strong>Diagnosis:</strong> {est.diagnosis}</p>
           <p className="text-slate-700"><strong>Proposed Repair:</strong> {est.proposedRepair}</p>
         </div>

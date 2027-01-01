@@ -95,7 +95,7 @@ export function ServiceCoverageFields({
               {(area.district || area.state) && (
                 <span className="text-slate-600 ml-1.5">({[area.district, area.state].filter(Boolean).join(', ')})</span>
               )}
-              {area.isPrimary && <span className="ml-2 font-semibold text-blue-800">Primary Hub</span>}
+              {area.isPrimary && <span className="ml-2 font-semibold text-[var(--brand-primary)]">Primary Hub</span>}
             </div>
             <select aria-label={`Status for ${area.name}`} value={area.status} onChange={(e) => setStatus(idx, e.target.value as ContentStatus)} className="bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-semibold">
               <option value={CONTENT_STATUS.DRAFT}>DRAFT</option>

@@ -80,8 +80,8 @@ export function BlogManagerPanel() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-blue-900">Content &amp; Knowledge Base</h1>
-          <p className="text-slate-600 text-sm">Draft by default. Only Super Admin may publish, archive, or modify live articles.</p>
+          <h1 className="text-2xl font-extrabold text-[var(--brand-primary)]">Content &amp; Knowledge Base</h1>
+          <p className="text-[var(--brand-muted)] text-sm">Draft by default. Only Super Admin may publish, archive, or modify live articles.</p>
         </div>
         <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? guardAction(resetForm) : setShowForm(true))}>
           {showForm ? 'Cancel' : '+ New Draft Entry'}

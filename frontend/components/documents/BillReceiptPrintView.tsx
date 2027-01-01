@@ -20,7 +20,7 @@ export function BillReceiptPrintView({ jobSheet }: { jobSheet: AdminJobSheetDto 
         </div>
         <div className="text-right text-xs text-slate-700">
           <p className="font-bold text-slate-900">Job Sheet: {jobSheet.jobNumber}</p>
-          {bill && <p className="font-bold text-blue-900">Bill No: {bill.billNumber}</p>}
+          {bill && <p className="font-bold text-[var(--brand-primary)]">Bill No: {bill.billNumber}</p>}
           {bill && <p>Date: {new Date(bill.finalizedAt).toLocaleDateString('en-IN')}</p>}
         </div>
       </div>
@@ -44,7 +44,7 @@ export function BillReceiptPrintView({ jobSheet }: { jobSheet: AdminJobSheetDto 
           )}
           <div className="flex flex-wrap justify-between gap-2 border-t border-slate-200 pt-2 text-sm">
             <span>Subtotal: ₹{bill.subtotal.toFixed(2)} · Discount: ₹{bill.discountAmount.toFixed(2)}</span>
-            <strong className="text-base text-blue-900">Net Non-GST Total: ₹{bill.totalAmount.toFixed(2)}</strong>
+            <strong className="text-base text-[var(--brand-primary)]">Net Non-GST Total: ₹{bill.totalAmount.toFixed(2)}</strong>
           </div>
         </div>
       )}
@@ -72,7 +72,7 @@ export function BillReceiptPrintView({ jobSheet }: { jobSheet: AdminJobSheetDto 
 
       {jobSheet.warranty?.applicable && (
         <div className="border-t border-slate-200 pt-3 text-xs space-y-1 text-slate-700">
-          <p className="font-bold text-blue-900">Repair Warranty ({jobSheet.warranty.durationDays || 0} days)</p>
+          <p className="font-bold text-[var(--brand-primary)]">Repair Warranty ({jobSheet.warranty.durationDays || 0} days)</p>
           {jobSheet.warranty.coveredScope && <p><strong>Covered:</strong> {jobSheet.warranty.coveredScope}</p>}
           {jobSheet.warranty.exclusions && <p><strong>Exclusions:</strong> {jobSheet.warranty.exclusions}</p>}
         </div>

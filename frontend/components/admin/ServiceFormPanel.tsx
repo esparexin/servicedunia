@@ -44,7 +44,7 @@ export function ServiceFormPanel({
   return (
     <SectionCard>
       <form onSubmit={onSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <h2 className="col-span-full text-lg font-bold text-blue-900 border-b border-slate-100 pb-2">
+        <h2 className="col-span-full text-lg font-bold text-[var(--brand-primary)] border-b border-[var(--brand-border-subtle)] pb-2">
           {editId ? 'Edit Service' : 'Create New Service'}
         </h2>
 
@@ -59,7 +59,7 @@ export function ServiceFormPanel({
             <FormInput label="City Override (optional)" placeholder="Business Settings default" value={form.city} onChange={(e) => onChange((f) => ({ ...f, city: e.target.value }))} />
             <FormInput label="State Override (optional)" placeholder="Business Settings default" value={form.state} onChange={(e) => onChange((f) => ({ ...f, state: e.target.value }))} />
           </div>
-          <label className="flex items-center gap-3 bg-[#F4FAEB] p-3 rounded-lg border border-[#D9EFC2] cursor-pointer text-sm font-semibold text-[#2E6F00]">
+          <label className="flex items-center gap-3 bg-[var(--brand-success-bg)] p-3 rounded-lg border border-[var(--brand-success-border)] cursor-pointer text-sm font-semibold text-[var(--brand-success)]">
             <input type="checkbox" checked={form.isPopular} onChange={(e) => onChange((f) => ({ ...f, isPopular: e.target.checked }))} className="w-4 h-4 rounded border-slate-300" />
             <span>Mark as Popular Service</span>
           </label>
@@ -93,8 +93,8 @@ export function ServiceFormPanel({
             onChange={(images) => onChange((f) => ({ ...f, images }))}
             onError={onUploadError}
           />
-          <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100 space-y-3">
-            <p className="text-sm font-bold text-blue-900">SEO Configuration</p>
+          <div className="bg-[var(--brand-primary-light)]/60 p-4 rounded-xl border border-[var(--brand-info-border)] space-y-3">
+            <p className="text-sm font-bold text-[var(--brand-primary)]">SEO Configuration</p>
             <FormInput label="SEO Title (max 70 chars)" maxLength={70} error={fieldErrors.seoTitle} value={form.seoTitle} onChange={(e) => { onClearError?.('seoTitle'); onChange((f) => ({ ...f, seoTitle: e.target.value })); }} />
             <FormTextarea
               label="SEO Description (max 160 chars)" rows={3} maxLength={160} error={fieldErrors.seoDescription}

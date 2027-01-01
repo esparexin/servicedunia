@@ -51,7 +51,7 @@ export function InquiriesManagerPanel() {
       header: 'Customer & Message',
       render: (r) => (
         <div>
-          <p className="font-bold text-blue-900">{r.customerName}</p>
+          <p className="font-bold text-[var(--brand-primary)]">{r.customerName}</p>
           <a href={`tel:${r.phone}`} className="text-xs text-slate-600 hover:underline">{r.phone}</a>
           {r.message && <p className="text-xs text-slate-500 mt-1 line-clamp-2">{r.message}</p>}
         </div>
@@ -87,8 +87,8 @@ export function InquiriesManagerPanel() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-blue-900">Historical Inquiries</h1>
-        <p className="text-slate-600 text-sm">Preserved historical customer inquiry records (Total: {data.pagination.total}).</p>
+        <h1 className="text-2xl font-extrabold text-[var(--brand-primary)]">Historical Inquiries</h1>
+        <p className="text-[var(--brand-muted)] text-sm">Preserved historical customer inquiry records (Total: {data.pagination.total}).</p>
       </div>
 
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}

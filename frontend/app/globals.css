@@ -12,11 +12,13 @@
   --brand-accent-hover: #115C18;
   --brand-accent-light: #EEFBF0;
   --brand-surface: #FFFFFF;
+  --brand-surface-subtle: #F8FAFC;
   --brand-surface-elevated: #F1F8FB;
   --brand-bg: #F8FAFC;
   --brand-text: #0F172A;
   --brand-muted: #475569;
   --brand-border: #E2E8F0;
+  --brand-border-subtle: #F1F5F9;
   --brand-border-strong: #CBD5E1;
   --brand-focus: #006d91;
   --brand-error: #B91C1C;
@@ -59,9 +61,11 @@ html {
 body {
   background: var(--brand-bg);
   color: var(--brand-text);
+  accent-color: var(--brand-primary);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   min-width: 320px;
-  font-size: 16px;
+  font-size: 1rem;
+  line-height: 1.6;
   overflow-x: clip;
   overflow-wrap: break-word;
 }

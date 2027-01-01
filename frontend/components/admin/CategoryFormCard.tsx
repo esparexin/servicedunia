@@ -44,7 +44,7 @@ export function CategoryFormCard({
   return (
     <SectionCard>
       <form onSubmit={onSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <h2 className="col-span-full text-lg font-bold text-blue-900">{editId ? 'Edit Category' : 'Create Draft Category'}</h2>
+        <h2 className="col-span-full text-lg font-bold text-[var(--brand-primary)]">{editId ? 'Edit Category' : 'Create Draft Category'}</h2>
         <FormInput label="Category Name" required placeholder="e.g. Laptop Repair" error={fieldErrors.name} value={form.name} onChange={(e) => { onClearError?.('name'); onChange((f) => ({ ...f, name: e.target.value })); }} />
         <FormInput label="Icon (Optional)" placeholder="e.g. Laptop" value={form.icon} onChange={(e) => onChange((f) => ({ ...f, icon: e.target.value }))} />
         <div className="col-span-full">

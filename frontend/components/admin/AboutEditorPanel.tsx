@@ -77,8 +77,8 @@ export function AboutEditorPanel() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-blue-900">About Us Management</h1>
-          <p className="text-slate-600 text-sm">Draft by default. Only Super Admin may publish or modify published About Us copy.</p>
+          <h1 className="text-2xl font-extrabold text-[var(--brand-primary)]">About Us Management</h1>
+          <p className="text-[var(--brand-muted)] text-sm">Draft by default. Only Super Admin may publish or modify published About Us copy.</p>
         </div>
         <Button variant="accent" loading={busy} disabled={isLockedForAdmin} onClick={handleSubmit}>Save Changes</Button>
       </div>

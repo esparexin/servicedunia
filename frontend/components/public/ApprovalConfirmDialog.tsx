@@ -39,9 +39,9 @@ export function ApprovalConfirmDialog({
           <strong>{jobNumber}</strong> (Estimate v{estimate.version}).
         </p>
 
-        <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+        <div className="bg-[var(--brand-surface-subtle)] border border-[var(--brand-border)] rounded-xl p-3 space-y-1">
           <p><strong>Proposed Repair:</strong> {estimate.proposedRepair}</p>
-          <p className="text-base font-extrabold text-blue-900">
+          <p className="text-base font-extrabold text-[var(--brand-primary)]">
             Total Estimated Amount: ₹{estimate.totalEstimatedAmount.toFixed(2)}
           </p>
         </div>

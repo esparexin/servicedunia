@@ -72,8 +72,8 @@ export function AdminUserManagerPanel() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-blue-900">Admin Management</h1>
-          <p className="text-slate-600 text-sm">Manage team members with dashboard access.</p>
+          <h1 className="text-2xl font-extrabold text-[var(--brand-primary)]">Admin Management</h1>
+          <p className="text-[var(--brand-muted)] text-sm">Manage team members with dashboard access.</p>
         </div>
         <Button variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? resetForm() : setShowForm(true))}>
           {showForm ? 'Cancel' : '+ Add Admin'}
@@ -93,7 +93,7 @@ export function AdminUserManagerPanel() {
       {showForm && (
         <SectionCard>
           <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <h2 className="col-span-full text-lg font-bold text-blue-900">{editId ? 'Edit Admin' : 'Create New Admin'}</h2>
+            <h2 className="col-span-full text-lg font-bold text-[var(--brand-primary)]">{editId ? 'Edit Admin' : 'Create New Admin'}</h2>
             <FormInput label="Email Address" type="email" required placeholder="staff@servicedunia.com" error={fieldErrors.email} value={form.email} onChange={(e) => { clearFieldError('email'); setForm((f) => ({ ...f, email: e.target.value })); }} />
             <PasswordInputField
               label={editId ? 'New Password (Optional)' : 'Password'} required={!editId}
@@ -119,9 +119,9 @@ export function AdminUserManagerPanel() {
           {users.map((user, idx) => (
             <SectionCard key={user._id || user.id || idx} className="flex flex-col gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-blue-50 flex items-center justify-center text-blue-700 font-bold text-lg">{user.email[0]?.toUpperCase() || 'A'}</div>
+                <div className="w-11 h-11 rounded-full bg-[var(--brand-primary-light)] flex items-center justify-center text-[var(--brand-primary)] font-bold text-lg">{user.email[0]?.toUpperCase() || 'A'}</div>
                 <div className="min-w-0">
-                  <p className="font-extrabold text-blue-900 truncate">{user.email}</p>
+                  <p className="font-extrabold text-[var(--brand-primary)] truncate">{user.email}</p>
                   <div className="flex flex-wrap gap-1.5 mt-1">
                     <StatusBadge tone={user.role === 'SUPER_ADMIN' ? 'info' : 'neutral'}>{user.role.replace('_', ' ')}</StatusBadge>
                     <StatusBadge tone={user.isActive !== false ? 'success' : 'danger'}>{user.isActive !== false ? 'Active' : 'Inactive'}</StatusBadge>

@@ -33,7 +33,7 @@ export function CategoryItemCard({
             <input type="checkbox" aria-label={`Select ${category.name}`} checked={selected} onChange={onToggleSelect} className="mt-1" />
           )}
           <div>
-            <p className="font-extrabold text-blue-900">{category.name}</p>
+            <p className="font-extrabold text-[var(--brand-primary)]">{category.name}</p>
             <div className="flex flex-wrap gap-1.5 mt-1">
               <StatusBadge tone={status === 'PUBLISHED' ? 'success' : status === 'ARCHIVED' ? 'warning' : 'neutral'}>{status}</StatusBadge>
             </div>

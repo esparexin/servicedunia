@@ -99,7 +99,7 @@ export function BlogFormPanel({
   return (
     <SectionCard>
       <form onSubmit={onSubmit} className="space-y-5">
-        <h2 className="text-lg font-bold text-blue-900 border-b border-slate-100 pb-2">
+        <h2 className="text-lg font-bold text-[var(--brand-primary)] border-b border-[var(--brand-border-subtle)] pb-2">
           {editId ? 'Edit Content' : 'Create Content'}
         </h2>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

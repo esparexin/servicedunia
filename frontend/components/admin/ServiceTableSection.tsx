@@ -47,7 +47,7 @@ export function ServiceTableSection({
       header: 'Service Details',
       render: (s) => {
         const cat = typeof s.category === 'object' ? s.category : null;
-        return <div><p className="font-bold text-blue-900">{s.title}</p><p className="text-xs text-slate-500">{cat?.name || 'Uncategorized'}</p></div>;
+        return <div><p className="font-bold text-[var(--brand-primary)]">{s.title}</p><p className="text-xs text-[var(--brand-muted)]">{cat?.name || 'Uncategorized'}</p></div>;
       },
     },
     {
