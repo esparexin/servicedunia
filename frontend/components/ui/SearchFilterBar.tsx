@@ -47,7 +47,7 @@ export function SearchFilterBar({
   const hasSort = Boolean(sortOptions?.length && onSortChange);
 
   useEffect(() => {
-    if (collapsibleSearch && searchOpen) inputRef.current?.focus();
+    if (collapsibleSearch && searchOpen) inputRef.current?.focus({ preventScroll: true });
   }, [collapsibleSearch, searchOpen]);
 
   const handleClearOrClose = () => (query ? onQueryChange('') : collapsibleSearch && setSearchOpen(false));
@@ -56,16 +56,18 @@ export function SearchFilterBar({
     <search className="space-y-2">
       {showInput && (
         <div
-          className={`bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-lg px-3 min-h-[40px] flex items-center gap-2 w-full ${
-            hasSort && !collapsibleSearch ? 'sm:max-w-md' : ''
-          } focus-within:border-[var(--brand-primary)] transition-colors`}
+          className={[
+            'bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-lg px-3 min-h-[40px] flex items-center gap-2 w-full min-w-0 max-w-full',
+            'focus-within:border-[var(--brand-primary)] has-[input:focus-visible]:outline has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-1 has-[input:focus-visible]:outline-[var(--brand-focus)] transition-colors',
+            hasSort && !collapsibleSearch ? 'sm:max-w-md' : '',
+          ].join(' ')}
         >
           <span className="text-[var(--brand-muted)] shrink-0">{SEARCH_ICON}</span>
           <label htmlFor={inputId} className="visually-hidden">{searchLabel}</label>
           <input
             ref={inputRef} id={inputId} type="search" placeholder={placeholder} value={query}
             onChange={(e) => onQueryChange(e.target.value)}
-            className="w-full bg-transparent border-none py-1.5 text-sm text-[var(--brand-text)] placeholder:text-[var(--brand-muted)]/80 focus:outline-none"
+            className="flex-1 min-w-0 bg-transparent border-none py-1.5 text-base sm:text-sm text-[var(--brand-text)] placeholder:text-[var(--brand-muted)]/80 focus:outline-none focus-visible:outline-none"
           />
           {(query || collapsibleSearch) && (
             <button

@@ -10,7 +10,7 @@ interface BaseFieldProps {
 }
 
 export const INPUT_BASE =
-  'w-full min-h-[40px] bg-[var(--brand-surface)] border rounded-lg px-3 py-1.5 text-[var(--brand-text)] text-sm placeholder:text-[var(--brand-muted)]/70 focus:outline-none transition-colors';
+  'w-full min-w-0 min-h-[40px] bg-[var(--brand-surface)] border rounded-lg px-3 py-1.5 text-[var(--brand-text)] text-base sm:text-sm placeholder:text-[var(--brand-muted)]/70 focus:outline-none transition-colors';
 
 /** Shared accessible form field chrome placing hints and errors consistently below controls. */
 export function FieldChrome({

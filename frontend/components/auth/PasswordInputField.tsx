@@ -33,7 +33,7 @@ export function PasswordInputField({
           required={required}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className={`${INPUT_BASE} pr-16 ${error ? 'border-[var(--brand-error)]' : 'border-[var(--brand-border)] focus:border-[var(--brand-primary)]'} ${className}`}
+          className={`${INPUT_BASE} flex-1 min-w-0 pr-16 ${error ? 'border-[var(--brand-error)]' : 'border-[var(--brand-border)] focus:border-[var(--brand-primary)]'} ${className}`}
           {...props}
         />
         <button
