@@ -1,0 +1,113 @@
+/* Temporary New Year 2027 celebration styles — isolated for clean post-event removal. */
+
+.sd-ny-lights {
+  background:
+    radial-gradient(circle at 8% 14%, rgba(245, 158, 11, 0.15), transparent 34%),
+    radial-gradient(circle at 92% 16%, rgba(0, 140, 187, 0.13), transparent 36%),
+    radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.12), transparent 46%);
+  transition: opacity 700ms var(--ease-standard);
+}
+
+.sd-ny-stage {
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 900ms var(--ease-standard);
+}
+
+.sd-ny-ornament {
+  width: clamp(1.25rem, 3.5vw, 2.75rem);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(180, 83, 9, 0.55), transparent);
+}
+
+.sd-ny-digit-slot {
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: bottom;
+  height: 1.25em;
+  line-height: 1.25em;
+}
+
+.sd-ny-digit-slot > span {
+  grid-area: 1 / 1;
+}
+
+@keyframes sd-ny-digit-out {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-105%);
+  }
+}
+
+@keyframes sd-ny-digit-in {
+  0% {
+    opacity: 0;
+    transform: translateY(105%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sd-ny-greeting-in {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sd-ny-lights-breathe {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sd-ny-lights-active {
+    animation: sd-ny-lights-breathe 7.2s var(--ease-standard) both;
+  }
+
+  .sd-ny-digit-old {
+    animation: sd-ny-digit-out 680ms var(--ease-out-expo) 360ms both;
+  }
+
+  .sd-ny-digit-new {
+    animation: sd-ny-digit-in 760ms var(--ease-out-expo) 420ms both;
+  }
+
+  .sd-ny-greeting {
+    animation: sd-ny-greeting-in 520ms var(--ease-out-expo) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sd-ny-lights,
+  .sd-ny-lights-active,
+  .sd-ny-digit-old,
+  .sd-ny-digit-new,
+  .sd-ny-greeting {
+    animation: none;
+  }
+
+  .sd-ny-stage {
+    transition: opacity 250ms linear;
+  }
+}

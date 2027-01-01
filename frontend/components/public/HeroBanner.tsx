@@ -4,6 +4,7 @@ import { resolveAssetUrl, type SiteSettings } from '@/lib/api';
 import { resolveGalleryImages } from '@/lib/media';
 import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
 import { ImageGallery } from './ImageGallery';
+import { NewYearCelebrationOverlay } from './NewYearCelebrationOverlay';
 
 export function HeroBanner({ settings }: { settings?: SiteSettings }) {
   const biz = resolveBusinessSettings(settings);
@@ -15,7 +16,8 @@ export function HeroBanner({ settings }: { settings?: SiteSettings }) {
   const hasMedia = heroImages.length > 0;
 
   return (
-    <section className="section-pad sd-hero-surface border-b border-[var(--brand-border)]">
+    <section className="relative overflow-x-clip section-pad sd-hero-surface border-b border-[var(--brand-border)]">
+      <NewYearCelebrationOverlay />
       <div className={hasMedia ? 'max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center' : 'max-w-3xl mx-auto px-4 sm:px-6 text-center'}>
         <div className={hasMedia ? 'lg:col-span-6 space-y-3.5 min-w-0 sd-hero-rise' : 'space-y-3.5 sd-hero-rise'}>
           <h1 className="font-extrabold text-[var(--brand-text)]">
