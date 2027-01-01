@@ -227,6 +227,8 @@ export const PUBLICATION_ENTITY_TYPES = {
   BLOG: 'BLOG',
   BRAND: 'BRAND',
   ABOUT: 'ABOUT',
+  QUOTE_CATEGORY: 'QUOTE_CATEGORY',
+  QUOTE_PRODUCT: 'QUOTE_PRODUCT',
 } as const;
 
 export type PublicationEntityType =
