@@ -51,7 +51,7 @@ export function DeskShell({
     <div className="min-h-screen bg-[var(--brand-bg)] text-[var(--brand-text)] flex flex-col">
       <a href="#desk-main" className="skip-link">Skip to Service Desk workspace</a>
 
-      <header className="md:sticky md:top-0 z-40 bg-[var(--brand-surface)] border-b border-[var(--brand-border)] no-print">
+      <header className={`${isOpen ? 'sticky top-0' : 'md:sticky md:top-0'} z-40 bg-[var(--brand-surface)] border-b border-[var(--brand-border)] no-print`}>
         <div ref={barRef} className="relative z-40 bg-[var(--brand-surface)] max-w-5xl mx-auto px-3 sm:px-6 flex items-center justify-between min-h-14 gap-2 sm:gap-3">
           <div className="flex items-center gap-3 sm:gap-4 min-w-0">
             <Link href="/desk/job-sheets" onClick={() => setMenuOpenPath(null)} className="inline-flex items-center gap-2 sm:gap-2.5 shrink-0">
