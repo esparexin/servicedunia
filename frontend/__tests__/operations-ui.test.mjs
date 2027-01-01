@@ -123,6 +123,9 @@ test('customer Job Sheet financials and printable documents never expose private
   assert.ok(!billPrint.includes('actualPurchaseCost'));
   assert.ok(!billPrint.includes('expenses'));
 
+  const deskConfig = readFrontend('components/desk/DeskConfigPanel.tsx');
+  assert.ok(deskConfig.includes('role="tablist"') && deskConfig.includes('Brands & Models') && deskConfig.includes('Desk Settings'));
+
   const publicFin = readFrontend('components/public/PublicJobSheetFinancials.tsx');
   assert.ok(!publicFin.includes('actualPurchaseCost'));
   assert.ok(!publicFin.includes('expenses'));

@@ -95,7 +95,7 @@ export function BrandManagerSection({
   };
 
   return (
-    <section className="space-y-4 border-t border-[var(--brand-border)] pt-6">
+    <section className="space-y-4">
       <div>
         <h2 className="text-lg font-bold text-[var(--brand-text)]">Centralized Brand Registry</h2>
         <p className="text-xs text-[var(--brand-muted)]">Service Desk availability and public website publication are independently controlled.</p>

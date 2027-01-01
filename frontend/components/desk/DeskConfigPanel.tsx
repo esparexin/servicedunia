@@ -82,20 +82,47 @@ function ConfigFormInner({
 export function DeskConfigPanel() {
   const { token, admin } = useAdminAuth();
   const { bootstrap, loading, error, reload } = useDeskConfig();
+  const [activeTab, setActiveTab] = useState<'brands' | 'settings'>('brands');
   const isSuperAdmin = admin?.role === ROLES.SUPER_ADMIN;
 
   if (loading) return <StateBanner tone="loading" message="Loading Service Desk configuration..." />;
   if (error || !bootstrap) return <StateBanner tone="error" message={error || 'Unable to load configuration.'} onRetry={reload} />;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
-        title="Job Sheet Configuration & Brands"
-        subtitle="Backend-controlled defaults, intake presets, and device brand registry."
+        title="Brands & Desk Configuration"
+        subtitle="Manage centralized device brands, model families, and Job Sheet presets."
       />
       {!isSuperAdmin && <StateBanner tone="info" message="View only: only Super Admin can modify Desk configuration or publish brands." />}
-      <ConfigFormInner key={bootstrap.config.updatedAt || 'init'} token={token || ''} isSuperAdmin={isSuperAdmin} bootstrap={bootstrap} onSaved={reload} />
-      <BrandManagerSection token={token || ''} isSuperAdmin={isSuperAdmin} onChanged={reload} />
+      <div className="flex flex-wrap gap-2 border-b border-[var(--brand-border)] pb-3" role="tablist" aria-label="Desk configuration sections">
+        {([
+          ['brands', 'Brands & Models'],
+          ['settings', 'Desk Settings'],
+        ] as const).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === key}
+            onClick={() => setActiveTab(key)}
+            className={`min-h-[36px] inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+              activeTab === key
+                ? 'bg-[var(--brand-primary)] text-white border-[var(--brand-primary)]'
+                : 'bg-[var(--brand-surface)] text-[var(--brand-text)] border-[var(--brand-border)] hover:border-[var(--brand-primary)]'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel">
+        {activeTab === 'brands' ? (
+          <BrandManagerSection token={token || ''} isSuperAdmin={isSuperAdmin} onChanged={reload} />
+        ) : (
+          <ConfigFormInner key={bootstrap.config.updatedAt || 'init'} token={token || ''} isSuperAdmin={isSuperAdmin} bootstrap={bootstrap} onSaved={reload} />
+        )}
+      </div>
     </div>
   );
 }
