@@ -58,8 +58,8 @@ export function parseWithContractSchema<T>(
 }
 
 /** Validate a single field against a shared Zod object schema (for inline onBlur feedback). */
-export function validateContractField<T>(
-  schema: ZodLikeSchema<T>,
+export function validateContractField(
+  schema: ZodLikeSchema<unknown>,
   input: unknown,
   fieldName: string,
 ): string | undefined {

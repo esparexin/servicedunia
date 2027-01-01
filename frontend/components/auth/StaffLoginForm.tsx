@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { ROLES } from '@servicedunia/contracts';
+import { loginSchema, parseWithContractSchema, ROLES } from '@servicedunia/contracts';
 import { adminLogin } from '@/lib/api';
 import { buildDeskUrl } from '@/lib/desk-url';
 import { Button } from '@/components/ui/Button';
@@ -28,10 +28,15 @@ export function StaffLoginForm({
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (loading) return;
+    const parsed = parseWithContractSchema(loginSchema, { email: form.email.trim(), password: form.password });
+    if (!parsed.ok) {
+      setError(parsed.fieldErrors.email || parsed.fieldErrors.password || parsed.message);
+      return;
+    }
     setLoading(true);
     setError('');
     try {
-      const res = await adminLogin(form.email.trim(), form.password);
+      const res = await adminLogin(parsed.data.email, parsed.data.password);
       localStorage.setItem('adminToken', res.token);
       localStorage.setItem('adminUser', JSON.stringify(res.data));
       const target =
@@ -59,7 +64,7 @@ export function StaffLoginForm({
         </div>
         <div className="bg-white border border-[var(--brand-border)] rounded-xl p-6 sm:p-8">
           <h2 className="text-lg font-bold mb-5 text-[var(--brand-text)]">Sign In</h2>
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <FormInput
               id="staff-email"
               name="email"

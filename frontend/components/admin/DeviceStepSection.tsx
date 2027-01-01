@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import {
+  createDeviceSchema,
   DEVICE_TYPES,
   type DeviceBrandDto,
   type DeviceDto,
@@ -40,7 +41,7 @@ export function DeviceStepSection({
     model: string;
     serialOrImei: string;
   }>({ deviceType: enabledDeviceTypes[0] || DEVICE_TYPES.LAPTOP, brand: '', model: '', serialOrImei: '' });
-  const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
+  const { busy, notice, fieldErrors, clearFieldError, clearNotice, runValidatedMutation } = useMutationFeedback();
 
   const matchingBrands = getBrandsForDeviceType(devForm.deviceType);
   const selectedBrand = matchingBrands.find((b) => b.name === devForm.brand);
@@ -52,8 +53,10 @@ export function DeviceStepSection({
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
     const resolvedBrand = isCustom ? customBrand.trim() : devForm.brand;
-    const res = await runMutation(
-      () => adminCreateDevice(token, { customerId, ...devForm, brand: resolvedBrand }),
+    const res = await runValidatedMutation(
+      createDeviceSchema,
+      { customerId, ...devForm, brand: resolvedBrand },
+      (valid) => adminCreateDevice(token, valid),
       'Device registered.',
     );
     if (res?.data) {
@@ -71,7 +74,7 @@ export function DeviceStepSection({
       </div>
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
       {showNew ? (
-        <form onSubmit={handleCreate} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+        <form onSubmit={handleCreate} noValidate className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
           <FormSelect
             label="Type"
             value={devForm.deviceType}
@@ -79,26 +82,28 @@ export function DeviceStepSection({
           >
             {enabledDeviceTypes.map((t) => <option key={t} value={t}>{t.replace(/_/g, ' ')}</option>)}
           </FormSelect>
-          <FormSelect label="Brand" required value={devForm.brand} onChange={(e) => setDevForm((f) => ({ ...f, brand: e.target.value }))}>
+          <FormSelect label="Brand" required error={!isCustom ? fieldErrors.brand : undefined} value={devForm.brand} onChange={(e) => { clearFieldError('brand'); setDevForm((f) => ({ ...f, brand: e.target.value })); }}>
             <option value="">Choose brand...</option>
             {matchingBrands.map((b) => <option key={b._id} value={b.name}>{b.name}</option>)}
             <option value="__custom__">Other (Enter manually)</option>
           </FormSelect>
           {isCustom && (
-            <FormInput label="Custom Brand Name" required value={customBrand} onChange={(e) => setCustomBrand(e.target.value)} />
+            <FormInput label="Custom Brand Name" required error={fieldErrors.brand} value={customBrand} onChange={(e) => { clearFieldError('brand'); setCustomBrand(e.target.value); }} />
           )}
           <FormInput
             label="Model"
             suggestions={familySuggestions.map((mf) => mf.name)}
             placeholder="e.g. Inspiron 15 3520"
+            error={fieldErrors.model}
             value={devForm.model}
-            onChange={(e) => setDevForm((f) => ({ ...f, model: e.target.value }))}
+            onChange={(e) => { clearFieldError('model'); setDevForm((f) => ({ ...f, model: e.target.value })); }}
           />
           <FormInput
             label="Serial / IMEI"
             placeholder="Optional"
+            error={fieldErrors.serialOrImei}
             value={devForm.serialOrImei}
-            onChange={(e) => setDevForm((f) => ({ ...f, serialOrImei: e.target.value }))}
+            onChange={(e) => { clearFieldError('serialOrImei'); setDevForm((f) => ({ ...f, serialOrImei: e.target.value })); }}
           />
           {familySuggestions.length > 0 && (
             <div className="col-span-full flex flex-wrap items-center gap-1.5">

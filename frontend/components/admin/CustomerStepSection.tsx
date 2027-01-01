@@ -25,6 +25,7 @@ export function CustomerStepSection({
   onSelectCustomer,
   onChangeForm,
   onClearError,
+  onValidateField,
   onSubmitNew,
 }: {
   showNewCustomer: boolean;
@@ -38,6 +39,7 @@ export function CustomerStepSection({
   onSelectCustomer: (c: CustomerDto) => void;
   onChangeForm: (updater: (prev: CustomerIntakeValues) => CustomerIntakeValues) => void;
   onClearError: (field: string) => void;
+  onValidateField?: (field: string) => void;
   onSubmitNew: (e: FormEvent) => void;
 }) {
   return (
@@ -73,19 +75,22 @@ export function CustomerStepSection({
           </div>
         </>
       ) : (
-        <form onSubmit={onSubmitNew} className="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-[var(--brand-border)]">
-          <FormInput label="Customer Name" required placeholder="e.g. Balaji" error={fieldErrors.name} value={custForm.name} onChange={(e) => { onClearError('name'); onChangeForm((f) => ({ ...f, name: e.target.value })); }} />
-          <FormInput label="Mobile Number" required placeholder="10-digit mobile" error={fieldErrors.phone} value={custForm.phone} onChange={(e) => { onClearError('phone'); onChangeForm((f) => ({ ...f, phone: e.target.value })); }} />
-          <FormInput label="Email Address" type="email" required placeholder="customer@example.com" error={fieldErrors.email} value={custForm.email} onChange={(e) => { onClearError('email'); onChangeForm((f) => ({ ...f, email: e.target.value })); }} />
+        <form onSubmit={onSubmitNew} noValidate className="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-[var(--brand-border)]">
+          <FormInput label="Customer Name" required placeholder="e.g. Balaji" error={fieldErrors.name} value={custForm.name} onBlur={() => onValidateField?.('name')} onChange={(e) => { onClearError('name'); onChangeForm((f) => ({ ...f, name: e.target.value })); }} />
+          <FormInput label="Mobile Number" type="tel" inputMode="tel" autoComplete="tel" required placeholder="10-digit mobile (+91 / 0)" error={fieldErrors.phone} value={custForm.phone} onBlur={() => onValidateField?.('phone')} onChange={(e) => { onClearError('phone'); onChangeForm((f) => ({ ...f, phone: e.target.value })); }} />
+          <FormInput label="Email Address" type="email" autoComplete="email" required placeholder="customer@example.com" error={fieldErrors.email} value={custForm.email} onBlur={() => onValidateField?.('email')} onChange={(e) => { onClearError('email'); onChangeForm((f) => ({ ...f, email: e.target.value })); }} />
           <label className="col-span-full flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
             <input
               type="checkbox"
               required
               checked={custForm.emailConfirmedWithCustomer}
-              onChange={(e) => onChangeForm((f) => ({ ...f, emailConfirmedWithCustomer: e.target.checked }))}
+              onChange={(e) => { onClearError('emailConfirmedWithCustomer'); onChangeForm((f) => ({ ...f, emailConfirmedWithCustomer: e.target.checked })); }}
             />
             <span>Confirmed email address directly with the customer</span>
           </label>
+          {fieldErrors.emailConfirmedWithCustomer && (
+            <p role="alert" className="col-span-full text-xs font-semibold text-red-700">{fieldErrors.emailConfirmedWithCustomer}</p>
+          )}
           <div className="col-span-full">
             <Button type="submit" size="sm" loading={busy}>Register &amp; Select Customer</Button>
           </div>

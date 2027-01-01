@@ -1,7 +1,13 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import type { ErrorCode } from '@servicedunia/contracts';
+import {
+  ERROR_CODES,
+  parseWithContractSchema,
+  validateContractField,
+  type ErrorCode,
+  type ZodLikeSchema,
+} from '@servicedunia/contracts';
 import { AppApiError } from '@/lib/http-client';
 
 export interface MutationNotice {
@@ -68,6 +74,44 @@ export function useMutationFeedback() {
     [],
   );
 
+  const validateField = useCallback(
+    (schema: ZodLikeSchema<unknown>, payload: unknown, field: string) => {
+      const msg = validateContractField(schema, payload, field);
+      setFieldErrors((prev) => {
+        if (!msg && !prev[field]) return prev;
+        const next = { ...prev };
+        if (msg) next[field] = msg;
+        else delete next[field];
+        return next;
+      });
+    },
+    [],
+  );
+
+  const runValidatedMutation = useCallback(
+    async <TInput, TResult>(
+      schema: ZodLikeSchema<TInput>,
+      payload: unknown,
+      task: (validData: TInput) => Promise<TResult>,
+      successMessage?: string,
+      fallbackError = 'Operation failed.',
+    ): Promise<TResult | null> => {
+      const parsed = parseWithContractSchema(schema, payload);
+      if (!parsed.ok) {
+        setFieldErrors(parsed.fieldErrors);
+        setNotice({
+          tone: 'error',
+          message: 'Please review the highlighted fields before submitting.',
+          code: ERROR_CODES.VALIDATION_ERROR,
+          retryable: false,
+        });
+        return null;
+      }
+      return await runMutation(() => task(parsed.data), successMessage, fallbackError);
+    },
+    [runMutation],
+  );
+
   return {
     busy,
     notice,
@@ -76,6 +120,8 @@ export function useMutationFeedback() {
     setFieldErrors,
     clearFieldError,
     clearNotice,
+    validateField,
     runMutation,
+    runValidatedMutation,
   };
 }

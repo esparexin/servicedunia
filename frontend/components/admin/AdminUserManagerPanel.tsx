@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { PASSWORD_POLICY } from '@servicedunia/contracts';
+import { createAdminSchema, PASSWORD_POLICY, updateAdminSchema } from '@servicedunia/contracts';
 import { adminCreateUser, adminDeleteUser, adminGetUsers, adminUpdateUser, EMPTY_PAGINATION, type AdminUser, type Role } from '@/lib/api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
@@ -24,7 +24,7 @@ export function AdminUserManagerPanel() {
   const [editId, setEditId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<AdminUser | null>(null);
-  const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
+  const { busy, notice, fieldErrors, clearFieldError, clearNotice, runMutation, runValidatedMutation } = useMutationFeedback();
   const pq = usePaginatedQuery({ initialFilters: {} });
 
   const { data, loading, error, errorStatus, reload } = useAsyncResource(
@@ -41,7 +41,15 @@ export function AdminUserManagerPanel() {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!token) return;
-    const saved = await runMutation(() => (editId ? adminUpdateUser(token, editId, form) : adminCreateUser(token, form)), `Admin user ${editId ? 'updated' : 'created'} successfully.`);
+    const msg = `Admin user ${editId ? 'updated' : 'created'} successfully.`;
+    const saved = editId
+      ? await runValidatedMutation(
+          updateAdminSchema,
+          { email: form.email, role: form.role, ...(form.password ? { password: form.password } : {}) },
+          (valid) => adminUpdateUser(token, editId, valid),
+          msg,
+        )
+      : await runValidatedMutation(createAdminSchema, form, (valid) => adminCreateUser(token, valid), msg);
     if (saved) { resetForm(); reload(); }
   };
 
@@ -76,33 +84,25 @@ export function AdminUserManagerPanel() {
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
       {!showForm && (
         <SearchFilterBar
-          query={pq.query}
-          onQueryChange={pq.setQuery}
-          placeholder="Search admin users by email..."
-          searchLabel="Search admin users"
-          sortOptions={ADMIN_SORT_OPTIONS.USER}
-          activeSort={pq.sortBy}
-          sortOrder={pq.sortOrder}
-          onSortChange={pq.setSort}
+          query={pq.query} onQueryChange={pq.setQuery} placeholder="Search admin users by email..."
+          searchLabel="Search admin users" sortOptions={ADMIN_SORT_OPTIONS.USER}
+          activeSort={pq.sortBy} sortOrder={pq.sortOrder} onSortChange={pq.setSort}
         />
       )}
 
       {showForm && (
         <SectionCard>
-          <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <h2 className="col-span-full text-lg font-bold text-blue-900">{editId ? 'Edit Admin' : 'Create New Admin'}</h2>
-            <FormInput label="Email Address" type="email" required placeholder="staff@servicedunia.com" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} />
+            <FormInput label="Email Address" type="email" required placeholder="staff@servicedunia.com" error={fieldErrors.email} value={form.email} onChange={(e) => { clearFieldError('email'); setForm((f) => ({ ...f, email: e.target.value })); }} />
             <PasswordInputField
-              label={editId ? 'New Password (Optional)' : 'Password'}
-              required={!editId}
-              minLength={editId && !form.password ? undefined : PASSWORD_POLICY.MIN_LENGTH}
-              autoComplete="new-password"
+              label={editId ? 'New Password (Optional)' : 'Password'} required={!editId}
+              minLength={editId && !form.password ? undefined : PASSWORD_POLICY.MIN_LENGTH} autoComplete="new-password"
               hint={`Minimum ${PASSWORD_POLICY.MIN_LENGTH} characters (${PASSWORD_POLICY.MAX_UTF8_BYTES} UTF-8 bytes max)`}
-              placeholder="Minimum 15 characters"
-              value={form.password}
-              onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+              placeholder="Minimum 15 characters" error={fieldErrors.password} value={form.password}
+              onChange={(e) => { clearFieldError('password'); setForm((f) => ({ ...f, password: e.target.value })); }}
             />
-            <FormSelect label="Role" value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value as Role }))}>
+            <FormSelect label="Role" error={fieldErrors.role} value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value as Role }))}>
               <option value="ADMIN">Admin</option>
               <option value="SUPER_ADMIN">Super Admin</option>
             </FormSelect>

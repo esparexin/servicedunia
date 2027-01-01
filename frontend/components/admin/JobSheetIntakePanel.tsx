@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { DEVICE_TYPES, FULFILLMENT_MODES, type AdminJobSheetDto, type CustomerDto, type DeviceDto, type FulfillmentMode } from '@servicedunia/contracts';
+import { createCustomerSchema, createJobSheetSchema, DEVICE_TYPES, FULFILLMENT_MODES, type AdminJobSheetDto, type CustomerDto, type DeviceDto, type FulfillmentMode } from '@servicedunia/contracts';
 import { adminCreateCustomer, adminCreateJobSheet, adminListDevices, adminSearchCustomers } from '@/lib/operations-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
@@ -29,7 +29,7 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
   const [showNewCustomer, setShowNewCustomer] = useState(false);
   const [custForm, setCustForm] = useState<CustomerIntakeValues>(EMPTY_CUST);
   const [jobForm, setJobForm] = useState({ fulfillmentMode: 'WALK_IN' as FulfillmentMode, reportedProblem: '', physicalCondition: '', receivedAccessories: '', staffNotes: '' });
-  const { busy, notice, fieldErrors, clearFieldError, clearNotice, runMutation } = useMutationFeedback();
+  const { busy, notice, fieldErrors, clearFieldError, clearNotice, validateField, runValidatedMutation } = useMutationFeedback();
   const debouncedQuery = useDebouncedValue(customerQuery.trim(), 250);
   const isDirty = Boolean(custForm.name || custForm.phone || custForm.email || jobForm.reportedProblem || jobForm.staffNotes);
   useUnsavedChangesGuard(isDirty);
@@ -54,17 +54,15 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
   const createCustomerStep = async (e: FormEvent) => {
     e.preventDefault();
     if (!token) return;
-    const res = await runMutation(() => adminCreateCustomer(token, custForm), 'Customer registered.');
+    const res = await runValidatedMutation(createCustomerSchema, custForm, (valid) => adminCreateCustomer(token, valid), 'Customer registered.');
     if (res?.data) { setSelectedCustomer(res.data); setShowNewCustomer(false); setCustForm(EMPTY_CUST); }
   };
 
   const submitJobSheet = async (e: FormEvent) => {
     e.preventDefault();
     if (!token || !selectedCustomer || !selectedDeviceId) return;
-    const res = await runMutation(
-      () => adminCreateJobSheet(token, { customerId: selectedCustomer._id, deviceId: selectedDeviceId, ...jobForm }),
-      'Job Sheet created with secure customer access link.',
-    );
+    const payload = { customerId: selectedCustomer._id, deviceId: selectedDeviceId, ...jobForm };
+    const res = await runValidatedMutation(createJobSheetSchema, payload, (valid) => adminCreateJobSheet(token, valid), 'Job Sheet created with secure customer access link.');
     if (res?.data) onCreated(res.data);
   };
 
@@ -92,6 +90,7 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
           onSelectCustomer={(c) => { setSelectedCustomer(c); setSelectedDeviceId(''); }}
           onChangeForm={setCustForm}
           onClearError={clearFieldError}
+          onValidateField={(field) => validateField(createCustomerSchema, custForm, field)}
           onSubmitNew={createCustomerStep}
         />
       ) : (
@@ -113,7 +112,7 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
           />
 
           {selectedDeviceId ? (
-            <form onSubmit={submitJobSheet} className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-slate-200">
+            <form onSubmit={submitJobSheet} noValidate className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-slate-200">
               <p className="col-span-full text-sm font-semibold text-slate-700">3. Job Sheet details</p>
               <FormSelect label="Service Mode" value={jobForm.fulfillmentMode} onChange={(e) => setJobForm((f) => ({ ...f, fulfillmentMode: e.target.value as FulfillmentMode }))}>
                 {enabledModes.map((m) => <option key={m} value={m}>{m.replace(/_/g, ' ')}</option>)}
