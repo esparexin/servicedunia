@@ -99,7 +99,18 @@ export function SearchFilterBar({
                   {sortOptions?.map((opt) => <option key={opt.value} value={opt.value}>Sort: {opt.label}</option>)}
                 </select>
                 {showSortDirection && (
-                  <button type="button" onClick={() => onSortChange?.(activeSort || sortOptions?.[0]?.value || '', sortOrder === 'asc' ? 'desc' : 'asc')} aria-label={`Sort direction: ${sortOrder === 'asc' ? 'ascending' : 'descending'}`} title={`Sort ${sortOrder === 'asc' ? 'ascending' : 'descending'}`} className={`${CTRL_CLS} shrink-0 inline-flex items-center gap-1 px-2.5 hover:bg-[var(--brand-surface-subtle)] whitespace-nowrap cursor-pointer`}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onSortChange?.(
+                        activeSort || sortOptions?.[0]?.value || '',
+                        sortOrder === 'asc' ? 'desc' : 'asc',
+                      )
+                    }
+                    aria-label={`Sort direction: ${sortOrder === 'asc' ? 'ascending' : 'descending'}`}
+                    title={`Sort ${sortOrder === 'asc' ? 'ascending' : 'descending'}`}
+                    className={`${CTRL_CLS} shrink-0 inline-flex items-center gap-1 px-2.5 hover:bg-[var(--brand-surface-subtle)] whitespace-nowrap cursor-pointer`}
+                  >
                     <SortArrowsIcon className={`w-3.5 h-3.5 shrink-0 transition-transform ${sortOrder === 'asc' ? 'rotate-180' : ''}`} />
                     <span>{sortOrder === 'asc' ? 'Asc' : 'Desc'}</span>
                   </button>

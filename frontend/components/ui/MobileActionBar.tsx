@@ -105,7 +105,13 @@ export function MobileActionBar({
     <div
       role="region"
       aria-label={ariaLabel}
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--brand-border)] bg-[var(--brand-surface)]/95 backdrop-blur pl-[max(0.75rem,env(safe-area-inset-left,0px))] pr-[max(0.75rem,env(safe-area-inset-right,0px))] pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom,0px))] shadow-[0_-4px_16px_rgba(15,23,42,0.06)] md:hidden print:hidden"
+      className={[
+        'fixed inset-x-0 bottom-0 z-30 border-t border-[var(--brand-border)]',
+        'bg-[var(--brand-surface)]/95 backdrop-blur',
+        'pl-[max(0.75rem,env(safe-area-inset-left,0px))] pr-[max(0.75rem,env(safe-area-inset-right,0px))]',
+        'pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom,0px))]',
+        'shadow-[0_-4px_16px_rgba(15,23,42,0.06)] md:hidden print:hidden',
+      ].join(' ')}
     >
       <div className="mx-auto flex max-w-xl items-center gap-2">{children}</div>
     </div>

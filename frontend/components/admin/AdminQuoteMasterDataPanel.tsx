@@ -2,7 +2,21 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { MASTER_ATTRIBUTE_VALUE_TYPES, ROLES, quoteSlugify, type FormTemplateDto, type MasterAttributeDto, type MasterModelDto, type MasterUnitDto } from '@servicedunia/contracts';
-import { createFormTemplate, createMasterAttribute, createMasterModel, createMasterUnit, deleteFormTemplate, deleteMasterAttribute, deleteMasterModel, deleteMasterUnit, duplicateFormTemplate, fetchFormTemplates, fetchMasterAttributes, fetchMasterModels, fetchMasterUnits } from '@/lib/quote-master-api';
+import {
+  createFormTemplate,
+  createMasterAttribute,
+  createMasterModel,
+  createMasterUnit,
+  deleteFormTemplate,
+  deleteMasterAttribute,
+  deleteMasterModel,
+  deleteMasterUnit,
+  duplicateFormTemplate,
+  fetchFormTemplates,
+  fetchMasterAttributes,
+  fetchMasterModels,
+  fetchMasterUnits,
+} from '@/lib/quote-master-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { Button } from '@/components/ui/Button';
 import { PageHeader } from '@/components/ui/Card';

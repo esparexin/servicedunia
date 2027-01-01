@@ -93,8 +93,18 @@ export function BusinessSettingsForm({
         <CollapsibleSection title="Google Maps & Business Profile" hint="Verified ServiceDunia links" defaultOpen>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
             <FormInput label="Google Maps Link" type="url" error={fieldErrors.googleMapsUrl} value={form.googleMapsUrl || ''} onBlur={() => validateField(updateSiteSettingsSchema, form, 'googleMapsUrl')} onChange={(e) => setField('googleMapsUrl', e.target.value)} />
-            <FormInput label="Google Maps Embed URL" type="url" error={fieldErrors.googleMapsEmbedUrl} value={form.googleMapsEmbedUrl || ''} onBlur={() => validateField(updateSiteSettingsSchema, form, 'googleMapsEmbedUrl')} onChange={(e) => setField('googleMapsEmbedUrl', e.target.value)} />
-            <FormInput label="Google Business Profile URL" type="url" error={fieldErrors.googleBusinessProfileUrl} value={form.googleBusinessProfileUrl || ''} onBlur={() => validateField(updateSiteSettingsSchema, form, 'googleBusinessProfileUrl')} onChange={(e) => setField('googleBusinessProfileUrl', e.target.value)} />
+            <FormInput
+              label="Google Maps Embed URL" type="url" error={fieldErrors.googleMapsEmbedUrl}
+              value={form.googleMapsEmbedUrl || ''}
+              onBlur={() => validateField(updateSiteSettingsSchema, form, 'googleMapsEmbedUrl')}
+              onChange={(e) => setField('googleMapsEmbedUrl', e.target.value)}
+            />
+            <FormInput
+              label="Google Business Profile URL" type="url" error={fieldErrors.googleBusinessProfileUrl}
+              value={form.googleBusinessProfileUrl || ''}
+              onBlur={() => validateField(updateSiteSettingsSchema, form, 'googleBusinessProfileUrl')}
+              onChange={(e) => setField('googleBusinessProfileUrl', e.target.value)}
+            />
           </div>
         </CollapsibleSection>
         <CollapsibleSection title="Service Coverage Areas" hint={`${(form.serviceAreas || []).length} locations`}>

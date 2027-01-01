@@ -22,11 +22,20 @@ export function QuoteHistoryItem({ quotation }: { quotation: GuestQuotationDetai
       </div>
       <div className="flex flex-wrap items-center gap-2 shrink-0 print:hidden">
         {quotation.issuedDocument && (
-          <a href={getGuestQuotationPdfUrl(quotation.id)} target="_blank" rel="noopener noreferrer" className="sd-compact min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--brand-primary)] text-xs font-semibold text-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)] inline-flex items-center">
+          <a
+            href={getGuestQuotationPdfUrl(quotation.id)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="sd-compact min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--brand-primary)] text-xs font-semibold text-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)] inline-flex items-center"
+          >
             Download PDF
           </a>
         )}
-        <Link href={`/quote/history/${quotation.id}`} aria-label={`View quotation ${quotation.referenceNumber}`} className="sd-compact min-h-[36px] min-w-[36px] px-3 py-1.5 rounded-lg bg-[var(--brand-surface-subtle)] border border-[var(--brand-border)] text-xs font-semibold text-[var(--brand-text)] hover:border-[var(--brand-primary)] inline-flex items-center gap-1.5">
+        <Link
+          href={`/quote/history/${quotation.id}`}
+          aria-label={`View quotation ${quotation.referenceNumber}`}
+          className="sd-compact min-h-[36px] min-w-[36px] px-3 py-1.5 rounded-lg bg-[var(--brand-surface-subtle)] border border-[var(--brand-border)] text-xs font-semibold text-[var(--brand-text)] hover:border-[var(--brand-primary)] inline-flex items-center gap-1.5"
+        >
           <EyeIcon className="w-4 h-4 shrink-0" />
           <span className="hidden sm:inline">View</span>
         </Link>

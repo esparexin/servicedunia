@@ -121,8 +121,13 @@ export const TEMPLATE_FIELD_SECTIONS = ['essential', 'additional'] as const;
 export type TemplateFieldSection = (typeof TEMPLATE_FIELD_SECTIONS)[number];
 
 export const QUOTE_PRICING_DISCLOSURES = {
-  PRIMARY:
-    'All displayed prices are indicative estimates/quotation prices and may vary at the time of purchase depending on prevailing market conditions, supplier pricing and product availability. Additional offers or discounts may sometimes be available during the purchase process. We follow a market-challenging quotation process to help customers explore competitive offers. Final pricing and commercial terms will be confirmed during quotation.',
+  PRIMARY: [
+    'All displayed prices are indicative estimates/quotation prices and may vary at the time of purchase',
+    'depending on prevailing market conditions, supplier pricing and product availability.',
+    'Additional offers or discounts may sometimes be available during the purchase process.',
+    'We follow a market-challenging quotation process to help customers explore competitive offers.',
+    'Final pricing and commercial terms will be confirmed during quotation.',
+  ].join(' '),
   COMPACT:
     'Indicative quotation price. Actual purchase price may vary. Additional offers may be available at purchase.',
   BASKET:

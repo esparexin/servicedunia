@@ -98,7 +98,15 @@ export function AdminQuotationsPanel() {
       header: 'Actions',
       align: 'right',
       render: (r) => (
-        <Link href={`/admin/quotations/${r.id}`} aria-label={`View quotation ${r.referenceNumber}`} className="sd-compact inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface-subtle)] text-[var(--brand-text)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]">
+        <Link
+          href={`/admin/quotations/${r.id}`}
+          aria-label={`View quotation ${r.referenceNumber}`}
+          className={[
+            'sd-compact inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border',
+            'border-[var(--brand-border)] bg-[var(--brand-surface-subtle)] text-[var(--brand-text)]',
+            'hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]',
+          ].join(' ')}
+        >
           <EyeIcon className="w-4 h-4 shrink-0" />
         </Link>
       ),

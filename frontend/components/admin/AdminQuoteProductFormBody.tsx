@@ -9,32 +9,16 @@ import {
   type AdminQuoteProductDetailResponse,
   type DeviceBrandDto,
   type FormTemplateDto,
-  type GalleryImageDto,
   type PricingDiscountType,
   type QuoteCategoryResponse,
 } from '@servicedunia/contracts';
+import type { QuoteProductEditorValues } from '@/lib/quote-admin-api';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
 import { GalleryManagerField } from '@/components/ui/GalleryManagerField';
 import { QuoteProductNestedPanel } from './QuoteProductNestedPanel';
 import { QuoteProductSpecFields } from './QuoteProductSpecFields';
 
-export interface ProductEditorValues {
-  name: string;
-  slug: string;
-  brandId: string;
-  categoryId: string;
-  templateId: string;
-  model: string;
-  mpn: string;
-  unit: string;
-  description: string;
-  mrpRupees: string;
-  offerRupees: string;
-  discountType: PricingDiscountType;
-  discountValue: string;
-  specifications: Record<string, unknown>;
-  gallery: GalleryImageDto[];
-}
+export type ProductEditorValues = QuoteProductEditorValues;
 
 interface AdminQuoteProductFormBodyProps {
   tab: 'details' | 'specs' | 'nested';
@@ -89,7 +73,17 @@ export function AdminQuoteProductFormBody({
           {templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
         </FormSelect>
         <QuoteProductSpecFields token={token} categoryIds={values.categoryId ? [values.categoryId] : []} templateId={values.templateId || null} specifications={values.specifications} onChange={(specifications) => onPatch({ specifications })} />
-        <GalleryManagerField label="Product Images" token={token} target={MEDIA_TARGETS.QUOTE_PRODUCTS} images={values.gallery} maxItems={QUOTE_PRODUCT_IMAGE_LIMITS.MAX_PER_PRODUCT} filenameHint={values.slug || values.name} defaultAlt={values.name} onChange={(gallery) => onPatch({ gallery })} onError={onError} />
+        <GalleryManagerField
+          label="Product Images"
+          token={token}
+          target={MEDIA_TARGETS.QUOTE_PRODUCTS}
+          images={values.gallery}
+          maxItems={QUOTE_PRODUCT_IMAGE_LIMITS.MAX_PER_PRODUCT}
+          filenameHint={values.slug || values.name}
+          defaultAlt={values.name}
+          onChange={(gallery) => onPatch({ gallery })}
+          onError={onError}
+        />
       </div>
 
       {product && tab === 'nested' && <QuoteProductNestedPanel token={token} product={product} allProducts={allProducts} onUpdated={onNestedUpdated} onError={onError} />}

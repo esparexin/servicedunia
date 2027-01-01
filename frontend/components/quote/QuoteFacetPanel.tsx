@@ -86,7 +86,13 @@ export function QuoteFacetPanel({
                   <span className="leading-snug text-left">{cat.name}</span>{active && <span aria-hidden="true">✓</span>}
                 </button>
                 {hasChildren && (
-                  <button type="button" aria-expanded={open} aria-label={`Toggle ${cat.name} subcategories`} onClick={() => toggleGroup(cat.id)} className="sd-compact flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--brand-muted)] hover:bg-[var(--brand-surface-subtle)]">
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    aria-label={`Toggle ${cat.name} subcategories`}
+                    onClick={() => toggleGroup(cat.id)}
+                    className="sd-compact flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--brand-muted)] hover:bg-[var(--brand-surface-subtle)]"
+                  >
                     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-90' : ''}`}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
                   </button>
                 )}

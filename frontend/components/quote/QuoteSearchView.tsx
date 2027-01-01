@@ -74,12 +74,6 @@ export function QuoteSearchView() {
   usePullDownBack(containerRef, handleClose, true);
 
   const basketQtyForProduct = (productId: string) => basket.items.filter((i) => i.productId === productId).reduce((sum, i) => sum + i.quantity, 0);
-  const addProduct = (product: PublicQuoteProductDto, variantId: string | null) => {
-    const variant = variantId ? product.variants.find((v) => v.id === variantId) || null : null;
-    const primaryImage = product.images.find((img) => img.isPrimary) || product.images[0] || null;
-    basket.addCatalogueItem({ productId: product.id, variantId: variant?.id || null, productName: product.name, productSlug: product.slug, variantModel: variant?.model || product.model || null, sku: variant?.sku || null, unit: product.unit || 'piece', imageUrl: primaryImage?.url || null, quantity: 1 });
-  };
-
   const loading = Boolean(debouncedQ) && settledQ !== debouncedQ;
 
   return (
@@ -96,7 +90,12 @@ export function QuoteSearchView() {
             className="min-h-[44px] min-w-0 flex-1 bg-transparent px-1 text-base sm:text-sm text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:outline-none"
           />
           {query && (
-            <button type="button" aria-label="Clear search" onClick={() => { setQuery(''); inputRef.current?.focus({ preventScroll: true }); }} className="sd-compact flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[var(--brand-muted)] hover:text-[var(--brand-text)]">
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => { setQuery(''); inputRef.current?.focus({ preventScroll: true }); }}
+              className="sd-compact flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[var(--brand-muted)] hover:text-[var(--brand-text)]"
+            >
               <CloseIcon className="w-4 h-4 shrink-0" />
             </button>
           )}
@@ -110,7 +109,15 @@ export function QuoteSearchView() {
               <p className="text-xs font-medium text-[var(--brand-muted)]">Browse Categories</p>
               <div className="flex flex-wrap gap-2">
                 {categories.map((cat) => (
-                  <button key={cat.id} type="button" onClick={() => router.push(`/quote?category=${encodeURIComponent(cat.slug)}`)} className="sd-compact ![min-block-size:36px] inline-flex min-h-[36px] items-center rounded-lg border border-[var(--brand-border)] bg-white px-3 py-1.5 text-xs font-normal text-[var(--brand-text)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]">
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => router.push(`/quote?category=${encodeURIComponent(cat.slug)}`)}
+                    className={[
+                      'sd-compact ![min-block-size:36px] inline-flex min-h-[36px] items-center rounded-lg border border-[var(--brand-border)]',
+                      'bg-white px-3 py-1.5 text-xs font-normal text-[var(--brand-text)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]',
+                    ].join(' ')}
+                  >
                     {cat.name}
                   </button>
                 ))}
@@ -128,7 +135,9 @@ export function QuoteSearchView() {
             <p role="status" className="text-xs font-medium text-[var(--brand-muted)] tabular-nums">{total} {total === 1 ? 'product' : 'products'}</p>
             <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
               {products.map((product) => (
-                <QuoteProductCard key={product.id} product={product} inBasketQty={basketQtyForProduct(product.id)} onAddToBasket={(variantId) => addProduct(product, variantId)} onSetBasketQty={(variantId, nextQty) => basket.setCatalogueItemQuantity(product.id, variantId, nextQty)} />
+                <QuoteProductCard key={product.id} product={product} inBasketQty={basketQtyForProduct(product.id)}
+                  onAddToBasket={(vid) => basket.addProduct(product, vid, 1)}
+                  onSetBasketQty={(vid, nextQty) => basket.setCatalogueItemQuantity(product.id, vid, nextQty)} />
               ))}
             </div>
           </div>

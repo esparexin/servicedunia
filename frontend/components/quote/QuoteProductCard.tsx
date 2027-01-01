@@ -24,7 +24,13 @@ export function QuoteProductCard({
   const metaLine = [product.brand?.name, product.categories[0]?.name].filter(Boolean).join(' · ');
 
   return (
-    <article className="group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-[var(--brand-border)] bg-white transition-colors hover:border-[var(--brand-border-strong)] focus-within:ring-2 focus-within:ring-[var(--brand-focus)] max-[359px]:flex-row">
+    <article
+      className={[
+        'group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border',
+        'border-[var(--brand-border)] bg-white transition-colors hover:border-[var(--brand-border-strong)]',
+        'focus-within:ring-2 focus-within:ring-[var(--brand-focus)] max-[359px]:flex-row',
+      ].join(' ')}
+    >
       <div className="relative flex aspect-[4/3] w-full shrink-0 items-center justify-center overflow-hidden border-b border-[var(--brand-border-subtle)] bg-slate-50/75 max-[359px]:aspect-auto max-[359px]:w-24 max-[359px]:border-b-0 max-[359px]:border-r">
         <QuoteProductThumb
           src={primaryImage?.url}
@@ -50,7 +56,11 @@ export function QuoteProductCard({
           {hasVariants ? (
             <Link
               href={`/quote/${product.slug}`}
-              className="flex min-h-[40px] w-full items-center justify-center whitespace-nowrap rounded-lg border border-[var(--brand-border-strong)] bg-[var(--brand-surface-subtle)] px-2.5 py-1.5 text-xs font-medium text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)] hover:text-[var(--brand-primary)] lg:min-h-[38px]"
+              className={[
+                'flex min-h-[40px] w-full items-center justify-center whitespace-nowrap rounded-lg border lg:min-h-[38px]',
+                'border-[var(--brand-border-strong)] bg-[var(--brand-surface-subtle)] px-2.5 py-1.5 text-xs font-medium',
+                'text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)] hover:text-[var(--brand-primary)]',
+              ].join(' ')}
             >
               Options ({product.variants.length})
             </Link>
@@ -80,7 +90,11 @@ export function QuoteProductCard({
             <button
               type="button"
               onClick={() => onAddToBasket(defaultVariantId)}
-              className="flex min-h-[40px] w-full items-center justify-center whitespace-nowrap rounded-lg border border-[var(--brand-primary)]/40 bg-[var(--brand-primary-light)] px-2.5 py-1.5 text-xs font-medium text-[var(--brand-primary)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white lg:min-h-[38px]"
+              className={[
+                'flex min-h-[40px] w-full items-center justify-center whitespace-nowrap rounded-lg border lg:min-h-[38px]',
+                'border-[var(--brand-primary)]/40 bg-[var(--brand-primary-light)] px-2.5 py-1.5 text-xs font-medium',
+                'text-[var(--brand-primary)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white',
+              ].join(' ')}
             >
               Add to Quote
             </button>

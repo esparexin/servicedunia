@@ -29,7 +29,12 @@ export function QuoteHistoryDetailView({ id }: { id: string }) {
         </Link>
         {quotation?.issuedDocument && (
           <div className="hidden md:flex items-center gap-2">
-            <a href={getGuestQuotationPdfUrl(quotation.id)} target="_blank" rel="noopener noreferrer" className="sd-compact min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--brand-primary)] text-xs font-semibold text-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)] inline-flex items-center">
+            <a
+              href={getGuestQuotationPdfUrl(quotation.id)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="sd-compact min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--brand-primary)] text-xs font-semibold text-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)] inline-flex items-center"
+            >
               Download PDF
             </a>
             <Button type="button" size="sm" variant="ghost" onClick={() => window.print()}>Print</Button>
@@ -42,7 +47,18 @@ export function QuoteHistoryDetailView({ id }: { id: string }) {
       ) : error ? (
         <ErrorView message={error} onRetry={reload} />
       ) : !quotation ? (
-        <StateBanner tone="empty" message="Quotation not found for this guest browser session." action={<Link href="/quote/history" className="sd-compact inline-flex min-h-[36px] items-center rounded-lg bg-[var(--brand-primary)] px-3.5 text-xs font-semibold text-white">Back to My Quotes</Link>} />
+        <StateBanner
+          tone="empty"
+          message="Quotation not found for this guest browser session."
+          action={
+            <Link
+              href="/quote/history"
+              className="sd-compact inline-flex min-h-[36px] items-center rounded-lg bg-[var(--brand-primary)] px-3.5 text-xs font-semibold text-white"
+            >
+              Back to My Quotes
+            </Link>
+          }
+        />
       ) : (
         <div className="space-y-4">
           <PageHeader title={`Quotation ${quotation.referenceNumber}`} subtitle={`${quotation.status.toUpperCase()} · ${new Date(quotation.createdAt).toLocaleDateString('en-IN')}`} />
@@ -96,7 +112,14 @@ export function QuoteHistoryDetailView({ id }: { id: string }) {
         <MobileActionBar ariaLabel="Quotation actions">
           {quotation.issuedDocument ? (
             <>
-              <a href={getGuestQuotationPdfUrl(quotation.id)} target="_blank" rel="noopener noreferrer" className="sd-compact flex-1 min-h-[42px] px-3 rounded-lg bg-[var(--brand-primary)] text-xs font-semibold text-white inline-flex items-center justify-center">Download PDF</a>
+              <a
+                href={getGuestQuotationPdfUrl(quotation.id)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="sd-compact flex-1 min-h-[42px] px-3 rounded-lg bg-[var(--brand-primary)] text-xs font-semibold text-white inline-flex items-center justify-center"
+              >
+                Download PDF
+              </a>
               <Button type="button" size="sm" variant="outline" onClick={() => window.print()}>Print</Button>
             </>
           ) : (

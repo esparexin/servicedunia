@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import type { PublicQuoteProductDto } from '@servicedunia/contracts';
 import {
   BASKET_CHANGE_EVENT,
   EMPTY_BASKET_ITEMS,
@@ -99,7 +100,36 @@ export function useQuoteBasket() {
 
   const removeItem = useCallback((id: string) => writeStoredBasket(readStoredBasket().filter((item) => item.id !== id)), []);
   const clearBasket = useCallback(() => writeStoredBasket([]), []);
+  const addProduct = useCallback(
+    (product: PublicQuoteProductDto, variantId: string | null, quantity = 1) => {
+      const variant = variantId ? product.variants.find((v) => v.id === variantId) || null : null;
+      const primaryImage = product.images.find((img) => img.isPrimary) || product.images[0] || null;
+      addCatalogueItem({
+        productId: product.id,
+        variantId: variant?.id || null,
+        productName: product.name,
+        productSlug: product.slug,
+        variantModel: variant?.model || product.model || null,
+        sku: variant?.sku || null,
+        unit: product.unit || 'piece',
+        imageUrl: primaryImage?.url || null,
+        quantity,
+      });
+    },
+    [addCatalogueItem],
+  );
   const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
 
-  return { items, totalQuantity, isMounted, addCatalogueItem, addUnlistedItem, updateQuantity, setCatalogueItemQuantity, removeItem, clearBasket };
+  return {
+    items,
+    totalQuantity,
+    isMounted,
+    addCatalogueItem,
+    addProduct,
+    addUnlistedItem,
+    updateQuantity,
+    setCatalogueItemQuantity,
+    removeItem,
+    clearBasket,
+  };
 }

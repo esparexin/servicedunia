@@ -61,7 +61,10 @@ export function QuoteBasketStepReview({
             </Button>
           </div>
           <MobileActionBar ariaLabel="Quote cart actions">
-            <Link href="/quote?view=all" className="sd-compact inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[var(--brand-border-strong)] bg-white px-3 text-xs font-semibold text-[var(--brand-text)] whitespace-nowrap hover:border-[var(--brand-primary)]">
+            <Link
+              href="/quote?view=all"
+              className="sd-compact inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[var(--brand-border-strong)] bg-white px-3 text-xs font-semibold text-[var(--brand-text)] whitespace-nowrap hover:border-[var(--brand-primary)]"
+            >
               Add More Items
             </Link>
             <Button type="button" variant="primary" className="flex-1" onClick={onContinue}>

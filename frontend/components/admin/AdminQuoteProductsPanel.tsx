@@ -37,7 +37,7 @@ export function AdminQuoteProductsPanel() {
   const isSuper = admin?.role === ROLES.SUPER_ADMIN;
   const [tab, setTab] = useState<'products' | 'categories'>('products');
   const [search, setSearch] = useState('');
-  const debouncedSearch = useDebouncedValue(search, 350);
+  const debouncedSearch = useDebouncedValue(search);
   const [statusFilter, setStatusFilter] = useState('');
   const [page, setPage] = useState(1);
   const [products, setProducts] = useState<AdminQuoteProductListItem[]>([]);
@@ -87,7 +87,16 @@ export function AdminQuoteProductsPanel() {
       key: 'actions', header: 'Actions', align: 'right',
       render: (r) => (
         <div className="inline-flex items-center justify-end gap-1.5">
-          <Link href={`/admin/quote-products/${r.id}`} aria-label={`Edit ${r.name}`} className="sd-compact inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface-subtle)] text-[var(--brand-text)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"><PencilIcon className="w-4 h-4 shrink-0" /></Link>
+          <Link
+            href={`/admin/quote-products/${r.id}`}
+            aria-label={`Edit ${r.name}`}
+            className={[
+              'sd-compact inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-[var(--brand-border)]',
+              'bg-[var(--brand-surface-subtle)] text-[var(--brand-text)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]',
+            ].join(' ')}
+          >
+            <PencilIcon className="w-4 h-4 shrink-0" />
+          </Link>
           {isSuper && (r.status !== CONTENT_STATUS.PUBLISHED
             ? <Button size="sm" variant="success" iconOnly icon={<CheckCircleIcon />} aria-label={`Publish ${r.name}`} onClick={() => handleStatus(r, CONTENT_STATUS.PUBLISHED)} />
             : <Button size="sm" variant="ghost" iconOnly icon={<DocumentIcon />} aria-label={`Move ${r.name} to Draft`} onClick={() => handleStatus(r, CONTENT_STATUS.DRAFT)} />)}
@@ -99,7 +108,18 @@ export function AdminQuoteProductsPanel() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Quote Catalogue" action={<Link href="/admin/quote-products/new" aria-label="Add product" className="sd-compact inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg bg-[var(--brand-accent)] text-white hover:bg-[var(--brand-accent-hover)]"><PlusIcon className="w-4 h-4 shrink-0" /></Link>} />
+      <PageHeader
+        title="Quote Catalogue"
+        action={
+          <Link
+            href="/admin/quote-products/new"
+            aria-label="Add product"
+            className="sd-compact inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg bg-[var(--brand-accent)] text-white hover:bg-[var(--brand-accent-hover)]"
+          >
+            <PlusIcon className="w-4 h-4 shrink-0" />
+          </Link>
+        }
+      />
       <TabsNav activeId={tab} onChange={setTab} ariaLabel="Catalogue sections" idPrefix="quote-cat-tab" tabs={[{ id: 'products', label: 'Products' }, { id: 'categories', label: 'Categories' }]} />
       {error && <StateBanner tone="error" message={error} onDismiss={() => setError('')} />}
       {tab === 'products' ? (
@@ -113,7 +133,18 @@ export function AdminQuoteProductsPanel() {
       ) : (
         <AdminQuoteCategoriesTab token={token || ''} userRole={admin?.role} categories={categories} onChanged={() => setReloadNonce((n) => n + 1)} />
       )}
-      <ConfirmDialog open={Boolean(deleteTarget)} title="Delete Quote Product" message={`Delete "${deleteTarget?.name || ''}"?`} onConfirm={async () => { if (!token || !deleteTarget) return; await deleteAdminQuoteProduct(token, deleteTarget.id); setDeleteTarget(null); setReloadNonce((n) => n + 1); }} onCancel={() => setDeleteTarget(null)} />
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Quote Product"
+        message={`Delete "${deleteTarget?.name || ''}"?`}
+        onConfirm={async () => {
+          if (!token || !deleteTarget) return;
+          await deleteAdminQuoteProduct(token, deleteTarget.id);
+          setDeleteTarget(null);
+          setReloadNonce((n) => n + 1);
+        }}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

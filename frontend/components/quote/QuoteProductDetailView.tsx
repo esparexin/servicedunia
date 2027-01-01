@@ -16,9 +16,9 @@ import { SkeletonPanel } from '@/components/ui/SkeletonPanel';
 import { QuoteProductGallery } from './QuoteProductGallery';
 import { QuoteProductRelationsSection, partitionQuoteRecommendations } from './QuoteProductRelationsSection';
 
-function QuantityControl({
-  unit, cartQty, onDecrease, onIncrease, compact = false,
-}: { unit: string; cartQty: number; onDecrease: () => void; onIncrease: () => void; compact?: boolean }) {
+function QuantityControl({ unit, cartQty, onDecrease, onIncrease, compact = false }: {
+  unit: string; cartQty: number; onDecrease: () => void; onIncrease: () => void; compact?: boolean;
+}) {
   return (
     <div role="group" aria-label={`Quantity (${unit})`} className="flex shrink-0 items-center rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-primary-light)] text-[var(--brand-primary)]">
       <button type="button" onClick={onDecrease} aria-label="Decrease cart quantity" className="sd-compact h-11 w-11 flex items-center justify-center font-bold hover:bg-[var(--brand-primary)]/15">-</button>
@@ -60,40 +60,31 @@ export function QuoteProductDetailView({ slug }: { slug: string }) {
   const handleBackToListing = useCallback(() => { router.push(markQuoteRestoreScroll()); }, [router]);
   usePullDownBack(containerRef, handleBackToListing, loadedSlug === slug && !error && Boolean(product));
 
-  const { recommendedProducts, relatedProducts } = useMemo(
-    () => partitionQuoteRecommendations(product, recs, categoryPeers),
-    [product, recs, categoryPeers],
-  );
-
-  const addOne = (target: PublicQuoteProductDto, variantId: string | null) => {
-    const variant = variantId ? target.variants.find((v) => v.id === variantId) || null : null;
-    const primaryImage = target.images.find((img) => img.isPrimary) || target.images[0] || null;
-    basket.addCatalogueItem({ productId: target.id, variantId: variant?.id || null, productName: target.name, productSlug: target.slug, variantModel: variant?.model || target.model || null, sku: variant?.sku || null, unit: target.unit || 'piece', imageUrl: primaryImage?.url || null, quantity: 1 });
-  };
+  const { recommendedProducts, relatedProducts } = useMemo(() => partitionQuoteRecommendations(product, recs, categoryPeers), [product, recs, categoryPeers]);
   const getBasketQty = (productId: string) => basket.items.filter((i) => i.productId === productId).reduce((sum, i) => sum + i.quantity, 0);
 
   if (loadedSlug !== slug) return <div className="mx-auto max-w-7xl px-3 py-6 sm:px-6 lg:px-8"><SkeletonPanel variant="detail" label="Loading product details" /></div>;
-  if (error || !product) {
-    return (
-      <div className="mx-auto max-w-7xl px-3 py-6 sm:px-6 lg:px-8 space-y-4">
-        <button type="button" onClick={handleBackToListing} className="sd-compact inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-primary)] hover:underline"><ArrowLeftIcon /> Back to Products</button>
-        <ErrorView message={error || 'Product not found.'} />
-      </div>
-    );
-  }
+  if (error || !product) return (
+    <div className="mx-auto max-w-7xl px-3 py-6 sm:px-6 lg:px-8 space-y-4">
+      <button type="button" onClick={handleBackToListing} className="sd-compact inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-primary)] hover:underline"><ArrowLeftIcon /> Back to Products</button>
+      <ErrorView message={error || 'Product not found.'} />
+    </div>
+  );
 
   const activeVariant = product.variants.find((v) => v.id === selectedVariantId) || product.variants[0] || null;
   const activeVariantKey = activeVariant?.id || null;
   const cartQty = basket.items.find((i) => i.itemType === 'catalogue' && i.productId === product.id && (i.variantId || null) === activeVariantKey)?.quantity || 0;
   const specRows = formatProductSpecifications(product.specifications);
   const longDesc = (product.description?.length || 0) > 220;
-  const handleInc = () => (cartQty === 0 ? addOne(product, activeVariantKey) : basket.setCatalogueItemQuantity(product.id, activeVariantKey, cartQty + 1));
+  const handleInc = () => (cartQty === 0 ? basket.addProduct(product, activeVariantKey, 1) : basket.setCatalogueItemQuantity(product.id, activeVariantKey, cartQty + 1));
   const handleDec = () => cartQty > 0 && basket.setCatalogueItemQuantity(product.id, activeVariantKey, cartQty - 1);
-  const handleRequestQuote = () => { if (cartQty === 0) addOne(product, activeVariantKey); router.push('/quote/basket'); };
+  const handleRequestQuote = () => { if (cartQty === 0) basket.addProduct(product, activeVariantKey, 1); router.push('/quote/basket'); };
 
   return (
     <div ref={containerRef} className="mx-auto max-w-7xl overscroll-y-contain px-3 py-4 pb-8 sm:px-6 sm:py-6 lg:px-8 space-y-5">
-      <div className="md:hidden"><button type="button" onClick={handleBackToListing} className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 text-xs font-semibold text-[var(--brand-muted)] hover:text-[var(--brand-primary)]"><ArrowLeftIcon /> Back to Products</button></div>
+      <div className="md:hidden">
+        <button type="button" onClick={handleBackToListing} className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 text-xs font-semibold text-[var(--brand-muted)] hover:text-[var(--brand-primary)]"><ArrowLeftIcon /> Back to Products</button>
+      </div>
       <div className="hidden md:block"><BreadcrumbNav items={[{ label: 'Store', href: '/quote' }, ...(product.categories[0] ? [{ label: product.categories[0].name, href: `/quote?category=${product.categories[0].slug}` }] : []), { label: product.name }]} /></div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
@@ -114,12 +105,26 @@ export function QuoteProductDetailView({ slug }: { slug: string }) {
             <div className="space-y-1.5 border-t border-[var(--brand-border)] pt-3">
               <span className="block text-xs font-semibold text-[var(--brand-text)]">Option</span>
               <div className="flex flex-wrap gap-2" role="group" aria-label="Product options">
-                {product.variants.map((v) => { const active = v.id === (activeVariant?.id || ''); return <button key={v.id} type="button" aria-pressed={active} onClick={() => setSelectedVariantId(v.id)} className={`sd-compact min-h-[42px] rounded-lg border px-3 py-1.5 text-left text-xs font-semibold ${active ? 'border-[var(--brand-primary)] bg-[var(--brand-primary-light)] text-[var(--brand-primary)]' : 'border-[var(--brand-border)] bg-white text-[var(--brand-text)]'}`}><span className="block">{v.model || v.sku || 'Standard'}</span>{v.sku && v.model && <span className="block font-mono text-[10px] font-normal text-[var(--brand-muted)]">{v.sku}</span>}</button>; })}
+                {product.variants.map((v) => {
+                  const active = v.id === (activeVariant?.id || '');
+                  const cls = active ? 'border-[var(--brand-primary)] bg-[var(--brand-primary-light)] text-[var(--brand-primary)]' : 'border-[var(--brand-border)] bg-white text-[var(--brand-text)]';
+                  return (
+                    <button key={v.id} type="button" aria-pressed={active} onClick={() => setSelectedVariantId(v.id)} className={`sd-compact min-h-[42px] rounded-lg border px-3 py-1.5 text-left text-xs font-semibold ${cls}`}>
+                      <span className="block">{v.model || v.sku || 'Standard'}</span>
+                      {v.sku && v.model && <span className="block font-mono text-[10px] font-normal text-[var(--brand-muted)]">{v.sku}</span>}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
           {specRows.length > 0 && (
-            <section className="border-t border-[var(--brand-border)] pt-3 space-y-2"><h2 className="text-xs font-bold text-[var(--brand-muted)]">Specifications</h2><dl className="divide-y divide-[var(--brand-border-subtle)] border-t border-[var(--brand-border-subtle)] text-xs sm:text-sm">{specRows.map((row) => <div key={row.key} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] gap-3 py-2"><dt className="text-[var(--brand-muted)]">{row.label}</dt><dd className="font-semibold text-[var(--brand-text)]">{row.value}</dd></div>)}</dl></section>
+            <section className="border-t border-[var(--brand-border)] pt-3 space-y-2">
+              <h2 className="text-xs font-bold text-[var(--brand-muted)]">Specifications</h2>
+              <dl className="divide-y divide-[var(--brand-border-subtle)] border-t border-[var(--brand-border-subtle)] text-xs sm:text-sm">
+                {specRows.map((row) => <div key={row.key} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] gap-3 py-2"><dt className="text-[var(--brand-muted)]">{row.label}</dt><dd className="font-semibold text-[var(--brand-text)]">{row.value}</dd></div>)}
+              </dl>
+            </section>
           )}
           <details className="border-t border-[var(--brand-border)] pt-2.5 text-xs text-[var(--brand-muted)]">
             <summary className="cursor-pointer font-medium text-[var(--brand-text)] select-none">Prices are shared via official quote and confirmed when issued. <span className="text-[var(--brand-primary)] underline">Details</span></summary>
@@ -132,9 +137,10 @@ export function QuoteProductDetailView({ slug }: { slug: string }) {
         </div>
       </div>
 
-      <QuoteProductRelationsSection headingId="quote-recommended-heading" title="Recommended Products" products={recommendedProducts} getBasketQty={getBasketQty} onAddProduct={addOne} onSetBasketQty={basket.setCatalogueItemQuantity} />
-      <QuoteProductRelationsSection headingId="quote-related-heading" title="Related Products" products={relatedProducts} getBasketQty={getBasketQty} onAddProduct={addOne} onSetBasketQty={basket.setCatalogueItemQuantity} />
-
+      <QuoteProductRelationsSection headingId="quote-recommended-heading" title="Recommended Products" products={recommendedProducts}
+        getBasketQty={getBasketQty} onAddProduct={basket.addProduct} onSetBasketQty={basket.setCatalogueItemQuantity} />
+      <QuoteProductRelationsSection headingId="quote-related-heading" title="Related Products" products={relatedProducts}
+        getBasketQty={getBasketQty} onAddProduct={basket.addProduct} onSetBasketQty={basket.setCatalogueItemQuantity} />
       <MobileActionBar ariaLabel="Product quotation actions" hideOnKeyboard={false}>
         {cartQty > 0 ? <QuantityControl compact unit={product.unit} cartQty={cartQty} onDecrease={handleDec} onIncrease={handleInc} /> : <Button type="button" variant="outline" size="sm" onClick={handleInc}>+ Add to Quote</Button>}
         <Button type="button" variant="primary" className="flex-1" onClick={handleRequestQuote}>{cartQty > 0 ? 'View Quote Cart →' : 'Request Quote'}</Button>

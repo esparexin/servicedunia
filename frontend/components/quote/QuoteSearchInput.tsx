@@ -36,7 +36,11 @@ export function QuoteSearchInput({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="min-h-[44px] w-full rounded-xl border border-[var(--brand-border-strong)] bg-white pl-10 pr-10 text-base sm:text-sm text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] transition-colors focus:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-focus)] lg:min-h-[42px]"
+          className={[
+            'min-h-[44px] w-full rounded-xl border border-[var(--brand-border-strong)] bg-white pl-10 pr-10',
+            'text-base sm:text-sm text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] transition-colors',
+            'focus:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-focus)] lg:min-h-[42px]',
+          ].join(' ')}
         />
         {value && (
           <button

@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import type { PublicQuoteProductDto } from '@servicedunia/contracts';
 import { useQuoteBasket } from '@/hooks/useQuoteBasket';
 import { useQuoteCatalogue } from '@/hooks/useQuoteCatalogue';
 import { ErrorView } from '@/components/ui/ErrorView';
@@ -27,16 +26,6 @@ export function QuoteStorefrontView() {
 
   const basketQtyForProduct = (productId: string) =>
     basket.items.filter((i) => i.productId === productId).reduce((sum, i) => sum + i.quantity, 0);
-
-  const addProduct = (product: PublicQuoteProductDto, variantId: string | null, quantity = 1) => {
-    const variant = variantId ? product.variants.find((v) => v.id === variantId) || null : null;
-    const primaryImage = product.images.find((img) => img.isPrimary) || product.images[0] || null;
-    basket.addCatalogueItem({
-      productId: product.id, variantId: variant?.id || null, productName: product.name, productSlug: product.slug,
-      variantModel: variant?.model || product.model || null, sku: variant?.sku || null, unit: product.unit || 'piece',
-      imageUrl: primaryImage?.url || null, quantity,
-    });
-  };
 
   const resetAll = () => { cat.resetFilters(); };
   const activeFilterCount =
@@ -78,16 +67,33 @@ export function QuoteStorefrontView() {
           )}
 
           {!cat.isListing ? (
-            <QuoteDiscoveryHome categories={cat.categories} brands={cat.brands} products={cat.products} loading={cat.loading} error={cat.error} onBrowseAll={() => cat.setViewAll(true)} onSelectCategory={cat.setCategorySlug} onSelectBrand={cat.setBrandSlug} getBasketQty={basketQtyForProduct} onAddProduct={addProduct} onSetBasketQty={basket.setCatalogueItemQuantity} onRetry={cat.reload} />
+            <QuoteDiscoveryHome
+              categories={cat.categories} brands={cat.brands} products={cat.products}
+              loading={cat.loading} error={cat.error} onBrowseAll={() => cat.setViewAll(true)}
+              onSelectCategory={cat.setCategorySlug} onSelectBrand={cat.setBrandSlug}
+              getBasketQty={basketQtyForProduct} onAddProduct={basket.addProduct}
+              onSetBasketQty={basket.setCatalogueItemQuantity} onRetry={cat.reload}
+            />
           ) : (
             <div className={showDesktopSidebar ? 'lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-6' : ''}>
               {showDesktopSidebar && (
                 <aside aria-label="Product filters" className="hidden lg:sticky lg:top-20 lg:block lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:rounded-xl lg:border lg:border-[var(--brand-border)] lg:bg-white lg:p-3.5">
-                  <QuoteFacetPanel categories={cat.categories} brands={cat.brands} facets={cat.facets} selectedCategory={cat.categorySlug} selectedBrand={cat.brandSlug} activeSpecs={cat.specFilters} onSelectCategory={cat.setCategorySlug} onSelectBrand={cat.setBrandSlug} onToggleSpec={cat.toggleSpec} onClearAll={resetAll} onCollapse={() => setSidebarOpen(false)} />
+                  <QuoteFacetPanel
+                    categories={cat.categories} brands={cat.brands} facets={cat.facets}
+                    selectedCategory={cat.categorySlug} selectedBrand={cat.brandSlug} activeSpecs={cat.specFilters}
+                    onSelectCategory={cat.setCategorySlug} onSelectBrand={cat.setBrandSlug} onToggleSpec={cat.toggleSpec}
+                    onClearAll={resetAll} onCollapse={() => setSidebarOpen(false)}
+                  />
                 </aside>
               )}
               <section id="catalogue-results" aria-label="Products" aria-busy={cat.loading} className="min-w-0 space-y-3">
-                <QuoteActiveFiltersBar categories={cat.categories} brands={cat.brands} facets={cat.facets} selectedCategory={cat.categorySlug} selectedBrand={cat.brandSlug} selectedSpecs={cat.specFilters} query={cat.search} onClearCategory={() => cat.setCategorySlug('')} onClearBrand={() => cat.setBrandSlug('')} onClearSpec={cat.toggleSpec} onClearQuery={() => cat.setSearch('')} onClearAll={resetAll} />
+                <QuoteActiveFiltersBar
+                  categories={cat.categories} brands={cat.brands} facets={cat.facets}
+                  selectedCategory={cat.categorySlug} selectedBrand={cat.brandSlug} selectedSpecs={cat.specFilters}
+                  query={cat.search} onClearCategory={() => cat.setCategorySlug('')}
+                  onClearBrand={() => cat.setBrandSlug('')} onClearSpec={cat.toggleSpec}
+                  onClearQuery={() => cat.setSearch('')} onClearAll={resetAll}
+                />
                 {cat.loading ? (
                   <SkeletonPanel variant="cards" label="Loading quote catalogue" />
                 ) : cat.error ? (
@@ -101,7 +107,11 @@ export function QuoteStorefrontView() {
                 ) : (
                   <div className={`grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-3 ${showDesktopSidebar ? 'lg:grid-cols-3 xl:grid-cols-4' : 'lg:grid-cols-4 xl:grid-cols-5'}`}>
                     {cat.products.map((product) => (
-                      <QuoteProductCard key={product.id} product={product} inBasketQty={basketQtyForProduct(product.id)} onAddToBasket={(variantId) => addProduct(product, variantId, 1)} onSetBasketQty={(variantId, nextQty) => basket.setCatalogueItemQuantity(product.id, variantId, nextQty)} />
+                      <QuoteProductCard
+                        key={product.id} product={product} inBasketQty={basketQtyForProduct(product.id)}
+                        onAddToBasket={(variantId) => basket.addProduct(product, variantId, 1)}
+                        onSetBasketQty={(variantId, nextQty) => basket.setCatalogueItemQuantity(product.id, variantId, nextQty)}
+                      />
                     ))}
                   </div>
                 )}
@@ -110,7 +120,12 @@ export function QuoteStorefrontView() {
             </div>
           )}
         </div>
-        <QuoteFilterDialog open={mobileFilterOpen} onClose={() => setMobileFilterOpen(false)} categories={cat.categories} brands={cat.brands} facets={cat.facets} selectedCategory={cat.categorySlug} selectedBrand={cat.brandSlug} activeSpecs={cat.specFilters} onApply={cat.applyFilters} />
+        <QuoteFilterDialog
+          open={mobileFilterOpen} onClose={() => setMobileFilterOpen(false)}
+          categories={cat.categories} brands={cat.brands} facets={cat.facets}
+          selectedCategory={cat.categorySlug} selectedBrand={cat.brandSlug}
+          activeSpecs={cat.specFilters} onApply={cat.applyFilters}
+        />
         <QuoteFixedFooter variant="storefront" isListing={cat.isListing} totalQuantity={basket.totalQuantity} isMounted={basket.isMounted} />
       </div>
     </>

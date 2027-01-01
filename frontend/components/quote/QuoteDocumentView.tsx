@@ -132,7 +132,10 @@ export function QuoteDocumentView({ quotation }: { quotation: AdminQuotationDeta
       <div className="border-t border-[var(--brand-border)] pt-3 flex flex-col items-end gap-1 text-xs">
         <div className="flex justify-between w-full max-w-xs text-[var(--brand-muted)]"><span>Subtotal</span><span className="tabular-nums font-medium">{formatInrFromPaise(quotation.subtotalPaise)}</span></div>
         {quotation.discountTotalPaise > 0 && <div className="flex justify-between w-full max-w-xs text-[var(--brand-success)]"><span>Total Savings</span><span className="tabular-nums font-medium">-{formatInrFromPaise(quotation.discountTotalPaise)}</span></div>}
-        <div className="flex justify-between w-full max-w-xs text-sm font-bold text-[var(--brand-text)] pt-1 border-t border-[var(--brand-border-subtle)]"><span>Grand Total</span><span className="tabular-nums">{formatInrFromPaise(quotation.grandTotalPaise)}</span></div>
+        <div className="flex justify-between w-full max-w-xs text-sm font-bold text-[var(--brand-text)] pt-1 border-t border-[var(--brand-border-subtle)]">
+          <span>Grand Total</span>
+          <span className="tabular-nums">{formatInrFromPaise(quotation.grandTotalPaise)}</span>
+        </div>
       </div>
       {company?.quotationTerms && <p className="text-[11px] text-[var(--brand-muted)] border-t border-[var(--brand-border-subtle)] pt-2">Terms: {company.quotationTerms}</p>}
     </section>

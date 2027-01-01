@@ -3,17 +3,14 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  CONTENT_STATUS,
-  PRICING_DISCOUNT_TYPES,
-  paiseToRupeeInput,
-  quoteSlugify,
-  rupeesToPaise,
-  type AdminQuoteProductDetailResponse,
-  type DeviceBrandDto,
-  type FormTemplateDto,
-  type QuoteCategoryResponse,
+  CONTENT_STATUS, type AdminQuoteProductDetailResponse, type DeviceBrandDto,
+  type FormTemplateDto, type QuoteCategoryResponse,
 } from '@servicedunia/contracts';
-import { createAdminQuoteProduct, fetchAdminQuoteBrands, fetchAdminQuoteCategories, fetchAdminQuoteProductById, fetchAdminQuoteProducts, updateAdminQuoteProduct } from '@/lib/quote-admin-api';
+import {
+  buildQuoteProductPayload, createAdminQuoteProduct, fetchAdminQuoteBrands, fetchAdminQuoteCategories,
+  fetchAdminQuoteProductById, fetchAdminQuoteProducts, toInitialQuoteProductValues, updateAdminQuoteProduct,
+  type QuoteProductEditorValues,
+} from '@/lib/quote-admin-api';
 import { fetchFormTemplates } from '@/lib/quote-master-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
@@ -25,22 +22,14 @@ import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { SkeletonPanel } from '@/components/ui/SkeletonPanel';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { TabsNav } from '@/components/ui/Tabs';
-import { AdminQuoteProductFormBody, type ProductEditorValues } from './AdminQuoteProductFormBody';
-
-const toInitialValues = (product: AdminQuoteProductDetailResponse | null): ProductEditorValues => ({
-  name: product?.name || '', slug: product?.slug || '', brandId: product?.brandId || '', categoryId: product?.categories[0]?.id || '',
-  templateId: product?.templateId || '', model: product?.model || '', mpn: product?.mpn || '', unit: product?.unit || 'piece',
-  description: product?.description || '', mrpRupees: paiseToRupeeInput(product?.mrpPaise || 0, true), offerRupees: paiseToRupeeInput(product?.offerPricePaise || 0, true),
-  discountType: product?.discountType || PRICING_DISCOUNT_TYPES.NONE, discountValue: String(product?.discountValue || 0), specifications: product?.specifications || {},
-  gallery: (product?.images || []).map((img, idx) => ({ secure_url: img.url, public_id: '', alt: img.altText || '', order: idx })),
-});
+import { AdminQuoteProductFormBody } from './AdminQuoteProductFormBody';
 
 export function AdminQuoteProductEditor({ productId }: { productId?: string }) {
   const router = useRouter();
   const { token } = useAdminAuth();
   const [tab, setTab] = useState<'details' | 'specs' | 'nested'>('details');
   const [product, setProduct] = useState<AdminQuoteProductDetailResponse | null>(null);
-  const [values, setValues] = useState<ProductEditorValues>(() => toInitialValues(null));
+  const [values, setValues] = useState<QuoteProductEditorValues>(() => toInitialQuoteProductValues(null));
   const [categories, setCategories] = useState<QuoteCategoryResponse[]>([]);
   const [brands, setBrands] = useState<DeviceBrandDto[]>([]);
   const [templates, setTemplates] = useState<FormTemplateDto[]>([]);
@@ -69,7 +58,7 @@ export function AdminQuoteProductEditor({ productId }: { productId?: string }) {
         setTemplates(Array.isArray(tplList) ? tplList : []);
         setAllProducts(Array.isArray(listRes?.items) ? listRes.items.map((p) => ({ id: p.id, name: p.name })) : []);
         setProduct(prodDoc);
-        setValues(toInitialValues(prodDoc));
+        setValues(toInitialQuoteProductValues(prodDoc));
         setDirty(false);
         setError('');
         setLoadedKey(productId || 'new');
@@ -89,16 +78,7 @@ export function AdminQuoteProductEditor({ productId }: { productId?: string }) {
     setSavedNotice('');
     setBusy(true);
     try {
-      const payload = {
-        name: values.name.trim(), slug: values.slug.trim() || quoteSlugify(values.name),
-        brandId: values.brandId || null, categoryIds: values.categoryId ? [values.categoryId] : [], templateId: values.templateId || null,
-        model: values.model.trim() || null, mpn: values.mpn.trim() || null, unit: values.unit.trim() || 'piece', description: values.description.trim() || null,
-        mrpPaise: values.mrpRupees ? rupeesToPaise(values.mrpRupees) : 0, offerPricePaise: values.offerRupees ? rupeesToPaise(values.offerRupees) : 0,
-        discountType: values.discountType,
-        discountValue: values.discountType === 'fixed' ? rupeesToPaise(values.discountValue || '0') : Math.round(Number(values.discountValue || '0')),
-        specifications: values.specifications,
-        images: values.gallery.map((g, idx) => ({ url: g.secure_url, altText: g.alt || '', sortOrder: idx, isPrimary: idx === 0, rightsStatus: 'manual_upload' as const })),
-      };
+      const payload = buildQuoteProductPayload(values);
       if (product) {
         const updated = await updateAdminQuoteProduct(token, product.id, payload);
         setProduct(updated);
@@ -121,7 +101,11 @@ export function AdminQuoteProductEditor({ productId }: { productId?: string }) {
   return (
     <div className="max-w-4xl pb-24 md:pb-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <button type="button" onClick={() => guardAction(() => router.push('/admin/quote-products'))} className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--brand-border)] bg-white px-3 text-xs font-semibold text-[var(--brand-text)] hover:border-[var(--brand-primary)]">
+        <button
+          type="button"
+          onClick={() => guardAction(() => router.push('/admin/quote-products'))}
+          className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--brand-border)] bg-white px-3 text-xs font-semibold text-[var(--brand-text)] hover:border-[var(--brand-primary)]"
+        >
           <ArrowLeftIcon /> Quote Catalogue
         </button>
         <div className="hidden md:flex items-center gap-2">
@@ -135,8 +119,16 @@ export function AdminQuoteProductEditor({ productId }: { productId?: string }) {
       {savedNotice && <StateBanner tone="success" message={savedNotice} onDismiss={() => setSavedNotice('')} />}
 
       <form id="admin-quote-product-form" onSubmit={handleSubmit} className="space-y-4">
-        <TabsNav activeId={tab} onChange={setTab} ariaLabel="Product sections" idPrefix="quote-prod-tab" tabs={[{ id: 'details', label: 'Details & Pricing' }, { id: 'specs', label: 'Specs & Photos' }, ...(product ? [{ id: 'nested' as const, label: 'Variants & Relations' }] : [])]} />
-        <AdminQuoteProductFormBody tab={tab} token={token || ''} product={product} values={values} categories={categories} brands={brands} templates={templates} allProducts={allProducts} onPatch={(patch) => { setValues((prev) => ({ ...prev, ...patch })); setDirty(true); }} onNestedUpdated={setProduct} onError={setError} />
+        <TabsNav
+          activeId={tab} onChange={setTab} ariaLabel="Product sections" idPrefix="quote-prod-tab"
+          tabs={[{ id: 'details', label: 'Details & Pricing' }, { id: 'specs', label: 'Specs & Photos' }, ...(product ? [{ id: 'nested' as const, label: 'Variants & Relations' }] : [])]}
+        />
+        <AdminQuoteProductFormBody
+          tab={tab} token={token || ''} product={product} values={values}
+          categories={categories} brands={brands} templates={templates} allProducts={allProducts}
+          onPatch={(patch) => { setValues((prev) => ({ ...prev, ...patch })); setDirty(true); }}
+          onNestedUpdated={setProduct} onError={setError}
+        />
       </form>
 
       <MobileActionBar ariaLabel="Save product">
