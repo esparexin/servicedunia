@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { BUSINESS_SETTINGS, CONTENT_STATUS } from '@servicedunia/contracts';
 import { getBlogs, getPublicBrandBySlug, getPublicBrands, getPublicSettings, getServices } from '@/lib/api';
 import { buildBrandFaqs } from '@/lib/brandKnowledge';
+import { buildBrandSeoMetadata } from '@/lib/brandMetadata';
 import { filterServicesByBrand } from '@/lib/laptopCatalogue';
 import { pickPrimaryImageUrl } from '@/lib/media';
 import { isNotFoundError } from '@/lib/public-cache';
@@ -21,11 +22,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (brand.publicStatus !== CONTENT_STATUS.PUBLISHED) {
       return buildPageMetadata({ title: 'Brand Not Found', description: 'Brand page not found.', path: `/brands/${slug}`, noIndex: true });
     }
-    const city = BUSINESS_SETTINGS.address.city;
-    const series = (brand.modelFamilies || []).slice(0, 3).map((m) => m.name).join(', ');
+    const seo = buildBrandSeoMetadata(brand);
     return buildPageMetadata({
-      title: `${brand.name} Repair in ${city} | ${BUSINESS_SETTINGS.brandName}`,
-      description: `Independent ${brand.name}${series ? ` (${series})` : ''} diagnostics and repair services in ${city}, ${BUSINESS_SETTINGS.address.district}.`,
+      title: seo.title,
+      description: seo.description,
       path: `/brands/${brand.slug}`,
       ogImage: pickPrimaryImageUrl(settings.centerGallery) || pickPrimaryImageUrl(settings.heroGallery),
     });
