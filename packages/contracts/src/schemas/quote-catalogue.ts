@@ -192,16 +192,20 @@ export const publicQuoteProductListResponseSchema = z
 
 export const publicQuoteProductSortSchema = z.enum(QUOTE_PRODUCT_SORTS);
 
+export const publicQuoteCatalogueFilterShape = {
+  q: z.string().trim().max(100).optional(),
+  brandId: objectIdSchema.optional(),
+  categoryId: objectIdSchema.optional(),
+  brandSlug: quoteSlugSchema.optional(),
+  categorySlug: quoteSlugSchema.optional(),
+  specs: z.string().trim().max(500).optional(),
+};
+
 export const publicQuoteProductQuerySchema = z
   .object({
     limit: z.coerce.number().int().min(1).max(100).default(50),
     offset: z.coerce.number().int().min(0).default(0),
-    q: z.string().trim().max(100).optional(),
-    brandId: objectIdSchema.optional(),
-    categoryId: objectIdSchema.optional(),
-    brandSlug: quoteSlugSchema.optional(),
-    categorySlug: quoteSlugSchema.optional(),
-    specs: z.string().trim().max(500).optional(),
+    ...publicQuoteCatalogueFilterShape,
     sort: publicQuoteProductSortSchema.optional(),
   })
   .strict();

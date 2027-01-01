@@ -95,20 +95,24 @@ export const customerEnquiryResponseSchema = z
   })
   .strict();
 
+export const quotationBaseLineItemShape = {
+  id: z.string(),
+  productId: objectIdSchema.nullable(),
+  itemType: quotationLineItemTypeSchema.default(QUOTE_ITEM_TYPE.CATALOGUE),
+  pricingStatus: quotationItemPricingStatusSchema.default(QUOTE_ITEM_PRICING_STATUS.QUOTED),
+  productName: z.string(),
+  productSlug: z.string(),
+  variantId: objectIdSchema.nullable(),
+  variantModel: z.string().nullable(),
+  requestedSpecs: z.string().nullable().optional(),
+  sku: z.string().nullable(),
+  unit: z.string(),
+  quantity: z.number().int().positive(),
+};
+
 export const quotationLineItemDtoSchema = z
   .object({
-    id: z.string(),
-    productId: objectIdSchema.nullable(),
-    itemType: quotationLineItemTypeSchema.default(QUOTE_ITEM_TYPE.CATALOGUE),
-    pricingStatus: quotationItemPricingStatusSchema.default(QUOTE_ITEM_PRICING_STATUS.QUOTED),
-    productName: z.string(),
-    productSlug: z.string(),
-    variantId: objectIdSchema.nullable(),
-    variantModel: z.string().nullable(),
-    requestedSpecs: z.string().nullable().optional(),
-    sku: z.string().nullable(),
-    unit: z.string(),
-    quantity: z.number().int().positive(),
+    ...quotationBaseLineItemShape,
     mrpPaise: z.number().int().nonnegative(),
     offerPricePaise: z.number().int().nonnegative(),
     discountType: pricingDiscountTypeSchema,

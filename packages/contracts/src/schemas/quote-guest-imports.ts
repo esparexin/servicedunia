@@ -17,8 +17,7 @@ import {
 } from './quote-catalogue.js';
 import {
   adminQuotationDetailSchema,
-  quotationItemPricingStatusSchema,
-  quotationLineItemTypeSchema,
+  quotationBaseLineItemShape,
   quotationStatusSchema,
 } from './quote-requests.js';
 
@@ -42,22 +41,7 @@ export const guestProfileUpdateSchema = z
   })
   .strict();
 
-export const guestQuotationLineItemSchema = z
-  .object({
-    id: z.string(),
-    productId: objectIdSchema.nullable(),
-    itemType: quotationLineItemTypeSchema.default('catalogue'),
-    pricingStatus: quotationItemPricingStatusSchema.default('quoted'),
-    productName: z.string(),
-    productSlug: z.string(),
-    variantId: objectIdSchema.nullable(),
-    variantModel: z.string().nullable(),
-    requestedSpecs: z.string().nullable().optional(),
-    sku: z.string().nullable(),
-    unit: z.string(),
-    quantity: z.number().int().positive(),
-  })
-  .strict();
+export const guestQuotationLineItemSchema = z.object(quotationBaseLineItemShape).strict();
 
 export const guestQuotationDetailSchema = z
   .object({

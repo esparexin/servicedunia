@@ -1,7 +1,10 @@
 import { z } from 'zod';
 import { type QuoteProductSort } from '../quote-enums.js';
-import { objectIdSchema } from './common.js';
-import { publicQuoteProductSortSchema, quoteSlugSchema } from './quote-catalogue.js';
+import {
+  publicQuoteCatalogueFilterShape,
+  publicQuoteProductSortSchema,
+  quoteSlugSchema,
+} from './quote-catalogue.js';
 
 export type SpecFilterMap = Record<string, string[]>;
 
@@ -94,16 +97,7 @@ export function toggleSpecFilterValue(
   return next;
 }
 
-export const publicFacetQuerySchema = z
-  .object({
-    q: z.string().trim().max(100).optional(),
-    brandId: objectIdSchema.optional(),
-    categoryId: objectIdSchema.optional(),
-    brandSlug: quoteSlugSchema.optional(),
-    categorySlug: quoteSlugSchema.optional(),
-    specs: z.string().trim().max(500).optional(),
-  })
-  .strict();
+export const publicFacetQuerySchema = z.object(publicQuoteCatalogueFilterShape).strict();
 
 export const publicAttributeFacetOptionSchema = z
   .object({

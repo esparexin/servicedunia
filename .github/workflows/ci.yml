@@ -51,6 +51,11 @@ jobs:
           npm ci --ignore-scripts
           npm run build:contracts
 
+      - name: Gate 2b - Unused Files/Dependencies (Knip) & Duplication (jscpd)
+        run: |
+          npm run check:knip
+          npm run check:jscpd
+
       - name: Gate 3 - Backend Lint, Type-Check & Tests
         run: |
           npm --prefix backend run lint
