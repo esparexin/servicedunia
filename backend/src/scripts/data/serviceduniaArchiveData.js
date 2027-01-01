@@ -23,7 +23,7 @@ const SERVICEDUNIA_ARCHIVE_SEED = [
       'At ServiceDunia Macherla (Palnadu), initial inspection carries zero repair fee. Modular RAM, SSD, DC jack, or display swaps are quoted cleanly via Job Sheet before work. ' +
         'Applicable across Dell, HP, Lenovo, Asus, Acer, MSI, and MacBook models. Customers from Gurazala, Piduguralla, Rentachintala, and Veldurthi can visit or WhatsApp +91 79015 46167.',
     ].join('\n\n'),
-    seoTitle: 'Laptop Not Powering On or No Display Guide | ServiceDunia',
+    seoTitle: 'Laptop Not Powering On or No Display Guide',
     seoDescription: 'Safe checks for dead or black-screen laptops before free bench motherboard diagnosis in Macherla, Palnadu.',
     faqItems: [
       { question: 'Should I force charge a dead laptop after a liquid spill?', answer: 'No. Disconnect power immediately and bring it to ServiceDunia Macherla for battery isolation and corrosion inspection.' },
@@ -50,8 +50,15 @@ const SERVICEDUNIA_ARCHIVE_SEED = [
       '## Repair vs. Replacement & Model Limitations',
       'Cracked LCD glass cannot be repaired—only replaced as a matched panel. Many screen cracks originate from tight ' +
         'hinges pressing the frame, so hinge tension is checked simultaneously. Slim bonded touchscreens or OLED panels require full lid assembly verification.',
+      '## Screen Replacement Cost & Compatibility Factors',
+      '| Panel Class | Typical Pin & Feature Match | What Drives Cost & Turnaround |',
+      '|---|---|---|',
+      '| HD / IPS FHD (60Hz) | 30-pin eDP standard brackets or slim borderless | Common in Macherla/regional stock; faster turnaround once hinge mounts are sound |',
+      '| 120Hz–240Hz Gaming / OLED | 40-pin high-refresh eDP or bonded OLED module | Verified by exact panel serial code; depends on part arrival lead time |',
+      '| Touch / 2-in-1 Assembly | Optically bonded digitizer + LCD lid unit | Requires full matched module plus [hinge tension checks](/services/laptop-repair/laptop-hinge-body-casing-repair-macherla) |',
+      'Free intake check confirms external monitor signal and part match first, with written Job Sheet quote and part warranty before ordering.',
     ].join('\n\n'),
-    seoTitle: 'Laptop Screen Replacement & Cost Factors Guide | ServiceDunia',
+    seoTitle: 'Laptop Screen Replacement & Cost Factors Guide',
     seoDescription: 'Understand 30/40-pin eDP panel matching, hinge tension checks, and laptop display replacement in Macherla.',
     faqItems: [
       { question: 'Why does panel part code matching matter before replacement?', answer: 'Matching eDP pins, brackets, voltage, and refresh rate prevents flickering and avoids shorting the motherboard backlight fuse.' },
@@ -78,8 +85,13 @@ const SERVICEDUNIA_ARCHIVE_SEED = [
       '- In Macherla bench service, cooling assemblies are dismounted safely, fin stacks cleared, old compound cleaned with isopropyl alcohol, and fresh thermal paste/pads applied.',
       '## Repair vs. Replacement & Limitations',
       'Healthy fans are cleaned cleanly; grinding or seized bearings are replaced as sealed fan units rather than temporarily oiled. All major Windows and MacBook laptops supported.',
+      '## Thermal Cleaning vs. Cooling Fan Replacement',
+      '| Condition Found at Intake | Recommended Action | Typical Scope & Turnaround |',
+      '|---|---|---|',
+      '| Dusty heatsink fins & dry paste | Complete vent disassembly, IPA cleanup & fresh thermal compound | Standard maintenance; typically same-day at Macherla desk |',
+      '| Rattling, stiff, or zero-RPM fan | Sealed cooling fan unit replacement plus thermal paste renewal | Quoted upfront after part compatibility check on [cooling service](/services/laptop-repair/laptop-overheating-fan-cooling-service-macherla) |',
     ].join('\n\n'),
-    seoTitle: 'Prevent Laptop Overheating & Fan Failure | ServiceDunia',
+    seoTitle: 'Prevent Laptop Overheating & Fan Failure',
     seoDescription: 'Spot overheating symptoms early and learn how heatsink dust cleaning and thermal paste protect speed in Palnadu.',
     faqItems: [
       { question: 'How often should laptop cooling vents be cleaned in Palnadu weather?', answer: 'Office laptops benefit every 12 months; gaming laptops need heatsink cleaning and paste inspection every 6–9 months.' },
@@ -106,7 +118,7 @@ const SERVICEDUNIA_ARCHIVE_SEED = [
       '## Repair vs. Replacement & File Safety',
       'Healthy older HDDs can remain as secondary storage (where dual bays exist) or be cloned/backed up cleanly to a new SSD before wiping anything.',
     ].join('\n\n'),
-    seoTitle: 'SSD & RAM Upgrade Guide for Laptops & PCs | ServiceDunia',
+    seoTitle: 'SSD & RAM Upgrade Guide for Laptops & PCs',
     seoDescription: 'Compare NVMe vs SATA SSD and RAM upgrades to revive slow laptops and office desktops in Macherla, Palnadu.',
     faqItems: [
       { question: 'Will my photos and Tally folders stay safe during an SSD upgrade?', answer: 'Yes. Authorized folders are backed up or cloned cleanly before installing the new SSD and verifying boot stability.' },
@@ -133,7 +145,7 @@ const SERVICEDUNIA_ARCHIVE_SEED = [
       '## Repair vs. Replacement & Model Notes',
       'Degraded or swollen MacBook batteries are replaced only as sealed unit assemblies after inspecting trackpad flex cables and USB-C power rails at our Macherla centre (+91 79015 46167).',
     ].join('\n\n'),
-    seoTitle: 'MacBook Battery & USB-C Charging Care | ServiceDunia',
+    seoTitle: 'MacBook Battery & USB-C Charging Care',
     seoDescription: 'Spot MacBook battery swelling early and protect USB-C/MagSafe logic board rails at ServiceDunia Macherla.',
     faqItems: [
       { question: 'Why did my MacBook trackpad suddenly stop clicking?', answer: 'An expanding battery directly below the Force Touch trackpad pushes upward against the glass click mechanism; prompt battery removal prevents trackpad fracture.' },

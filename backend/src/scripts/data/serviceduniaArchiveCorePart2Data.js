@@ -21,8 +21,14 @@ const SERVICEDUNIA_ARCHIVE_CORE_PART2_SEED = [
       '## Realistic Feasibility & TRIM Limitations',
       'No recovery outcome can be promised before bench inspection. On modern NVMe or SATA SSDs, Windows/macOS TRIM commands ' +
         'permanently erase deleted blocks shortly after deletion, making software recovery impossible in many cases. All customer files remain strictly private at our Macherla centre.',
+      '## SSD vs. HDD Data Recovery Comparison',
+      '| Storage Media | Common Failure Patterns | TRIM / Overwrite Behaviour | First Step Before Diagnosis |',
+      '|---|---|---|---|',
+      '| Mechanical HDD | Accidental format, RAW drive, bad sectors, head/PCB wear | Old sectors stay intact until overwritten or physically scratched | Unplug clicking drives; explore [HDD & SSD recovery](/services/data-recovery/hard-drive-ssd-data-recovery-macherla) |',
+      '| SATA / NVMe SSD | OS crash, deleted partition, controller/power drop | OS TRIM clears deleted blocks quickly on working SSDs | Power off promptly to maximize read-only block capture |',
+      '| USB / SD Card | Unplug without eject, RAW prompt, accidentally cleared card | Rewriting new photos overwrites previous file clusters fast | Lock SD tab and avoid shooting more files |',
     ].join('\n\n'),
-    seoTitle: 'HDD & SSD Data Recovery Safety Steps | ServiceDunia',
+    seoTitle: 'HDD & SSD Data Recovery Safety Steps',
     seoDescription: 'Avoid overwriting lost files and understand SSD TRIM vs HDD imaging limits before data recovery in Macherla.',
     faqItems: [
       { question: 'Is data recovery 100% guaranteed on any broken drive?', answer: 'No. Recoverability depends on sector readability, mechanical condition, encryption keys, and whether SSD TRIM has cleared deleted blocks.' },
@@ -40,7 +46,7 @@ const SERVICEDUNIA_ARCHIVE_CORE_PART2_SEED = [
     content:
       'Frequent paper misfeeds usually trace back to damp paper stacks, glazed pickup rollers, or torn scrap left inside the rear path. ' +
         'For shared billing counters in Macherla using laser or ink-tank Wi-Fi printers, assigning a static router IP reservation stops printer-offline errors after router restarts.',
-    seoTitle: 'Printer Paper Jam & Wi-Fi Fixes | ServiceDunia',
+    seoTitle: 'Printer Paper Jam & Wi-Fi Fixes',
     seoDescription: 'Resolve recurring paper jams, print lines, and shared office printer offline issues across Macherla, Palnadu.',
   },
   {
@@ -53,7 +59,7 @@ const SERVICEDUNIA_ARCHIVE_CORE_PART2_SEED = [
     content:
       'Many shop owners only discover CCTV recording stopped weeks earlier when they actually need playback. Schedule periodic checks for ' +
         'DVR/NVR hard-disk health warnings, oxidized BNC connectors outdoors, failing 12V SMPS camera supplies causing black night-vision screens, and router port settings for smooth remote mobile viewing.',
-    seoTitle: 'CCTV Camera & DVR Maintenance Guide | ServiceDunia',
+    seoTitle: 'CCTV Camera & DVR Maintenance Guide',
     seoDescription: 'Keep home and business CCTV recording reliably with routine DVR HDD, power supply, and night-vision checks.',
   },
   {
@@ -77,7 +83,7 @@ const SERVICEDUNIA_ARCHIVE_CORE_PART2_SEED = [
       'ServiceDunia operates exclusively from our Macherla repair centre—we do not operate branch shops or home-visit collection vans. ' +
         'Customers across Gurazala, Piduguralla, Rentachintala, Veldurthi, and surrounding villages can message +91 79015 46167 before visiting.',
     ].join('\n\n'),
-    seoTitle: 'Free Diagnosis & Job Sheet Approval Policy | ServiceDunia',
+    seoTitle: 'Free Diagnosis & Job Sheet Approval Policy',
     seoDescription: 'Learn how ServiceDunia Macherla Free Diagnosis, private Job Sheet quotes, and Non-GST billing work before any paid repair.',
     faqItems: [
       { question: 'Is initial laptop diagnosis really free if I decline the repair?', answer: 'Yes. Standard fault inspection carries zero repair fee if you decide not to proceed with the quoted repair.' },
@@ -105,7 +111,7 @@ const SERVICEDUNIA_ARCHIVE_CORE_PART2_SEED = [
       '## Diagnosis & Repair vs. OS Reinstall',
       'Hardware checks run first in Macherla (SMART drive test + RAM stability) because reinstalling Windows onto a dying SSD wastes effort and risks data loss.',
     ].join('\n\n'),
-    seoTitle: 'Windows Boot Loop, BSOD & Restart Guide | ServiceDunia',
+    seoTitle: 'Windows Boot Loop, BSOD & Restart Guide',
     seoDescription: 'Safe checks for Windows Automatic Repair loops, BSOD crashes, and sudden restarts in Macherla, Palnadu.',
     faqItems: [
       { question: 'Will reinstalling Windows fix every Automatic Repair loop?', answer: 'Only if the SSD/HDD and RAM are healthy; if the storage drive has failing sectors, replacement plus data backup is needed first.' },

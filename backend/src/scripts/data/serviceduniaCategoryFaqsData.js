@@ -117,6 +117,8 @@ const CATEGORY_FAQS = {
       'Stop saving files, installing software, or running repeated CHKDSK fixes—overwriting sectors reduces what can be recovered.'),
     f('How does ServiceDunia protect sensitive business and family files in Macherla?',
       'Recovery scans happen read-only with strict privacy at our Macherla, Palnadu desk, and you only approve paid recovery after we confirm readable results.'),
+    f('What decides the quote and turnaround for HDD or SSD recovery?',
+      'Readability checks are free; final cost and time depend on whether the fault is logical corruption, weak sectors, or PCB bridge failure, plus drive size.'),
   ],
   'external-hard-drive-portable-ssd-recovery-macherla': [
     f('Why does my external hard drive freeze File Explorer or ask to format?',
