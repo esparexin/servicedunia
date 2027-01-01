@@ -141,6 +141,12 @@ async function updateProduct(id, body, actor) {
   await validateAndCleanSpecs(existing.categoryIds, existing.templateId, existing.specifications, nextStatus);
   const prevStatus = existing.status;
   const patch = { ...body };
+  for (const field of ['mpn', 'barcode', 'gtin']) {
+    if (patch[field] === null || patch[field] === '') {
+      existing.set(field, undefined);
+      delete patch[field];
+    }
+  }
   if (patch.specifications !== undefined || nextStatus === CONTENT_STATUS.PUBLISHED) {
     patch.specifications = await validateAndCleanSpecs(
       patch.categoryIds ?? existing.categoryIds,

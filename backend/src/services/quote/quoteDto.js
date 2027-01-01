@@ -15,6 +15,21 @@ function optStr(val) {
   return val === null || val === undefined || val === '' ? undefined : val;
 }
 
+function mapVariantIdentifiers(v) {
+  const mpn = optStr(v.mpn);
+  const barcode = optStr(v.barcode);
+  const gtin = optStr(v.gtin);
+  return {
+    id: String(v._id),
+    sku: v.sku ?? null,
+    model: v.model ?? null,
+    ...(mpn ? { mpn } : {}),
+    ...(barcode ? { barcode } : {}),
+    ...(gtin ? { gtin } : {}),
+    options: v.options && typeof v.options === 'object' ? v.options : {},
+  };
+}
+
 function buildQuoteProductSearchOr(rawQuery) {
   const safe = escapeRegex(String(rawQuery || '').trim());
   if (!safe) return null;
@@ -86,20 +101,7 @@ function toPublicQuoteProductDto(doc, categoryMap, brandMap) {
     specifications: doc.specifications && typeof doc.specifications === 'object' ? doc.specifications : {},
     brand,
     categories,
-    variants: (doc.variants || []).map((v) => {
-      const vMpn = optStr(v.mpn);
-      const vBarcode = optStr(v.barcode);
-      const vGtin = optStr(v.gtin);
-      return {
-        id: String(v._id),
-        sku: v.sku ?? null,
-        model: v.model ?? null,
-        ...(vMpn ? { mpn: vMpn } : {}),
-        ...(vBarcode ? { barcode: vBarcode } : {}),
-        ...(vGtin ? { gtin: vGtin } : {}),
-        options: v.options && typeof v.options === 'object' ? v.options : {},
-      };
-    }),
+    variants: (doc.variants || []).map(mapVariantIdentifiers),
     images: (doc.images || []).map((img) => ({
       url: img.url,
       altText: img.altText || '',
@@ -158,27 +160,16 @@ function toAdminQuoteProductDetail(doc, categoryMap, brandMap) {
     specifications: doc.specifications && typeof doc.specifications === 'object' ? doc.specifications : {},
     brand,
     categories: (doc.categoryIds || []).map((id) => categoryMap.get(String(id))).filter(Boolean).map(toQuoteCategoryDto),
-    variants: (doc.variants || []).map((v) => {
-      const vMpn = optStr(v.mpn);
-      const vBarcode = optStr(v.barcode);
-      const vGtin = optStr(v.gtin);
-      return {
-        id: String(v._id),
-        productId: String(doc._id),
-        sku: v.sku ?? null,
-        model: v.model ?? null,
-        ...(vMpn ? { mpn: vMpn } : {}),
-        ...(vBarcode ? { barcode: vBarcode } : {}),
-        ...(vGtin ? { gtin: vGtin } : {}),
-        options: v.options && typeof v.options === 'object' ? v.options : {},
-        mrpPaise: v.mrpPaise ?? null,
-        offerPricePaise: v.offerPricePaise ?? null,
-        discountType: v.discountType ?? null,
-        discountValue: v.discountValue ?? null,
-        createdAt: toIso(v.createdAt),
-        updatedAt: toIso(v.updatedAt),
-      };
-    }),
+    variants: (doc.variants || []).map((v) => ({
+      ...mapVariantIdentifiers(v),
+      productId: String(doc._id),
+      mrpPaise: v.mrpPaise ?? null,
+      offerPricePaise: v.offerPricePaise ?? null,
+      discountType: v.discountType ?? null,
+      discountValue: v.discountValue ?? null,
+      createdAt: toIso(v.createdAt),
+      updatedAt: toIso(v.updatedAt),
+    })),
     images: (doc.images || []).map((img) => ({
       id: String(img._id),
       productId: String(doc._id),

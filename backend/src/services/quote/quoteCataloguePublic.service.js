@@ -5,6 +5,7 @@ const {
   publicCatalogueFacetsResponseSchema,
   publicQuoteProductListResponseSchema,
   publicQuoteRecommendationListResponseSchema,
+  quoteCategoryListResponseSchema,
 } = require('@servicedunia/contracts');
 
 function collectDescendantCategoryIds(rootId, nodes) {
@@ -90,7 +91,8 @@ function matchesSpecMap(product, activeSpecs) {
 
 async function listPublicQuoteCategories() {
   const { categories } = await getPublishedCategoryContext();
-  return categories.map(toQuoteCategoryDto);
+  const items = categories.map(toQuoteCategoryDto);
+  return quoteCategoryListResponseSchema.parse({ items, total: items.length });
 }
 
 async function listPublicQuoteBrands() {
@@ -114,9 +116,9 @@ async function resolveBrandFilter(query) {
 async function listPublicQuoteProducts(query) {
   const categoryCtx = await getPublishedCategoryContext();
   const brandFilter = await resolveBrandFilter(query);
-  if (brandFilter === 'MISSING') return { items: [], total: 0 };
+  if (brandFilter === 'MISSING') return publicQuoteProductListResponseSchema.parse({ items: [], total: 0 });
   const built = buildPublicProductFilter(query, categoryCtx, brandFilter);
-  if (built.impossible) return { items: [], total: 0 };
+  if (built.impossible) return publicQuoteProductListResponseSchema.parse({ items: [], total: 0 });
 
   const sortOrder =
     query.sort === 'newest'
@@ -160,9 +162,9 @@ async function listPublicQuoteRecommendations(productIdOrSlug) {
     ...(isObjectId ? { _id: productIdOrSlug } : { slug: String(productIdOrSlug || '').toLowerCase() }),
     status: CONTENT_STATUS.PUBLISHED,
   }).lean();
-  if (!source) return [];
+  if (!source) return publicQuoteRecommendationListResponseSchema.parse([]);
   const confirmed = (source.relationships || []).filter((r) => r.confirmedByAdmin !== false);
-  if (confirmed.length === 0) return [];
+  if (confirmed.length === 0) return publicQuoteRecommendationListResponseSchema.parse([]);
   const targets = await QuoteProduct.find({
     _id: { $in: confirmed.map((r) => r.targetProductId) },
     status: CONTENT_STATUS.PUBLISHED,
