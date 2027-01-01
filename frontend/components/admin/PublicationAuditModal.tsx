@@ -38,12 +38,12 @@ export function PublicationAuditModal({
         ) : data.items.length === 0 ? (
           <StateBanner tone="empty" message="No publication status changes recorded yet." />
         ) : (
-          <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl text-xs">
+          <div className="divide-y divide-[var(--brand-border-subtle)] border border-[var(--brand-border)] rounded-xl text-xs">
             {data.items.map((log) => (
               <div key={log._id} className="p-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="font-bold text-slate-900 truncate">{log.entityTitle || log.entitySlug || log.entityId}</p>
-                  <p className="text-slate-600">
+                  <p className="font-bold text-[var(--brand-text)] truncate">{log.entityTitle || log.entitySlug || log.entityId}</p>
+                  <p className="text-[var(--brand-muted)]">
                     {log.actorEmail || 'Super Admin'} · {log.mode} · {new Date(log.createdAt).toLocaleString('en-IN')}
                   </p>
                 </div>

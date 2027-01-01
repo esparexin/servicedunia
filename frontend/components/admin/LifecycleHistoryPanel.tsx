@@ -121,7 +121,7 @@ export function LifecycleHistoryPanel({ token, jobSheet, onUpdated }: {
       <ModalDialog open={showReturn} onClose={() => setShowReturn(false)} title="Return Device Without Repair">
         <form onSubmit={handleReturnSubmit} className="space-y-4">
           <FormInput label="Return Reason / Note" required error={fieldErrors.reason} placeholder="e.g. Customer declined repair scope" value={returnReason} onChange={(e) => { clearFieldError('reason'); setReturnReason(e.target.value); }} />
-          <label className="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+          <label className="sd-compact flex items-center gap-2 text-xs font-semibold text-[var(--brand-text)] cursor-pointer">
             <input type="checkbox" checked={closeImmediately} onChange={(e) => setCloseImmediately(e.target.checked)} />
             <span>Close Job Sheet now (starts 90-day customer link expiry)</span>
           </label>

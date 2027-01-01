@@ -38,7 +38,7 @@ export function DataTable<T>({
     return (
       <div className={`space-y-3 transition-opacity ${loading ? 'opacity-70' : ''}`} aria-busy={loading}>
         <div className="bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-xl px-4 py-7 text-center space-y-3">
-          <p className="text-sm font-medium text-slate-600">{emptyMessage}</p>
+          <p className="text-sm font-medium text-[var(--brand-muted)]">{emptyMessage}</p>
           {emptyAction && <div className="flex justify-center">{emptyAction}</div>}
         </div>
         {pagination && pagination.total > 0 && <PaginationBar {...pagination} />}

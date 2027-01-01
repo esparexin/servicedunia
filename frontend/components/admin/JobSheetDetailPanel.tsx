@@ -113,8 +113,8 @@ export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
       {(jobSheet.staffNotes || jobSheet.internalNotes) && (
         <SectionCard className="bg-[var(--brand-warning-bg)]/40 border-[var(--brand-warning-border)] no-print space-y-2">
           <h2 className="text-sm font-bold text-[var(--brand-warning)] uppercase tracking-wider">Internal Staff &amp; Technician Notes (Private)</h2>
-          {jobSheet.staffNotes && <p className="text-sm text-slate-800"><strong>Intake Note:</strong> {jobSheet.staffNotes}</p>}
-          {jobSheet.internalNotes && <p className="text-sm text-slate-800"><strong>Technician Note:</strong> {jobSheet.internalNotes}</p>}
+          {jobSheet.staffNotes && <p className="text-sm text-[var(--brand-text)]"><strong>Intake Note:</strong> {jobSheet.staffNotes}</p>}
+          {jobSheet.internalNotes && <p className="text-sm text-[var(--brand-text)]"><strong>Technician Note:</strong> {jobSheet.internalNotes}</p>}
         </SectionCard>
       )}
 
