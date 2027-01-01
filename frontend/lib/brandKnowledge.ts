@@ -122,7 +122,9 @@ export function buildBrandFaqs(brand: DeviceBrandDto): FaqItemDto[] {
     return [
       {
         question: `Is ServiceDunia an authorised ${brand.name} service centre?`,
-        answer: `No. ServiceDunia is an independent computer repair and data recovery centre in ${city}, ${district}—not affiliated with ${brand.name}. We perform read-only data recovery checks before you submit a drive for official warranty replacement.`,
+        answer:
+          `No. ServiceDunia is an independent computer repair and data recovery centre in ${city}, ${district}` +
+          `—not affiliated with ${brand.name}. We perform read-only data recovery checks before you submit a drive for official warranty replacement.`,
       },
       {
         question: `Will ${brand.name} warranty replacement recover my lost photos or Tally data?`,
@@ -138,7 +140,9 @@ export function buildBrandFaqs(brand: DeviceBrandDto): FaqItemDto[] {
   return [
     {
       question: `Is ServiceDunia an authorised ${brand.name} service centre in ${city}?`,
-      answer: `No. ServiceDunia is an independent repair centre in ${city}, ${district}, ${state}—not an authorised ${brand.name} service centre or partner. For active in-warranty claims, use official ${brand.name} support first; for out-of-warranty devices, we offer transparent independent diagnostics and repair.`,
+      answer:
+        `No. ServiceDunia is an independent repair centre in ${city}, ${district}, ${state}—not an authorised ${brand.name} service centre or partner. ` +
+        `For active in-warranty claims, use official ${brand.name} support first; for out-of-warranty devices, we offer transparent independent diagnostics and repair.`,
     },
     {
       question: `Which ${brand.name} issues does ServiceDunia inspect in ${city}?`,
@@ -146,7 +150,9 @@ export function buildBrandFaqs(brand: DeviceBrandDto): FaqItemDto[] {
     },
     {
       question: `What if my ${brand.name} warranty expired or full board replacement was recommended?`,
-      answer: `After free bench inspection, we check whether localized component-level repair (such as a power rail, port, hinge, fan, or SSD fault) is feasible instead of full board replacement, and share an itemized written quote before work begins.`,
+      answer:
+        'After free bench inspection, we check whether localized component-level repair (such as a power rail, port, hinge, fan, or SSD fault) ' +
+        'is feasible instead of full board replacement, and share an itemized written quote before work begins.',
     },
     {
       question: `Are ${brand.name} parts checked for compatibility and does hardware repair keep files safe?`,

@@ -23,7 +23,10 @@ export function buildLocationFaqs(area: ServiceAreaDto): FaqItemDto[] {
     return [
       {
         question: `Is ServiceDunia an authorised service centre in ${area.name}?`,
-        answer: `No. ServiceDunia is an independent computer repair and data recovery centre at ${hubStreet}, ${area.name}, ${region}—not a manufacturer-authorised service centre. For active brand warranty claims, contact official brand support first; for out-of-warranty devices, we provide free initial bench diagnosis.`,
+        answer:
+          `No. ServiceDunia is an independent computer repair and data recovery centre at ${hubStreet}, ${area.name}, ${region}` +
+          '—not a manufacturer-authorised service centre. For active brand warranty claims, contact official brand support first; ' +
+          'for out-of-warranty devices, we provide free initial bench diagnosis.',
       },
       {
         question: `Which devices does ServiceDunia repair in ${area.name}, ${region}?`,

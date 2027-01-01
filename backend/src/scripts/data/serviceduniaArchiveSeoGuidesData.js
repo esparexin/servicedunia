@@ -22,12 +22,16 @@ const SERVICEDUNIA_ARCHIVE_SEO_GUIDES_PART1 = [
     excerpt:
       'Compare manufacturer-authorised service centres and independent repair shops on warranty coverage, board replacement, parts, and data safety.',
     quickAnswer:
-      'Use an authorised brand service centre while your laptop or MacBook is under active manufacturer warranty. Once out of warranty—or for physical, hinge, spill, or data-first repairs—an independent centre like ServiceDunia Macherla offers transparent diagnostics and targeted component repair.',
+      'Use an authorised brand service centre while your laptop or MacBook is under active manufacturer warranty. Once out of warranty' +
+      '—or for physical, hinge, spill, or data-first repairs—an independent centre like ServiceDunia Macherla offers transparent diagnostics and targeted component repair.',
     content: [
       '## Key Differences Between Authorised and Independent Service Centres',
-      '- **Manufacturer Warranty Eligibility:** Authorised centres honour active factory warranty, AppleCare, and accidental damage plans. Disassembly by a third party can affect remaining warranty on touched parts, so always verify brand coverage first.',
-      '- **Repair vs. Full Assembly Replacement:** Manufacturer policies frequently replace an entire motherboard or display assembly when a fault occurs. Independent centres evaluate localized component, port, hinge, or power-rail repair alongside full part replacement.',
-      '- **Diagnostics, Spare Parts & Repair Warranty:** At ServiceDunia Macherla, initial bench inspection is free, compatible parts are matched by exact serial/part number, and approved repairs carry written Job Sheet warranty terms.',
+      '- **Manufacturer Warranty Eligibility:** Authorised centres honour active factory warranty, AppleCare, and accidental damage plans. ' +
+        'Disassembly by a third party can affect remaining warranty on touched parts, so always verify brand coverage first.',
+      '- **Repair vs. Full Assembly Replacement:** Manufacturer policies frequently replace an entire motherboard or display assembly when a fault occurs. ' +
+        'Independent centres evaluate localized component, port, hinge, or power-rail repair alongside full part replacement.',
+      '- **Diagnostics, Spare Parts & Repair Warranty:** At ServiceDunia Macherla, initial bench inspection is free, ' +
+        'compatible parts are matched by exact serial/part number, and approved repairs carry written Job Sheet warranty terms.',
       '- **Data Preservation:** Warranty board or drive exchanges often erase storage. Independent repairs preserve healthy drives and prioritize read-only extraction when data matters.',
     ].join('\n\n'),
     seoTitle: 'Authorised vs Independent Laptop Service Centres | ServiceDunia',
@@ -70,11 +74,13 @@ const SERVICEDUNIA_ARCHIVE_SEO_GUIDES_PART1 = [
     excerpt:
       'What Macherla and Palnadu MacBook users should check regarding AppleCare warranty, Apple Authorised Service Providers, and independent MacBook repair.',
     quickAnswer:
-      'If your MacBook is covered by Apple warranty or AppleCare+, check Apple Authorised Service options via support.apple.com/en-in/repair first. For out-of-warranty Intel or M-series MacBooks in Macherla, ServiceDunia provides independent diagnostics, charging, screen, keyboard, thermal, and data care.',
+      'If your MacBook is covered by Apple warranty or AppleCare+, check Apple Authorised Service options via support.apple.com/en-in/repair first. ' +
+      'For out-of-warranty Intel or M-series MacBooks in Macherla, ServiceDunia provides independent diagnostics, charging, screen, keyboard, thermal, and data care.',
     content: [
       '## In-Warranty Apple Support vs. Independent Repair in Macherla',
       '- **Check Apple Coverage First:** Visit Apple Support online with your MacBook serial number to confirm whether active warranty, AppleCare+, or an Apple repair program applies.',
-      '- **Out-of-Warranty MacBook Options:** Once Apple warranty ends, local customers in Macherla, Gurazala, Piduguralla, and nearby Palnadu towns can visit ServiceDunia for free bench inspection before approving paid repairs.',
+      '- **Out-of-Warranty MacBook Options:** Once Apple warranty ends, local customers in Macherla, Gurazala, Piduguralla, ' +
+        'and nearby Palnadu towns can visit ServiceDunia for free bench inspection before approving paid repairs.',
       '## What Independent MacBook Diagnostics Cover',
       '- **Charging, Battery & Trackpad:** USB-C/MagSafe rail testing and swollen battery checks that often explain stiff Force Touch trackpads.',
       '- **Retina Displays, Spills & Logic Boards:** External monitor checks, display flex/assembly matching, and honest disclosure of T2/Apple Silicon soldered-SSD limits before any work.',
@@ -118,7 +124,8 @@ const SERVICEDUNIA_ARCHIVE_SEO_GUIDES_PART1 = [
     excerpt:
       'Practical steps when manufacturer warranty ends or an authorised desk quotes full motherboard or device replacement.',
     quickAnswer:
-      'An expired warranty does not mean your laptop is unrepairable. Before buying a new machine or paying for an entire assembly swap, get an independent diagnosis to separate simple battery, SSD, hinge, or power-rail faults from true catastrophic failures.',
+      'An expired warranty does not mean your laptop is unrepairable. Before buying a new machine or paying for an entire assembly swap, ' +
+      'get an independent diagnosis to separate simple battery, SSD, hinge, or power-rail faults from true catastrophic failures.',
     content: [
       '## Why Manufacturers Recommend Full Replacement',
       '- Authorised workflows typically swap complete motherboards, top-case assemblies, or sealed storage modules rather than repairing localized circuits or hinge brackets.',
