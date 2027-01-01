@@ -11,7 +11,7 @@ interface QuoteProductCardProps {
   onSetBasketQty: (variantId: string | null, nextQty: number) => void;
 }
 
-/** SmartQuote e-commerce product card matching crisp 4:3 studio presentation without boilerplate noise. */
+/** Clean, compact product card with light typography and live cart stepper. */
 export function QuoteProductCard({
   product,
   inBasketQty,
@@ -33,10 +33,10 @@ export function QuoteProductCard({
         />
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5 p-3">
-        <div className="min-w-0 space-y-1">
-          {metaLine && <p className="truncate text-[11px] font-medium text-[var(--brand-muted)]">{metaLine}</p>}
-          <h3 className="min-h-[2.375rem] line-clamp-2 break-words text-[13px] font-semibold leading-snug text-[var(--brand-text)] group-hover:text-[var(--brand-primary)] sm:text-sm">
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 p-2.5 sm:p-3">
+        <div className="min-w-0 space-y-0.5">
+          {metaLine && <p className="truncate text-[11px] font-normal text-[var(--brand-muted)]">{metaLine}</p>}
+          <h3 className="min-h-[2.125rem] line-clamp-2 break-words text-xs sm:text-[13px] font-medium leading-snug text-[var(--brand-text)] group-hover:text-[var(--brand-primary)]">
             <Link href={`/quote/${product.slug}`} className="after:absolute after:inset-0 focus:outline-none focus:underline">
               {product.name}
             </Link>
@@ -50,17 +50,17 @@ export function QuoteProductCard({
           {hasVariants ? (
             <Link
               href={`/quote/${product.slug}`}
-              className="flex min-h-[44px] w-full items-center justify-center whitespace-nowrap rounded-lg border border-[var(--brand-border-strong)] bg-[var(--brand-surface-subtle)] px-2.5 py-1.5 text-xs font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)] hover:text-[var(--brand-primary)] lg:min-h-[40px]"
+              className="flex min-h-[40px] w-full items-center justify-center whitespace-nowrap rounded-lg border border-[var(--brand-border-strong)] bg-[var(--brand-surface-subtle)] px-2.5 py-1.5 text-xs font-medium text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)] hover:text-[var(--brand-primary)] lg:min-h-[38px]"
             >
               Options ({product.variants.length})
             </Link>
           ) : inBasketQty > 0 ? (
-            <div className="flex min-h-[44px] items-center justify-between rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-primary-light)] text-xs font-semibold text-[var(--brand-primary)] lg:min-h-[40px]">
+            <div className="flex min-h-[40px] items-center justify-between rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-primary-light)] text-xs font-medium text-[var(--brand-primary)] lg:min-h-[38px]">
               <button
                 type="button"
                 onClick={() => onSetBasketQty(defaultVariantId, inBasketQty - 1)}
                 aria-label={`Decrease quantity for ${product.name}`}
-                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-l-lg hover:bg-[var(--brand-primary)]/15 lg:min-h-[40px] lg:min-w-[40px]"
+                className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-l-lg hover:bg-[var(--brand-primary)]/15 lg:min-h-[38px] lg:min-w-[38px]"
               >
                 -
               </button>
@@ -71,7 +71,7 @@ export function QuoteProductCard({
                 type="button"
                 onClick={() => onAddToBasket(defaultVariantId)}
                 aria-label={`Increase quantity for ${product.name}`}
-                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-r-lg hover:bg-[var(--brand-primary)]/15 lg:min-h-[40px] lg:min-w-[40px]"
+                className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-r-lg hover:bg-[var(--brand-primary)]/15 lg:min-h-[38px] lg:min-w-[38px]"
               >
                 +
               </button>
@@ -80,7 +80,7 @@ export function QuoteProductCard({
             <button
               type="button"
               onClick={() => onAddToBasket(defaultVariantId)}
-              className="flex min-h-[44px] w-full items-center justify-center whitespace-nowrap rounded-lg border border-[var(--brand-primary)]/40 bg-[var(--brand-primary-light)] px-2.5 py-1.5 text-xs font-semibold text-[var(--brand-primary)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white lg:min-h-[40px]"
+              className="flex min-h-[40px] w-full items-center justify-center whitespace-nowrap rounded-lg border border-[var(--brand-primary)]/40 bg-[var(--brand-primary-light)] px-2.5 py-1.5 text-xs font-medium text-[var(--brand-primary)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white lg:min-h-[38px]"
             >
               Add to Quote
             </button>

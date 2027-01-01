@@ -22,7 +22,7 @@ interface QuoteDiscoveryHomeProps {
   onRetry: () => void;
 }
 
-/** SmartQuote Discovery Home with compact adaptive category/brand chips and balanced hardware grid. */
+/** Clean Discovery Home with compact normal-weight chips and hardware shelves. */
 export function QuoteDiscoveryHome({
   categories, brands, products, loading, error,
   onBrowseAll, onSelectCategory, onSelectBrand,
@@ -33,10 +33,10 @@ export function QuoteDiscoveryHome({
   const visibleCats = (leafOrAllCats.length > 0 ? leafOrAllCats : categories).slice(0, 12);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {visibleCats.length > 0 && (
-        <section aria-labelledby="quote-cat-heading" className="space-y-2.5">
-          <h2 id="quote-cat-heading" className="text-sm font-bold text-[var(--brand-text)] sm:text-base">
+        <section aria-labelledby="quote-cat-heading" className="space-y-2">
+          <h2 id="quote-cat-heading" className="text-xs sm:text-sm font-medium text-[var(--brand-muted)]">
             Browse by Category
           </h2>
           <div className="flex gap-2 overflow-x-auto pb-1 snap-x snap-mandatory sm:flex-wrap sm:overflow-visible sm:pb-0">
@@ -45,10 +45,10 @@ export function QuoteDiscoveryHome({
                 key={cat.id}
                 type="button"
                 onClick={() => onSelectCategory(cat.slug)}
-                className="snap-start inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border border-[var(--brand-border)] bg-white px-3.5 py-2 text-left text-xs sm:text-sm font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)]/40 hover:text-[var(--brand-primary)]"
+                className="sd-compact ![min-block-size:36px] snap-start inline-flex min-h-[36px] shrink-0 items-center gap-2 rounded-lg border border-[var(--brand-border)] bg-white px-3 py-1.5 text-left text-xs font-normal text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
               >
                 {cat.imageUrl && (
-                  <span className="h-6 w-6 shrink-0 overflow-hidden rounded bg-white">
+                  <span className="h-5 w-5 shrink-0 overflow-hidden rounded bg-white">
                     <QuoteProductThumb src={cat.imageUrl} alt={cat.name} className="h-full w-full object-contain" iconClassName="h-3.5 w-3.5 text-slate-300" />
                   </span>
                 )}
@@ -60,8 +60,8 @@ export function QuoteDiscoveryHome({
       )}
 
       {brands.length > 0 && (
-        <section aria-labelledby="quote-brand-heading" className="space-y-2.5">
-          <h2 id="quote-brand-heading" className="text-sm font-bold text-[var(--brand-text)] sm:text-base">
+        <section aria-labelledby="quote-brand-heading" className="space-y-2">
+          <h2 id="quote-brand-heading" className="text-xs sm:text-sm font-medium text-[var(--brand-muted)]">
             Browse by Brand
           </h2>
           <div className="flex gap-2 overflow-x-auto pb-1 snap-x snap-mandatory sm:flex-wrap sm:overflow-visible sm:pb-0">
@@ -70,7 +70,7 @@ export function QuoteDiscoveryHome({
                 key={brand.id}
                 type="button"
                 onClick={() => onSelectBrand(brand.slug)}
-                className="snap-start inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-xl border border-[var(--brand-border)] bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)]/35 hover:text-[var(--brand-primary)]"
+                className="sd-compact ![min-block-size:36px] snap-start inline-flex min-h-[36px] shrink-0 items-center justify-center rounded-lg border border-[var(--brand-border)] bg-white px-3.5 py-1.5 text-xs font-normal text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
               >
                 <span>{brand.name}</span>
               </button>
@@ -79,12 +79,12 @@ export function QuoteDiscoveryHome({
         </section>
       )}
 
-      <section aria-labelledby="quote-recent-heading" className="space-y-3">
+      <section aria-labelledby="quote-recent-heading" className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          <h2 id="quote-recent-heading" className="text-sm font-bold text-[var(--brand-text)] sm:text-base">
+          <h2 id="quote-recent-heading" className="text-xs sm:text-sm font-medium text-[var(--brand-muted)]">
             Featured Hardware
           </h2>
-          <button type="button" onClick={onBrowseAll} className="sd-compact text-xs sm:text-sm font-semibold text-[var(--brand-primary)] hover:underline">
+          <button type="button" onClick={onBrowseAll} className="sd-compact text-xs font-medium text-[var(--brand-primary)] hover:underline">
             Browse all &rarr;
           </button>
         </div>
