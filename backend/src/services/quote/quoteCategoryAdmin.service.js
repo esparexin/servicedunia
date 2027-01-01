@@ -1,3 +1,4 @@
+const { quoteCategoryListResponseSchema } = require('@servicedunia/contracts');
 const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES } = require('../../constants');
 const QuoteCategory = require('../../models/quoteCategory.model');
 const QuoteProduct = require('../../models/quoteProduct.model');
@@ -10,7 +11,7 @@ const {
   resolveSlugForCreate,
   syncSlugLockOnStatus,
 } = require('../slug.service');
-const { toQuoteCategoryDto } = require('./quoteDto');
+const { recordQuoteAuditAndRevalidate, toQuoteCategoryDto } = require('./quoteDto');
 
 async function listAdminCategories(query = {}) {
   const filter = {};
@@ -27,7 +28,10 @@ async function listAdminCategories(query = {}) {
     QuoteCategory.find(filter).sort({ displayOrder: 1, name: 1 }).skip(offset).limit(limit).lean(),
     QuoteCategory.countDocuments(filter),
   ]);
-  return { items: rows.map(toQuoteCategoryDto), total };
+  return quoteCategoryListResponseSchema.parse({
+    items: rows.map(toQuoteCategoryDto),
+    total,
+  });
 }
 
 async function assertNoParentCycle(categoryId, nextParentId) {
@@ -62,9 +66,9 @@ async function createCategory(body, actor) {
   const created = await QuoteCategory.create({
     name: body.name.trim(),
     slug,
-    parentId: body.parentId || null,
-    description: body.description ?? null,
-    imageUrl: body.imageUrl ?? null,
+    parentId: body.parentId ?? null,
+    ...(body.description !== undefined ? { description: body.description } : {}),
+    ...(body.imageUrl !== undefined ? { imageUrl: body.imageUrl } : {}),
     displayOrder: body.displayOrder ?? 0,
     status,
     slugLocked: status !== CONTENT_STATUS.DRAFT,
@@ -97,18 +101,12 @@ async function updateCategory(id, body, actor) {
   Object.assign(existing, body);
   syncSlugLockOnStatus(existing, prevStatus, existing.status);
   await existing.save();
-  await recordPublicationAudit({
+  await recordQuoteAuditAndRevalidate({
     entityType: PUBLICATION_ENTITY_TYPES.QUOTE_CATEGORY,
-    entityId: existing._id,
-    entitySlug: existing.slug,
-    entityTitle: existing.name,
-    previousStatus: prevStatus,
-    nextStatus: existing.status,
+    existing,
+    prevStatus,
     actor,
   });
-  if (existing.status === CONTENT_STATUS.PUBLISHED || prevStatus === CONTENT_STATUS.PUBLISHED) {
-    triggerFrontendRevalidation(['/quote']);
-  }
   return toQuoteCategoryDto(existing.toObject());
 }
 
@@ -121,16 +119,12 @@ async function updateCategoryStatus(id, status, actor) {
     existing.status = nextStatus;
     syncSlugLockOnStatus(existing, prevStatus, nextStatus);
     await existing.save();
-    await recordPublicationAudit({
+    await recordQuoteAuditAndRevalidate({
       entityType: PUBLICATION_ENTITY_TYPES.QUOTE_CATEGORY,
-      entityId: existing._id,
-      entitySlug: existing.slug,
-      entityTitle: existing.name,
-      previousStatus: prevStatus,
-      nextStatus,
+      existing,
+      prevStatus,
       actor,
     });
-    triggerFrontendRevalidation(['/quote']);
   }
   return toQuoteCategoryDto(existing.toObject());
 }

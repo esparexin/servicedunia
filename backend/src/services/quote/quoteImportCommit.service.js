@@ -1,4 +1,4 @@
-const { quoteSlugify, resolveCanonicalQuoteBrand } = require('@servicedunia/contracts');
+const { quoteImportConfirmResponseSchema, quoteSlugify, resolveCanonicalQuoteBrand } = require('@servicedunia/contracts');
 const { CONTENT_STATUS, DEVICE_TYPES, PUBLICATION_ENTITY_TYPES } = require('../../constants');
 const DeviceBrand = require('../../models/deviceBrand.model');
 const QuoteCategory = require('../../models/quoteCategory.model');
@@ -65,11 +65,11 @@ async function applyCreateRow(row, actor) {
     name: data.name,
     slug: data.slug || quoteSlugify(data.name),
     productRole: data.productRole,
-    model: data.model || null,
-    mpn: data.mpn || null,
-    barcode: data.barcode || null,
-    gtin: data.gtin || null,
-    description: data.description || null,
+    model: data.model ?? null,
+    mpn: data.mpn || undefined,
+    barcode: data.barcode || undefined,
+    gtin: data.gtin || undefined,
+    description: data.description ?? null,
     status,
     slugLocked: status !== CONTENT_STATUS.DRAFT,
     mrpPaise: data.mrpPaise ?? 0,
@@ -119,12 +119,12 @@ async function confirmProductImport(batchId, actor) {
   const batch = await QuoteImportBatch.findById(batchId);
   if (!batch) return null;
   if (batch.status === 'completed') {
-    return {
+    return quoteImportConfirmResponseSchema.parse({
       batchId: String(batch._id),
       appliedRows: batch.appliedRows,
       skippedRows: batch.invalidRows,
       status: batch.status,
-    };
+    });
   }
   const validRows = await QuoteImportRow.find({ batchId: batch._id, status: 'valid' }).sort({ rowNumber: 1 });
   let appliedRows = 0;
@@ -144,12 +144,12 @@ async function confirmProductImport(batchId, actor) {
   batch.status = 'completed';
   batch.appliedRows = appliedRows;
   await batch.save();
-  return {
+  return quoteImportConfirmResponseSchema.parse({
     batchId: String(batch._id),
     appliedRows,
     skippedRows: batch.totalRows - appliedRows,
     status: batch.status,
-  };
+  });
 }
 
 async function listImportBatches(query = {}) {

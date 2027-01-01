@@ -1,4 +1,6 @@
 const { execFileSync } = require('node:child_process');
+const { CONTENT_STATUS } = require('../constants');
+const { normalizePgStatus } = require('./migrateSmartQuoteHelpers');
 
 function buildPgExportSql(shopSlug) {
   const escaped = String(shopSlug).replace(/'/g, "''");
@@ -9,10 +11,16 @@ SELECT json_build_object(
   'categories', COALESCE((SELECT json_agg(json_build_object(
     'legacyId', c.id, 'name', c.name, 'slug', c.slug, 'parentSlug', pc.slug,
     'description', c.description, 'imageUrl', c.image_url, 'displayOrder', c.display_order, 'status', c.status
-  )) FROM categories c LEFT JOIN categories pc ON pc.id = c.parent_id WHERE c.shop_id = (SELECT id FROM target_shop)), '[]'::json),
+  )) FROM categories c LEFT JOIN categories pc ON pc.id = c.parent_id WHERE (c.shop_id = (SELECT id FROM target_shop) OR c.shop_id IS NULL)), '[]'::json),
   'brands', COALESCE((SELECT json_agg(json_build_object(
     'legacyId', b.id, 'name', b.name, 'slug', b.slug, 'aliases', COALESCE(b.aliases, '[]'::jsonb)
-  )) FROM brands b WHERE b.shop_id = (SELECT id FROM target_shop)), '[]'::json),
+  )) FROM brands b WHERE (b.shop_id = (SELECT id FROM target_shop) OR b.shop_id IS NULL)), '[]'::json),
+  'categoryTemplateAssignments', COALESCE((SELECT json_agg(json_build_object(
+    'categorySlug', c.slug, 'templateSlug', pft.slug
+  )) FROM category_template_assignments cta
+     JOIN categories c ON c.id = cta.category_id
+     JOIN product_form_templates pft ON pft.id = cta.template_id
+     WHERE (c.shop_id = (SELECT id FROM target_shop) OR c.shop_id IS NULL)), '[]'::json),
   'guestSessions', COALESCE((SELECT json_agg(json_build_object(
     'legacyId', gs.id, 'sessionTokenHash', gs.session_token_hash, 'customerName', gs.customer_name,
     'customerEmail', gs.customer_email, 'customerPhone', gs.customer_phone,
@@ -36,7 +44,11 @@ SELECT json_build_object(
     'images', COALESCE((SELECT json_agg(json_build_object(
       'legacyId', pi.id, 'url', pi.url, 'altText', pi.alt_text,
       'sortOrder', pi.sort_order, 'isPrimary', pi.is_primary, 'rightsStatus', pi.rights_status
-    ) ORDER BY pi.sort_order) FROM product_images pi WHERE pi.product_id = p.id), '[]'::json)
+    ) ORDER BY pi.sort_order) FROM product_images pi WHERE pi.product_id = p.id), '[]'::json),
+    'relationships', COALESCE((SELECT json_agg(json_build_object(
+      'legacyId', pr.id, 'targetProductLegacyId', pr.target_product_id,
+      'relationshipType', pr.relationship_type, 'confirmedByAdmin', pr.confirmed_by_admin, 'notes', pr.notes
+    )) FROM product_relationships pr WHERE pr.source_product_id = p.id), '[]'::json)
   )) FROM products p WHERE p.shop_id = (SELECT id FROM target_shop)), '[]'::json),
   'quotations', COALESCE((SELECT json_agg(json_build_object(
     'legacyId', qr.id, 'referenceNumber', qr.reference_number, 'guestSessionLegacyId', qr.guest_session_id,
@@ -75,4 +87,43 @@ function loadSnapshotFromPg(databaseUrl, shopSlug) {
   return JSON.parse(raw);
 }
 
-module.exports = { buildPgExportSql, loadSnapshotFromPg };
+function collectPublishableCategorySlugs(snapshot) {
+  const bySlug = new Map((snapshot.categories || []).map((c) => [c.slug, c]));
+  const publishable = new Set();
+  for (const product of snapshot.products || []) {
+    if (normalizePgStatus(product.status) !== CONTENT_STATUS.PUBLISHED) continue;
+    for (const slug of product.categorySlugs || []) {
+      let cur = slug;
+      while (cur && !publishable.has(cur)) {
+        const cat = bySlug.get(cur);
+        if (!cat || normalizePgStatus(cat.status) !== CONTENT_STATUS.PUBLISHED) break;
+        publishable.add(cur);
+        cur = cat.parentSlug || null;
+      }
+    }
+  }
+  return publishable;
+}
+
+function mapPgProductRelationships(product, productByLegacyId) {
+  return (product.relationships || [])
+    .map((rel) => {
+      const targetMatch = productByLegacyId.get(rel.targetProductLegacyId);
+      if (!targetMatch) return null;
+      return {
+        legacyId: rel.legacyId,
+        targetProductId: targetMatch.productId,
+        relationshipType: rel.relationshipType,
+        confirmedByAdmin: rel.confirmedByAdmin !== false,
+        notes: rel.notes || null,
+      };
+    })
+    .filter(Boolean);
+}
+
+module.exports = {
+  buildPgExportSql,
+  collectPublishableCategorySlugs,
+  loadSnapshotFromPg,
+  mapPgProductRelationships,
+};

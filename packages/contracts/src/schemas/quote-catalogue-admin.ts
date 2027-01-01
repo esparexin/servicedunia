@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { QUOTE_IMAGE_RIGHTS_STATUS } from '../quote-enums.js';
-import { pricingDiscountTypeSchema, pricingResultSchema } from '../quote-pricing.js';
+import { pricingDiscountTypeSchema, pricingResultSchema, quoteOptionalPricingShape } from '../quote-pricing.js';
 import { objectIdSchema } from './common.js';
 import {
   optionalBarcodeSchema,
@@ -9,6 +9,7 @@ import {
   quoteProductImageInputSchema,
   quoteProductRelationshipTypeSchema,
   quoteProductRoleSchema,
+  quoteProductSharedMetadataShape,
   quoteProductStatusSchema,
   quoteProductUnitSchema,
   quoteProductVariantInputSchema,
@@ -88,28 +89,14 @@ export const adminQuoteRelationshipUpdateSchema = z
 
 export const adminQuoteProductUpdateSchema = z
   .object({
-    brandId: objectIdSchema.nullable().optional(),
+    ...quoteProductSharedMetadataShape,
     categoryIds: z.array(objectIdSchema).optional(),
-    templateId: objectIdSchema.nullable().optional(),
     name: z.string().trim().min(1).max(255).optional(),
     slug: quoteSlugSchema.optional(),
-    productRole: quoteProductRoleSchema.optional(),
-    model: z.string().trim().max(100).nullable().optional(),
-    modelId: objectIdSchema.nullable().optional(),
-    mpn: optionalMpnSchema,
-    barcode: optionalBarcodeSchema,
-    gtin: optionalGtinSchema,
-    compatibleModelIds: z.array(objectIdSchema).max(50).optional(),
-    description: z.string().trim().max(5000).nullable().optional(),
     unit: quoteProductUnitSchema.optional(),
-    unitId: objectIdSchema.nullable().optional(),
     specifications: z.record(z.string(), z.unknown()).optional(),
-    specReviewRequired: z.boolean().optional(),
     status: quoteProductStatusSchema.optional(),
-    mrpPaise: z.number().int().nonnegative().optional(),
-    offerPricePaise: z.number().int().nonnegative().optional(),
-    discountType: pricingDiscountTypeSchema.optional(),
-    discountValue: z.number().int().nonnegative().optional(),
+    ...quoteOptionalPricingShape,
   })
   .strict();
 

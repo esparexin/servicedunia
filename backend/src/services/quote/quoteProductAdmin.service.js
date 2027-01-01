@@ -1,5 +1,6 @@
 const {
   QUOTE_PRODUCT_IMAGE_LIMITS,
+  adminQuoteProductListResponseSchema,
   cleanSpecificationsForSave,
   validateSpecificationsAgainstFields,
 } = require('@servicedunia/contracts');
@@ -7,13 +8,17 @@ const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES } = require('../../constants');
 const DeviceBrand = require('../../models/deviceBrand.model');
 const QuoteCategory = require('../../models/quoteCategory.model');
 const QuoteProduct = require('../../models/quoteProduct.model');
-const { escapeRegex } = require('../../utils/pagination');
 const mediaLifecycle = require('../mediaLifecycle.service');
 const { assertCanTransitionStatus, assertCanUpdateContent, resolveCreateStatus } = require('../publication.guard');
 const { recordPublicationAudit } = require('../publication.service');
 const { triggerFrontendRevalidation } = require('../revalidation.service');
 const { applySlugUpdateToPayload, resolveSlugForCreate, syncSlugLockOnStatus } = require('../slug.service');
-const { toAdminQuoteProductDetail, toAdminQuoteProductListItem } = require('./quoteDto');
+const {
+  buildQuoteProductSearchOr,
+  recordQuoteAuditAndRevalidate,
+  toAdminQuoteProductDetail,
+  toAdminQuoteProductListItem,
+} = require('./quoteDto');
 const { resolveProductForm } = require('./quoteFormTemplates.service');
 
 async function validateAndCleanSpecs(categoryIds, templateId, specs, status) {
@@ -41,16 +46,13 @@ function assertPublishedImagesCount(status, images = []) {
 }
 
 async function hydrateProductDetail(doc) {
-  const relIds = (doc.relationships || []).map((r) => r.targetProductId).filter(Boolean);
-  const [categories, brand, targets] = await Promise.all([
+  const [categories, brand] = await Promise.all([
     doc.categoryIds?.length ? QuoteCategory.find({ _id: { $in: doc.categoryIds } }).lean() : Promise.resolve([]),
     doc.brandId ? DeviceBrand.findById(doc.brandId).lean() : Promise.resolve(null),
-    relIds.length ? QuoteProduct.find({ _id: { $in: relIds } }).select('_id name slug').lean() : Promise.resolve([]),
   ]);
   const catMap = new Map(categories.map((c) => [String(c._id), c]));
   const brandMap = brand ? new Map([[String(brand._id), brand]]) : new Map();
-  const targetMap = new Map(targets.map((t) => [String(t._id), t]));
-  return toAdminQuoteProductDetail(doc, catMap, brandMap, targetMap);
+  return toAdminQuoteProductDetail(doc, catMap, brandMap);
 }
 
 async function listAdminProducts(query = {}) {
@@ -59,22 +61,18 @@ async function listAdminProducts(query = {}) {
   if (query.brandId) filter.brandId = query.brandId;
   if (query.categoryId) filter.categoryIds = query.categoryId;
   if (query.productRole) filter.productRole = query.productRole;
-  if (query.q) {
-    const safe = escapeRegex(query.q.trim());
-    filter.$or = [
-      { name: { $regex: safe, $options: 'i' } },
-      { model: { $regex: safe, $options: 'i' } },
-      { mpn: { $regex: safe, $options: 'i' } },
-      { 'variants.sku': { $regex: safe, $options: 'i' } },
-    ];
-  }
+  const searchOr = buildQuoteProductSearchOr(query.q);
+  if (searchOr) filter.$or = searchOr;
   const limit = Math.min(Number(query.limit) || 50, 100);
   const offset = Math.max(Number(query.offset) || 0, 0);
   const [rows, total] = await Promise.all([
     QuoteProduct.find(filter).sort({ createdAt: -1 }).skip(offset).limit(limit).lean(),
     QuoteProduct.countDocuments(filter),
   ]);
-  return { items: rows.map(toAdminQuoteProductListItem), total };
+  return adminQuoteProductListResponseSchema.parse({
+    items: rows.map(toAdminQuoteProductListItem),
+    total,
+  });
 }
 
 async function getAdminProductById(id) {
@@ -92,6 +90,7 @@ async function createProduct(body, actor) {
     fieldName: 'name',
   });
   const cleanedSpecs = await validateAndCleanSpecs(body.categoryIds, body.templateId, body.specifications, status);
+  const optionalCreateVal = (val) => (val === null || val === undefined || val === '' ? undefined : val);
   const created = await QuoteProduct.create({
     brandId: body.brandId ?? null,
     categoryIds: body.categoryIds || [],
@@ -103,9 +102,9 @@ async function createProduct(body, actor) {
     slug,
     productRole: body.productRole,
     model: body.model ?? null,
-    mpn: body.mpn ?? null,
-    barcode: body.barcode ?? null,
-    gtin: body.gtin ?? null,
+    mpn: optionalCreateVal(body.mpn),
+    barcode: optionalCreateVal(body.barcode),
+    gtin: optionalCreateVal(body.gtin),
     description: body.description ?? null,
     unit: body.unit || 'piece',
     specifications: cleanedSpecs,
@@ -159,18 +158,12 @@ async function updateProduct(id, body, actor) {
   Object.assign(existing, patch);
   syncSlugLockOnStatus(existing, prevStatus, existing.status);
   await existing.save();
-  await recordPublicationAudit({
+  await recordQuoteAuditAndRevalidate({
     entityType: PUBLICATION_ENTITY_TYPES.QUOTE_PRODUCT,
-    entityId: existing._id,
-    entitySlug: existing.slug,
-    entityTitle: existing.name,
-    previousStatus: prevStatus,
-    nextStatus: existing.status,
+    existing,
+    prevStatus,
     actor,
   });
-  if (existing.status === CONTENT_STATUS.PUBLISHED || prevStatus === CONTENT_STATUS.PUBLISHED) {
-    triggerFrontendRevalidation(['/quote']);
-  }
   return hydrateProductDetail(existing.toObject());
 }
 
@@ -185,16 +178,12 @@ async function updateProductStatus(id, status, actor) {
     existing.status = nextStatus;
     syncSlugLockOnStatus(existing, prevStatus, nextStatus);
     await existing.save();
-    await recordPublicationAudit({
+    await recordQuoteAuditAndRevalidate({
       entityType: PUBLICATION_ENTITY_TYPES.QUOTE_PRODUCT,
-      entityId: existing._id,
-      entitySlug: existing.slug,
-      entityTitle: existing.name,
-      previousStatus: prevStatus,
-      nextStatus,
+      existing,
+      prevStatus,
       actor,
     });
-    triggerFrontendRevalidation(['/quote']);
   }
   return hydrateProductDetail(existing.toObject());
 }

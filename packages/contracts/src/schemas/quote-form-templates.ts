@@ -3,6 +3,7 @@ import { TEMPLATE_FIELD_SECTIONS } from '../quote-enums.js';
 import { objectIdSchema } from './common.js';
 import { quoteSlugSchema } from './quote-catalogue.js';
 import {
+  masterAttributeDisplayMetadataShape,
   masterAttributeDtoSchema,
   masterAttributeOptionSchema,
   masterAttributeValueTypeSchema,
@@ -131,15 +132,7 @@ export const resolvedProductFieldDtoSchema = z
     source: z.enum(['template', 'category']),
     sourceTemplateId: objectIdSchema.nullable(),
     sourceCategoryId: objectIdSchema.nullable(),
-    minValue: z.number().finite().nullable().optional(),
-    maxValue: z.number().finite().nullable().optional(),
-    stepValue: z.number().positive().finite().nullable().optional(),
-    validationRegex: z.string().nullable().optional(),
-    displayGroup: z.string().nullable().optional(),
-    isSearchable: z.boolean().optional(),
-    isFilterable: z.boolean().optional(),
-    isDisplayable: z.boolean().optional(),
-    schemaVersion: z.number().int().positive().optional(),
+    ...masterAttributeDisplayMetadataShape,
   })
   .strict();
 

@@ -1,5 +1,7 @@
 const {
   QUOTE_PRODUCT_IMAGE_LIMITS,
+  quoteImportBatchResponseSchema,
+  quoteImportPreviewResponseSchema,
   quoteProductImportRowInputSchema,
   quoteProductImportUpdateSchema,
   quoteSlugify,
@@ -179,7 +181,7 @@ async function previewProductImport({ csvContent, mode, fileName, actor, idempot
   batch.invalidRows = invalidRows;
   await batch.save();
 
-  return {
+  return quoteImportPreviewResponseSchema.parse({
     batchId: String(batch._id),
     mode: batch.mode,
     totalRows: batch.totalRows,
@@ -187,22 +189,23 @@ async function previewProductImport({ csvContent, mode, fileName, actor, idempot
     invalidRows,
     errors: savedRows.flatMap((r) => r.errors || []),
     previewRows: savedRows.map((r) => r.rawData || {}),
-  };
+  });
 }
 
-const toBatchDto = (doc) => ({
-  id: String(doc._id),
-  templateVersion: doc.templateVersion || 'v2',
-  mode: doc.mode,
-  status: doc.status,
-  fileName: doc.fileName ?? null,
-  totalRows: doc.totalRows,
-  validRows: doc.validRows,
-  invalidRows: doc.invalidRows,
-  appliedRows: doc.appliedRows,
-  createdAt: new Date(doc.createdAt).toISOString(),
-  updatedAt: new Date(doc.updatedAt).toISOString(),
-});
+const toBatchDto = (doc) =>
+  quoteImportBatchResponseSchema.parse({
+    id: String(doc._id),
+    templateVersion: doc.templateVersion || 'v2',
+    mode: doc.mode,
+    status: doc.status,
+    fileName: doc.fileName ?? null,
+    totalRows: doc.totalRows,
+    validRows: doc.validRows,
+    invalidRows: doc.invalidRows,
+    appliedRows: doc.appliedRows,
+    createdAt: new Date(doc.createdAt).toISOString(),
+    updatedAt: new Date(doc.updatedAt).toISOString(),
+  });
 
 const toRowDto = (doc) => ({
   id: String(doc._id),

@@ -20,12 +20,13 @@ function normalizePgStatus(rawStatus) {
 
 function normalizeBrandSlugForMigration(brandRow) {
   if (!brandRow) return null;
-  const candidate = brandRow.slug || brandRow.name || '';
-  const resolved = resolveCanonicalQuoteBrand(candidate);
-  if (resolved.status === 'canonical' || resolved.status === 'alias') {
-    return resolved.brand.slug;
+  for (const candidate of [brandRow.slug, brandRow.name].filter(Boolean)) {
+    const resolved = resolveCanonicalQuoteBrand(candidate);
+    if (resolved.status === 'canonical' || resolved.status === 'alias') {
+      return resolved.brand.slug;
+    }
   }
-  return String(brandRow.slug || candidate).trim().toLowerCase();
+  return String(brandRow.slug || brandRow.name || '').trim().toLowerCase();
 }
 
 function mapPgProductToDoc(row, maps) {
@@ -46,9 +47,9 @@ function mapPgProductToDoc(row, maps) {
     legacyId: v.legacyId,
     sku: v.sku || null,
     model: v.model || null,
-    mpn: v.mpn || null,
-    barcode: v.barcode || null,
-    gtin: v.gtin || null,
+    mpn: v.mpn || undefined,
+    barcode: v.barcode || undefined,
+    gtin: v.gtin || undefined,
     options: v.options && typeof v.options === 'object' ? v.options : {},
     mrpPaise: v.mrpPaise == null ? null : Number(v.mrpPaise),
     offerPricePaise: v.offerPricePaise == null ? null : Number(v.offerPricePaise),
@@ -84,9 +85,9 @@ function mapPgProductToDoc(row, maps) {
         ? row.productRole
         : QUOTE_PRODUCT_ROLE.MAIN_PRODUCT,
       model: row.model || null,
-      mpn: row.mpn || null,
-      barcode: row.barcode || null,
-      gtin: row.gtin || null,
+      mpn: row.mpn || undefined,
+      barcode: row.barcode || undefined,
+      gtin: row.gtin || undefined,
       description: row.description || null,
       unit: row.unit || 'piece',
       specifications: row.specifications && typeof row.specifications === 'object' ? row.specifications : {},

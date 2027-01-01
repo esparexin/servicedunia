@@ -9,7 +9,7 @@ import {
   type QuoteItemType,
   type QuoteStatus,
 } from '../quote-enums.js';
-import { pricingDiscountTypeSchema } from '../quote-pricing.js';
+import { pricingDiscountTypeSchema, quoteOptionalPricingShape } from '../quote-pricing.js';
 import { objectIdSchema } from './common.js';
 import { quoteCustomerAddressSchema } from './quote-address.js';
 
@@ -136,18 +136,22 @@ export const quotationRevisionDtoSchema = z
   })
   .strict();
 
+export const quotationSummaryHeaderShape = {
+  id: objectIdSchema,
+  referenceNumber: z.string(),
+  customerName: z.string(),
+  customerEmail: z.string().nullable(),
+  customerPhone: z.string().nullable(),
+  customerAddress: quoteCustomerAddressSchema.nullable().optional(),
+  customerNotes: z.string().nullable(),
+  status: quotationStatusSchema,
+  revisionNumber: z.number().int().nonnegative().default(0),
+  expectedResponseText: z.string().nullable().optional(),
+};
+
 export const adminQuotationDetailSchema = z
   .object({
-    id: objectIdSchema,
-    referenceNumber: z.string(),
-    customerName: z.string(),
-    customerEmail: z.string().nullable(),
-    customerPhone: z.string().nullable(),
-    customerAddress: quoteCustomerAddressSchema.nullable().optional(),
-    customerNotes: z.string().nullable(),
-    status: quotationStatusSchema,
-    revisionNumber: z.number().int().nonnegative().default(0),
-    expectedResponseText: z.string().nullable().optional(),
+    ...quotationSummaryHeaderShape,
     deliveryStatus: quotationDeliveryStatusSchema.default(QUOTE_DELIVERY_STATUS.NOT_APPLICABLE),
     subtotalPaise: z.number().int().nonnegative(),
     discountTotalPaise: z.number().int().nonnegative(),
@@ -186,10 +190,7 @@ export const adminQuotationItemResolveInputSchema = z
   .object({
     itemId: z.string().min(1),
     action: z.enum(['quote', 'not_available']),
-    mrpPaise: z.number().int().nonnegative().optional(),
-    offerPricePaise: z.number().int().nonnegative().optional(),
-    discountType: pricingDiscountTypeSchema.optional(),
-    discountValue: z.number().int().nonnegative().optional(),
+    ...quoteOptionalPricingShape,
   })
   .strict();
 

@@ -88,25 +88,29 @@ export const quoteProductImageInputSchema = z
 
 export const quoteProductRelationshipTypeSchema = z.enum(QUOTE_PRODUCT_RELATIONSHIP_TYPES);
 
+export const quoteProductSharedMetadataShape = {
+  brandId: objectIdSchema.nullable().optional(),
+  templateId: objectIdSchema.nullable().optional(),
+  productRole: quoteProductRoleSchema.optional(),
+  model: z.string().trim().max(100).nullable().optional(),
+  modelId: objectIdSchema.nullable().optional(),
+  mpn: optionalMpnSchema,
+  barcode: optionalBarcodeSchema,
+  gtin: optionalGtinSchema,
+  compatibleModelIds: z.array(objectIdSchema).max(50).optional(),
+  description: z.string().trim().max(5000).nullable().optional(),
+  unitId: objectIdSchema.nullable().optional(),
+  specReviewRequired: z.boolean().optional(),
+};
+
 export const adminQuoteProductCreateSchema = z
   .object({
-    brandId: objectIdSchema.nullable().optional(),
+    ...quoteProductSharedMetadataShape,
     categoryIds: z.array(objectIdSchema).default([]),
-    templateId: objectIdSchema.nullable().optional(),
     name: z.string().trim().min(1).max(255),
     slug: quoteSlugSchema,
-    productRole: quoteProductRoleSchema.optional(),
-    model: z.string().trim().max(100).nullable().optional(),
-    modelId: objectIdSchema.nullable().optional(),
-    mpn: optionalMpnSchema,
-    barcode: optionalBarcodeSchema,
-    gtin: optionalGtinSchema,
-    compatibleModelIds: z.array(objectIdSchema).max(50).optional(),
-    description: z.string().trim().max(5000).nullable().optional(),
     unit: quoteProductUnitSchema,
-    unitId: objectIdSchema.nullable().optional(),
     specifications: z.record(z.string(), z.unknown()).default({}),
-    specReviewRequired: z.boolean().optional(),
     status: quoteProductStatusSchema.default(CONTENT_STATUS.DRAFT),
     mrpPaise: z.number().int().nonnegative().default(0),
     offerPricePaise: z.number().int().nonnegative().default(0),

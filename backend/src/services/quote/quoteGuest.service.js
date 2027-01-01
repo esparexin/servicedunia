@@ -1,4 +1,10 @@
-const { QUOTE_REFERENCE_PREFIX, QUOTE_STATUS } = require('@servicedunia/contracts');
+const {
+  QUOTE_REFERENCE_PREFIX,
+  QUOTE_STATUS,
+  customerEnquiryResponseSchema,
+  guestProfileDtoSchema,
+  guestQuotationListResponseSchema,
+} = require('@servicedunia/contracts');
 const { CONTENT_STATUS } = require('../../constants');
 const QuoteGuestSession = require('../../models/quoteGuestSession.model');
 const QuoteProduct = require('../../models/quoteProduct.model');
@@ -11,14 +17,14 @@ const { calculateQuotationLines, sumQuotedTotals } = require('./quotePricing.ser
 
 function buildGuestProfileDto(session) {
   if (!session) return null;
-  return {
+  return guestProfileDtoSchema.parse({
     id: String(session._id),
     customerName: session.customerName ?? null,
     customerEmail: session.customerEmail ?? null,
     customerPhone: session.customerPhone ?? null,
-    customerAddress: session.customerAddress ?? null,
+    ...(session.customerAddress ? { customerAddress: session.customerAddress } : {}),
     expiresAt: new Date(session.expiresAt).toISOString(),
-  };
+  });
 }
 
 async function submitGuestEnquiry(input, guestSession) {
@@ -27,14 +33,14 @@ async function submitGuestEnquiry(input, guestSession) {
     const existing = await Quotation.findOne({ idempotencyKey: cleanKey }).lean();
     if (existing) {
       return {
-        quotation: {
+        quotation: customerEnquiryResponseSchema.parse({
           id: String(existing._id),
           referenceNumber: existing.referenceNumber,
           status: existing.status === QUOTE_STATUS.ISSUED ? QUOTE_STATUS.ISSUED : QUOTE_STATUS.SUBMITTED,
           deliveryStatus: existing.deliveryStatus,
-          expectedResponseText: existing.expectedResponseText ?? null,
+          ...(existing.expectedResponseText ? { expectedResponseText: existing.expectedResponseText } : {}),
           createdAt: new Date(existing.createdAt).toISOString(),
-        },
+        }),
         isReplay: true,
       };
     }
@@ -118,25 +124,25 @@ async function submitGuestEnquiry(input, guestSession) {
   }
 
   return {
-    quotation: {
+    quotation: customerEnquiryResponseSchema.parse({
       id: String(created._id),
       referenceNumber: created.referenceNumber,
       status: created.status,
       deliveryStatus: created.deliveryStatus,
-      expectedResponseText: created.expectedResponseText ?? null,
+      ...(created.expectedResponseText ? { expectedResponseText: created.expectedResponseText } : {}),
       createdAt: created.createdAt.toISOString(),
-    },
+    }),
     isReplay: false,
   };
 }
 
 async function listGuestQuotations(guestSession) {
-  if (!guestSession) return { profile: null, quotations: [] };
+  if (!guestSession) return guestQuotationListResponseSchema.parse({ profile: null, quotations: [] });
   const rows = await Quotation.find({ guestSessionId: guestSession._id }).sort({ createdAt: -1 }).lean();
-  return {
+  return guestQuotationListResponseSchema.parse({
     profile: buildGuestProfileDto(guestSession),
     quotations: rows.map(toGuestQuotationDetail),
-  };
+  });
 }
 
 async function findGuestQuotationById(guestSession, id) {

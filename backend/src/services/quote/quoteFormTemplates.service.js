@@ -1,6 +1,8 @@
 const {
+  formTemplateListResponseSchema,
   getCategoryAncestorChain,
   mergeResolvedFieldLists,
+  resolvedProductFormSchema,
   toResolvedFieldFromCategoryAttribute,
   toResolvedFieldFromTemplate,
 } = require('@servicedunia/contracts');
@@ -21,7 +23,7 @@ async function listTemplates() {
     loadAttributeMap(),
   ]);
   const items = rows.map((row) => toFormTemplateDto(row, attrMap));
-  return { items, total: items.length };
+  return formTemplateListResponseSchema.parse({ items, total: items.length });
 }
 
 async function getTemplateById(id) {
@@ -143,10 +145,10 @@ async function resolveProductForm({ categoryIds = [], templateId = null } = {}) 
     branchFieldLists.push(Array.from(branchMap.values()));
   }
 
-  return {
+  return resolvedProductFormSchema.parse({
     appliedTemplates,
     fields: mergeResolvedFieldLists(branchFieldLists),
-  };
+  });
 }
 
 module.exports = {

@@ -8,9 +8,9 @@ const quoteMasterModelSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true },
     slug: { type: String, required: true, unique: true, trim: true, lowercase: true },
     modelNumber: { type: String, default: null, trim: true },
-    mpn: { type: String, default: null, trim: true },
-    barcode: { type: String, default: null, trim: true },
-    gtin: { type: String, default: null, trim: true },
+    mpn: { type: String, trim: true },
+    barcode: { type: String, trim: true },
+    gtin: { type: String, trim: true },
   },
   { timestamps: true },
 );

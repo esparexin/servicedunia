@@ -19,6 +19,7 @@ import {
   adminQuotationDetailSchema,
   quotationBaseLineItemShape,
   quotationStatusSchema,
+  quotationSummaryHeaderShape,
 } from './quote-requests.js';
 
 export const guestProfileDtoSchema = z
@@ -45,16 +46,7 @@ export const guestQuotationLineItemSchema = z.object(quotationBaseLineItemShape)
 
 export const guestQuotationDetailSchema = z
   .object({
-    id: objectIdSchema,
-    referenceNumber: z.string(),
-    customerName: z.string(),
-    customerEmail: z.string().nullable(),
-    customerPhone: z.string().nullable(),
-    customerAddress: quoteCustomerAddressSchema.nullable().optional(),
-    customerNotes: z.string().nullable(),
-    status: quotationStatusSchema,
-    revisionNumber: z.number().int().nonnegative().default(0),
-    expectedResponseText: z.string().nullable().optional(),
+    ...quotationSummaryHeaderShape,
     requestedItems: z.array(guestQuotationLineItemSchema),
     issuedDocument: adminQuotationDetailSchema.nullable(),
     createdAt: z.string().datetime(),

@@ -2,7 +2,7 @@ require('dotenv').config();
 const fs = require('node:fs');
 const path = require('node:path');
 const { connectDB, disconnectDB } = require('../config/db');
-const { DEVICE_TYPES } = require('../constants');
+const { CONTENT_STATUS, DEVICE_TYPES } = require('../constants');
 const DeviceBrand = require('../models/deviceBrand.model');
 const QuoteCategory = require('../models/quoteCategory.model');
 const QuoteFormTemplate = require('../models/quoteFormTemplate.model');
@@ -10,7 +10,11 @@ const QuoteGuestSession = require('../models/quoteGuestSession.model');
 const QuoteProduct = require('../models/quoteProduct.model');
 const Quotation = require('../models/quotation.model');
 const { seedQuoteMasterData } = require('./seedQuoteMasterData');
-const { loadSnapshotFromPg } = require('./migrateSmartQuotePgSource');
+const {
+  collectPublishableCategorySlugs,
+  loadSnapshotFromPg,
+  mapPgProductRelationships,
+} = require('./migrateSmartQuotePgSource');
 const {
   mapPgProductToDoc,
   mapPgQuotationToDoc,
@@ -94,26 +98,50 @@ async function migrateSmartQuoteSnapshot({
       }
     }
 
+    const publishableSlugs = collectPublishableCategorySlugs(snapshot);
     const categoryIdBySlug = new Map((await models.QuoteCategory.find().select('_id slug')).map((c) => [c.slug, c._id]));
     for (const c of snapshot.categories || []) {
+      const targetStatus = publishableSlugs.has(c.slug) ? CONTENT_STATUS.PUBLISHED : CONTENT_STATUS.DRAFT;
       if (!categoryIdBySlug.has(c.slug)) {
         const created = await models.QuoteCategory.create({
           legacyId: c.legacyId,
           name: c.name,
           slug: c.slug,
+          parentId: null,
           description: c.description || null,
           imageUrl: c.imageUrl || null,
           displayOrder: c.displayOrder || 0,
-          status: normalizePgStatus(c.status),
+          status: targetStatus,
+          slugLocked: targetStatus !== CONTENT_STATUS.DRAFT,
         });
         categoryIdBySlug.set(c.slug, created._id);
         stats.categoriesCreated += 1;
+      } else if (targetStatus === CONTENT_STATUS.PUBLISHED) {
+        await models.QuoteCategory.updateOne(
+          { slug: c.slug, status: CONTENT_STATUS.DRAFT },
+          { $set: { status: CONTENT_STATUS.PUBLISHED, slugLocked: true } },
+        );
+      }
+    }
+    for (const c of snapshot.categories || []) {
+      if (!c.parentSlug) continue;
+      const childId = categoryIdBySlug.get(c.slug);
+      const parentId = categoryIdBySlug.get(c.parentSlug);
+      if (childId && parentId) {
+        await models.QuoteCategory.updateOne({ _id: childId, parentId: null }, { $set: { parentId } });
       }
     }
 
     const templateIdBySlug = new Map(
       (await models.QuoteFormTemplate.find().select('_id slug')).map((t) => [t.slug, t._id]),
     );
+    for (const assign of snapshot.categoryTemplateAssignments || []) {
+      const catId = categoryIdBySlug.get(assign.categorySlug);
+      const tplId = templateIdBySlug.get(assign.templateSlug);
+      if (catId && tplId) {
+        await models.QuoteFormTemplate.updateOne({ _id: tplId }, { $addToSet: { assignedCategoryIds: catId } });
+      }
+    }
     const guestSessionIdByLegacyId = new Map();
     const now = Date.now();
     for (const gs of snapshot.guestSessions || []) {
@@ -146,6 +174,16 @@ async function migrateSmartQuoteSnapshot({
         if (v.legacyId) variantMap.set(v.legacyId, v._id);
       }
       productByLegacyId.set(p.legacyId, { productId: existing._id, variantIdByLegacyId: variantMap });
+    }
+    for (const p of snapshot.products || []) {
+      const sourceMatch = productByLegacyId.get(p.legacyId);
+      const rels = sourceMatch ? mapPgProductRelationships(p, productByLegacyId) : [];
+      if (rels.length > 0) {
+        await models.QuoteProduct.updateOne(
+          { _id: sourceMatch.productId, relationships: { $size: 0 } },
+          { $set: { relationships: rels } },
+        );
+      }
     }
 
     for (const q of snapshot.quotations || []) {
@@ -188,4 +226,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { migrateSmartQuoteSnapshot };
+module.exports = { collectPublishableCategorySlugs, migrateSmartQuoteSnapshot };

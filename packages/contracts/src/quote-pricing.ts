@@ -8,6 +8,13 @@ const DISCOUNT_TYPE_VALUES = Object.values(PRICING_DISCOUNT_TYPES) as [
 
 export const pricingDiscountTypeSchema = z.enum(DISCOUNT_TYPE_VALUES);
 
+export const quoteOptionalPricingShape = {
+  mrpPaise: z.number().int().nonnegative().optional(),
+  offerPricePaise: z.number().int().nonnegative().optional(),
+  discountType: pricingDiscountTypeSchema.optional(),
+  discountValue: z.number().int().nonnegative().optional(),
+};
+
 export const pricingInputSchema = z
   .object({
     mrpPaise: z.number().int().nonnegative(),

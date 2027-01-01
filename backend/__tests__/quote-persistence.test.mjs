@@ -16,7 +16,8 @@ const Quotation = require('../src/models/quotation.model');
 const Setting = require('../src/models/setting.model');
 const quoteMasterData = require('../src/scripts/data/quoteMasterData.json');
 const { seedQuoteMasterData } = require('../src/scripts/seedQuoteMasterData');
-const { migrateSmartQuoteSnapshot } = require('../src/scripts/migrateSmartQuoteFromPg');
+const { buildPgExportSql } = require('../src/scripts/migrateSmartQuotePgSource');
+const { collectPublishableCategorySlugs, migrateSmartQuoteSnapshot } = require('../src/scripts/migrateSmartQuoteFromPg');
 const {
   mapPgProductToDoc,
   mapPgQuotationToDoc,
@@ -136,6 +137,7 @@ test('PG migration helpers map statuses, brands, local URL warnings, and reconci
   assert.equal(normalizePgStatus('draft'), 'DRAFT');
   assert.equal(normalizePgStatus('archived'), 'ARCHIVED');
   assert.equal(normalizeBrandSlugForMigration({ name: 'CP Plus', slug: 'cpplus' }), 'cp-plus');
+  assert.equal(normalizeBrandSlugForMigration({ name: 'Godrej Security Solutions', slug: 'godrej-security-solutions' }), 'godrej');
   assert.equal(normalizeBrandSlugForMigration({ name: 'Bosch', slug: 'bosch' }), 'bosch');
 
   const snapshot = {
@@ -208,4 +210,22 @@ test('PG migration helpers map statuses, brands, local URL warnings, and reconci
     quotationGrandTotalPaise: 180000,
   });
   assert.equal(rec.matched, true);
+
+  const exportSql = buildPgExportSql('servicedunia');
+  assert.match(exportSql, /c\.shop_id IS NULL/);
+  assert.match(exportSql, /categoryTemplateAssignments/);
+  assert.match(exportSql, /product_relationships/);
+
+  const publishable = collectPublishableCategorySlugs({
+    categories: [
+      { slug: 'cctv-cameras', parentSlug: null, status: 'active' },
+      { slug: 'dome-cameras', parentSlug: 'cctv-cameras', status: 'active' },
+      { slug: 'printers', parentSlug: null, status: 'active' },
+    ],
+    products: [
+      { status: 'published', categorySlugs: ['dome-cameras'] },
+      { status: 'draft', categorySlugs: ['printers'] },
+    ],
+  });
+  assert.deepEqual([...publishable].sort(), ['cctv-cameras', 'dome-cameras']);
 });

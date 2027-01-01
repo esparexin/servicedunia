@@ -3,8 +3,10 @@ const {
   PRICING_DISCOUNT_TYPES,
   QUOTE_ITEM_PRICING_STATUS,
   QUOTE_STATUS,
+  adminQuotationListResponseSchema,
   calculateQuotePricing,
   canTransitionQuotation,
+  quotationMetricsResponseSchema,
 } = require('@servicedunia/contracts');
 const Quotation = require('../../models/quotation.model');
 const { escapeRegex } = require('../../utils/pagination');
@@ -23,8 +25,8 @@ function buildRevisionRecord(doc) {
     discountTotalPaise: doc.discountTotalPaise,
     grandTotalPaise: doc.grandTotalPaise,
     itemsSnapshot: (doc.items || []).map(toQuotationItemDto),
-    companySnapshot: doc.companySnapshot || null,
-    customerAddressSnapshot: doc.customerAddress || null,
+    ...(doc.companySnapshot ? { companySnapshot: doc.companySnapshot } : {}),
+    ...(doc.customerAddress ? { customerAddressSnapshot: doc.customerAddress } : {}),
   };
 }
 
@@ -46,7 +48,10 @@ async function listAdminQuotations(query = {}) {
     Quotation.find(filter).sort({ createdAt: -1 }).skip(offset).limit(limit).lean(),
     Quotation.countDocuments(filter),
   ]);
-  return { items: rows.map(toAdminQuotationDetail), total };
+  return adminQuotationListResponseSchema.parse({
+    items: rows.map(toAdminQuotationDetail),
+    total,
+  });
 }
 
 async function getAdminQuotationById(id) {
@@ -104,12 +109,12 @@ async function getQuotationMetrics() {
     totalQuotationsGenerated: 0,
     totalQuotationValuePaise: 0,
   };
-  return {
+  return quotationMetricsResponseSchema.parse({
     totalRequestsReceived: summary.totalRequestsReceived,
     totalQuotationsGenerated: summary.totalQuotationsGenerated,
     totalQuotationValuePaise: summary.totalQuotationValuePaise,
     frequentlyRequestedProducts: freqAgg,
-  };
+  });
 }
 
 async function updateQuotationStatus(id, nextStatus) {

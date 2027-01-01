@@ -2,6 +2,9 @@ const {
   formatSpecificationLabel,
   formatSpecificationValue,
   parseSpecFilters,
+  publicCatalogueFacetsResponseSchema,
+  publicQuoteProductListResponseSchema,
+  publicQuoteRecommendationListResponseSchema,
 } = require('@servicedunia/contracts');
 
 function collectDescendantCategoryIds(rootId, nodes) {
@@ -31,8 +34,12 @@ const QuoteCategory = require('../../models/quoteCategory.model');
 const QuoteMasterAttribute = require('../../models/quoteMasterAttribute.model');
 const QuoteMasterUnit = require('../../models/quoteMasterUnit.model');
 const QuoteProduct = require('../../models/quoteProduct.model');
-const { escapeRegex } = require('../../utils/pagination');
-const { toPublicQuoteProductDto, toPublicQuoteRef, toQuoteCategoryDto } = require('./quoteDto');
+const {
+  buildQuoteProductSearchOr,
+  toPublicQuoteProductDto,
+  toPublicQuoteRef,
+  toQuoteCategoryDto,
+} = require('./quoteDto');
 
 async function getPublishedCategoryContext() {
   const categories = await QuoteCategory.find({ status: CONTENT_STATUS.PUBLISHED })
@@ -59,15 +66,8 @@ function buildPublicProductFilter(query, categoryCtx, brandIdFilter) {
   }
   if (brandIdFilter) filter.brandId = brandIdFilter;
   if (query.productRole) filter.productRole = query.productRole;
-  if (query.q) {
-    const safe = escapeRegex(query.q.trim());
-    filter.$or = [
-      { name: { $regex: safe, $options: 'i' } },
-      { model: { $regex: safe, $options: 'i' } },
-      { mpn: { $regex: safe, $options: 'i' } },
-      { 'variants.sku': { $regex: safe, $options: 'i' } },
-    ];
-  }
+  const searchOr = buildQuoteProductSearchOr(query.q);
+  if (searchOr) filter.$or = searchOr;
   return { impossible: false, filter };
 }
 
@@ -136,10 +136,10 @@ async function listPublicQuoteProducts(query) {
   const brands = brandIds.length > 0 ? await DeviceBrand.find({ _id: { $in: brandIds } }).lean() : [];
   const brandMap = new Map(brands.map((b) => [String(b._id), b]));
 
-  return {
+  return publicQuoteProductListResponseSchema.parse({
     items: paged.map((doc) => toPublicQuoteProductDto(doc, categoryCtx.categoryMap, brandMap)),
     total: filtered.length,
-  };
+  });
 }
 
 async function getPublicQuoteProductBySlug(slug) {
@@ -172,25 +172,27 @@ async function listPublicQuoteRecommendations(productIdOrSlug) {
   const brands = brandIds.length > 0 ? await DeviceBrand.find({ _id: { $in: brandIds } }).lean() : [];
   const brandMap = new Map(brands.map((b) => [String(b._id), b]));
   const targetMap = new Map(targets.map((t) => [String(t._id), t]));
-  return confirmed
-    .map((rel) => {
-      const target = targetMap.get(String(rel.targetProductId));
-      if (!target) return null;
-      return {
-        relationshipType: rel.relationshipType,
-        notes: rel.notes ?? null,
-        product: toPublicQuoteProductDto(target, categoryCtx.categoryMap, brandMap),
-      };
-    })
-    .filter(Boolean);
+  return publicQuoteRecommendationListResponseSchema.parse(
+    confirmed
+      .map((rel) => {
+        const target = targetMap.get(String(rel.targetProductId));
+        if (!target) return null;
+        return {
+          relationshipType: rel.relationshipType,
+          notes: rel.notes ?? null,
+          product: toPublicQuoteProductDto(target, categoryCtx.categoryMap, brandMap),
+        };
+      })
+      .filter(Boolean),
+  );
 }
 
 async function getPublicQuoteFacets(query) {
   const categoryCtx = await getPublishedCategoryContext();
   const brandFilter = await resolveBrandFilter(query);
-  if (brandFilter === 'MISSING') return { attributes: [] };
+  if (brandFilter === 'MISSING') return publicCatalogueFacetsResponseSchema.parse({ attributes: [] });
   const built = buildPublicProductFilter(query, categoryCtx, brandFilter);
-  if (built.impossible) return { attributes: [] };
+  if (built.impossible) return publicCatalogueFacetsResponseSchema.parse({ attributes: [] });
 
   const activeSpecs = parseSpecFilters(query.specs);
   const products = await QuoteProduct.find(built.filter).select('specifications variants.options').lean();
@@ -232,7 +234,7 @@ async function getPublicQuoteFacets(query) {
       sortOrder += 1;
     }
   }
-  return { attributes: facetAttributes };
+  return publicCatalogueFacetsResponseSchema.parse({ attributes: facetAttributes });
 }
 
 module.exports = {
