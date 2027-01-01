@@ -53,6 +53,7 @@ export const MEDIA_TARGETS = {
   ABOUT: 'about',
   BLOGS: 'blogs',
   LOCATIONS: 'locations',
+  QUOTE_PRODUCTS: 'quote-products',
 } as const;
 
 export type MediaTarget = (typeof MEDIA_TARGETS)[keyof typeof MEDIA_TARGETS];

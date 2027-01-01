@@ -17,6 +17,9 @@ const CMS_BODY_LIMIT_PATHS = [
   '/api/admin/about',
   '/api/admin/settings',
   '/api/admin/desk',
+  '/api/admin/quote',
+  '/api/admin/quotations',
+  '/api/public/quote/enquiries',
 ];
 
 const WINDOW_15M_MS = 15 * 60 * 1000;

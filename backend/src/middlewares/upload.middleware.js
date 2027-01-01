@@ -106,7 +106,26 @@ function verifyImageUpload(req, _res, next) {
   }
 }
 
+const uploadCsv = multer({
+  storage,
+  limits: {
+    fileSize: 2 * 1024 * 1024,
+    files: 1,
+  },
+  fileFilter(_req, file, cb) {
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    const okMime = ['text/csv', 'application/csv', 'text/plain', 'application/vnd.ms-excel'].includes(file.mimetype);
+    if (!okMime && ext !== '.csv') {
+      const err = new Error('Only CSV files (.csv) are permitted for catalogue imports');
+      err.status = 400;
+      return cb(err);
+    }
+    return cb(null, true);
+  },
+});
+
 module.exports = upload;
+module.exports.uploadCsv = uploadCsv;
 module.exports.verifyImageUpload = verifyImageUpload;
 module.exports.validateUploadedImageBuffer = validateUploadedImageBuffer;
 module.exports.detectImageFormat = detectImageFormat;

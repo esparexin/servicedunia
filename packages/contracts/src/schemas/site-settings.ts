@@ -51,6 +51,10 @@ export const siteSettingsDtoSchema = z.object({
   ga4MeasurementId: z.string().optional(),
   gscVerification: z.string().optional(),
   bingVerification: z.string().optional(),
+  quoteAutoIssue: z.boolean().optional(),
+  quoteResponseTimeframe: z.string().optional(),
+  quoteTerms: z.string().optional(),
+  quoteGstin: z.string().optional(),
   updatedAt: z.string().optional(),
 });
 
@@ -106,6 +110,10 @@ export const updateSiteSettingsSchema = z.object({
   ga4MeasurementId: z.string().trim().max(40).optional(),
   gscVerification: z.string().trim().max(120).optional(),
   bingVerification: z.string().trim().max(120).optional(),
+  quoteAutoIssue: z.boolean().optional(),
+  quoteResponseTimeframe: z.string().trim().max(120).optional(),
+  quoteTerms: z.string().trim().max(2000).optional(),
+  quoteGstin: z.string().trim().max(30).optional(),
 });
 
 export type UpdateSiteSettingsInput = z.infer<typeof updateSiteSettingsSchema>;
