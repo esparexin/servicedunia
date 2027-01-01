@@ -116,10 +116,11 @@ body {
 }
 
 @layer base {
-  :where(button, select, textarea, input:not([type="checkbox"], [type="radio"]), [role="button"], nav:not([aria-label="Breadcrumb"]) a, label:has(input[type="checkbox"], input[type="radio"])) {
+  :where(button:not(.sd-compact), select:not(.sd-compact), textarea, input:not([type="checkbox"], [type="radio"]), [role="button"]:not(.sd-compact), nav:not([aria-label="Breadcrumb"]) a, label:has(input[type="checkbox"], input[type="radio"]):not(.sd-compact)) {
     min-block-size: var(--target-size);
     min-inline-size: var(--target-size);
   }
+  .sd-compact { min-block-size: 36px; min-inline-size: 36px; }
 
   img, video {
     max-inline-size: 100%;
@@ -209,8 +210,9 @@ dialog.sd-dialog::backdrop { background: rgba(15, 23, 42, 0.45); backdrop-filter
 @container sd-table (inline-size <= 42rem) {
   .sd-responsive-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
   .sd-responsive-table tbody, .sd-responsive-table tr, .sd-responsive-table td { display: block; width: 100%; }
-  .sd-responsive-table tr { border: 1px solid var(--brand-border); border-radius: 0.75rem; padding: 0.75rem; margin-bottom: 0.75rem; background: var(--brand-surface); }
-  .sd-responsive-table td { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.375rem 0; text-align: right; }
+  .sd-responsive-table tr { border-bottom: 1px solid var(--brand-border); padding: 0.625rem 0.875rem; background: var(--brand-surface); }
+  .sd-responsive-table tr:last-child { border-bottom: 0; }
+  .sd-responsive-table td { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.25rem 0; font-size: 0.8125rem; text-align: right; }
   .sd-responsive-table td::before { content: attr(data-label); font-weight: 700; font-size: 0.75rem; color: var(--brand-muted); text-align: left; }
 }
 

@@ -108,7 +108,7 @@ export function DeskConfigPanel() {
             role="tab"
             aria-selected={activeTab === key}
             onClick={() => setActiveTab(key)}
-            className={`min-h-[36px] inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+            className={`sd-compact min-h-[36px] inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
               activeTab === key
                 ? 'bg-[var(--brand-primary)] text-white border-[var(--brand-primary)]'
                 : 'bg-[var(--brand-surface)] text-[var(--brand-text)] border-[var(--brand-border)] hover:border-[var(--brand-primary)]'

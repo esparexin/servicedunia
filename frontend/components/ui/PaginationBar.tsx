@@ -45,14 +45,14 @@ export function PaginationBar({
           {total === 0 ? `0 ${itemLabel}` : `Showing ${start}–${end} of ${total} ${itemLabel}`}
         </span>
         {onLimitChange && (
-          <label htmlFor={selectId} className="inline-flex items-center gap-1.5 text-[var(--brand-muted)]">
+          <label htmlFor={selectId} className="sd-compact inline-flex items-center gap-1.5 text-[var(--brand-muted)]">
             <span>Rows:</span>
             <select
               id={selectId}
               aria-label="Records per page"
               value={limit}
               onChange={(e) => onLimitChange(Number(e.target.value))}
-              className="min-h-[36px] bg-[var(--brand-surface-subtle)] border border-[var(--brand-border)] rounded-lg px-2.5 py-1 text-xs font-semibold text-[var(--brand-text)]"
+              className="sd-compact min-h-[36px] bg-[var(--brand-surface-subtle)] border border-[var(--brand-border)] rounded-lg px-2.5 py-1 text-xs font-semibold text-[var(--brand-text)]"
             >
               {PAGINATION_DEFAULTS.PAGE_SIZE_OPTIONS.map((opt) => (
                 <option key={opt} value={opt}>
@@ -80,7 +80,7 @@ export function PaginationBar({
               aria-label={`Page ${entry}`}
               aria-current={entry === page ? 'page' : undefined}
               onClick={() => onPageChange(entry)}
-              className={`min-w-[36px] min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
+              className={`sd-compact min-w-[36px] min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
                 entry === page
                   ? 'bg-[var(--brand-primary)] text-white'
                   : 'bg-[var(--brand-surface)] border border-[var(--brand-border)] text-[var(--brand-text)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]'

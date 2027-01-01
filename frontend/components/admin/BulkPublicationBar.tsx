@@ -60,8 +60,8 @@ export function BulkPublicationBar({
     <div className={hasSelection ? 'bg-[var(--brand-primary-light)] border border-[var(--brand-info-border)] rounded-xl p-2.5 space-y-2 text-xs' : 'flex flex-wrap items-center justify-between gap-2 px-0.5 text-xs'}>
       <div className="flex flex-wrap items-center justify-between gap-2 w-full">
         <div className="flex flex-wrap items-center gap-2.5">
-          <label className="inline-flex items-center gap-2 font-semibold text-[var(--brand-text)] cursor-pointer">
-            <input type="checkbox" checked={allSelected} disabled={pageIds.length === 0} onChange={onTogglePage} />
+          <label className="sd-compact inline-flex items-center gap-2 font-semibold text-[var(--brand-text)] cursor-pointer">
+            <input type="checkbox" className="w-4 h-4 accent-[var(--brand-primary)] shrink-0" checked={allSelected} disabled={pageIds.length === 0} onChange={onTogglePage} />
             <span>Select page ({pageIds.length})</span>
           </label>
           {hasSelection && (
