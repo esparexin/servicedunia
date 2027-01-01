@@ -31,16 +31,35 @@ async function getTemplateById(id) {
   return doc ? toFormTemplateDto(doc, attrMap) : null;
 }
 
+async function clearDuplicateCategoryOwnership(excludeTemplateId, categoryIds) {
+  if (!categoryIds || categoryIds.length === 0) return;
+  await QuoteFormTemplate.updateMany(
+    { _id: { $ne: excludeTemplateId } },
+    { $pull: { assignedCategoryIds: { $in: categoryIds } } },
+  );
+}
+
 async function createTemplate(body) {
-  const created = await QuoteFormTemplate.create(body);
+  const { categoryIds, ...rest } = body;
+  const created = await QuoteFormTemplate.create({
+    ...rest,
+    assignedCategoryIds: categoryIds || [],
+  });
+  await clearDuplicateCategoryOwnership(created._id, created.assignedCategoryIds);
   const attrMap = await loadAttributeMap();
   return toFormTemplateDto(created.toObject(), attrMap);
 }
 
 async function updateTemplate(id, body) {
+  const { categoryIds, ...rest } = body;
+  const updateFields = { ...rest };
+  if (categoryIds !== undefined) {
+    await clearDuplicateCategoryOwnership(id, categoryIds);
+    updateFields.assignedCategoryIds = categoryIds;
+  }
   const updated = await QuoteFormTemplate.findByIdAndUpdate(
     id,
-    { $set: body },
+    { $set: updateFields },
     { new: true, runValidators: true },
   ).lean();
   if (!updated) return null;
@@ -67,12 +86,7 @@ async function duplicateTemplate(id, body) {
 async function assignTemplateCategories(id, categoryIds) {
   const template = await QuoteFormTemplate.findById(id);
   if (!template) return null;
-  if (categoryIds.length > 0) {
-    await QuoteFormTemplate.updateMany(
-      { _id: { $ne: template._id } },
-      { $pull: { assignedCategoryIds: { $in: categoryIds } } },
-    );
-  }
+  await clearDuplicateCategoryOwnership(template._id, categoryIds);
   template.assignedCategoryIds = categoryIds;
   await template.save();
   const attrMap = await loadAttributeMap();

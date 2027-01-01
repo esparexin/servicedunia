@@ -15,6 +15,7 @@ test('AdminShell exposes Quotations, Quote Catalogue, Quote Master Data, and Quo
   assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/admin/quotations/[id]/page.tsx')));
   assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/admin/quote-products/new/page.tsx')));
   assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/admin/quote-products/[id]/page.tsx')));
+  assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/admin/quote-master-data/templates/[id]/page.tsx')));
 });
 
 test('Admin quote panels enforce SUPER_ADMIN gates, debounce, AbortController, ConfirmDialog, and no native popups', () => {
@@ -22,6 +23,9 @@ test('Admin quote panels enforce SUPER_ADMIN gates, debounce, AbortController, C
   const quotationDetail = readFrontend('components/admin/AdminQuotationDetailView.tsx');
   const products = readFrontend('components/admin/AdminQuoteProductsPanel.tsx');
   const productEditor = readFrontend('components/admin/AdminQuoteProductEditor.tsx');
+  const masterPanel = readFrontend('components/admin/AdminQuoteMasterDataPanel.tsx');
+  const masterRowEditor = readFrontend('components/admin/AdminQuoteMasterRowEditor.tsx');
+  const templateEditor = readFrontend('components/admin/AdminQuoteTemplateEditor.tsx');
   const imports = readFrontend('components/admin/AdminQuoteImportsPanel.tsx');
 
   const iconLib = readFrontend('components/ui/Icons.tsx');
@@ -32,5 +36,8 @@ test('Admin quote panels enforce SUPER_ADMIN gates, debounce, AbortController, C
   assert.ok(products.includes('ROLES.SUPER_ADMIN') && products.includes('ConfirmDialog'));
   assert.ok(products.includes('PUBLICATION_STATUS_FILTERS') && products.includes('collapsibleSearch'));
   assert.ok(productEditor.includes('useUnsavedChangesGuard') && productEditor.includes('MobileActionBar'));
+  assert.ok(masterPanel.includes('AdminQuoteMasterRowEditor') && masterPanel.includes('/admin/quote-master-data/templates/') && masterPanel.includes('PencilIcon'));
+  assert.ok(masterRowEditor.includes('updateMasterUnit') && masterRowEditor.includes('updateMasterModel') && masterRowEditor.includes('updateMasterAttribute'));
+  assert.ok(templateEditor.includes('updateFormTemplate') && templateEditor.includes('useUnsavedChangesGuard') && templateEditor.includes('MobileActionBar'));
   assert.ok(imports.includes('ConfirmDialog') && !imports.includes('alert(') && !imports.includes('confirm('));
 });

@@ -1,37 +1,32 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { MASTER_ATTRIBUTE_VALUE_TYPES, ROLES, quoteSlugify, type FormTemplateDto, type MasterAttributeDto, type MasterModelDto, type MasterUnitDto } from '@servicedunia/contracts';
 import {
-  createFormTemplate,
-  createMasterAttribute,
-  createMasterModel,
-  createMasterUnit,
-  deleteFormTemplate,
-  deleteMasterAttribute,
-  deleteMasterModel,
-  deleteMasterUnit,
+  createMasterEntity,
+  deleteMasterEntity,
   duplicateFormTemplate,
   fetchFormTemplates,
   fetchMasterAttributes,
   fetchMasterModels,
   fetchMasterUnits,
+  type MasterTabKind,
 } from '@/lib/quote-master-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { Button } from '@/components/ui/Button';
 import { PageHeader } from '@/components/ui/Card';
 import { FormInput, FormSelect } from '@/components/ui/FormField';
-import { PlusIcon, TrashIcon } from '@/components/ui/Icons';
+import { PencilIcon, PlusIcon, TrashIcon } from '@/components/ui/Icons';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { TabsNav } from '@/components/ui/Tabs';
-
-type MasterTab = 'templates' | 'attributes' | 'units' | 'models';
+import { AdminQuoteMasterRowEditor } from './AdminQuoteMasterRowEditor';
 
 export function AdminQuoteMasterDataPanel() {
   const { token, admin } = useAdminAuth();
   const isSuper = admin?.role === ROLES.SUPER_ADMIN;
-  const [tab, setTab] = useState<MasterTab>('templates');
+  const [tab, setTab] = useState<MasterTabKind>('templates');
   const [units, setUnits] = useState<MasterUnitDto[]>([]);
   const [attributes, setAttributes] = useState<MasterAttributeDto[]>([]);
   const [models, setModels] = useState<MasterModelDto[]>([]);
@@ -39,27 +34,17 @@ export function AdminQuoteMasterDataPanel() {
   const [name, setName] = useState('');
   const [extra, setExtra] = useState('');
   const [valueType, setValueType] = useState('text');
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [deleteTarget, setDeleteTarget] = useState<{ kind: MasterTab; id: string; label: string } | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ kind: MasterTabKind; id: string; label: string } | null>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
 
   useEffect(() => {
     if (!token) return;
     const c = new AbortController();
-    Promise.all([
-      fetchMasterUnits(token, c.signal),
-      fetchMasterAttributes(token, c.signal),
-      fetchMasterModels(token, c.signal),
-      fetchFormTemplates(token, c.signal),
-    ])
-      .then(([u, a, m, t]) => {
-        if (c.signal.aborted) return;
-        setUnits(u);
-        setAttributes(a);
-        setModels(m);
-        setTemplates(t);
-      })
+    Promise.all([fetchMasterUnits(token, c.signal), fetchMasterAttributes(token, c.signal), fetchMasterModels(token, c.signal), fetchFormTemplates(token, c.signal)])
+      .then(([u, a, m, t]) => { if (!c.signal.aborted) { setUnits(u); setAttributes(a); setModels(m); setTemplates(t); } })
       .catch((err: unknown) => { if (!c.signal.aborted) setError(err instanceof Error ? err.message : 'Unable to load master data.'); });
     return () => c.abort();
   }, [token, reloadNonce]);
@@ -67,39 +52,22 @@ export function AdminQuoteMasterDataPanel() {
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
     if (!token || !name.trim()) return;
-    setBusy(true);
-    setError('');
+    setBusy(true); setError('');
     try {
-      const slug = quoteSlugify(name);
-      if (tab === 'units') await createMasterUnit(token, { name: name.trim(), symbol: extra.trim() || name.trim().slice(0, 6), slug });
-      else if (tab === 'attributes') await createMasterAttribute(token, { name: name.trim(), slug, valueType });
-      else if (tab === 'models') await createMasterModel(token, { name: name.trim(), slug, modelNumber: extra.trim() || null });
-      else await createFormTemplate(token, { name: name.trim(), slug, description: extra.trim() || null, fields: [] });
-      setName('');
-      setExtra('');
-      setReloadNonce((n) => n + 1);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Create failed.');
-    } finally {
-      setBusy(false);
-    }
+      await createMasterEntity(token, tab, { name: name.trim(), slug: quoteSlugify(name), extra: extra.trim(), valueType });
+      setName(''); setExtra(''); setReloadNonce((n) => n + 1);
+    } catch (err: unknown) { setError(err instanceof Error ? err.message : 'Create failed.'); }
+    finally { setBusy(false); }
   };
 
   const confirmDelete = async () => {
     if (!token || !deleteTarget) return;
     setBusy(true);
     try {
-      if (deleteTarget.kind === 'units') await deleteMasterUnit(token, deleteTarget.id);
-      else if (deleteTarget.kind === 'attributes') await deleteMasterAttribute(token, deleteTarget.id);
-      else if (deleteTarget.kind === 'models') await deleteMasterModel(token, deleteTarget.id);
-      else await deleteFormTemplate(token, deleteTarget.id);
-      setDeleteTarget(null);
-      setReloadNonce((n) => n + 1);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Delete failed.');
-    } finally {
-      setBusy(false);
-    }
+      await deleteMasterEntity(token, deleteTarget.kind, deleteTarget.id);
+      setDeleteTarget(null); setReloadNonce((n) => n + 1);
+    } catch (err: unknown) { setError(err instanceof Error ? err.message : 'Delete failed.'); }
+    finally { setBusy(false); }
   };
 
   const listRows =
@@ -108,14 +76,18 @@ export function AdminQuoteMasterDataPanel() {
     tab === 'units' ? units.map((u) => ({ id: u.id, label: `${u.name} (${u.symbol})`, meta: u.slug })) :
     models.map((m) => ({ id: m.id, label: m.name, meta: m.modelNumber || m.slug }));
 
+  const finishEdit = () => { setEditingId(null); setReloadNonce((n) => n + 1); };
+  const editLinkCls = [
+    'sd-compact inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-[var(--brand-border)]',
+    'bg-[var(--brand-surface-subtle)] text-[var(--brand-text)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]',
+  ].join(' ');
+
   return (
     <div className="space-y-4">
       <PageHeader title="Quote Master Data" />
-      <TabsNav activeId={tab} onChange={(next) => { setTab(next); setName(''); setExtra(''); }} ariaLabel="Master data tabs" idPrefix="master-tab" tabs={[
-        { id: 'templates', label: `Templates (${templates.length})` },
-        { id: 'attributes', label: `Attributes (${attributes.length})` },
-        { id: 'units', label: `Units (${units.length})` },
-        { id: 'models', label: `Models (${models.length})` },
+      <TabsNav activeId={tab} onChange={(next) => { setTab(next); setName(''); setExtra(''); setEditingId(null); }} ariaLabel="Master data tabs" idPrefix="master-tab" tabs={[
+        { id: 'templates', label: `Templates (${templates.length})` }, { id: 'attributes', label: `Attributes (${attributes.length})` },
+        { id: 'units', label: `Units (${units.length})` }, { id: 'models', label: `Models (${models.length})` },
       ]} />
       {error && <StateBanner tone="error" message={error} onDismiss={() => setError('')} />}
       <form onSubmit={handleCreate} className="bg-white border border-[var(--brand-border)] rounded-xl p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
@@ -132,15 +104,39 @@ export function AdminQuoteMasterDataPanel() {
       <ul className="divide-y divide-[var(--brand-border)] border border-[var(--brand-border)] rounded-xl bg-white">
         {listRows.map((row) => (
           <li key={row.id} className="px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
-            <div className="min-w-0"><div className="font-bold truncate">{row.label}</div><div className="text-[var(--brand-muted)] truncate">{row.meta}</div></div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              {tab === 'templates' && (
-                <Button size="sm" variant="ghost" disabled={busy} onClick={() => token && duplicateFormTemplate(token, row.id, { name: `${row.label} Copy`, slug: quoteSlugify(`${row.label}-copy-${Date.now().toString(36)}`) }).then(() => setReloadNonce((n) => n + 1))}>
-                  Duplicate
-                </Button>
-              )}
-              {isSuper && <Button size="sm" variant="danger" iconOnly icon={<TrashIcon />} aria-label={`Delete ${row.label}`} disabled={busy} onClick={() => setDeleteTarget({ kind: tab, id: row.id, label: row.label })} />}
-            </div>
+            {editingId === row.id && token ? (
+              <AdminQuoteMasterRowEditor kind={tab} id={row.id} token={token} units={units} attributes={attributes} models={models} onSaved={finishEdit} onCancel={() => setEditingId(null)} onError={setError} />
+            ) : (
+              <>
+                <div className="min-w-0"><div className="font-bold truncate">{row.label}</div><div className="text-[var(--brand-muted)] truncate">{row.meta}</div></div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {tab === 'templates' ? (
+                    <>
+                      <Link href={`/admin/quote-master-data/templates/${row.id}`} aria-label={`Edit ${row.label}`} className={editLinkCls}><PencilIcon className="w-4 h-4 shrink-0" /></Link>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={busy}
+                        onClick={() =>
+                          token &&
+                          duplicateFormTemplate(token, row.id, {
+                            name: `${row.label} Copy`,
+                            slug: quoteSlugify(`${row.label}-copy-${Date.now().toString(36)}`),
+                          })
+                            .then(() => setReloadNonce((n) => n + 1))
+                            .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Duplicate failed.'))
+                        }
+                      >
+                        Duplicate
+                      </Button>
+                    </>
+                  ) : (
+                    <Button size="sm" variant="secondary" iconOnly icon={<PencilIcon />} aria-label={`Edit ${row.label}`} disabled={busy} onClick={() => setEditingId(row.id)} />
+                  )}
+                  {isSuper && <Button size="sm" variant="danger" iconOnly icon={<TrashIcon />} aria-label={`Delete ${row.label}`} disabled={busy} onClick={() => setDeleteTarget({ kind: tab, id: row.id, label: row.label })} />}
+                </div>
+              </>
+            )}
           </li>
         ))}
       </ul>
