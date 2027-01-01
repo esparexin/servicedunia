@@ -54,37 +54,41 @@ export function BulkPublicationBar({
 
   if (!isSuperAdmin) return null;
 
-  return (
-    <div className="bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-      <div className="flex flex-wrap items-center gap-3">
-        <label className="inline-flex items-center gap-2 font-semibold text-[var(--brand-text)] cursor-pointer">
-          <input type="checkbox" checked={allSelected} disabled={pageIds.length === 0} onChange={onTogglePage} />
-          <span>Select page ({pageIds.length})</span>
-        </label>
-        <span className="font-semibold text-[var(--brand-muted)]">{selectedIds.length} selected</span>
-        {selectedIds.length > 0 && (
-          <Button size="sm" variant="ghost" onClick={onClear}>Clear</Button>
-        )}
-      </div>
+  const hasSelection = selectedIds.length > 0;
 
-      <div className="flex flex-wrap items-center gap-2">
-        {selectedIds.length > 0 && (
-          <>
-            <Button size="sm" variant="primary" disabled={busy} onClick={() => setConfirmStatus(CONTENT_STATUS.PUBLISHED)}>
-              Publish
-            </Button>
-            <Button size="sm" variant="secondary" disabled={busy} onClick={() => setConfirmStatus(CONTENT_STATUS.DRAFT)}>
-              Set Draft
-            </Button>
-            <Button size="sm" variant="ghost" disabled={busy} onClick={() => setConfirmStatus(CONTENT_STATUS.ARCHIVED)}>
-              Archive
-            </Button>
-          </>
-        )}
+  return (
+    <div className={hasSelection ? 'bg-[var(--brand-primary-light)] border border-[var(--brand-info-border)] rounded-xl p-2.5 space-y-2 text-xs' : 'flex flex-wrap items-center justify-between gap-2 px-0.5 text-xs'}>
+      <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <label className="inline-flex items-center gap-2 font-semibold text-[var(--brand-text)] cursor-pointer">
+            <input type="checkbox" checked={allSelected} disabled={pageIds.length === 0} onChange={onTogglePage} />
+            <span>Select page ({pageIds.length})</span>
+          </label>
+          {hasSelection && (
+            <>
+              <span className="font-bold text-[var(--brand-primary)]">{selectedIds.length} selected</span>
+              <Button size="sm" variant="ghost" onClick={onClear}>Clear</Button>
+            </>
+          )}
+        </div>
         <Button size="sm" variant="ghost" onClick={() => setAuditOpen(true)}>
           Audit History
         </Button>
       </div>
+
+      {hasSelection && (
+        <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[var(--brand-info-border)]">
+          <Button size="sm" variant="primary" disabled={busy} onClick={() => setConfirmStatus(CONTENT_STATUS.PUBLISHED)}>
+            Publish
+          </Button>
+          <Button size="sm" variant="secondary" disabled={busy} onClick={() => setConfirmStatus(CONTENT_STATUS.DRAFT)}>
+            Set Draft
+          </Button>
+          <Button size="sm" variant="ghost" disabled={busy} onClick={() => setConfirmStatus(CONTENT_STATUS.ARCHIVED)}>
+            Archive
+          </Button>
+        </div>
+      )}
 
       <ConfirmDialog
         open={Boolean(confirmStatus)}

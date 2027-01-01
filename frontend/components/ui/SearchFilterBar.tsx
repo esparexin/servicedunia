@@ -67,14 +67,14 @@ export function SearchFilterBar({
         </div>
 
         {sortOptions && sortOptions.length > 0 && onSortChange && (
-          <div className="flex items-center gap-2 bg-white border border-[var(--brand-border)] rounded-xl px-3 py-1 min-h-[44px] text-xs shrink-0">
-            <label htmlFor={sortId} className="text-slate-600 font-semibold whitespace-nowrap">Sort:</label>
+          <div className="flex items-center gap-2 px-1 text-xs shrink-0">
+            <label htmlFor={sortId} className="text-[var(--brand-muted)] font-semibold whitespace-nowrap">Sort:</label>
             <select
               id={sortId}
               aria-label="Sort field"
               value={activeSort || sortOptions[0]?.value || ''}
               onChange={(e) => onSortChange(e.target.value, sortOrder)}
-              className="bg-transparent font-semibold text-slate-800 py-1 px-1 rounded-md focus:outline-none"
+              className="min-h-[36px] bg-[var(--brand-surface)] border border-[var(--brand-border)] font-semibold text-[var(--brand-text)] py-1 px-2.5 rounded-lg focus:outline-none"
             >
               {sortOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -84,7 +84,7 @@ export function SearchFilterBar({
               type="button"
               onClick={() => onSortChange(activeSort || sortOptions[0]?.value || '', sortOrder === 'asc' ? 'desc' : 'asc')}
               aria-label={`Sort direction: ${sortOrder === 'asc' ? 'ascending' : 'descending'}`}
-              className="ml-auto sm:ml-0 shrink-0 min-h-[36px] inline-flex items-center px-2.5 py-1.5 rounded-lg bg-[var(--brand-background)] hover:bg-slate-200 font-bold text-slate-700 whitespace-nowrap"
+              className="ml-auto sm:ml-0 shrink-0 min-h-[36px] inline-flex items-center px-2.5 py-1.5 rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] hover:bg-[var(--brand-surface-subtle)] font-semibold text-[var(--brand-text)] whitespace-nowrap"
             >
               {sortOrder === 'asc' ? '↑ Asc' : '↓ Desc'}
             </button>
@@ -93,7 +93,7 @@ export function SearchFilterBar({
       </div>
 
       {filters && filters.length > 0 && onFilterChange && (
-        <div className="sd-pill-track bg-white border border-[var(--brand-border)] rounded-xl p-1" role="group" aria-label="Filter items">
+        <div className="sd-pill-track py-0.5" role="group" aria-label="Filter items">
           {filters.map((option) => {
             const active = activeFilter === option.value;
             return (
@@ -102,10 +102,10 @@ export function SearchFilterBar({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onFilterChange(option.value)}
-                className={`shrink-0 min-h-[36px] inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                className={`shrink-0 min-h-[36px] inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap border transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[var(--brand-primary)] text-white'
-                    : 'text-slate-700 hover:text-[var(--brand-primary)] hover:bg-[var(--brand-background)]'
+                    ? 'bg-[var(--brand-primary)] text-white border-[var(--brand-primary)]'
+                    : 'bg-[var(--brand-surface)] text-[var(--brand-text)] border-[var(--brand-border)] hover:border-[var(--brand-primary)]'
                 }`}
               >
                 {option.label}
