@@ -14,7 +14,7 @@ const CSP_HEADER = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${IS_DEV ? " 'unsafe-eval'" : ''} https://www.googletagmanager.com https://www.google-analytics.com`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://res.cloudinary.com https://www.google-analytics.com",
+  "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   'frame-src https://www.google.com https://maps.google.com',
   `connect-src 'self' ${API_ORIGIN} https://api.servicedunia.com https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com`,
@@ -68,6 +68,8 @@ const nextConfig: NextConfig = {
       { source: '/admin/:path*', headers: privateNoStoreHeaders },
       { source: '/desk/:path*', headers: privateNoStoreHeaders },
       { source: '/jobsheet/:path*', headers: privateNoStoreHeaders },
+      { source: '/quote/history', headers: privateNoStoreHeaders },
+      { source: '/quote/history/:path*', headers: privateNoStoreHeaders },
       { source: '/api/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
     ];
   },

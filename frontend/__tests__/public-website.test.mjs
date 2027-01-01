@@ -19,6 +19,7 @@ test('Header and footer navigation hide Blog menu while preserving /blog routes 
     [
       { label: 'Home', href: '/' },
       { label: 'Services', href: '/services' },
+      { label: 'Get Quote', href: '/quote' },
       { label: 'About Us', href: '/about' },
       { label: 'Contact Us', href: '/contact' },
     ],

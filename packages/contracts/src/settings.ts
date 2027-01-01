@@ -85,11 +85,13 @@ export const NAVIGATION_CONFIG = {
   mainNav: [
     { label: 'Home', href: '/' },
     { label: 'Services', href: '/services' },
+    { label: 'Get Quote', href: '/quote' },
     { label: 'About Us', href: '/about' },
     { label: 'Contact Us', href: '/contact' },
   ] as const,
   footerCompany: [
     { label: 'Home', href: '/' },
+    { label: 'Get Quote', href: '/quote' },
     { label: 'About Us', href: '/about' },
     { label: 'Contact Us', href: '/contact' },
   ] as const,

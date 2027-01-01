@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { NAVIGATION_CONFIG } from '@servicedunia/contracts';
+
+const FRONTEND_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const readFrontend = (relPath) => fs.readFileSync(path.join(FRONTEND_ROOT, relPath), 'utf-8');
+
+test('public /quote navigation, hero CTA, SEO sitemap, and privacy isolation are wired properly', () => {
+  assert.ok(NAVIGATION_CONFIG.mainNav.some((item) => item.href === '/quote' && item.label === 'Get Quote'));
+  assert.ok(NAVIGATION_CONFIG.footerCompany.some((item) => item.href === '/quote'));
+  assert.ok(readFrontend('components/public/HeroBanner.tsx').includes('href="/quote"'));
+  assert.ok(readFrontend('app/sitemap.ts').includes('/quote'));
+  assert.ok(readFrontend('app/robots.ts').includes('/quote/history'));
+  assert.ok(readFrontend('next.config.ts').includes('/quote/history'));
+  assert.ok(readFrontend('proxy.ts').includes("'/quote'"));
+  assert.ok(readFrontend('app/quote/history/page.tsx').includes('noIndex: true'));
+});
+
+test('public quote storefront strictly omits pricing while keeping guest enquiry and history privacy', () => {
+  const card = readFrontend('components/quote/QuoteProductCard.tsx');
+  const detail = readFrontend('components/quote/QuoteProductDetailModal.tsx');
+  assert.ok(!card.includes('mrpPaise') && !card.includes('offerPricePaise') && !card.includes('formatInrFromPaise'));
+  assert.ok(!detail.includes('mrpPaise') && !detail.includes('offerPricePaise'));
+
+  const storefront = readFrontend('components/quote/QuoteStorefrontView.tsx');
+  const catHook = readFrontend('hooks/useQuoteCatalogue.ts');
+  assert.ok(storefront.includes('SearchFilterBar') && storefront.includes('PaginationBar'));
+  assert.ok(catHook.includes('useDebouncedValue') && catHook.includes('AbortController'));
+
+  const basketHook = readFrontend('hooks/useQuoteBasket.ts');
+  assert.ok(basketHook.includes('BASKET_STORAGE_KEY'));
+  assert.ok(readFrontend('lib/quote-api.ts').includes("credentials: 'include'"));
+});

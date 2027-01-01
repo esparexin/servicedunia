@@ -1,0 +1,149 @@
+import {
+  API_ENDPOINTS,
+  type CustomerEnquiryCreate,
+  type CustomerEnquiryResponse,
+  type GuestProfileDto,
+  type GuestProfileUpdate,
+  type GuestQuotationDetail,
+  type GuestQuotationListResponse,
+  type PublicCatalogueFacetsResponse,
+  type PublicQuoteProductDto,
+  type PublicQuoteProductListResponse,
+  type PublicQuoteRecommendationItem,
+  type QuoteCategoryResponse,
+} from '@servicedunia/contracts';
+import { API_BASE, requestJson } from './http-client';
+
+interface ApiEnvelope<T> {
+  success: boolean;
+  data: T;
+}
+
+function buildQuery(params: Record<string, string | number | undefined>) {
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== '') qs.set(k, String(v));
+  }
+  const str = qs.toString();
+  return str ? `?${str}` : '';
+}
+
+export async function fetchQuoteCategories(signal?: AbortSignal): Promise<QuoteCategoryResponse[]> {
+  const res = await requestJson<ApiEnvelope<{ items: QuoteCategoryResponse[]; total: number }>>(
+    API_ENDPOINTS.PUBLIC.QUOTE_CATEGORIES,
+    { audience: 'public', signal },
+  );
+  return res.data?.items || [];
+}
+
+export async function fetchQuoteBrands(
+  signal?: AbortSignal,
+): Promise<Array<{ id: string; name: string; slug: string }>> {
+  const res = await requestJson<ApiEnvelope<{ items: Array<{ id: string; name: string; slug: string }> }>>(
+    API_ENDPOINTS.PUBLIC.QUOTE_BRANDS,
+    { audience: 'public', signal },
+  );
+  return res.data?.items || [];
+}
+
+export async function fetchQuoteProducts(
+  params: {
+    limit?: number;
+    offset?: number;
+    q?: string;
+    categorySlug?: string;
+    brandSlug?: string;
+    specs?: string;
+    sort?: string;
+  },
+  signal?: AbortSignal,
+): Promise<PublicQuoteProductListResponse> {
+  const qs = buildQuery(params);
+  const res = await requestJson<ApiEnvelope<PublicQuoteProductListResponse>>(
+    `${API_ENDPOINTS.PUBLIC.QUOTE_PRODUCTS}${qs}`,
+    { audience: 'public', signal },
+  );
+  return res.data;
+}
+
+export async function fetchQuoteProductBySlug(
+  slug: string,
+  signal?: AbortSignal,
+): Promise<PublicQuoteProductDto> {
+  const res = await requestJson<ApiEnvelope<PublicQuoteProductDto>>(
+    API_ENDPOINTS.PUBLIC.QUOTE_PRODUCT_BY_SLUG(slug),
+    { audience: 'public', signal },
+  );
+  return res.data;
+}
+
+export async function fetchQuoteProductRecommendations(
+  productIdOrSlug: string,
+  signal?: AbortSignal,
+): Promise<PublicQuoteRecommendationItem[]> {
+  const res = await requestJson<ApiEnvelope<PublicQuoteRecommendationItem[]>>(
+    API_ENDPOINTS.PUBLIC.QUOTE_PRODUCT_RECOMMENDATIONS(productIdOrSlug),
+    { audience: 'public', signal },
+  );
+  return res.data || [];
+}
+
+export async function fetchQuoteFacets(
+  params: { q?: string; categorySlug?: string; brandSlug?: string; specs?: string },
+  signal?: AbortSignal,
+): Promise<PublicCatalogueFacetsResponse> {
+  const qs = buildQuery(params);
+  const res = await requestJson<ApiEnvelope<PublicCatalogueFacetsResponse>>(
+    `${API_ENDPOINTS.PUBLIC.QUOTE_FACETS}${qs}`,
+    { audience: 'public', signal },
+  );
+  return res.data;
+}
+
+export async function submitQuoteEnquiry(input: CustomerEnquiryCreate): Promise<CustomerEnquiryResponse> {
+  const res = await requestJson<ApiEnvelope<CustomerEnquiryResponse>>(API_ENDPOINTS.PUBLIC.QUOTE_ENQUIRIES, {
+    method: 'POST',
+    credentials: 'include',
+    audience: 'public',
+    body: JSON.stringify(input),
+  });
+  return res.data;
+}
+
+export async function fetchGuestQuotations(signal?: AbortSignal): Promise<GuestQuotationListResponse> {
+  const res = await requestJson<ApiEnvelope<GuestQuotationListResponse>>(
+    API_ENDPOINTS.PUBLIC.QUOTE_GUEST_QUOTATIONS,
+    { credentials: 'include', audience: 'public', signal },
+  );
+  return res.data;
+}
+
+export async function updateGuestProfile(input: GuestProfileUpdate): Promise<GuestProfileDto> {
+  const res = await requestJson<ApiEnvelope<GuestProfileDto>>(API_ENDPOINTS.PUBLIC.QUOTE_GUEST_PROFILE, {
+    method: 'PATCH',
+    credentials: 'include',
+    audience: 'public',
+    body: JSON.stringify(input),
+  });
+  return res.data;
+}
+
+export async function updateGuestQuotationEmail(
+  id: string,
+  customerEmail: string | null,
+): Promise<GuestQuotationDetail> {
+  const res = await requestJson<ApiEnvelope<GuestQuotationDetail>>(
+    API_ENDPOINTS.PUBLIC.QUOTE_GUEST_QUOTATION_EMAIL(id),
+    {
+      method: 'PATCH',
+      credentials: 'include',
+      audience: 'public',
+      body: JSON.stringify({ customerEmail }),
+    },
+  );
+  return res.data;
+}
+
+export function getGuestQuotationPdfUrl(id: string): string {
+  return `${API_BASE}${API_ENDPOINTS.PUBLIC.QUOTE_GUEST_QUOTATION_PDF(id)}`;
+}
