@@ -13,8 +13,8 @@ interface QuoteFixedFooterProps {
 }
 
 /**
- * Contextual fixed Cart CTA (mobile bar above 4-tab nav; desktop bottom-right floating pill)
- * paired with mobile 4-tab bottom navigation (`Home | Products | Quote Cart | My Quotes`).
+ * Mobile: contextual fixed Quote Cart CTA strip above 4-tab storefront nav (Home | Products | Quote Cart | My Quotes).
+ * Desktop: floating bottom-right fixed Quote Cart pill avoiding full-width product card CTA overlap.
  */
 export function QuoteFixedFooter({ variant, isListing = false, totalQuantity, isMounted }: QuoteFixedFooterProps) {
   const pathname = usePathname() || '/quote';
@@ -38,28 +38,32 @@ export function QuoteFixedFooter({ variant, isListing = false, totalQuantity, is
         <>
           <div
             role="region"
-            aria-label="Quote cart summary"
-            className="md:hidden fixed inset-x-0 bottom-[calc(3.4rem+env(safe-area-inset-bottom,0px))] z-30 border-t border-[var(--brand-border)] bg-[var(--brand-primary)] px-3.5 py-2 text-white shadow-[0_-2px_10px_rgba(15,23,42,0.08)] print:hidden"
+            aria-label="Quote cart actions"
+            className="md:hidden fixed inset-x-0 bottom-[calc(3.4rem+env(safe-area-inset-bottom,0px))] z-30 border-t border-[var(--brand-primary)]/20 bg-[var(--brand-primary)] px-3.5 py-2 text-white shadow-[0_-2px_10px_rgba(15,23,42,0.1)] print:hidden"
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className="truncate text-xs font-semibold tabular-nums">
-                {totalQuantity} {totalQuantity === 1 ? 'item' : 'items'} in Quote Cart
+            <Link href="/quote/basket" className="flex items-center justify-between gap-2 text-xs font-semibold">
+              <span className="inline-flex items-center gap-2 tabular-nums">
+                <CartIcon className="w-4 h-4 shrink-0" />
+                <span>{totalQuantity} {totalQuantity === 1 ? 'item' : 'items'} in Quote Cart</span>
               </span>
-              <Link href="/quote/basket" className="sd-compact inline-flex min-h-[32px] shrink-0 items-center rounded-lg bg-white px-3 text-xs font-semibold text-[var(--brand-primary)]">
+              <span className="rounded-md bg-white px-2.5 py-1 text-[11px] font-bold text-[var(--brand-primary)]">
                 View Cart &rarr;
-              </Link>
-            </div>
+              </span>
+            </Link>
           </div>
 
           <div
             role="region"
-            aria-label="Quote cart quick access"
-            className="hidden md:flex fixed bottom-5 right-6 z-30 items-center gap-3 rounded-2xl border border-[var(--brand-border)] bg-white/95 px-4 py-2.5 shadow-lg backdrop-blur print:hidden"
+            aria-label="Quote cart summary"
+            className="hidden md:flex fixed bottom-5 right-6 z-30 items-center gap-3 rounded-2xl border border-[var(--brand-border-strong)] bg-white/95 px-4 py-2.5 shadow-lg backdrop-blur print:hidden"
           >
-            <span className="text-xs font-semibold text-[var(--brand-text)] tabular-nums">
-              {totalQuantity} {totalQuantity === 1 ? 'item' : 'items'} in Cart
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--brand-primary-light)] text-[var(--brand-primary)]">
+              <CartIcon className="w-4 h-4 shrink-0" />
             </span>
-            <Link href="/quote/basket" className="sd-compact inline-flex min-h-[36px] items-center rounded-lg bg-[var(--brand-primary)] px-3.5 text-xs font-semibold text-white hover:bg-[var(--brand-primary-hover)]">
+            <span className="text-xs font-bold text-[var(--brand-text)] tabular-nums">
+              {totalQuantity} {totalQuantity === 1 ? 'item' : 'items'}
+            </span>
+            <Link href="/quote/basket" className="sd-compact inline-flex min-h-[38px] items-center rounded-xl bg-[var(--brand-primary)] px-3.5 text-xs font-semibold text-white hover:bg-[var(--brand-primary-hover)]">
               View Quote Cart &rarr;
             </Link>
           </div>

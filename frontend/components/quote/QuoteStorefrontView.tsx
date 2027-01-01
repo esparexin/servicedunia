@@ -51,10 +51,9 @@ export function QuoteStorefrontView() {
   const brandLabel = cat.brandSlug ? cat.brands.find((b) => b.slug === cat.brandSlug)?.name : undefined;
   const listingHeading = catLabel || (brandLabel ? `${brandLabel} Products` : cat.search.trim() ? `Results for "${cat.search.trim()}"` : 'All Products');
 
-  const hasCartCta = basket.isMounted && basket.totalQuantity > 0;
-
+  const hasCartItems = basket.isMounted && basket.totalQuantity > 0;
   return (
-    <div className={`mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-5 lg:px-8 space-y-5 ${hasCartCta ? 'pb-14 md:pb-16' : ''}`}>
+    <div className={`mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-5 lg:px-8 space-y-5 ${hasCartItems ? 'pb-12 md:pb-16' : ''}`}>
       {cat.isListing ? (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2 text-sm text-[var(--brand-muted)]">
@@ -112,7 +111,7 @@ export function QuoteStorefrontView() {
         </div>
       )}
 
-      <QuoteFilterDialog open={mobileFilterOpen} onClose={() => setMobileFilterOpen(false)} categories={cat.categories} brands={cat.brands} facets={cat.facets} selectedCategory={cat.categorySlug} selectedBrand={cat.brandSlug} activeSpecs={cat.specFilters} onApplyFilters={cat.applyFilters} onClearAll={resetAll} />
+      <QuoteFilterDialog open={mobileFilterOpen} onClose={() => setMobileFilterOpen(false)} categories={cat.categories} brands={cat.brands} facets={cat.facets} selectedCategory={cat.categorySlug} selectedBrand={cat.brandSlug} activeSpecs={cat.specFilters} onApply={cat.applyFilters} />
       <QuoteFixedFooter variant="storefront" isListing={cat.isListing} totalQuantity={basket.totalQuantity} isMounted={basket.isMounted} />
     </div>
   );

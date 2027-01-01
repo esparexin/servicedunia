@@ -16,80 +16,72 @@ interface QuoteFilterDialogProps {
   selectedCategory: string;
   selectedBrand: string;
   activeSpecs: SpecFilterMap;
-  onApplyFilters: (next: { category: string; brand: string; specs: SpecFilterMap }) => void;
-  onClearAll: () => void;
+  onApply: (next: { categorySlug: string; brandSlug: string; specFilters: SpecFilterMap }) => void;
 }
 
-function QuoteFilterSheet({
-  onClose, categories, brands, facets, selectedCategory, selectedBrand, activeSpecs, onApplyFilters, onClearAll,
-}: Omit<QuoteFilterDialogProps, 'open'>) {
+/** Full-width swipe-up mobile filter sheet (and desktop modal) with pinned bottom Clear & Apply CTAs. */
+export function QuoteFilterDialog({
+  open, onClose, categories, brands, facets, selectedCategory, selectedBrand, activeSpecs, onApply,
+}: QuoteFilterDialogProps) {
   const titleId = useId();
+  const { dialogRef, handleClose, handleBackdropPointerDown } = useModalDialog(open, onClose);
   const swipeStartY = useRef<number | null>(null);
-  const { dialogRef, handleClose, handleBackdropPointerDown } = useModalDialog(true, onClose);
-  const [draftCat, setDraftCat] = useState(selectedCategory);
-  const [draftBrand, setDraftBrand] = useState(selectedBrand);
-  const [draftSpecs, setDraftSpecs] = useState<SpecFilterMap>(activeSpecs);
+  const [draft, setDraft] = useState<{ categorySlug: string; brandSlug: string; specFilters: SpecFilterMap } | null>(null);
 
-  const draftCount = (categories.length > 1 && draftCat ? 1 : 0) + (draftBrand ? 1 : 0) + Object.values(draftSpecs).reduce((s, l) => s + l.length, 0);
+  const curCat = draft ? draft.categorySlug : selectedCategory;
+  const curBrand = draft ? draft.brandSlug : selectedBrand;
+  const curSpecs = draft ? draft.specFilters : activeSpecs;
+  const hasAny = Boolean(curCat || curBrand || Object.keys(curSpecs).length > 0);
+  const finishClose = () => { setDraft(null); onClose(); };
 
   return (
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      onClose={handleClose}
-      onPointerDown={handleBackdropPointerDown}
-      className="fixed inset-x-0 bottom-0 top-6 m-0 h-[calc(100dvh-1.5rem)] max-h-none w-full max-w-none rounded-t-2xl border-t border-[var(--brand-border)] bg-white p-0 text-[var(--brand-text)] shadow-2xl backdrop:bg-slate-900/45 md:inset-auto md:m-auto md:h-auto md:max-h-[82dvh] md:max-w-lg md:rounded-2xl md:border"
+      onClose={() => { setDraft(null); handleClose(); }}
+      onPointerDown={(e) => { if (e.target === dialogRef.current) setDraft(null); handleBackdropPointerDown(e); }}
+      className="sd-dialog fixed inset-x-0 bottom-0 top-10 m-0 flex h-[calc(100dvh-2.5rem)] max-h-none w-full max-w-none flex-col overflow-hidden rounded-t-2xl border-t border-[var(--brand-border)] bg-white p-0 md:inset-auto md:m-auto md:h-auto md:max-h-[82dvh] md:max-w-lg md:rounded-2xl md:border"
     >
-      <div className="flex h-full flex-col overflow-hidden">
-        <div
-          onTouchStart={(e) => { swipeStartY.current = e.touches[0]?.clientY ?? null; }}
-          onTouchEnd={(e) => {
-            const start = swipeStartY.current;
-            const end = e.changedTouches[0]?.clientY;
-            swipeStartY.current = null;
-            if (start !== null && end !== undefined && end - start > 64) onClose();
-          }}
-          className="shrink-0 border-b border-[var(--brand-border)] px-4 pt-2 pb-2.5"
-        >
-          <span aria-hidden="true" className="mx-auto mb-2 block h-1 w-10 rounded-full bg-slate-300 md:hidden" />
-          <div className="flex items-center justify-between gap-2">
-            <h2 id={titleId} className="text-base font-semibold text-[var(--brand-text)]">
-              Filters{draftCount > 0 ? ` (${draftCount})` : ''}
-            </h2>
-            <button type="button" onClick={onClose} aria-label="Close Filters" className="sd-compact inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg text-[var(--brand-muted)] hover:bg-[var(--brand-surface-subtle)]">
-              <CloseIcon className="w-4 h-4 shrink-0" />
-            </button>
-          </div>
+      <div
+        onTouchStart={(e) => { swipeStartY.current = e.touches[0]?.clientY ?? null; }}
+        onTouchEnd={(e) => {
+          const endY = e.changedTouches[0]?.clientY;
+          const start = swipeStartY.current;
+          swipeStartY.current = null;
+          if (start !== null && endY !== undefined && endY - start > 64) finishClose();
+        }}
+        className="shrink-0 border-b border-[var(--brand-border)] bg-white px-4 pt-2.5 pb-3"
+      >
+        <div aria-hidden="true" className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-slate-300 md:hidden" />
+        <div className="flex items-center justify-between gap-2">
+          <h2 id={titleId} className="text-base font-bold text-[var(--brand-text)]">Filters</h2>
+          <button type="button" onClick={finishClose} aria-label="Close filters" className="sd-compact flex h-9 w-9 items-center justify-center rounded-lg text-[var(--brand-muted)] hover:bg-[var(--brand-surface-subtle)] hover:text-[var(--brand-text)]">
+            <CloseIcon className="w-4 h-4 shrink-0" />
+          </button>
         </div>
+      </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
-          <QuoteFacetPanel
-            categories={categories} brands={brands} facets={facets} showHeader={false}
-            selectedCategory={draftCat} selectedBrand={draftBrand} activeSpecs={draftSpecs}
-            onSelectCategory={(slug) => { setDraftCat(slug); setDraftBrand(''); }}
-            onSelectBrand={setDraftBrand}
-            onToggleSpec={(k, v) => setDraftSpecs((prev) => toggleSpecFilterValue(prev, k, v))}
-            onClearAll={() => { setDraftCat(''); setDraftBrand(''); setDraftSpecs({}); }}
-          />
-        </div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+        <QuoteFacetPanel
+          categories={categories} brands={brands} facets={facets} showHeader={false}
+          selectedCategory={curCat} selectedBrand={curBrand} activeSpecs={curSpecs}
+          onSelectCategory={(slug) => setDraft({ categorySlug: slug, brandSlug: curBrand, specFilters: curSpecs })}
+          onSelectBrand={(slug) => setDraft({ categorySlug: curCat, brandSlug: slug, specFilters: curSpecs })}
+          onToggleSpec={(k, v) => setDraft({ categorySlug: curCat, brandSlug: curBrand, specFilters: toggleSpecFilterValue(curSpecs, k, v) })}
+          onClearAll={() => setDraft({ categorySlug: '', brandSlug: '', specFilters: {} })}
+        />
+      </div>
 
-        <div className="shrink-0 flex items-center gap-2.5 border-t border-[var(--brand-border)] bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
-          {draftCount > 0 && (
-            <Button type="button" variant="outline" onClick={() => { setDraftCat(''); setDraftBrand(''); setDraftSpecs({}); onClearAll(); onClose(); }}>
-              Clear All
-            </Button>
-          )}
-          <Button type="button" variant="primary" className="flex-1" onClick={() => { onApplyFilters({ category: draftCat, brand: draftBrand, specs: draftSpecs }); onClose(); }}>
-            Apply Filters
+      <div className="shrink-0 flex items-center gap-2.5 border-t border-[var(--brand-border)] bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
+        {hasAny && (
+          <Button type="button" variant="outline" className="flex-1 md:flex-initial" onClick={() => setDraft({ categorySlug: '', brandSlug: '', specFilters: {} })}>
+            Clear All
           </Button>
-        </div>
+        )}
+        <Button type="button" variant="primary" className="flex-1" onClick={() => { onApply({ categorySlug: curCat, brandSlug: curBrand, specFilters: curSpecs }); setDraft(null); onClose(); }}>
+          Apply Filters
+        </Button>
       </div>
     </dialog>
   );
-}
-
-/** Swipe-up full-height mobile filter sheet with sticky header and fixed Apply CTA. */
-export function QuoteFilterDialog(props: QuoteFilterDialogProps) {
-  if (!props.open) return null;
-  return <QuoteFilterSheet {...props} />;
 }
