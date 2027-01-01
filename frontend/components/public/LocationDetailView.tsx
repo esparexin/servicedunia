@@ -57,8 +57,11 @@ export function LocationDetailView({
           </h1>
           <p className="text-sm sm:text-base text-[var(--brand-muted)] max-w-3xl leading-relaxed">
             {isHub
-              ? `${biz.brandName} provides diagnostics, hardware repairs, upgrades, and logical data recovery at our ${biz.address.city} repair centre.`
-              : `Customers from ${area.name} can visit ${biz.brandName}'s primary repair centre in ${biz.address.city} for device inspection, transparent quotes, hardware service, and data recovery.`}
+              ? `${biz.brandName} operates our physical repair centre at ${hubAddress}, providing free initial bench ` +
+                'diagnosis, transparent quotes, laptop, MacBook & desktop repairs, and read-only data recovery.'
+              : `${biz.brandName} operates solely from our ${biz.address.city} repair centre (no branch shop or ` +
+                `doorstep van in ${area.name}). Visitors from ${area.name} can message WhatsApp first and bring ` +
+                `devices to ${biz.address.city} for free diagnosis and written quotes.`}
           </p>
           {area.geoNote && <p className="text-xs sm:text-sm text-[var(--brand-muted)] max-w-3xl">{area.geoNote}</p>}
           {area.aliases && area.aliases.length > 0 && <p className="text-xs text-[var(--brand-muted)]">Also searched as: {area.aliases.join(', ')}</p>}

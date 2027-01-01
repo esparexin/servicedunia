@@ -9,6 +9,7 @@ const { applySlugUpdateToPayload, resolveSlugForCreate, syncSlugLockOnStatus } =
 const {
   assertCanTransitionStatus,
   assertCanUpdateContent,
+  assertPublishableContent,
   resolveCreateStatus,
   stripLegacyFlags,
 } = require('./publication.guard');
@@ -63,6 +64,7 @@ const get = async (slug, isAdmin = false) => {
 const create = async (data, actor) => {
   const status = resolveCreateStatus(data, actor);
   const payload = stripLegacyFlags(data);
+  assertPublishableContent(payload, status);
   if (Array.isArray(payload.images)) payload.images = normalizeGalleryInput(payload.images);
   const slug = await resolveSlugForCreate({
     sourceText: payload.name,
@@ -93,6 +95,7 @@ const update = async (id, data, actor) => {
   }
 
   Object.assign(category, payload);
+  assertPublishableContent(category, category.status);
   syncSlugLockOnStatus(category, category.status, payload.status);
   await category.save();
   if (previousImages.length > 0) {
@@ -108,6 +111,7 @@ const updateStatus = async (id, status, actor) => {
   const nextStatus = assertCanTransitionStatus(status, actor);
   const category = await Category.findById(id);
   if (!category) throw Object.assign(new Error('Category not found'), { status: 404 });
+  assertPublishableContent(category, nextStatus);
   const prevStatus = category.status;
   category.status = nextStatus;
   syncSlugLockOnStatus(category, prevStatus, nextStatus);

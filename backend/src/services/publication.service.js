@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const PublicationAuditLog = require('../models/publicationAuditLog.model');
 const { PUBLICATION_ENTITY_TYPES } = require('../constants');
-const { assertCanTransitionStatus } = require('./publication.guard');
+const { assertCanTransitionStatus, assertPublishableContent } = require('./publication.guard');
 const { paginateModel } = require('../utils/pagination');
 const { triggerFrontendRevalidation } = require('./revalidation.service');
 const { syncSlugLockOnStatus } = require('./slug.service');
@@ -63,6 +63,7 @@ async function bulkUpdatePublicationStatus({
         unchangedCount += 1;
         continue;
       }
+      assertPublishableContent(doc, nextStatus);
       doc[statusField] = nextStatus;
       syncSlugLockOnStatus(doc, prevStatus, nextStatus);
       await doc.save();
