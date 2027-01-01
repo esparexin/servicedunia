@@ -103,20 +103,12 @@ body {
   font-weight: 700;
 }
 
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--brand-focus);
-  outline-offset: 2px;
-}
-
-:where(nav, nav ul, nav ol) {
-  flex-wrap: wrap;
-}
-
-:where(a, code) {
-  overflow-wrap: anywhere;
-}
-
 @layer base {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--brand-focus);
+    outline-offset: 2px;
+  }
+
   :where(
     button:not(.sd-compact), select:not(.sd-compact), textarea, input:not([type="checkbox"], [type="radio"]),
     [role="button"]:not(.sd-compact), nav:not([aria-label="Breadcrumb"]) a, label:has(input[type="checkbox"], input[type="radio"]):not(.sd-compact)
@@ -126,6 +118,8 @@ body {
   }
   input[type="checkbox"] { inline-size: 1rem; block-size: 1rem; accent-color: var(--brand-primary); flex-shrink: 0; }
   input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+  :where(nav, nav ul, nav ol) { flex-wrap: wrap; }
+  :where(a, code) { overflow-wrap: anywhere; }
 
   img, video {
     max-inline-size: 100%;

@@ -35,6 +35,7 @@ export function BulkPublicationBar({
   allSelected,
   busy,
   showAuditButton = true,
+  summaryLabel,
   onTogglePage,
   onClear,
   onBulkUpdate,
@@ -47,6 +48,7 @@ export function BulkPublicationBar({
   allSelected: boolean;
   busy: boolean;
   showAuditButton?: boolean;
+  summaryLabel?: string;
   onTogglePage: () => void;
   onClear: () => void;
   onBulkUpdate: (status: ContentStatus) => Promise<void>;
@@ -54,22 +56,25 @@ export function BulkPublicationBar({
   const [confirmStatus, setConfirmStatus] = useState<ContentStatus | null>(null);
   const [auditOpen, setAuditOpen] = useState(false);
 
-  if (!isSuperAdmin) return null;
+  if (!isSuperAdmin && !summaryLabel) return null;
 
-  const hasSelection = selectedIds.length > 0;
+  const hasSelection = isSuperAdmin && selectedIds.length > 0;
 
   return (
     <div className="space-y-2 text-xs">
       <div className="flex items-center justify-between gap-2 px-0.5">
-        <label className="sd-compact inline-flex items-center gap-2 font-semibold text-[var(--brand-text)] cursor-pointer">
-          <input type="checkbox" className="w-4 h-4 accent-[var(--brand-primary)] shrink-0" checked={allSelected} disabled={pageIds.length === 0} onChange={onTogglePage} />
-          <span>Select page ({pageIds.length})</span>
-        </label>
-        {showAuditButton && (
-          <Button size="sm" variant="ghost" onClick={() => setAuditOpen(true)}>
-            Audit History
-          </Button>
-        )}
+        {isSuperAdmin ? (
+          <label className="sd-compact inline-flex items-center gap-2 font-semibold text-[var(--brand-text)] cursor-pointer">
+            <input type="checkbox" className="w-4 h-4 accent-[var(--brand-primary)] shrink-0" checked={allSelected} disabled={pageIds.length === 0} onChange={onTogglePage} />
+            <span>Select page ({pageIds.length})</span>
+          </label>
+        ) : <span />}
+        <div className="flex items-center gap-2.5">
+          {summaryLabel && <span className="font-semibold text-[var(--brand-muted)]">{summaryLabel}</span>}
+          {isSuperAdmin && showAuditButton && (
+            <Button size="sm" variant="ghost" onClick={() => setAuditOpen(true)}>Audit History</Button>
+          )}
+        </div>
       </div>
 
       {hasSelection && (

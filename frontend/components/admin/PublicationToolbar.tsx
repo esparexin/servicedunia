@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import type { ContentStatus, PublicationEntityType } from '@servicedunia/contracts';
 import { SearchFilterBar, type FilterOption } from '@/components/ui/SearchFilterBar';
 import { BulkPublicationBar, PUBLICATION_STATUS_FILTERS } from './BulkPublicationBar';
@@ -77,6 +78,8 @@ export function PublicationToolbar<F extends Record<string, string>>({
   collapsibleSearch = true,
   filterVariant = 'select',
   showAuditButton = true,
+  trailingAction,
+  summaryLabel,
   onBulkUpdate,
 }: {
   token: string;
@@ -92,10 +95,12 @@ export function PublicationToolbar<F extends Record<string, string>>({
   collapsibleSearch?: boolean;
   filterVariant?: 'pills' | 'select';
   showAuditButton?: boolean;
+  trailingAction?: ReactNode;
+  summaryLabel?: string;
   onBulkUpdate: (status: ContentStatus) => Promise<void>;
 }) {
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-2">
       <SearchFilterBar
         query={pq.query}
         onQueryChange={(v) => { sel.clearSelection(); pq.setQuery(v); }}
@@ -110,6 +115,7 @@ export function PublicationToolbar<F extends Record<string, string>>({
         activeSort={pq.sortBy}
         sortOrder={pq.sortOrder}
         onSortChange={pq.setSort ? (sb, so) => { sel.clearSelection(); pq.setSort?.(sb, so); } : undefined}
+        trailingAction={trailingAction}
       />
       <BulkPublicationBar
         token={token}
@@ -120,6 +126,7 @@ export function PublicationToolbar<F extends Record<string, string>>({
         allSelected={sel.isAllSelected(pageIds)}
         busy={busy}
         showAuditButton={showAuditButton}
+        summaryLabel={summaryLabel}
         onTogglePage={() => sel.togglePage(pageIds)}
         onClear={sel.clearSelection}
         onBulkUpdate={onBulkUpdate}

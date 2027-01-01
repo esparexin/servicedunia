@@ -58,7 +58,7 @@ export function BrandRegistryRow({ brand, isSuperAdmin, busy, expanded, selected
   const meta = STATUS_META[brand.publicStatus] || STATUS_META[CONTENT_STATUS.DRAFT];
 
   return (
-    <div className="px-3 py-2.5 text-sm">
+    <div className="px-3 py-2 text-sm">
       <div className="flex items-center gap-2.5">
         {isSuperAdmin && onToggleSelect && (
           <input type="checkbox" aria-label={`Select ${brand.name}`} checked={Boolean(selected)} onChange={onToggleSelect} className="cursor-pointer" />
@@ -69,12 +69,12 @@ export function BrandRegistryRow({ brand, isSuperAdmin, busy, expanded, selected
           aria-expanded={expanded}
           className="sd-compact flex-1 min-w-0 flex items-center justify-between gap-2 text-left cursor-pointer rounded-md focus-visible:outline-none"
         >
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-1.5">
+          <div className="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center sm:gap-3">
+            <div className="flex items-center gap-1.5 shrink-0">
               <span className="font-semibold text-[var(--brand-text)]">{brand.name}</span>
               <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${meta.cls}`}>{meta.label}</span>
             </div>
-            <p className="text-xs text-[var(--brand-muted)] leading-snug">{brand.deviceTypes.map((dt) => dt.replace(/_/g, ' ')).join(', ')}</p>
+            <p className="text-xs text-[var(--brand-muted)] leading-snug sm:truncate min-w-0">{brand.deviceTypes.map((dt) => dt.replace(/_/g, ' ')).join(', ')}</p>
           </div>
           <svg className={`w-4 h-4 text-[var(--brand-muted)] shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 9l6 6 6-6" />

@@ -29,7 +29,7 @@ export function BrandManagerSection({ token, isSuperAdmin, onChanged }: { token:
   const [types, setTypes] = useState<DeviceType[]>([DEVICE_TYPES.LAPTOP]);
   const { confirmOpen, guardAction, confirmDiscard, cancelDiscard } = useUnsavedChangesGuard(hasDirtyModels);
   const { busy, notice, setNotice, clearNotice, runMutation } = useMutationFeedback();
-  const pq = usePaginatedQuery({ initialFilters: { publicStatus: 'all' }, initialSortBy: 'sortOrder', initialSortOrder: 'asc' });
+  const pq = usePaginatedQuery({ initialFilters: { publicStatus: 'all' }, initialLimit: 10, initialSortBy: 'sortOrder', initialSortOrder: 'asc' });
   const sel = useBulkSelection();
 
   const { data, loading, initialLoading, error, reload } = useAsyncResource(
@@ -76,26 +76,23 @@ export function BrandManagerSection({ token, isSuperAdmin, onChanged }: { token:
 
   const resetForPage = (fn: () => void) => guardAction(() => { setHasDirtyModels(false); setExpandedId(null); sel.clearSelection(); fn(); });
   const brandCountLabel = `${data.pagination.total} ${data.pagination.total === 1 ? 'brand' : 'brands'}`;
+  const addBrandBtn = isSuperAdmin ? (
+    <Button
+      size="sm" variant={showAdd ? 'ghost' : 'accent'} iconOnly
+      aria-label={showAdd ? 'Close add brand form' : 'Add brand'} aria-expanded={showAdd}
+      onClick={() => setShowAdd((v) => !v)}
+      icon={
+        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+          {showAdd
+            ? <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            : <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v14M5 12h14" />}
+        </svg>
+      }
+    />
+  ) : null;
 
   return (
-    <section className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold text-[var(--brand-muted)]">{brandCountLabel}</p>
-        {isSuperAdmin && (
-          <Button
-            size="sm" variant={showAdd ? 'ghost' : 'accent'} iconOnly
-            aria-label={showAdd ? 'Close add brand form' : 'Add brand'} aria-expanded={showAdd}
-            onClick={() => setShowAdd((v) => !v)}
-            icon={
-              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                {showAdd
-                  ? <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  : <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v14M5 12h14" />}
-              </svg>
-            }
-          />
-        )}
-      </div>
+    <section className="space-y-2.5">
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
@@ -123,6 +120,7 @@ export function BrandManagerSection({ token, isSuperAdmin, onChanged }: { token:
         token={token} entityType="BRAND" isSuperAdmin={isSuperAdmin} pq={pq} sel={sel}
         statusKey="publicStatus" searchPlaceholder="Search brands or model families..."
         searchLabel="Search device brands" showAuditButton={false}
+        trailingAction={addBrandBtn} summaryLabel={brandCountLabel}
         pageIds={brands.map((b) => b._id)} busy={busy} onBulkUpdate={handleBulk}
       />
       {initialLoading ? <StateBanner tone="loading" message="Loading brand registry..." /> : brands.length === 0 ? <StateBanner tone="empty" message="No matching brands found." /> : (
