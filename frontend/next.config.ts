@@ -68,6 +68,7 @@ const nextConfig: NextConfig = {
       { source: '/admin/:path*', headers: privateNoStoreHeaders },
       { source: '/desk/:path*', headers: privateNoStoreHeaders },
       { source: '/jobsheet/:path*', headers: privateNoStoreHeaders },
+      { source: '/quote/basket', headers: privateNoStoreHeaders },
       { source: '/quote/history', headers: privateNoStoreHeaders },
       { source: '/quote/history/:path*', headers: privateNoStoreHeaders },
       { source: '/api/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },

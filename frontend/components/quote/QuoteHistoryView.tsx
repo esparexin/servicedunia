@@ -1,33 +1,29 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { useGuestQuotations } from '@/hooks/useGuestQuotations';
+import { PageHeader } from '@/components/ui/Card';
 import { ErrorView } from '@/components/ui/ErrorView';
+import { ArrowLeftIcon } from '@/components/ui/Icons';
 import { SkeletonPanel } from '@/components/ui/SkeletonPanel';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { QuoteHistoryItem } from './QuoteHistoryItem';
 
 export function QuoteHistoryView() {
-  const { quotations, loading, error, reload, saveQuotationEmail } = useGuestQuotations();
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const { quotations, loading, error, reload } = useGuestQuotations();
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--brand-border)] pb-4 print:hidden">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--brand-text)]">My Quotations</h1>
-          <p className="text-xs sm:text-sm text-[var(--brand-muted)] mt-0.5">
-            Track submitted quote requests and download official quotations from this browser session.
-          </p>
-        </div>
-        <Link
-          href="/quote"
-          className="sd-compact min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--brand-primary)] text-white text-xs font-semibold hover:bg-[var(--brand-primary-hover)] inline-flex items-center"
-        >
-          Back to Quote Catalogue
+    <div className="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Link href="/quote" className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--brand-border)] bg-white px-3 text-xs font-semibold text-[var(--brand-text)] hover:border-[var(--brand-primary)]">
+          <ArrowLeftIcon /> Catalogue
+        </Link>
+        <Link href="/quote/basket" className="sd-compact inline-flex min-h-[38px] items-center rounded-lg bg-[var(--brand-primary)] px-3.5 text-xs font-semibold text-white hover:bg-[var(--brand-primary-hover)]">
+          Quote Basket
         </Link>
       </div>
+
+      <PageHeader title="My Quotations" />
 
       {loading ? (
         <SkeletonPanel variant="table" label="Loading quotation history" />
@@ -37,22 +33,12 @@ export function QuoteHistoryView() {
         <StateBanner
           tone="empty"
           message="No quotation requests found for this browser session yet."
-          action={
-            <Link href="/quote" className="sd-compact px-3 py-1.5 rounded-lg bg-[var(--brand-primary)] text-white text-xs font-semibold">
-              Start a Quote
-            </Link>
-          }
+          action={<Link href="/quote" className="sd-compact px-3 py-1.5 rounded-lg bg-[var(--brand-primary)] text-white text-xs font-semibold">Start a Quote</Link>}
         />
       ) : (
         <ul className="divide-y divide-[var(--brand-border)] border border-[var(--brand-border)] rounded-xl bg-white">
           {quotations.map((q) => (
-            <QuoteHistoryItem
-              key={q.id}
-              quotation={q}
-              expanded={expandedId === q.id}
-              onToggle={() => setExpandedId(expandedId === q.id ? null : q.id)}
-              onSaveEmail={saveQuotationEmail}
-            />
+            <QuoteHistoryItem key={q.id} quotation={q} />
           ))}
         </ul>
       )}

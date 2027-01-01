@@ -32,7 +32,7 @@ export default function PublicShell({ children, settings, jsonLd }: PublicShellP
         </main>
         <Footer settings={settings} />
       </div>
-      <WhatsAppButton settings={settings} />
+      <WhatsAppButton settings={settings} mobileHidden={pathname.startsWith('/quote/')} />
       <AnalyticsScripts settings={settings} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
     </SiteSettingsProvider>

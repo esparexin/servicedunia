@@ -13,20 +13,28 @@ test('public /quote navigation, hero CTA, SEO sitemap, and privacy isolation are
   assert.ok(readFrontend('components/public/HeroBanner.tsx').includes('href="/quote"'));
   assert.ok(readFrontend('app/sitemap.ts').includes('/quote'));
   assert.ok(readFrontend('app/robots.ts').includes('/quote/history'));
+  assert.ok(readFrontend('app/robots.ts').includes('/quote/basket'));
   assert.ok(readFrontend('next.config.ts').includes('/quote/history'));
+  assert.ok(readFrontend('next.config.ts').includes('/quote/basket'));
   assert.ok(readFrontend('proxy.ts').includes("'/quote'"));
   assert.ok(readFrontend('app/quote/history/page.tsx').includes('noIndex: true'));
+  assert.ok(readFrontend('app/quote/basket/page.tsx').includes('noIndex: true'));
 });
 
 test('public quote storefront strictly omits pricing while keeping guest enquiry and history privacy', () => {
   const card = readFrontend('components/quote/QuoteProductCard.tsx');
-  const detail = readFrontend('components/quote/QuoteProductDetailModal.tsx');
+  const detail = readFrontend('components/quote/QuoteProductDetailView.tsx');
   assert.ok(!card.includes('mrpPaise') && !card.includes('offerPricePaise') && !card.includes('formatInrFromPaise'));
   assert.ok(!detail.includes('mrpPaise') && !detail.includes('offerPricePaise'));
+  assert.ok(card.includes('/quote/${product.slug}'));
+  assert.ok(detail.includes('MobileActionBar') && detail.includes('ArrowLeftIcon'));
 
   const storefront = readFrontend('components/quote/QuoteStorefrontView.tsx');
   const catHook = readFrontend('hooks/useQuoteCatalogue.ts');
+  const facetPanel = readFrontend('components/quote/QuoteFacetPanel.tsx');
   assert.ok(storefront.includes('SearchFilterBar') && storefront.includes('PaginationBar'));
+  assert.ok(storefront.includes('QuoteActiveFiltersBar') && storefront.includes('QuoteFilterDialog'));
+  assert.ok(facetPanel.includes('flattenQuoteCategories'));
   assert.ok(catHook.includes('useDebouncedValue') && catHook.includes('AbortController'));
 
   const basketHook = readFrontend('hooks/useQuoteBasket.ts');

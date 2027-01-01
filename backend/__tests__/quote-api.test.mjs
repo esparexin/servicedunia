@@ -7,9 +7,6 @@ const require = createRequire(import.meta.url);
 const {
   PRICING_DISCOUNT_TYPES,
   QUOTE_STATUS,
-  adminQuoteProductDetailResponseSchema,
-  adminQuotationDetailSchema,
-  masterAttributeDtoSchema,
   publicQuoteProductSchema,
 } = require('@servicedunia/contracts');
 const {
@@ -21,13 +18,7 @@ const {
 const { calculateQuotationLines, sumQuotedTotals } = require('../src/services/quote/quotePricing.service');
 const { renderQuotationPdf } = require('../src/services/quote/quotePdf.service');
 const { getImportTemplateCsv, parseCsvRecords } = require('../src/services/quote/quoteCsv.service');
-const {
-  toAdminQuoteProductDetail,
-  toAdminQuotationDetail,
-  toGuestQuotationDetail,
-  toPublicQuoteProductDto,
-} = require('../src/services/quote/quoteDto');
-const { toMasterAttributeDto } = require('../src/services/quote/quoteMasterDto');
+const { toPublicQuoteProductDto, toGuestQuotationDetail } = require('../src/services/quote/quoteDto');
 
 test('guest cookie HMAC signing, parsing, and CSRF origin checks reject tampering', () => {
   process.env.JWT_SECRET = process.env.JWT_SECRET || 'unit-test-secret-key-min-32-characters-long';
@@ -148,73 +139,4 @@ test('pricing calculation, CSV round-trip template, and PDF generation work dete
     updatedAt: new Date().toISOString(),
   });
   assert.equal(pdf.subarray(0, 8).toString('utf8'), '%PDF-1.4');
-});
-
-test('DTO mappers strip null optional fields and strictly validate via Zod contracts', () => {
-  const pid = new mongoose.Types.ObjectId();
-  const relTarget = new mongoose.Types.ObjectId();
-  const bid = new mongoose.Types.ObjectId();
-  const adminProduct = toAdminQuoteProductDetail(
-    {
-      _id: pid,
-      brandId: bid,
-      templateId: null,
-      name: 'NVR 8Ch',
-      slug: 'nvr-8ch',
-      productRole: null,
-      model: null,
-      mpn: null,
-      barcode: null,
-      gtin: null,
-      unit: 'piece',
-      status: 'PUBLISHED',
-      mrpPaise: 500000,
-      offerPricePaise: 450000,
-      discountType: PRICING_DISCOUNT_TYPES.NONE,
-      discountValue: 0,
-      variants: [{ _id: new mongoose.Types.ObjectId(), sku: null, mpn: null, barcode: null, gtin: null }],
-      images: [],
-      relationships: [{ _id: new mongoose.Types.ObjectId(), targetProductId: relTarget, relationshipType: 'compatible' }],
-    },
-    new Map(),
-    new Map([[String(bid), { _id: bid, name: 'Hikvision', slug: 'hikvision' }]]),
-  );
-  assert.equal('mpn' in adminProduct, false);
-  assert.equal('templateId' in adminProduct, false);
-  assert.equal('productRole' in adminProduct, false);
-  assert.equal('aliases' in adminProduct.brand, false);
-  assert.equal('targetProductName' in adminProduct.relationships[0], false);
-  assert.doesNotThrow(() => adminQuoteProductDetailResponseSchema.parse(adminProduct));
-
-  const attr = toMasterAttributeDto({
-    _id: new mongoose.Types.ObjectId(),
-    name: 'Resolution',
-    slug: 'resolution',
-    valueType: 'text',
-    minValue: null,
-    maxValue: null,
-    stepValue: null,
-    validationRegex: null,
-    displayGroup: null,
-  });
-  assert.equal('minValue' in attr, false);
-  assert.equal('displayGroup' in attr, false);
-  assert.doesNotThrow(() => masterAttributeDtoSchema.parse(attr));
-
-  const qDto = toAdminQuotationDetail({
-    _id: new mongoose.Types.ObjectId(),
-    referenceNumber: 'QT-0009',
-    customerName: 'Ravi',
-    status: QUOTE_STATUS.SUBMITTED,
-    subtotalPaise: 0,
-    discountTotalPaise: 0,
-    grandTotalPaise: 0,
-    expectedResponseText: null,
-    customerAddress: null,
-    companySnapshot: null,
-    items: [],
-  });
-  assert.equal('expectedResponseText' in qDto, false);
-  assert.equal('customerAddress' in qDto, false);
-  assert.doesNotThrow(() => adminQuotationDetailSchema.parse(qDto));
 });

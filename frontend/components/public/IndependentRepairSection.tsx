@@ -48,28 +48,50 @@ export function IndependentRepairSection({ settings }: { settings?: SiteSettings
           {biz.address.city}, {biz.address.district} — not an authorised service centre for any manufacturer. We encourage
           in-warranty customers to use official brand service centres first, while offering transparent independent repair
           for out-of-warranty{' '}
-          <Link href="/services/laptop-repair" className="font-semibold text-[var(--brand-primary)] hover:underline">laptops</Link>,{' '}
-          <Link href="/services/macbook-repair" className="font-semibold text-[var(--brand-primary)] hover:underline">MacBooks</Link>,{' '}
-          <Link href="/services/desktop-repair" className="font-semibold text-[var(--brand-primary)] hover:underline">desktops</Link>, and{' '}
-          <Link href="/services/data-recovery" className="font-semibold text-[var(--brand-primary)] hover:underline">data recovery</Link>.
+          <Link href="/services/laptop-repair" className="font-semibold text-[var(--brand-primary)] underline underline-offset-2 hover:text-[var(--brand-primary-hover)]">laptops</Link>,{' '}
+          <Link href="/services/macbook-repair" className="font-semibold text-[var(--brand-primary)] underline underline-offset-2 hover:text-[var(--brand-primary-hover)]">MacBooks</Link>,{' '}
+          <Link href="/services/desktop-repair" className="font-semibold text-[var(--brand-primary)] underline underline-offset-2 hover:text-[var(--brand-primary-hover)]">desktops</Link>, and{' '}
+          <Link href="/services/data-recovery" className="font-semibold text-[var(--brand-primary)] underline underline-offset-2 hover:text-[var(--brand-primary-hover)]">data recovery</Link>.
         </p>
       </div>
 
-      <div className="sd-table-container overflow-x-auto border border-[var(--brand-border)] rounded-xl bg-white">
-        <table className="sd-responsive-table w-full text-left border-collapse text-xs sm:text-sm">
-          <thead>
-            <tr className="border-b border-[var(--brand-border)] bg-[var(--brand-bg)] text-[var(--brand-text)]">
-              <th scope="col" className="py-3 px-4 font-bold">Factor</th>
-              <th scope="col" className="py-3 px-4 font-bold">Manufacturer-Authorised</th>
-              <th scope="col" className="py-3 px-4 font-bold">{biz.brandName} (Independent)</th>
+      <div className="border border-[var(--brand-border)] rounded-xl bg-[var(--brand-surface)] overflow-hidden">
+        <table className="w-full text-left border-collapse block md:table text-sm">
+          <caption className="visually-hidden">
+            Comparison between manufacturer-authorised service centres and {biz.brandName} independent repair centre
+          </caption>
+          <thead className="hidden md:table-header-group bg-[var(--brand-surface-subtle)] text-[var(--brand-text)]">
+            <tr>
+              <th scope="col" className="w-[22%] py-3.5 px-4 font-bold border-b border-[var(--brand-border)]">Factor</th>
+              <th scope="col" className="w-[39%] py-3.5 px-4 font-bold border-b border-[var(--brand-border)]">Manufacturer-Authorised</th>
+              <th scope="col" className="w-[39%] py-3.5 px-4 font-bold text-[var(--brand-primary)] bg-[var(--brand-primary-light)]/50 border-b border-[var(--brand-border)]">
+                {biz.brandName} (Independent)
+              </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[var(--brand-border)]">
+          <tbody className="block md:table-row-group divide-y divide-[var(--brand-border)] md:divide-y-0">
             {COMPARISON_ROWS.map((row) => (
-              <tr key={row.topic}>
-                <td data-label="Factor" className="py-3 px-4 font-semibold text-[var(--brand-text)] align-top">{row.topic}</td>
-                <td data-label="Manufacturer-Authorised" className="py-3 px-4 text-[var(--brand-muted)] align-top">{row.authorised}</td>
-                <td data-label={`${biz.brandName} (Independent)`} className="py-3 px-4 text-[var(--brand-muted)] align-top">{row.independent}</td>
+              <tr key={row.topic} className="group block md:table-row p-4 space-y-3 md:p-0 md:space-y-0">
+                <th
+                  scope="row"
+                  className="block md:table-cell py-0 md:py-3.5 md:px-4 font-bold text-[var(--brand-text)] align-top text-[15px] md:text-sm leading-snug md:border-b md:border-[var(--brand-border)] md:group-last:border-b-0"
+                >
+                  {row.topic}
+                </th>
+                <td className="block md:table-cell py-0 md:py-3.5 md:px-4 align-top border-l-2 border-[var(--brand-border-strong)] pl-3 md:border-l-0 md:pl-4 md:border-b md:border-[var(--brand-border)] md:group-last:border-b-0">
+                  <span className="block md:hidden text-xs font-bold uppercase tracking-wide text-[var(--brand-muted)] mb-0.5">
+                    Manufacturer-Authorised
+                  </span>
+                  <span className="block text-sm text-[var(--brand-muted)] leading-relaxed">{row.authorised}</span>
+                </td>
+                <td className="block md:table-cell py-0 md:py-3.5 md:px-4 align-top border-l-2 border-[var(--brand-primary)] pl-3 md:border-l-0 md:pl-4 md:bg-[var(--brand-primary-light)]/35 md:border-b md:border-[var(--brand-border)] md:group-last:border-b-0">
+                  <span className="block md:hidden text-xs font-bold uppercase tracking-wide text-[var(--brand-primary)] mb-0.5">
+                    {biz.brandName} (Independent)
+                  </span>
+                  <span className="block text-sm text-[var(--brand-text)] md:text-[var(--brand-muted)] leading-relaxed">
+                    {row.independent}
+                  </span>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -78,7 +100,9 @@ export function IndependentRepairSection({ settings }: { settings?: SiteSettings
 
       <p className="text-xs sm:text-sm text-[var(--brand-muted)]">
         Explore detailed guides in our{' '}
-        <Link href="/blog" className="font-semibold text-[var(--brand-primary)] hover:underline">Repair &amp; Data Recovery Knowledge Base →</Link>
+        <Link href="/blog" className="inline-flex items-center min-h-[44px] font-semibold text-[var(--brand-primary)] hover:underline">
+          Repair &amp; Data Recovery Knowledge Base →
+        </Link>
       </p>
     </section>
   );

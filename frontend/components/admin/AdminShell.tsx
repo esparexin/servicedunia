@@ -7,6 +7,7 @@ import type { AdminSessionUser } from '@/hooks/useAdminAuth';
 import { buildDeskUrl } from '@/lib/desk-url';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Button } from '@/components/ui/Button';
+import { CloseIcon, GearIcon } from '@/components/ui/Icons';
 
 const NAV_ITEMS: Array<{ href: string; label: string; superAdminOnly?: boolean }> = [
   { href: '/admin/dashboard', label: 'Dashboard' },
@@ -66,9 +67,7 @@ export function AdminShell({
               aria-label="Close sidebar"
               className="lg:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-[var(--brand-muted)] hover:bg-slate-100"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <CloseIcon className="w-5 h-5" />
             </button>
           </div>
 
@@ -84,11 +83,12 @@ export function AdminShell({
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   onClick={() => setSidebarOpen(false)}
-                  className={`min-h-[44px] flex items-center rounded-lg px-3.5 py-2.5 text-sm transition-colors ${
+                  className={`min-h-[44px] flex items-center justify-between gap-2 rounded-lg px-3.5 py-2.5 text-sm transition-colors ${
                     active ? 'bg-[var(--brand-primary-light)] text-[var(--brand-primary)] font-semibold' : 'text-[var(--brand-muted)] hover:bg-slate-100 hover:text-[var(--brand-text)] font-medium'
                   }`}
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  {item.href === '/admin/settings' && <GearIcon className="w-4 h-4 shrink-0" />}
                 </Link>
               );
             })}

@@ -69,7 +69,6 @@ export function AdminQuoteImportsPanel() {
     <div className="space-y-4">
       <PageHeader
         title="Quote CSV Imports & Export"
-        subtitle="Preview and validate bulk hardware catalogue updates before committing."
         action={
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="ghost" onClick={() => token && downloadAdminAuthorizedBlob(token, API_ENDPOINTS.ADMIN.QUOTE_IMPORTS_TEMPLATE, 'quote-import-template.csv')}>

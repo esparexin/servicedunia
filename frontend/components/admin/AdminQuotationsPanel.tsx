@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   QUOTE_STATUS,
   formatInrFromPaise,
@@ -9,14 +10,13 @@ import {
 } from '@servicedunia/contracts';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { fetchAdminQuotationById, fetchAdminQuotations, fetchQuotationMetrics } from '@/lib/quote-admin-api';
-import { Button } from '@/components/ui/Button';
+import { fetchAdminQuotations, fetchQuotationMetrics } from '@/lib/quote-admin-api';
 import { PageHeader } from '@/components/ui/Card';
 import { DataTable, type TableColumn } from '@/components/ui/DataTable';
+import { EyeIcon } from '@/components/ui/Icons';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { AdminQuotationDetailModal } from './AdminQuotationDetailModal';
 
 const PAGE_SIZE = 20;
 
@@ -30,7 +30,6 @@ export function AdminQuotationsPanel() {
   const [total, setTotal] = useState(0);
   const [metrics, setMetrics] = useState<QuotationMetricsResponse | null>(null);
   const [error, setError] = useState('');
-  const [selected, setSelected] = useState<AdminQuotationDetail | null>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
   const [settledKey, setSettledKey] = useState('');
 
@@ -99,45 +98,37 @@ export function AdminQuotationsPanel() {
       header: 'Actions',
       align: 'right',
       render: (r) => (
-        <Button size="sm" variant="secondary" onClick={() => token && fetchAdminQuotationById(token, r.id).then(setSelected).catch(() => setSelected(r))}>
-          Manage
-        </Button>
+        <Link href={`/admin/quotations/${r.id}`} aria-label={`View quotation ${r.referenceNumber}`} className="sd-compact inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface-subtle)] text-[var(--brand-text)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]">
+          <EyeIcon className="w-4 h-4 shrink-0" />
+        </Link>
       ),
     },
   ];
 
+  const statusOptions = [
+    { label: 'All', value: '' },
+    ...Object.values(QUOTE_STATUS).map((s) => ({ label: s.toUpperCase(), value: s })),
+  ];
+
   return (
     <div className="space-y-4">
-      <PageHeader title="Quotations" subtitle="Review guest enquiries, resolve pending item prices, and issue PDF quotations." />
+      <PageHeader title="Quotations" />
       {metrics && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-white border border-[var(--brand-border)] rounded-xl p-3">
-          <div><span className="text-[var(--brand-muted)]">Requests Received</span><div className="text-base font-bold text-[var(--brand-text)]">{metrics.totalRequestsReceived}</div></div>
-          <div><span className="text-[var(--brand-muted)]">Quotations Issued</span><div className="text-base font-bold text-[var(--brand-primary)]">{metrics.totalQuotationsGenerated}</div></div>
-          <div><span className="text-[var(--brand-muted)]">Issued Value</span><div className="text-base font-bold text-[var(--brand-success)]">{formatInrFromPaise(metrics.totalQuotationValuePaise)}</div></div>
-        </div>
+        <dl className="grid grid-cols-3 gap-2 border-y border-[var(--brand-border)] py-2.5 text-xs">
+          <div><dt className="text-[var(--brand-muted)]">Requests</dt><dd className="text-sm font-bold text-[var(--brand-text)] tabular-nums">{metrics.totalRequestsReceived}</dd></div>
+          <div><dt className="text-[var(--brand-muted)]">Issued</dt><dd className="text-sm font-bold text-[var(--brand-primary)] tabular-nums">{metrics.totalQuotationsGenerated}</dd></div>
+          <div><dt className="text-[var(--brand-muted)]">Total Value</dt><dd className="text-sm font-bold text-[var(--brand-success)] tabular-nums">{formatInrFromPaise(metrics.totalQuotationValuePaise)}</dd></div>
+        </dl>
       )}
       {error && <StateBanner tone="error" message={error} onRetry={() => setReloadNonce((n) => n + 1)} />}
       <SearchFilterBar
-        query={search}
-        onQueryChange={(v) => { setSearch(v); setPage(1); }}
-        placeholder="Search reference, customer name, or phone..."
-        filters={Object.values(QUOTE_STATUS).map((s) => ({ label: s.toUpperCase(), value: s }))}
-        activeFilter={statusFilter}
-        onFilterChange={(v) => { setStatusFilter(v); setPage(1); }}
+        query={search} onQueryChange={(v) => { setSearch(v); setPage(1); }} searchLabel="Search quotations"
+        placeholder="Search reference, customer name, or phone..." collapsibleSearch filterVariant="select"
+        filters={statusOptions} activeFilter={statusFilter} onFilterChange={(v) => { setStatusFilter(v); setPage(1); }}
       />
       <DataTable
-        caption="Admin quotation requests"
-        columns={columns}
-        rows={rows}
-        rowKey={(r) => r.id}
-        loading={settledKey !== reqKey}
+        caption="Admin quotation requests" columns={columns} rows={rows} rowKey={(r) => r.id} loading={settledKey !== reqKey}
         pagination={{ page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)), limit: PAGE_SIZE, total, itemLabel: 'quotations', onPageChange: setPage }}
-      />
-      <AdminQuotationDetailModal
-        token={token || ''}
-        quotation={selected}
-        onClose={() => setSelected(null)}
-        onUpdated={(next) => { setSelected(next); setReloadNonce((n) => n + 1); }}
       />
     </div>
   );

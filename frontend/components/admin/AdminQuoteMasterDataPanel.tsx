@@ -7,6 +7,7 @@ import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { Button } from '@/components/ui/Button';
 import { PageHeader } from '@/components/ui/Card';
 import { FormInput, FormSelect } from '@/components/ui/FormField';
+import { PlusIcon, TrashIcon } from '@/components/ui/Icons';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { TabsNav } from '@/components/ui/Tabs';
@@ -95,7 +96,7 @@ export function AdminQuoteMasterDataPanel() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Quote Master Data" subtitle="Manage specification attributes, measurement units, models, and dynamic form templates." />
+      <PageHeader title="Quote Master Data" />
       <TabsNav activeId={tab} onChange={(next) => { setTab(next); setName(''); setExtra(''); }} ariaLabel="Master data tabs" idPrefix="master-tab" tabs={[
         { id: 'templates', label: `Templates (${templates.length})` },
         { id: 'attributes', label: `Attributes (${attributes.length})` },
@@ -112,7 +113,7 @@ export function AdminQuoteMasterDataPanel() {
         ) : (
           <FormInput label={tab === 'units' ? 'Symbol' : tab === 'models' ? 'Model Number' : 'Description'} value={extra} onChange={(e) => setExtra(e.target.value)} />
         )}
-        <Button type="submit" size="sm" variant="primary" loading={busy}>+ Add {tab.slice(0, -1)}</Button>
+        <Button type="submit" size="sm" variant="accent" icon={<PlusIcon />} loading={busy}>Add {tab.slice(0, -1)}</Button>
       </form>
       <ul className="divide-y divide-[var(--brand-border)] border border-[var(--brand-border)] rounded-xl bg-white">
         {listRows.map((row) => (
@@ -124,7 +125,7 @@ export function AdminQuoteMasterDataPanel() {
                   Duplicate
                 </Button>
               )}
-              {isSuper && <Button size="sm" variant="danger" disabled={busy} onClick={() => setDeleteTarget({ kind: tab, id: row.id, label: row.label })}>Delete</Button>}
+              {isSuper && <Button size="sm" variant="danger" iconOnly icon={<TrashIcon />} aria-label={`Delete ${row.label}`} disabled={busy} onClick={() => setDeleteTarget({ kind: tab, id: row.id, label: row.label })} />}
             </div>
           </li>
         ))}

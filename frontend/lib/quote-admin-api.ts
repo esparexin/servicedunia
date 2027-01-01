@@ -60,7 +60,13 @@ export const updateAdminQuotationStatus = (token: string, id: string, status: Qu
   adminCall<AdminQuotationDetail>('PATCH', API_ENDPOINTS.ADMIN.QUOTATION_STATUS(id), token, { status });
 
 export const fetchAdminQuoteBrands = (token: string, signal?: AbortSignal) =>
-  adminCall<DeviceBrandDto[]>('GET', API_ENDPOINTS.ADMIN.BRANDS, token, undefined, signal);
+  adminCall<{ items?: DeviceBrandDto[] } | DeviceBrandDto[]>(
+    'GET',
+    `${API_ENDPOINTS.ADMIN.BRANDS}${buildListQueryString({ limit: 100 })}`,
+    token,
+    undefined,
+    signal,
+  ).then((res) => (Array.isArray(res) ? res : res?.items || []));
 
 export const resolveAdminQuotationItems = (token: string, id: string, payload: AdminQuotationItemsResolve) =>
   adminCall<AdminQuotationDetail>('PATCH', API_ENDPOINTS.ADMIN.QUOTATION_ITEMS(id), token, payload);

@@ -148,14 +148,28 @@ function mapPgQuotationToDoc(row, maps) {
       `Quotation "${row.referenceNumber}" grandTotalPaise (${grandTotalPaise}) != line sum (${computedGrandTotal})`,
     );
   }
+  const sanitizeSnap = (raw) => {
+    if (!raw || typeof raw !== 'object') return null;
+    const out = { companyName: raw.companyName || 'ServiceDunia' };
+    for (const k of ['tradingName', 'registeredAddress', 'contactEmail', 'contactPhone', 'websiteUrl', 'gstin', 'logoUrl', 'quotationTerms', 'bankDetails']) {
+      if (raw[k] !== undefined) out[k] = raw[k];
+    }
+    return out;
+  };
   const revisions = (row.revisions || []).map((rev) => ({
     legacyId: rev.legacyId,
     revisionNumber: Number(rev.revisionNumber) || 1,
     subtotalPaise: Math.max(0, Number(rev.subtotalPaise) || 0),
     discountTotalPaise: Math.max(0, Number(rev.discountTotalPaise) || 0),
     grandTotalPaise: Math.max(0, Number(rev.grandTotalPaise) || 0),
-    itemsSnapshot: Array.isArray(rev.itemsSnapshot) ? rev.itemsSnapshot : [],
-    companySnapshot: rev.companySnapshot || null,
+    itemsSnapshot: Array.isArray(rev.itemsSnapshot)
+      ? rev.itemsSnapshot.map((snap) => {
+          const pMatch = snap.productId ? maps.productByLegacyId.get(String(snap.productId)) : null;
+          const vId = pMatch && snap.variantId ? pMatch.variantIdByLegacyId.get(String(snap.variantId)) || null : null;
+          return { ...snap, productId: pMatch ? String(pMatch.productId) : null, variantId: vId ? String(vId) : null };
+        })
+      : [],
+    companySnapshot: sanitizeSnap(rev.companySnapshot),
     customerAddressSnapshot: rev.customerAddressSnapshot || null,
     createdAt: rev.createdAt ? new Date(rev.createdAt) : new Date(),
   }));
@@ -178,7 +192,7 @@ function mapPgQuotationToDoc(row, maps) {
     subtotalPaise: Math.max(0, Number(row.subtotalPaise) || 0),
     discountTotalPaise: Math.max(0, Number(row.discountTotalPaise) || 0),
     grandTotalPaise,
-    companySnapshot: row.companySnapshot || null,
+    companySnapshot: sanitizeSnap(row.companySnapshot),
     deliveryStatus: Object.values(QUOTE_DELIVERY_STATUS).includes(row.deliveryStatus)
       ? row.deliveryStatus
       : QUOTE_DELIVERY_STATUS.NOT_APPLICABLE,

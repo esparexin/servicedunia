@@ -8,16 +8,13 @@ import {
   type ContentStatus,
   type QuoteCategoryResponse,
 } from '@servicedunia/contracts';
-import {
-  createAdminQuoteCategory,
-  deleteAdminQuoteCategory,
-  updateAdminQuoteCategoryStatus,
-} from '@/lib/quote-admin-api';
+import { createAdminQuoteCategory, deleteAdminQuoteCategory, updateAdminQuoteCategory, updateAdminQuoteCategoryStatus } from '@/lib/quote-admin-api';
 import { Button } from '@/components/ui/Button';
 import { FormInput, FormSelect } from '@/components/ui/FormField';
+import { PlusIcon } from '@/components/ui/Icons';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { StateBanner } from '@/components/ui/StateBanner';
-import { StatusBadge } from '@/components/ui/StatusBadge';
+import { AdminQuoteCategoryRow } from './AdminQuoteCategoryRow';
 
 export function AdminQuoteCategoriesTab({
   token,
@@ -36,6 +33,21 @@ export function AdminQuoteCategoriesTab({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<QuoteCategoryResponse | null>(null);
+
+  const handleSaveRename = async (cat: QuoteCategoryResponse, nextName: string): Promise<boolean> => {
+    setBusy(true);
+    setError('');
+    try {
+      await updateAdminQuoteCategory(token, cat.id, { name: nextName });
+      onChanged();
+      return true;
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unable to rename category.');
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
@@ -81,28 +93,20 @@ export function AdminQuoteCategoriesTab({
           <option value="">Top-level</option>
           {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </FormSelect>
-        <Button type="submit" size="sm" variant="primary" loading={busy}>+ Add Draft Category</Button>
+        <Button type="submit" size="sm" variant="accent" icon={<PlusIcon />} loading={busy}>Add Category</Button>
       </form>
 
       <ul className="divide-y divide-[var(--brand-border)] border border-[var(--brand-border)] rounded-xl bg-white">
         {categories.map((cat) => (
-          <li key={cat.id} className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="font-bold text-[var(--brand-text)] truncate">{cat.name}</span>
-              <span className="text-[var(--brand-muted)]">/{cat.slug}</span>
-              <StatusBadge tone={cat.status === CONTENT_STATUS.PUBLISHED ? 'success' : 'neutral'}>{cat.status}</StatusBadge>
-            </div>
-            {isSuper && (
-              <div className="flex items-center gap-1.5">
-                {cat.status !== CONTENT_STATUS.PUBLISHED ? (
-                  <Button size="sm" variant="success" disabled={busy} onClick={() => toggleStatus(cat, CONTENT_STATUS.PUBLISHED)}>Publish</Button>
-                ) : (
-                  <Button size="sm" variant="ghost" disabled={busy} onClick={() => toggleStatus(cat, CONTENT_STATUS.DRAFT)}>Unpublish</Button>
-                )}
-                <Button size="sm" variant="danger" disabled={busy} onClick={() => setDeleteTarget(cat)}>Delete</Button>
-              </div>
-            )}
-          </li>
+          <AdminQuoteCategoryRow
+            key={cat.id}
+            category={cat}
+            isSuper={isSuper}
+            busy={busy}
+            onSaveName={handleSaveRename}
+            onToggleStatus={toggleStatus}
+            onDelete={setDeleteTarget}
+          />
         ))}
       </ul>
 

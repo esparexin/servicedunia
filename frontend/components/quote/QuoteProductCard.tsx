@@ -1,96 +1,90 @@
 'use client';
 
-import { useState } from 'react';
+import Link from 'next/link';
 import type { PublicQuoteProductDto } from '@servicedunia/contracts';
-import { Button } from '@/components/ui/Button';
+import { QuoteProductThumb } from './QuoteProductThumb';
 
 interface QuoteProductCardProps {
   product: PublicQuoteProductDto;
   inBasketQty: number;
   onAddToBasket: (variantId: string | null) => void;
-  onViewDetails: () => void;
+  onSetBasketQty: (variantId: string | null, nextQty: number) => void;
 }
 
+/** SmartQuote-style commerce catalogue card linking directly to full-screen /quote/[slug] details. */
 export function QuoteProductCard({
   product,
   inBasketQty,
   onAddToBasket,
-  onViewDetails,
+  onSetBasketQty,
 }: QuoteProductCardProps) {
-  const [selectedVariantId, setSelectedVariantId] = useState<string>(product.variants[0]?.id || '');
-  const [imgFailed, setImgFailed] = useState(false);
+  const defaultVariantId = product.variants[0]?.id || null;
+  const hasVariants = product.variants.length > 1;
   const primaryImage = product.images.find((img) => img.isPrimary) || product.images[0] || null;
+  const metaLine = [product.brand?.name, product.categories[0]?.name].filter(Boolean).join(' · ');
 
   return (
-    <article className="bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-xl overflow-hidden flex flex-col justify-between transition-colors hover:border-[var(--brand-primary)]/50">
-      <div>
-        <button
-          type="button"
-          onClick={onViewDetails}
-          className="w-full aspect-[4/3] bg-[var(--brand-surface-subtle)] border-b border-[var(--brand-border-subtle)] flex items-center justify-center overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-[var(--brand-focus)]"
-        >
-          {primaryImage && !imgFailed ? (
-            <img
-              src={primaryImage.url}
-              alt={primaryImage.altText || product.name}
-              loading="lazy"
-              onError={() => setImgFailed(true)}
-              className="w-full h-full object-contain p-3"
-            />
-          ) : (
-            <span className="text-xs font-medium text-[var(--brand-muted)]">No product image</span>
-          )}
-        </button>
-
-        <div className="p-3.5 space-y-2">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--brand-primary)]">
-            {product.brand?.name || product.categories[0]?.name || 'Hardware'}
-          </div>
-          <h3 className="text-sm font-bold text-[var(--brand-text)] leading-snug line-clamp-2">
-            <button type="button" onClick={onViewDetails} className="text-left hover:text-[var(--brand-primary)]">
-              {product.name}
-            </button>
-          </h3>
-          {(product.model || product.mpn) && (
-            <p className="text-xs text-[var(--brand-muted)] truncate">
-              {product.model ? `Model: ${product.model}` : `MPN: ${product.mpn}`}
-            </p>
-          )}
-        </div>
+    <article className="group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] transition-colors hover:border-[var(--brand-border-strong)] focus-within:ring-2 focus-within:ring-[var(--brand-focus)] max-[359px]:flex-row">
+      <div className="relative flex aspect-[4/3] w-full shrink-0 items-center justify-center overflow-hidden bg-[var(--brand-surface-subtle)] max-[359px]:aspect-auto max-[359px]:w-24">
+        <QuoteProductThumb
+          src={primaryImage?.url}
+          alt={primaryImage?.altText || product.name}
+          className="h-full w-full object-contain p-2.5 transition-transform duration-200 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+        />
       </div>
 
-      <div className="px-3.5 pb-3.5 pt-1 space-y-2">
-        {product.variants.length > 1 && (
-          <label className="block">
-            <span className="visually-hidden">Select variant for {product.name}</span>
-            <select
-              name={`variant-${product.id}`}
-              value={selectedVariantId}
-              onChange={(e) => setSelectedVariantId(e.target.value)}
-              className="sd-compact sd-select w-full h-9 bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-lg px-2.5 text-xs font-medium text-[var(--brand-text)]"
-            >
-              {product.variants.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {[v.model, v.sku].filter(Boolean).join(' · ') || 'Standard option'}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5 p-3">
+        <div className="min-w-0 space-y-1">
+          {metaLine && <p className="truncate text-[11px] font-medium text-[var(--brand-muted)]">{metaLine}</p>}
+          <h2 className="min-h-[2.5rem] line-clamp-2 break-words text-sm font-semibold leading-snug text-[var(--brand-text)] group-hover:text-[var(--brand-primary)]">
+            <Link href={`/quote/${product.slug}`} className="after:absolute after:inset-0 focus:outline-none focus:underline">
+              {product.name}
+            </Link>
+          </h2>
+          {product.model && !product.name.includes(product.model) && (
+            <p className="truncate font-mono text-[11px] text-[var(--brand-muted)]">{product.model}</p>
+          )}
+        </div>
 
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant="primary"
-            className="flex-1"
-            onClick={() => onAddToBasket(selectedVariantId || product.variants[0]?.id || null)}
-          >
-            {inBasketQty > 0 ? `Add More (${inBasketQty})` : 'Add to Quote'}
-          </Button>
-          <Button type="button" size="sm" variant="ghost" onClick={onViewDetails}>
-            Specs
-          </Button>
+        <div className="relative z-10 pt-0.5">
+          {hasVariants ? (
+            <Link
+              href={`/quote/${product.slug}`}
+              className="flex min-h-[40px] w-full items-center justify-center whitespace-nowrap rounded-lg border border-[var(--brand-border-strong)] bg-[var(--brand-surface-subtle)] px-2.5 py-1.5 text-xs font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)] hover:text-[var(--brand-primary)]"
+            >
+              Options ({product.variants.length})
+            </Link>
+          ) : inBasketQty > 0 ? (
+            <div className="flex min-h-[40px] items-center justify-between rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-primary-light)] text-xs font-semibold text-[var(--brand-primary)]">
+              <button
+                type="button"
+                onClick={() => onSetBasketQty(defaultVariantId, inBasketQty - 1)}
+                aria-label={`Decrease quantity for ${product.name}`}
+                className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-l-lg hover:bg-[var(--brand-primary)]/15"
+              >
+                -
+              </button>
+              <span className="tabular-nums px-1" aria-label={`${inBasketQty} in quote cart`}>
+                {inBasketQty}<span className="hidden sm:inline"> in Quote</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => onAddToBasket(defaultVariantId)}
+                aria-label={`Increase quantity for ${product.name}`}
+                className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-r-lg hover:bg-[var(--brand-primary)]/15"
+              >
+                +
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onAddToBasket(defaultVariantId)}
+              className="flex min-h-[40px] w-full items-center justify-center whitespace-nowrap rounded-lg bg-[var(--brand-primary)] px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--brand-primary-hover)]"
+            >
+              Add to Quote
+            </button>
+          )}
         </div>
       </div>
     </article>

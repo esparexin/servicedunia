@@ -12,16 +12,25 @@ test('AdminShell exposes Quotations, Quote Catalogue, Quote Master Data, and Quo
     assert.ok(shell.includes(route), `AdminShell missing ${route}`);
     assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app', route.slice(1), 'page.tsx')));
   }
+  assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/admin/quotations/[id]/page.tsx')));
+  assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/admin/quote-products/new/page.tsx')));
+  assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/admin/quote-products/[id]/page.tsx')));
 });
 
 test('Admin quote panels enforce SUPER_ADMIN gates, debounce, AbortController, ConfirmDialog, and no native popups', () => {
   const quotations = readFrontend('components/admin/AdminQuotationsPanel.tsx');
-  const quotationDetail = readFrontend('components/admin/AdminQuotationDetailModal.tsx');
+  const quotationDetail = readFrontend('components/admin/AdminQuotationDetailView.tsx');
   const products = readFrontend('components/admin/AdminQuoteProductsPanel.tsx');
+  const productEditor = readFrontend('components/admin/AdminQuoteProductEditor.tsx');
   const imports = readFrontend('components/admin/AdminQuoteImportsPanel.tsx');
 
+  const iconLib = readFrontend('components/ui/Icons.tsx');
+  assert.ok(iconLib.includes('PencilIcon') && iconLib.includes('EyeIcon') && iconLib.includes('HistoryIcon') && iconLib.includes('GearIcon') && iconLib.includes('ArrowLeftIcon'));
   assert.ok(quotations.includes('useDebouncedValue') && quotations.includes('AbortController'));
-  assert.ok(quotationDetail.includes('ConfirmDialog') && quotationDetail.includes('QuotePriceResolveForm'));
+  assert.ok(quotations.includes('collapsibleSearch') && quotations.includes('filterVariant="select"'));
+  assert.ok(quotationDetail.includes('ConfirmDialog') && quotationDetail.includes('QuotePriceResolveForm') && quotationDetail.includes('ArrowLeftIcon'));
   assert.ok(products.includes('ROLES.SUPER_ADMIN') && products.includes('ConfirmDialog'));
+  assert.ok(products.includes('PUBLICATION_STATUS_FILTERS') && products.includes('collapsibleSearch'));
+  assert.ok(productEditor.includes('useUnsavedChangesGuard') && productEditor.includes('MobileActionBar'));
   assert.ok(imports.includes('ConfirmDialog') && !imports.includes('alert(') && !imports.includes('confirm('));
 });

@@ -147,3 +147,21 @@ export async function updateGuestQuotationEmail(
 export function getGuestQuotationPdfUrl(id: string): string {
   return `${API_BASE}${API_ENDPOINTS.PUBLIC.QUOTE_GUEST_QUOTATION_PDF(id)}`;
 }
+
+/** Orders categories parent-first with nesting depth for hierarchical filter menus. */
+export function flattenQuoteCategories(categories: QuoteCategoryResponse[]): Array<{ cat: QuoteCategoryResponse; depth: number }> {
+  const byId = new Map(categories.map((c) => [c.id, c]));
+  const children = new Map<string, QuoteCategoryResponse[]>();
+  const roots: QuoteCategoryResponse[] = [];
+  for (const c of categories) {
+    if (!c.parentId || !byId.has(c.parentId)) roots.push(c);
+    else children.set(c.parentId, [...(children.get(c.parentId) ?? []), c]);
+  }
+  const flat: Array<{ cat: QuoteCategoryResponse; depth: number }> = [];
+  const visit = (node: QuoteCategoryResponse, depth: number) => {
+    flat.push({ cat: node, depth });
+    for (const child of children.get(node.id) ?? []) visit(child, depth + 1);
+  };
+  roots.forEach((r) => visit(r, 0));
+  return flat;
+}

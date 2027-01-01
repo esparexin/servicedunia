@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { CloseIcon, SearchIcon, SortArrowsIcon } from './Icons';
 
 export interface FilterOption {
   label: string;
@@ -27,12 +28,6 @@ export interface SearchFilterBarProps {
 
 const CTRL_CLS =
   'sd-compact h-9 bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-lg text-xs font-semibold text-[var(--brand-text)]';
-const SEARCH_ICON = (
-  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-    <circle cx="11" cy="11" r="7" strokeWidth={2} />
-    <path d="M20 20l-3.5-3.5" strokeWidth={2} strokeLinecap="round" />
-  </svg>
-);
 
 /** Semantic `<search>` bar with single-row desktop layout, expandable search, filters, and sort. */
 export function SearchFilterBar({
@@ -65,7 +60,7 @@ export function SearchFilterBar({
               'focus-within:border-[var(--brand-primary)] has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-[var(--brand-focus)]/25 transition-colors',
             ].join(' ')}
           >
-            <span className="text-[var(--brand-muted)] shrink-0">{SEARCH_ICON}</span>
+            <span className="text-[var(--brand-muted)] shrink-0"><SearchIcon /></span>
             <label htmlFor={inputId} className="visually-hidden">{searchLabel}</label>
             <input
               ref={inputRef} id={inputId} type="search" placeholder={placeholder} value={query}
@@ -77,18 +72,16 @@ export function SearchFilterBar({
                 type="button" onClick={handleClearOrClose} aria-label={query ? 'Clear search' : 'Close search'}
                 className="sd-compact shrink-0 w-7 h-7 -mr-1 inline-flex items-center justify-center text-[var(--brand-muted)] hover:text-[var(--brand-text)] rounded-md cursor-pointer"
               >
-                <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                <CloseIcon />
               </button>
             )}
           </div>
         ) : (
           <button
-            type="button" aria-expanded={false} aria-label={searchLabel} onClick={() => setSearchOpen(true)}
+            type="button" aria-expanded={false} aria-label={searchLabel} title={searchLabel} onClick={() => setSearchOpen(true)}
             className={`${CTRL_CLS} w-9 shrink-0 inline-flex items-center justify-center hover:border-[var(--brand-primary)] cursor-pointer`}
           >
-            {SEARCH_ICON}
+            <SearchIcon />
           </button>
         )}
 
@@ -106,8 +99,8 @@ export function SearchFilterBar({
                   {sortOptions?.map((opt) => <option key={opt.value} value={opt.value}>Sort: {opt.label}</option>)}
                 </select>
                 {showSortDirection && (
-                  <button type="button" onClick={() => onSortChange?.(activeSort || sortOptions?.[0]?.value || '', sortOrder === 'asc' ? 'desc' : 'asc')} aria-label={`Sort direction: ${sortOrder === 'asc' ? 'ascending' : 'descending'}`} className={`${CTRL_CLS} shrink-0 inline-flex items-center gap-1 px-2.5 hover:bg-[var(--brand-surface-subtle)] whitespace-nowrap cursor-pointer`}>
-                    <svg className={`w-3.5 h-3.5 shrink-0 transition-transform ${sortOrder === 'asc' ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v14m0 0l-5-5m5 5l5-5" /></svg>
+                  <button type="button" onClick={() => onSortChange?.(activeSort || sortOptions?.[0]?.value || '', sortOrder === 'asc' ? 'desc' : 'asc')} aria-label={`Sort direction: ${sortOrder === 'asc' ? 'ascending' : 'descending'}`} title={`Sort ${sortOrder === 'asc' ? 'ascending' : 'descending'}`} className={`${CTRL_CLS} shrink-0 inline-flex items-center gap-1 px-2.5 hover:bg-[var(--brand-surface-subtle)] whitespace-nowrap cursor-pointer`}>
+                    <SortArrowsIcon className={`w-3.5 h-3.5 shrink-0 transition-transform ${sortOrder === 'asc' ? 'rotate-180' : ''}`} />
                     <span>{sortOrder === 'asc' ? 'Asc' : 'Desc'}</span>
                   </button>
                 )}

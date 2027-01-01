@@ -13,6 +13,7 @@ export interface QuoteBasketItem {
   variantModel?: string | null;
   sku?: string | null;
   unit: string;
+  imageUrl?: string | null;
   requestedSpecs?: string | null;
   quantity: number;
 }
@@ -94,8 +95,26 @@ export function useQuoteBasket() {
   );
 
   const updateQuantity = useCallback((id: string, quantity: number) => {
-    const nextQty = Math.max(1, Math.min(999, Math.round(quantity) || 1));
-    writeStoredBasket(readStoredBasket().map((item) => (item.id === id ? { ...item, quantity: nextQty } : item)));
+    const nextQty = Math.round(quantity) || 0;
+    if (nextQty <= 0) {
+      writeStoredBasket(readStoredBasket().filter((item) => item.id !== id));
+      return;
+    }
+    const clamped = Math.min(999, nextQty);
+    writeStoredBasket(readStoredBasket().map((item) => (item.id === id ? { ...item, quantity: clamped } : item)));
+  }, []);
+
+  const setCatalogueItemQuantity = useCallback((productId: string, variantId: string | null, quantity: number) => {
+    const matchKey = `${productId}:${variantId || ''}`;
+    const current = readStoredBasket();
+    if (quantity <= 0) {
+      writeStoredBasket(current.filter((i) => !(i.itemType === 'catalogue' && `${i.productId}:${i.variantId || ''}` === matchKey)));
+      return;
+    }
+    const clamped = Math.min(999, Math.round(quantity) || 1);
+    writeStoredBasket(
+      current.map((i) => (i.itemType === 'catalogue' && `${i.productId}:${i.variantId || ''}` === matchKey ? { ...i, quantity: clamped } : i)),
+    );
   }, []);
 
   const removeItem = useCallback((id: string) => {
@@ -114,6 +133,7 @@ export function useQuoteBasket() {
     addCatalogueItem,
     addUnlistedItem,
     updateQuantity,
+    setCatalogueItemQuantity,
     removeItem,
     clearBasket,
   };

@@ -39,15 +39,18 @@ export function Button({
   iconOnly = false,
   disabled,
   type = 'button',
+  title,
   className = '',
   children,
   ...rest
 }: ButtonProps) {
   const iconOnlyWidth = iconOnly ? (size === 'sm' ? 'w-9 px-0' : size === 'lg' ? 'w-12 px-0' : 'w-11 px-0') : '';
+  const resolvedTitle = title ?? (iconOnly ? rest['aria-label'] : undefined);
   return (
     <button
       type={type}
       disabled={disabled || loading}
+      title={resolvedTitle}
       aria-busy={loading || undefined}
       className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap font-semibold transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${iconOnlyWidth} ${className}`}
       {...rest}

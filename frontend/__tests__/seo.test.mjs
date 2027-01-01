@@ -44,7 +44,7 @@ test('canonical sitemap.ts and robots.ts use public endpoints, include /about, a
   assert.ok(locationPageSrc.includes('CONTENT_STATUS.PUBLISHED') && locationPageSrc.includes('noIndex: true'));
 
   const robotsSrc = readFrontend('app/robots.ts');
-  assert.ok(robotsSrc.includes("disallow: ['/admin/', '/desk/', '/api/', '/jobsheet/', '/quote/history']"));
+  assert.ok(robotsSrc.includes("disallow: ['/admin/', '/desk/', '/api/', '/jobsheet/', '/quote/basket', '/quote/history']"));
   assert.ok(robotsSrc.includes('sitemap.xml'));
 
   const nextConfig = readFrontend('next.config.ts');

@@ -13,17 +13,19 @@ const BADGE_CLASSES: Record<BadgeTone, string> = {
 
 export interface StatusBadgeProps {
   tone?: BadgeTone;
+  icon?: ReactNode;
   children: ReactNode;
   className?: string;
 }
 
 /** Semantic status tag shared across operational tables and CMS cards. */
-export function StatusBadge({ tone = 'neutral', children, className = '' }: StatusBadgeProps) {
+export function StatusBadge({ tone = 'neutral', icon, children, className = '' }: StatusBadgeProps) {
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold uppercase tracking-wide border ${BADGE_CLASSES[tone]} ${className}`}
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold uppercase tracking-wide border ${BADGE_CLASSES[tone]} ${className}`}
     >
-      {children}
+      {icon}
+      <span>{children}</span>
     </span>
   );
 }
