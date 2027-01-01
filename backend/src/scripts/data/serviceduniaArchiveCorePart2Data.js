@@ -24,7 +24,9 @@ const SERVICEDUNIA_ARCHIVE_CORE_PART2_SEED = [
       '## SSD vs. HDD Data Recovery Comparison',
       '| Storage Media | Common Failure Patterns | TRIM / Overwrite Behaviour | First Step Before Diagnosis |',
       '|---|---|---|---|',
-      '| Mechanical HDD | Accidental format, RAW drive, bad sectors, head/PCB wear | Old sectors stay intact until overwritten or physically scratched | Unplug clicking drives; explore [HDD & SSD recovery](/services/data-recovery/hard-drive-ssd-data-recovery-macherla) |',
+      '| Mechanical HDD | Accidental format, RAW drive, bad sectors, head/PCB wear ' +
+        '| Old sectors stay intact until overwritten or scratched ' +
+        '| Unplug clicking drives; explore [HDD & SSD recovery](/services/data-recovery/hard-drive-ssd-data-recovery-macherla) |',
       '| SATA / NVMe SSD | OS crash, deleted partition, controller/power drop | OS TRIM clears deleted blocks quickly on working SSDs | Power off promptly to maximize read-only block capture |',
       '| USB / SD Card | Unplug without eject, RAW prompt, accidentally cleared card | Rewriting new photos overwrites previous file clusters fast | Lock SD tab and avoid shooting more files |',
     ].join('\n\n'),
