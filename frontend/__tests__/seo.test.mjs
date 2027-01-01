@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { BUSINESS_SETTINGS, resolveCanonicalUrl } from '@servicedunia/contracts';
+import { BUSINESS_SETTINGS, SEO_LIMITS, resolveCanonicalUrl } from '@servicedunia/contracts';
+import { buildBrandSeoMetadata, getBrandOfficialSupport } from '../lib/brandMetadata.ts';
+import { ABOUT_FAQS } from '../lib/publicFaqs.ts';
 
 const FRONTEND_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 
@@ -122,4 +124,46 @@ test('centralized seo.ts provides Organization, WebSite, LocalBusiness, Service,
     const src = readFrontend(pageRel);
     assert.ok(src.includes('ogImage'), `${pageRel} must pass page-specific ogImage metadata`);
   }
+});
+
+test('brand metadata, independent repair clarity, and expanded FAQs preserve SEO limits and honesty', () => {
+  const brandSlugs = ['apple', 'dell', 'hp', 'lenovo', 'asus', 'acer', 'msi', 'seagate', 'western-digital-wd', 'canon', 'epson', 'brother'];
+  const seenTitles = new Set();
+  const seenDescriptions = new Set();
+
+  for (const slug of brandSlugs) {
+    const brand = { _id: slug, name: slug.toUpperCase(), slug, deviceTypes: ['LAPTOP'], modelFamilies: [] };
+    const seo = buildBrandSeoMetadata(brand);
+    const renderedTitle = `${seo.title} | ${BUSINESS_SETTINGS.brandName}`;
+    assert.ok(!seo.title.includes(BUSINESS_SETTINGS.brandName), `Brand title for ${slug} must not duplicate RootLayout template suffix`);
+    assert.ok(renderedTitle.length <= SEO_LIMITS.TITLE_MAX, `Rendered title exceeds ${SEO_LIMITS.TITLE_MAX} for ${slug}: ${renderedTitle}`);
+    assert.ok(seo.description.length <= SEO_LIMITS.DESCRIPTION_MAX, `Description exceeds ${SEO_LIMITS.DESCRIPTION_MAX} for ${slug}`);
+    assert.ok(!seenTitles.has(seo.title), `Duplicate brand title for ${slug}`);
+    assert.ok(!seenDescriptions.has(seo.description), `Duplicate brand description for ${slug}`);
+    seenTitles.add(seo.title);
+    seenDescriptions.add(seo.description);
+
+    const support = getBrandOfficialSupport(brand);
+    assert.ok(support.officialSupportUrl?.startsWith('https://'), `Missing official locator URL for ${slug}`);
+  }
+
+  assert.equal(buildBrandSeoMetadata({ _id: 'a', name: 'Apple', slug: 'apple', deviceTypes: ['MACBOOK'] }).title,
+    'Looking for an Apple Service Centre in Macherla?');
+
+  const brandGuidance = readFrontend('components/public/BrandRepairGuidanceSection.tsx');
+  assert.ok(brandGuidance.includes('independent repair centre'));
+  assert.ok(brandGuidance.includes('not an authorised'));
+
+  const independentSec = readFrontend('components/public/IndependentRepairSection.tsx');
+  assert.ok(independentSec.includes('not an authorised service centre'));
+
+  const aboutSrc = readFrontend('app/about/page.tsx');
+  assert.ok(aboutSrc.includes('ABOUT_FAQS') && aboutSrc.includes('buildFaqJsonLd(ABOUT_FAQS)'));
+  assert.ok(ABOUT_FAQS.length >= 10);
+  const questions = ABOUT_FAQS.map((f) => f.question.toLowerCase());
+  assert.ok(questions.some((q) => q.includes('authorised service centre')));
+  assert.ok(questions.some((q) => q.includes('macbook in macherla')));
+  assert.ok(questions.some((q) => q.includes('motherboard be repaired')));
+  assert.ok(questions.some((q) => q.includes('hdd or ssd')));
+  assert.ok(questions.some((q) => q.includes('manufacturer warranty')));
 });

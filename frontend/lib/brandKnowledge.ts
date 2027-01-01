@@ -1,4 +1,5 @@
 import { BUSINESS_SETTINGS, type DeviceBrandDto, type FaqItemDto } from '@servicedunia/contracts';
+import { getBrandOfficialSupport } from './brandMetadata';
 
 export interface BrandRepairProfile {
   commonIssues: string[];
@@ -62,6 +63,38 @@ const BRAND_PROFILES: Record<string, BrandRepairProfile> = {
     commonIssues: ['CNC aluminum chassis battery swelling pressing trackpads', 'Vapor-chamber dust buildup & high-temp GPU throttling', 'USB-C PD & proprietary charger port diagnostics'],
     modelGuidance: 'Razer Blade models pack high heat in compact shells; prompt battery swelling inspection protects the trackpad and chassis.',
   },
+  seagate: {
+    commonIssues: ['External USB drive not detected, RAW partition & slow file transfer', 'Clicking/beeping mechanical head faults after desk drops', 'Warranty RMA replacement vs preserving irreplaceable photos/Tally files'],
+    modelGuidance: 'Manufacturer warranty swaps replace failed Seagate drives without recovering files; ServiceDunia checks read-only data extraction first.',
+  },
+  'western-digital-wd': {
+    commonIssues: ['WD My Passport / Elements USB bridge or unreadable partition errors', 'WD Green/Blue SATA & NVMe SSD boot failures', 'Protecting files prior to official WD warranty replacement'],
+    modelGuidance: 'WD warranty replacements wipe or replace drives; stop writing sectors and inspect readability first if data matters.',
+  },
+  sandisk: {
+    commonIssues: ['Pen drive / SD card showing 0 bytes, RAW format, or write errors', 'Portable Extreme SSD slowdowns or disconnection faults', 'Accidental camera/phone memory card deletion recovery'],
+    modelGuidance: 'Flip SD write-protect tabs and stop saving files immediately so read-only recovery has the highest chance before TRIM or overwrite.',
+  },
+  kingston: {
+    commonIssues: ['Kingston A400 / NVMe SSD boot hangs and unreadable OS partitions', 'USB flash drive partition corruption & file extraction', 'Compatible DDR4/DDR5 laptop & desktop RAM upgrade verification'],
+    modelGuidance: 'Before claiming warranty replacement on a failing SSD, back up or image critical partitions while sectors remain readable.',
+  },
+  crucial: {
+    commonIssues: ['Crucial BX/MX/P-series SSD firmware or boot volume errors', 'DDR4/DDR5 laptop memory compatibility & POST troubleshooting', 'OS migration and data extraction from slow or failing drives'],
+    modelGuidance: 'We verify M.2 NVMe vs SATA slot support and extract readable user files before swapping any failing storage unit.',
+  },
+  canon: {
+    commonIssues: ['Windows PC & laptop Canon printer driver, spooler & Wi-Fi setup errors', 'In-warranty Canon hardware claims handled by official Canon service centres', 'USB/network print queue troubleshooting on billing and office PCs'],
+    modelGuidance: 'ServiceDunia is an independent computer repair centre; for Canon printer hardware warranty claims or parts, check the official Canon India service locator.',
+  },
+  epson: {
+    commonIssues: ['Windows EcoTank/inkjet driver, spooler & Wi-Fi printing errors on PCs', 'In-warranty Epson printhead or ink-pad service via official Epson centres', 'Office desktop USB & LAN printer sharing setup'],
+    modelGuidance: 'For official Epson printer warranty repairs, use Epson India support; ServiceDunia assists with Windows desktop/laptop printer connectivity in Macherla.',
+  },
+  brother: {
+    commonIssues: ['Windows laser/inkjet Brother printer driver & network scan setup', 'In-warranty Brother hardware faults routed to official Brother centres', 'Desktop spooler & billing software printing checks'],
+    modelGuidance: 'Contact official Brother India centres for in-warranty printer hardware repairs; ServiceDunia resolves PC/laptop printer driver issues locally.',
+  },
 };
 
 export function getBrandRepairProfile(brand: DeviceBrandDto): BrandRepairProfile {
@@ -82,19 +115,48 @@ export function getBrandRepairProfile(brand: DeviceBrandDto): BrandRepairProfile
 export function buildBrandFaqs(brand: DeviceBrandDto): FaqItemDto[] {
   const { city, district, state } = BUSINESS_SETTINGS.address;
   const profile = getBrandRepairProfile(brand);
+  const support = getBrandOfficialSupport(brand);
   const series = (brand.modelFamilies || []).slice(0, 4).map((m) => m.name).join(', ');
+
+  if (support.isStorageBrand) {
+    return [
+      {
+        question: `Is ServiceDunia an authorised ${brand.name} service centre?`,
+        answer:
+          `No. ServiceDunia is an independent computer repair and data recovery centre in ${city}, ${district}` +
+          `—not affiliated with ${brand.name}. We perform read-only data recovery checks before you submit a drive for official warranty replacement.`,
+      },
+      {
+        question: `Will ${brand.name} warranty replacement recover my lost photos or Tally data?`,
+        answer: `No. Manufacturer warranty replacements normally swap or erase the failed drive without recovering files. Check data readability with us first if the files matter.`,
+      },
+      {
+        question: `Can data be recovered from a damaged or undetected ${brand.name} drive?`,
+        answer: `Logical corruption, accidental deletion, and readable failing drives can often be imaged read-only. Severe mechanical clicking or SSD TRIM erasure limits are explained honestly after free initial inspection.`,
+      },
+    ];
+  }
+
   return [
     {
-      question: `Which ${brand.name} issues does ServiceDunia repair in ${city}?`,
-      answer: `ServiceDunia in ${city}, ${district}, ${state} services ${brand.name}${series ? ` (${series})` : ''} devices for ${profile.commonIssues[0].toLowerCase()}, screens, hinges, keyboards, cooling, and data recovery.`,
+      question: `Is ServiceDunia an authorised ${brand.name} service centre in ${city}?`,
+      answer:
+        `No. ServiceDunia is an independent repair centre in ${city}, ${district}, ${state}—not an authorised ${brand.name} service centre or partner. ` +
+        `For active in-warranty claims, use official ${brand.name} support first; for out-of-warranty devices, we offer transparent independent diagnostics and repair.`,
     },
     {
-      question: `Are ${brand.name} RAM, SSD, and display parts checked for compatibility first?`,
-      answer: `Yes. ${profile.modelGuidance} Initial diagnosis is free and you receive a clear written quote before paid work.`,
+      question: `Which ${brand.name} issues does ServiceDunia inspect in ${city}?`,
+      answer: `ServiceDunia services ${brand.name}${series ? ` (${series})` : ''} for ${profile.commonIssues[0].toLowerCase()}, ${profile.commonIssues[1].toLowerCase()}, and data preservation.`,
     },
     {
-      question: `Does ${brand.name} hardware repair keep my files safe?`,
-      answer: `Yes. Hardware repairs such as screen, battery, fan, hinge, and keyboard swaps do not erase your drive, and dead-device storage extraction is checked safely when needed.`,
+      question: `What if my ${brand.name} warranty expired or full board replacement was recommended?`,
+      answer:
+        'After free bench inspection, we check whether localized component-level repair (such as a power rail, port, hinge, fan, or SSD fault) ' +
+        'is feasible instead of full board replacement, and share an itemized written quote before work begins.',
+    },
+    {
+      question: `Are ${brand.name} parts checked for compatibility and does hardware repair keep files safe?`,
+      answer: `Yes. ${profile.modelGuidance} Standard hardware repairs do not format your drive, and dead-device storage extraction is checked safely when needed.`,
     },
   ];
 }

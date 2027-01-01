@@ -15,9 +15,9 @@ export const revalidate = 300;
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPublicSettings();
   return buildPageMetadata({
-    title: 'ServiceDunia | Laptop, MacBook & Desktop Repair in Macherla, Palnadu',
+    title: 'ServiceDunia | Independent Laptop, MacBook & PC Repair in Macherla',
     description:
-      'Laptop repair, MacBook repair, desktop service & data recovery in Macherla, Palnadu. Message on WhatsApp for assistance.',
+      'Independent laptop, MacBook, desktop repair & data recovery in Macherla, Palnadu. Out-of-warranty diagnostics, board repair & transparent quotes.',
     path: '/',
     ogImage: pickPrimaryImageUrl(settings.heroGallery) || pickPrimaryImageUrl(settings.centerGallery),
   });

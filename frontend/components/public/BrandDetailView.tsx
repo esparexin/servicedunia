@@ -7,6 +7,7 @@ import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { ImageGallery } from '@/components/public/ImageGallery';
 import { ServiceCardGrid } from '@/components/public/ServiceCardGrid';
+import { BrandRepairGuidanceSection } from '@/components/public/BrandRepairGuidanceSection';
 import { ServiceProcessTimeline } from '@/components/public/ServiceProcessTimeline';
 import { RelatedGuidesSection } from '@/components/public/RelatedGuidesSection';
 import { FaqSection } from '@/components/public/FaqSection';
@@ -121,6 +122,8 @@ export function BrandDetailView({
           </p>
         )}
       </section>
+
+      <BrandRepairGuidanceSection brand={brand} settings={settings} />
 
       <ServiceProcessTimeline />
 

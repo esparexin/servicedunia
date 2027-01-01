@@ -6,6 +6,7 @@ import { BreadcrumbNav } from '@/components/ui/Card';
 import { ImageGallery } from '@/components/public/ImageGallery';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { CategoryCardGrid } from '@/components/public/CategoryCardGrid';
+import { IndependentRepairSection } from '@/components/public/IndependentRepairSection';
 import { ServiceProcessTimeline } from '@/components/public/ServiceProcessTimeline';
 import { FaqSection } from '@/components/public/FaqSection';
 import { DiagnosisCtaBanner } from '@/components/public/DiagnosisCtaBanner';
@@ -99,6 +100,8 @@ export function AboutView({
           <CategoryCardGrid categories={categories} headingLevel="h3" />
         </section>
       )}
+
+      <IndependentRepairSection settings={settings} />
 
       <ServiceProcessTimeline />
 

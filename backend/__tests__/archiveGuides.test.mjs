@@ -13,9 +13,9 @@ const NON_LAUNCH_SLUGS = new Set([
   'cctv-maintenance-checklist-dvr-storage-mobile-view',
 ]);
 
-test('36-guide archive covers all 22 symptoms and 37 launch services without policy leaks', () => {
+test('42-guide archive covers all 22 symptoms and 37 launch services without policy leaks', () => {
   const { services, blogs } = buildLaunchCatalogPayload();
-  assert.equal(blogs.length, 36, 'Expected consolidated 36-guide DRAFT inventory');
+  assert.equal(blogs.length, 42, 'Expected consolidated 42-guide DRAFT inventory');
 
   const serviceSlugs = new Set(services.map((s) => s.slug));
   const brandSlugs = new Set(DEFAULT_DEVICE_BRANDS.map((b) => buildBrandSlug(b.name)));
