@@ -11,6 +11,7 @@ import {
 } from '../quote-enums.js';
 import { pricingDiscountTypeSchema, quoteOptionalPricingShape } from '../quote-pricing.js';
 import { objectIdSchema } from './common.js';
+import { indianMobileSchema } from './operations.js';
 import { quoteCustomerAddressSchema } from './quote-address.js';
 
 const QUOTE_STATUS_VALUES = Object.values(QUOTE_STATUS) as [QuoteStatus, ...QuoteStatus[]];
@@ -76,7 +77,7 @@ export const customerEnquiryCreateSchema = z
   .object({
     customerName: z.string().trim().min(1).max(100),
     customerEmail: z.string().trim().email().nullable().optional(),
-    customerPhone: z.string().trim().min(10).max(20).nullable().optional(),
+    customerPhone: indianMobileSchema.nullable().optional(),
     customerAddress: quoteCustomerAddressSchema.nullable().optional(),
     customerNotes: z.string().trim().max(1000).nullable().optional(),
     items: z.array(customerEnquiryItemSchema).min(1).max(100),

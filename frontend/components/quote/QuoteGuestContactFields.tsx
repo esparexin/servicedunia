@@ -20,26 +20,39 @@ export function QuoteGuestContactFields({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
       <FormInput
+        id="quote-customer-name"
+        name="customerName"
+        type="text"
         label="Full Name"
         required
-        autoComplete="name"
+        autoComplete="section-quote name"
+        enterKeyHint="next"
         value={customerName}
         error={fieldErrors.customerName}
         onChange={(e) => onFieldChange('customerName', e.target.value)}
       />
       <FormInput
-        label="Phone Number"
+        id="quote-customer-phone"
+        name="customerPhone"
         type="tel"
-        autoComplete="tel"
+        label="Phone Number"
+        autoComplete="section-quote tel-national"
         inputMode="tel"
+        enterKeyHint="next"
         value={customerPhone}
         error={fieldErrors.customerPhone}
         onChange={(e) => onFieldChange('customerPhone', e.target.value)}
       />
       <FormInput
-        label="Email (Optional)"
+        id="quote-customer-email"
+        name="customerEmail"
         type="email"
-        autoComplete="email"
+        label="Email (Optional)"
+        autoComplete="section-quote email"
+        autoCorrect="off"
+        autoCapitalize="none"
+        spellCheck={false}
+        enterKeyHint="done"
         value={customerEmail}
         error={fieldErrors.customerEmail}
         onChange={(e) => onFieldChange('customerEmail', e.target.value)}

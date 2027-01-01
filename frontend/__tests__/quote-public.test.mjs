@@ -59,6 +59,8 @@ test('public quote storefront strictly omits pricing while keeping guest enquiry
   const guestFields = readFrontend('components/quote/QuoteGuestContactFields.tsx');
   assert.ok(basketView.includes('QuoteBasketStepReview') && basketView.includes('QuoteBasketStepSubmit'));
   assert.ok(!basketView.includes('Back to Products') && !guestFields.includes('QuoteAddressFields') && !guestFields.includes('customerNotes'));
+  assert.ok(guestFields.includes('name="customerName"') && guestFields.includes('name="customerPhone"') && guestFields.includes('name="customerEmail"'));
+  assert.ok(guestFields.includes('section-quote name') && guestFields.includes('section-quote tel-national') && guestFields.includes('section-quote email'));
   assert.ok(facetPanel.includes('flattenQuoteCategories'));
   assert.ok(catHook.includes('useDebouncedValue') && catHook.includes('AbortController') && catHook.includes('parseQuoteCatalogueRouteState'));
 

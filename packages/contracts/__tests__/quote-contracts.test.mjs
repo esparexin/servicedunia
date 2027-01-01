@@ -92,6 +92,25 @@ test('canTransitionQuotation enforces D-08 state machine and terminal states', (
   assert.equal(esmContracts.canTransitionQuotation('issued', 'delivered'), true);
   assert.equal(esmContracts.canTransitionQuotation('delivered', 'issued'), false);
   assert.equal(esmContracts.canTransitionQuotation('rejected', 'issued'), false);
+
+  assert.equal(
+    esmContracts.customerEnquiryCreateSchema.safeParse({
+      customerName: 'Palnadu Client',
+      customerPhone: 'ServiceDunia',
+      items: [{ itemType: 'unlisted', productName: 'Cable', unit: 'piece', quantity: 1 }],
+    }).success,
+    false,
+    'customerEnquiryCreateSchema must reject non-numeric alphabetic phone strings',
+  );
+  assert.equal(
+    esmContracts.customerEnquiryCreateSchema.safeParse({
+      customerName: 'Palnadu Client',
+      customerPhone: '+91 90307-87819',
+      items: [{ itemType: 'unlisted', productName: 'Cable', unit: 'piece', quantity: 1 }],
+    }).data?.customerPhone,
+    '9030787819',
+    'customerEnquiryCreateSchema must normalize Indian mobile numbers',
+  );
 });
 
 test('spec filters, route state, regex safety, and form validation work deterministically', () => {

@@ -7,6 +7,7 @@ import {
   QUOTE_PRODUCT_IMAGE_LIMITS,
 } from '../quote-enums.js';
 import { objectIdSchema } from './common.js';
+import { indianMobileSchema } from './operations.js';
 import { quoteCustomerAddressSchema } from './quote-address.js';
 import {
   optionalBarcodeSchema,
@@ -37,7 +38,7 @@ export const guestProfileUpdateSchema = z
   .object({
     customerName: z.string().trim().min(1).max(100).nullable().optional(),
     customerEmail: z.string().trim().email().toLowerCase().nullable().optional(),
-    customerPhone: z.string().trim().min(10).max(20).nullable().optional(),
+    customerPhone: indianMobileSchema.nullable().optional(),
     customerAddress: quoteCustomerAddressSchema.nullable().optional(),
   })
   .strict();
