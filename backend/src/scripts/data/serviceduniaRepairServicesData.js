@@ -22,7 +22,7 @@ const REPAIR_SERVICES_SEED = [
     status: CONTENT_STATUS.DRAFT,
     location: LOCATION,
     seo: {
-      metaTitle: 'MacBook Air & Pro Repair in Macherla | ServiceDunia',
+      metaTitle: 'MacBook Air & Pro Repair in Macherla',
       metaDescription: 'Independent MacBook no-power, USB-C rail, and logic board diagnostics in Macherla, Palnadu.',
       keywords: ['macbook repair macherla', 'macbook logic board palnadu', 'macbook air pro service', 'apple laptop repair'],
     },
@@ -50,7 +50,7 @@ const REPAIR_SERVICES_SEED = [
     status: CONTENT_STATUS.DRAFT,
     location: LOCATION,
     seo: {
-      metaTitle: 'Desktop Repair & SMPS Diagnosis Macherla | ServiceDunia',
+      metaTitle: 'Desktop Repair & SMPS Diagnosis Macherla',
       metaDescription: 'Fast desktop PC no-power troubleshooting, SMPS power supply testing, and fault diagnosis in Macherla, Palnadu.',
       keywords: ['desktop repair macherla', 'pc smps power supply palnadu', 'desktop computer repair macherla'],
     },
@@ -73,7 +73,7 @@ const REPAIR_SERVICES_SEED = [
     status: CONTENT_STATUS.DRAFT,
     location: LOCATION,
     seo: {
-      metaTitle: 'Printer & Scanner Repair Service Macherla | ServiceDunia',
+      metaTitle: 'Printer & Scanner Repair Service Macherla',
       metaDescription: 'Laser, inkjet, ink-tank printer and scanner troubleshooting for home and office in Macherla, Palnadu.',
       keywords: ['printer repair macherla', 'scanner service macherla'],
     },
@@ -95,8 +95,8 @@ const REPAIR_SERVICES_SEED = [
     status: CONTENT_STATUS.DRAFT,
     location: LOCATION,
     seo: {
-      metaTitle: 'HDD & SSD Data Recovery in Macherla | ServiceDunia',
-      metaDescription: 'Safe logical data recovery and backup from laptop HDDs, SSDs, and external drives in Macherla, Palnadu.',
+      metaTitle: 'HDD & SSD Data Recovery Service in Macherla',
+      metaDescription: 'Read-only hard disk (HDD) & SATA/NVMe SSD data recovery in Macherla with free health check before quoting—never writes onto source media.',
       keywords: ['data recovery macherla', 'hard disk file recovery palnadu', 'ssd data recovery', 'deleted partition recovery'],
     },
     faqItems: [
@@ -118,7 +118,7 @@ const REPAIR_SERVICES_SEED = [
     status: CONTENT_STATUS.DRAFT,
     location: LOCATION,
     seo: {
-      metaTitle: 'Mobile Phone Screen & Battery Repair Macherla | ServiceDunia',
+      metaTitle: 'Mobile Phone Screen & Battery Repair Macherla',
       metaDescription: 'Dependable mobile phone display, battery, and charging connector diagnostics in Macherla, Palnadu.',
       keywords: ['mobile phone repair macherla', 'smartphone battery screen palnadu'],
     },

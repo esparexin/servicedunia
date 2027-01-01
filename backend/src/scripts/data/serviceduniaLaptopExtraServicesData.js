@@ -15,7 +15,7 @@ const EXTRA_LAPTOP_SERVICES = [
     description:
       'Restore physical ports and wireless connectivity: USB-A/USB-C and Thunderbolt port repair, HDMI display output checks, ' +
       'RJ45 LAN and headphone audio jack repair, SD card reader troubleshooting, and M.2 Wi-Fi, Bluetooth, and lid antenna repair.',
-    metaTitle: 'Laptop Ports, Wi-Fi & Bluetooth Repair Macherla | ServiceDunia',
+    metaTitle: 'Laptop Ports, Wi-Fi & Bluetooth Repair Macherla',
     metaDescription: 'USB-C, Thunderbolt, HDMI, LAN, SD slot, audio jack, Wi-Fi, and Bluetooth repair for laptops in Macherla.',
     keywords: ['laptop usb c hdmi repair macherla', 'laptop wifi bluetooth repair palnadu'],
   }),
@@ -27,7 +27,7 @@ const EXTRA_LAPTOP_SERVICES = [
     description:
       'Built-in camera and audio servicing: webcam module replacement, hinge camera flex cable and device-detection checks, ' +
       'crackling or silent speaker replacement, internal microphone repair, and audio/camera driver checks.',
-    metaTitle: 'Laptop Webcam, Speaker & Mic Repair Macherla | ServiceDunia',
+    metaTitle: 'Laptop Webcam, Speaker & Mic Repair Macherla',
     metaDescription: 'Fix laptop webcam detection, camera cables, crackling speakers, and microphone faults in Macherla.',
     keywords: ['laptop webcam repair macherla', 'laptop speaker microphone repair palnadu'],
   }),
@@ -40,7 +40,7 @@ const EXTRA_LAPTOP_SERVICES = [
     description:
       'Resolve slow laptops, freezing, hanging, Windows Blue Screen (BSOD) crashes, startup loops, official driver setup, ' +
       'Windows Update errors, and malware cleanup after testing SSD/RAM hardware health first.',
-    metaTitle: 'Laptop Windows, Freezing & Slow Speed Repair | ServiceDunia',
+    metaTitle: 'Laptop Windows, Freezing & Slow Speed Repair',
     metaDescription: 'Fix slow laptops, freezing, BSOD crashes, boot failures, and Windows reinstall in Macherla, Palnadu.',
     keywords: ['slow laptop repair macherla', 'windows bsod boot repair palnadu'],
   }),
@@ -52,7 +52,7 @@ const EXTRA_LAPTOP_SERVICES = [
     description:
       'Immediate power-disconnected liquid spill triage: battery isolation, internal spill cleanup, board corrosion inspection, ' +
       'keyboard/connector evaluation, and accidental drop impact checks before corrosion spreads.',
-    metaTitle: 'Laptop Water & Liquid Damage Repair Macherla | ServiceDunia',
+    metaTitle: 'Laptop Water & Liquid Damage Repair Macherla',
     metaDescription: 'Fast water spill cleanup, corrosion removal, and accidental drop inspection for laptops in Macherla.',
     keywords: ['laptop water damage repair macherla', 'liquid spill laptop palnadu'],
   }),
@@ -64,7 +64,7 @@ const EXTRA_LAPTOP_SERVICES = [
     description:
       'Safe handling for photos, documents, and Tally data: pre-repair backup, new laptop migration, and storage extraction checks ' +
       'for dead or non-booting laptops linked directly to ServiceDunia Data Recovery (/services/data-recovery).',
-    metaTitle: 'Laptop Data Transfer & Backup Check Macherla | ServiceDunia',
+    metaTitle: 'Laptop Data Transfer & Backup Check Macherla',
     metaDescription: 'Pre-repair laptop file backup, new laptop migration, and non-boot drive checks in Macherla, Palnadu.',
     keywords: ['laptop data transfer macherla', 'dead laptop backup recovery palnadu'],
   }),
@@ -79,7 +79,7 @@ const EXTRA_LAPTOP_SERVICES = [
     description:
       'Dedicated diagnostics for gaming and creator laptops (Alienware, ROG, TUF, Legion, LOQ, Victus, Omen, Nitro, Predator, Katana, Blade, AORUS): ' +
       'GPU crash and artifact isolation, dual-fan and VRM/VRAM thermal pad renewal, high-wattage adapter checks, and high-refresh display verification.',
-    metaTitle: 'Gaming Laptop GPU & Cooling Repair Macherla | ServiceDunia',
+    metaTitle: 'Gaming Laptop GPU & Cooling Repair Macherla',
     metaDescription: 'Gaming laptop overheating, GPU crash diagnosis, dual-fan cooling, and thermal pad service in Macherla.',
     keywords: ['gaming laptop repair macherla', 'laptop gpu overheating service palnadu'],
   }),
@@ -92,7 +92,7 @@ const EXTRA_LAPTOP_SERVICES = [
     description:
       'Recovery diagnostics for laptops failing POST after interrupted BIOS updates, corrupted UEFI/CMOS settings, EC/KBC firmware faults, ' +
       'TPM/Secure Boot lockouts, or no-display boot hangs with full data-protection precautions.',
-    metaTitle: 'Laptop BIOS & Firmware Recovery in Macherla | ServiceDunia',
+    metaTitle: 'Laptop BIOS & Firmware Recovery in Macherla',
     metaDescription: 'BIOS corruption recovery, failed update repair, CMOS reset, and UEFI boot troubleshooting in Macherla.',
     keywords: ['laptop bios recovery macherla', 'uefi firmware boot repair palnadu'],
   }),
@@ -106,7 +106,7 @@ const EXTRA_LAPTOP_SERVICES = [
     description:
       'Specialized inspection for 2-in-1 and touchscreen laptops (Yoga, Spectre, Envy, XPS, Surface, ZenBook, Galaxy Book): ' +
       'cracked touch glass, ghost touch inputs, unresponsive digitizers, and sealed-display assembly compatibility checks.',
-    metaTitle: 'Laptop Touchscreen & 2-in-1 Repair Macherla | ServiceDunia',
+    metaTitle: 'Laptop Touchscreen & 2-in-1 Repair Macherla',
     metaDescription: 'Touchscreen laptop assembly replacement, ghost touch fixes, and 2-in-1 digitizer repair in Macherla.',
     keywords: ['touchscreen laptop repair macherla', 'surface screen digitizer palnadu'],
   }),

@@ -9,7 +9,7 @@ export interface BrandRepairProfile {
 const BRAND_PROFILES: Record<string, BrandRepairProfile> = {
   apple: {
     commonIssues: ['USB-C/MagSafe charging rail & CD3215/CD3217 controller faults', 'Swollen batteries pushing Force Touch trackpads', 'Retina flexgate backlight & liquid spill board corrosion'],
-    modelGuidance: 'Intel MacBooks (older Air/Pro) allow select modular storage checks, whereas T2 and Apple Silicon (M1–M4) models use soldered RAM and encrypted onboard SSDs.',
+    modelGuidance: 'Older Intel MacBooks, iMac, and Mac mini allow select modular storage checks, whereas T2 and Apple Silicon (M1–M4) models use soldered RAM and encrypted onboard SSDs.',
   },
   dell: {
     commonIssues: ['Inspiron/Vostro display hinge mount cracking & bezel separation', 'DC power jack pin wear & adapter ID recognition errors', 'XPS/Precision USB-C charging & thermal fan throttling'],

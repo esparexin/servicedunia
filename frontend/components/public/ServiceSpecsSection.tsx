@@ -9,8 +9,11 @@ export function ServiceSpecsSection({ service, categorySlug }: { service: Servic
   const families = service.supportedModelFamilies || [];
   const guide = getServiceTechnicalGuide(service, categorySlug);
   const showDataRecoveryLink =
-    categorySlug === 'laptop-repair' &&
-    (service.slug.includes('data-transfer') || service.slug.includes('ram-ssd') || service.slug.includes('liquid'));
+    (categorySlug === 'laptop-repair' || categorySlug === 'macbook-repair' || categorySlug === 'desktop-repair') &&
+    ['data-transfer', 'ram-ssd', 'liquid', 'macos-recovery', 'windows-os'].some((token) => service.slug.includes(token));
+  const showHingeLink = service.slug === 'laptop-screen-display-replacement-macherla';
+  const showAuthorisedLink =
+    service.slug.includes('motherboard') || service.slug.includes('macbook-air-pro') || categorySlug === 'data-recovery';
 
   return (
     <div className="space-y-5">
@@ -55,6 +58,9 @@ export function ServiceSpecsSection({ service, categorySlug }: { service: Servic
         <p className="text-xs sm:text-sm text-[var(--brand-muted)] border-t border-[var(--brand-border)] pt-3">
           <span className="font-semibold text-[var(--brand-text)]">Repair vs. replacement:</span> {guide.repairVsReplace}
         </p>
+        <p className="text-xs sm:text-sm text-[var(--brand-muted)]">
+          <span className="font-semibold text-[var(--brand-text)]">Cost, turnaround &amp; warranty:</span> {guide.costAndWarranty}
+        </p>
       </section>
 
       <section aria-labelledby="compatibility-heading" className="bg-white border border-[var(--brand-border)] rounded-xl p-5 sm:p-6 space-y-4">
@@ -87,6 +93,16 @@ export function ServiceSpecsSection({ service, categorySlug }: { service: Servic
         </ul>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm pt-1">
           <Link href="/locations/macherla" className="font-semibold text-[var(--brand-primary)] hover:underline">Macherla Repair Centre Coverage →</Link>
+          {showHingeLink && (
+            <Link href="/services/laptop-repair/laptop-hinge-body-casing-repair-macherla" className="font-semibold text-[var(--brand-primary)] hover:underline">
+              Laptop Hinge &amp; Bezel Repair →
+            </Link>
+          )}
+          {showAuthorisedLink && (
+            <Link href="/about#independent-vs-authorised" className="font-semibold text-[var(--brand-primary)] hover:underline">
+              Authorised vs. Independent Service →
+            </Link>
+          )}
           {showDataRecoveryLink && (
             <Link href="/services/data-recovery" className="font-semibold text-[var(--brand-green)] hover:underline">Dedicated Data Recovery in Macherla →</Link>
           )}

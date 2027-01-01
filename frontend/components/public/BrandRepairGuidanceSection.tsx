@@ -48,6 +48,12 @@ export function BrandRepairGuidanceSection({
         </div>
       </div>
 
+      <p className="text-xs sm:text-sm text-[var(--brand-muted)] leading-relaxed">
+        <strong className="text-[var(--brand-text)]">Cost, turnaround &amp; warranty:</strong> Repair pricing and turnaround depend on fault
+        scope and model-matched part availability. Written estimates, expected timeline, and applicable repair warranty terms are shared on
+        your Job Sheet prior to paid work.
+      </p>
+
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm">
         {support.officialSupportUrl && (
           <a

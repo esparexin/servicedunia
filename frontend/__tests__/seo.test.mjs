@@ -148,7 +148,7 @@ test('brand metadata, independent repair clarity, and expanded FAQs preserve SEO
   }
 
   assert.equal(buildBrandSeoMetadata({ _id: 'a', name: 'Apple', slug: 'apple', deviceTypes: ['MACBOOK'] }).title,
-    'Looking for an Apple Service Centre in Macherla?');
+    'Apple MacBook Repair & Service in Macherla');
 
   const brandGuidance = readFrontend('components/public/BrandRepairGuidanceSection.tsx');
   assert.ok(brandGuidance.includes('independent repair centre'));

@@ -47,7 +47,7 @@ const DESKTOP_SERVICES_SEED = [
     description:
       'Bench testing for desktop motherboards and graphics cards in Macherla: power-rail and VRM fault checks, ' +
       'BIOS/CMOS recovery, PCIe slot and dedicated GPU signal testing, and compatible board replacement quotes.',
-    metaTitle: 'Desktop Motherboard & GPU Repair Macherla | ServiceDunia',
+    metaTitle: 'Desktop Motherboard & GPU Repair Macherla',
     metaDescription: 'Desktop motherboard diagnostics, BIOS recovery, and graphics card signal repair in Macherla, Palnadu.',
     keywords: ['desktop motherboard repair macherla', 'pc bios gpu repair palnadu'],
   }),
@@ -60,7 +60,7 @@ const DESKTOP_SERVICES_SEED = [
     description:
       'Evaluate motherboard memory limits and M.2/SATA bays to upgrade slow billing or home desktops cleanly. ' +
       'Includes disk cloning or fresh OS migration so photos, Tally data, and billing apps stay intact.',
-    metaTitle: 'Desktop RAM & SSD Upgrade in Macherla | ServiceDunia',
+    metaTitle: 'Desktop RAM & SSD Upgrade in Macherla',
     metaDescription: 'Speed up slow desktop PCs with compatible DDR RAM and NVMe or SATA SSD upgrades in Macherla.',
     keywords: ['desktop ssd upgrade macherla', 'computer ram upgrade palnadu'],
   }),
@@ -72,7 +72,7 @@ const DESKTOP_SERVICES_SEED = [
     description:
       'Overheating desktop CPUs throttle and shut down unexpectedly in warm weather. We clear packed cabinet and heatsink dust, ' +
       'replace noisy case or CPU fans, and renew thermal compound for quiet, stable operation.',
-    metaTitle: 'Desktop PC Cooling & Fan Cleaning Macherla | ServiceDunia',
+    metaTitle: 'Desktop PC Cooling & Fan Cleaning Macherla',
     metaDescription: 'Desktop dust cleaning, CPU fan replacement, and thermal paste service in Macherla, Palnadu.',
     keywords: ['desktop cooling service macherla', 'pc overheating fan repair palnadu'],
   }),
@@ -85,7 +85,7 @@ const DESKTOP_SERVICES_SEED = [
     description:
       'Clean Windows installation and software troubleshooting for billing counters, schools, and home PCs in Macherla: ' +
       'boot-loop fixes, BSOD checks, chipset and printer driver setup, malware removal, and data backup.',
-    metaTitle: 'Desktop Windows & Software Repair Macherla | ServiceDunia',
+    metaTitle: 'Desktop Windows & Software Repair Macherla',
     metaDescription: 'Windows reinstall, BSOD startup fixes, driver setup, and malware cleanup for desktops in Macherla.',
     keywords: ['desktop windows install macherla', 'computer software repair palnadu'],
   }),
@@ -99,7 +99,7 @@ const DESKTOP_SERVICES_SEED = [
     description:
       'Isolate whether no-signal errors come from the monitor, cable, or tower: HDMI/DisplayPort/VGA testing, ' +
       'front USB and audio header repair, PCIe Wi-Fi/LAN troubleshooting, and monitor power check.',
-    metaTitle: 'Desktop Ports & Monitor Signal Check Macherla | ServiceDunia',
+    metaTitle: 'Desktop Ports & Monitor Signal Check Macherla',
     metaDescription: 'Fix desktop HDMI/VGA no-signal errors, USB ports, LAN, and monitor faults in Macherla, Palnadu.',
     keywords: ['desktop monitor no signal macherla', 'pc usb port lan repair palnadu'],
   }),
@@ -115,7 +115,7 @@ const DATA_RECOVERY_SERVICES_SEED = [
     description:
       'When an external WD, Seagate, SanDisk, or Samsung drive fails to mount, freezes File Explorer, or shows bad sectors, ' +
       'we test interface health and perform sector-level imaging to recover accessible photos and work folders safely.',
-    metaTitle: 'External HDD & Portable SSD Recovery Macherla | ServiceDunia',
+    metaTitle: 'External HDD & Portable SSD Recovery Macherla',
     metaDescription: 'Confidential file recovery checks for external USB hard drives and portable SSDs in Macherla, Palnadu.',
     keywords: ['external hard drive recovery macherla', 'portable ssd data recovery palnadu'],
   }),
@@ -127,8 +127,8 @@ const DATA_RECOVERY_SERVICES_SEED = [
     description:
       'Logical recovery inspection for camera SD cards, phone microSD cards, and USB pen drives showing 0-byte folders, ' +
       'RAW filesystem prompts, or accidental deletion, handled privately without overwriting original sectors.',
-    metaTitle: 'USB Pen Drive & SD Card Data Recovery Macherla | ServiceDunia',
-    metaDescription: 'Safe logical data recovery for corrupted USB pen drives and SD memory cards in Macherla, Palnadu.',
+    metaTitle: 'Memory Card, SD & Pen Drive Recovery Macherla',
+    metaDescription: 'Read-only logical data recovery for SD memory cards, microSD & USB pen drives in Macherla without overwriting original sectors.',
     keywords: ['pendrive data recovery macherla', 'sd card photo recovery palnadu'],
   }),
   dr({
@@ -140,8 +140,8 @@ const DATA_RECOVERY_SERVICES_SEED = [
     description:
       'Accidental quick-format, lost partition tables, or RAW drive prompts often leave underlying file headers intact if no new data is written. ' +
       'ServiceDunia runs read-only sector scans and confirms recoverable files transparently; TRIM-cleared SSD blocks are assessed honestly first.',
-    metaTitle: 'Deleted & Formatted Drive Data Recovery Macherla | ServiceDunia',
-    metaDescription: 'Read-only logical recovery for accidentally formatted drives and RAW partitions in Macherla, Palnadu.',
+    metaTitle: 'Deleted Files & Formatted Drive Recovery Macherla',
+    metaDescription: 'Read-only logical recovery for accidentally deleted files, formatted hard drives & RAW partitions in Macherla, with honest SSD TRIM disclosure.',
     keywords: ['formatted drive recovery macherla', 'raw partition data recovery palnadu'],
   }),
   dr({
@@ -154,7 +154,7 @@ const DATA_RECOVERY_SERVICES_SEED = [
     description:
       'Even if a laptop motherboard fails or Windows enters an infinite boot loop, your NVMe SSD or SATA drive may still be readable. ' +
       'We remove and image healthy storage safely (checking BitLocker, FileVault, or T2/Apple Silicon soldered-SSD limits upfront) to back up critical Tally, school, and family files.',
-    metaTitle: 'Dead Laptop & PC Data Extraction Macherla | ServiceDunia',
+    metaTitle: 'Dead Laptop & PC Data Extraction Macherla',
     metaDescription: 'Safe data extraction from dead or unbootable laptops, MacBooks, and desktops in Macherla, Palnadu.',
     keywords: ['dead laptop data recovery macherla', 'unbootable pc file extraction palnadu'],
   }),
