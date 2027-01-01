@@ -97,8 +97,26 @@ export function LocationDetailView({
           <div className="min-w-0 space-y-0.5">
             <p className="font-semibold text-[var(--brand-text)]">Contact &amp; Directions</p>
             <p className="flex flex-wrap gap-x-3 gap-y-1 mt-0.5">
-              <a href={biz.phoneHref} className="font-semibold text-[var(--brand-primary)] hover:underline">{biz.phoneDisplay}</a>
-              <a href={biz.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--brand-primary)] hover:underline">Google Maps →</a>
+              <TrackedActionLink
+                eventName={ANALYTICS_EVENTS.PHONE_CALL_CLICK}
+                placement="location_details"
+                targetType="phone"
+                href={biz.phoneHref}
+                className="font-semibold text-[var(--brand-primary)] hover:underline"
+              >
+                {biz.phoneDisplay}
+              </TrackedActionLink>
+              <TrackedActionLink
+                eventName={ANALYTICS_EVENTS.GOOGLE_MAPS_CLICK}
+                placement="location_details"
+                targetType="google_maps"
+                href={biz.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[var(--brand-primary)] hover:underline"
+              >
+                Google Maps →
+              </TrackedActionLink>
             </p>
           </div>
         </div>
