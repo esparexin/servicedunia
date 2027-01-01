@@ -130,6 +130,8 @@ export function useQuoteCatalogue() {
     setBrandSlug: (next: string) => navigateRoute({ brandSlug: next, page: 1 }),
     setSort: (next: QuoteProductSort) => navigateRoute({ sort: next, page: 1 }),
     toggleSpec: (k: string, v: string) => navigateRoute({ specs: encodeSpecFilters(toggleSpecFilterValue(specFilters, k, v)) ?? '', page: 1 }),
+    applyFilters: (next: { category: string; brand: string; specs: Record<string, string[]> }) =>
+      navigateRoute({ categorySlug: next.category, brandSlug: next.brand, specs: encodeSpecFilters(next.specs) ?? '', page: 1 }),
     resetFilters: () => { setSearchDraft(null); router.replace('/quote', { scroll: false }); },
     setPage: (next: number) => navigateRoute({ page: next }),
     reload: () => setReloadNonce((n) => n + 1),

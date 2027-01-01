@@ -88,8 +88,8 @@ export function QuoteProductDetailView({ slug }: { slug: string }) {
         <div className="lg:col-span-6 lg:sticky lg:top-20"><QuoteProductGallery productName={product.name} images={product.images} /></div>
         <div className="lg:col-span-6 space-y-4">
           <div className="space-y-1">
-            <p className="text-xs font-semibold text-[var(--brand-primary)]">{[product.brand?.name, ...product.categories.map((c) => c.name)].filter(Boolean).join(' · ')}</p>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--brand-text)]">{product.name}</h1>
+            <p className="text-xs font-medium text-[var(--brand-primary)]">{[product.brand?.name, ...product.categories.map((c) => c.name)].filter(Boolean).join(' · ')}</p>
+            <h1 className="text-base sm:text-xl font-semibold tracking-tight text-[var(--brand-text)] leading-snug">{product.name}</h1>
             <p className="font-mono text-xs text-[var(--brand-muted)]">{[activeVariant?.model || product.model, activeVariant?.sku || product.mpn, `Unit: ${product.unit}`].filter(Boolean).join(' · ')}</p>
           </div>
           {product.description && (
@@ -123,14 +123,17 @@ export function QuoteProductDetailView({ slug }: { slug: string }) {
             <p className="mt-1.5 leading-relaxed">{QUOTE_PRICING_DISCLOSURES.PRIMARY}</p>
           </details>
           {specRows.length > 0 && (
-            <section className="border-t border-[var(--brand-border)] pt-3 space-y-2"><h2 className="text-xs font-bold uppercase tracking-wide text-[var(--brand-muted)]">Specifications</h2><dl className="divide-y divide-[var(--brand-border-subtle)] border-t border-[var(--brand-border-subtle)] text-xs sm:text-sm">{specRows.map((row) => <div key={row.key} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] gap-3 py-2"><dt className="text-[var(--brand-muted)]">{row.label}</dt><dd className="font-semibold text-[var(--brand-text)]">{row.value}</dd></div>)}</dl></section>
+            <section className="border-t border-[var(--brand-border)] pt-3 space-y-2"><h2 className="text-xs font-semibold text-[var(--brand-muted)]">Specifications</h2><dl className="divide-y divide-[var(--brand-border-subtle)] border-t border-[var(--brand-border-subtle)] text-xs sm:text-sm">{specRows.map((row) => <div key={row.key} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] gap-3 py-2"><dt className="text-[var(--brand-muted)]">{row.label}</dt><dd className="font-medium text-[var(--brand-text)]">{row.value}</dd></div>)}</dl></section>
           )}
           {recs.length > 0 && (
-            <section className="border-t border-[var(--brand-border)] pt-3 space-y-2"><h2 className="text-xs font-bold uppercase tracking-wide text-[var(--brand-muted)]">Recommended Items</h2><ul className="divide-y divide-[var(--brand-border-subtle)] border border-[var(--brand-border)] rounded-xl bg-white px-3">{recs.map((rec) => <li key={rec.product.id} className="py-2.5 flex items-center justify-between gap-2 text-xs"><Link href={`/quote/${rec.product.slug}`} className="min-w-0 flex-1 hover:text-[var(--brand-primary)]"><p className="font-semibold truncate">{rec.product.name}</p><p className="text-[11px] text-[var(--brand-muted)]">{rec.relationshipType.replaceAll('_', ' ')}</p></Link><Button type="button" size="sm" variant="ghost" onClick={() => addOne(rec.product, rec.product.variants[0]?.id || null)}>+ Add</Button></li>)}</ul></section>
+            <section className="border-t border-[var(--brand-border)] pt-3 space-y-2"><h2 className="text-xs font-semibold text-[var(--brand-muted)]">Recommended items</h2><ul className="divide-y divide-[var(--brand-border-subtle)] border border-[var(--brand-border)] rounded-xl bg-white px-3">{recs.map((rec) => <li key={rec.product.id} className="py-2.5 flex items-center justify-between gap-2 text-xs"><Link href={`/quote/${rec.product.slug}`} className="min-w-0 flex-1 hover:text-[var(--brand-primary)]"><p className="font-medium truncate">{rec.product.name}</p><p className="text-[11px] text-[var(--brand-muted)]">{rec.relationshipType.replaceAll('_', ' ')}</p></Link><Button type="button" size="sm" variant="ghost" onClick={() => addOne(rec.product, rec.product.variants[0]?.id || null)}>+ Add</Button></li>)}</ul></section>
           )}
         </div>
       </div>
       <MobileActionBar ariaLabel="Product quotation actions" hideOnKeyboard={false}>
+        <Link href="/quote?view=all" aria-label="Back to Products" className="sd-compact inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--brand-border-strong)] bg-white text-[var(--brand-text)] hover:border-[var(--brand-primary)]">
+          <ArrowLeftIcon className="w-4 h-4 shrink-0" />
+        </Link>
         {cartQty > 0 && <QuantityControl compact unit={product.unit} cartQty={cartQty} onDecrease={handleDec} onIncrease={handleInc} />}
         <Button type="button" variant="primary" className="flex-1" onClick={handleRequestQuote}>{cartQty > 0 ? 'View Quote Cart →' : 'Request Quote'}</Button>
       </MobileActionBar>

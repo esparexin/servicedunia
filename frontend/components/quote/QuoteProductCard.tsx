@@ -35,8 +35,8 @@ export function QuoteProductCard({
 
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5 p-3">
         <div className="min-w-0 space-y-1">
-          {metaLine && <p className="truncate text-[11px] font-medium text-[var(--brand-muted)]">{metaLine}</p>}
-          <h3 className="min-h-[2.375rem] line-clamp-2 break-words text-[13px] font-semibold leading-snug text-[var(--brand-text)] group-hover:text-[var(--brand-primary)] sm:text-sm">
+          {metaLine && <p className="truncate text-[11px] font-normal text-[var(--brand-muted)]">{metaLine}</p>}
+          <h3 className="min-h-[2.375rem] line-clamp-2 break-words text-[13px] font-medium leading-snug text-[var(--brand-text)] group-hover:text-[var(--brand-primary)] sm:text-sm">
             <Link href={`/quote/${product.slug}`} className="after:absolute after:inset-0 focus:outline-none focus:underline">
               {product.name}
             </Link>
