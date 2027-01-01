@@ -9,10 +9,11 @@ interface BaseFieldProps {
   id?: string;
 }
 
-const INPUT_BASE =
-  'w-full bg-slate-50 border rounded-xl px-4 py-2.5 text-slate-900 text-sm focus:outline-none focus:bg-white transition-colors';
+export const INPUT_BASE =
+  'w-full min-h-[44px] bg-slate-50 border rounded-xl px-4 py-2.5 text-slate-900 text-sm focus:outline-none focus:bg-white transition-colors';
 
-function FieldChrome({
+/** Shared accessible form field chrome placing hints and errors consistently below controls. */
+export function FieldChrome({
   fieldId,
   label,
   required,
@@ -33,12 +34,12 @@ function FieldChrome({
         {label}
         {required && <span className="text-red-700 ml-0.5" aria-hidden="true">*</span>}
       </label>
+      {children}
       {hint && (
         <p id={`${fieldId}-hint`} className="text-xs text-slate-500">
           {hint}
         </p>
       )}
-      {children}
       {error && (
         <p id={`${fieldId}-error`} role="alert" className="text-xs font-semibold text-red-700">
           {error}
@@ -55,23 +56,32 @@ export function FormInput({
   error,
   id,
   required,
+  suggestions,
+  list,
   className = '',
   ...props
-}: BaseFieldProps & InputHTMLAttributes<HTMLInputElement>) {
+}: BaseFieldProps & InputHTMLAttributes<HTMLInputElement> & { suggestions?: string[] }) {
   const autoId = useId();
   const fieldId = id || autoId;
+  const listId = list || (suggestions?.length ? `${fieldId}-list` : undefined);
   const describedBy = [hint ? `${fieldId}-hint` : '', error ? `${fieldId}-error` : ''].filter(Boolean).join(' ') || undefined;
 
   return (
     <FieldChrome fieldId={fieldId} label={label} required={required} hint={hint} error={error}>
       <input
         id={fieldId}
+        list={listId}
         required={required}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={`${INPUT_BASE} ${error ? 'border-red-400' : 'border-slate-200 focus:border-[var(--brand-primary)]'} ${className}`}
         {...props}
       />
+      {suggestions && suggestions.length > 0 && (
+        <datalist id={listId}>
+          {suggestions.map((item) => <option key={item} value={item} />)}
+        </datalist>
+      )}
     </FieldChrome>
   );
 }

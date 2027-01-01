@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { DEVICE_TYPES, FULFILLMENT_MODES, type AdminJobSheetDto, type CustomerDto, type DeviceDto, type FulfillmentMode } from '@servicedunia/contracts';
 import { adminCreateCustomer, adminCreateJobSheet, adminListDevices, adminSearchCustomers } from '@/lib/operations-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
@@ -22,8 +22,6 @@ const EMPTY_CUST: CustomerIntakeValues = { name: '', phone: '', email: '', email
 export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJobSheetDto) => void }) {
   const { token } = useAdminAuth();
   const { bootstrap, getBrandsForDeviceType, getSymptomsForDeviceType } = useDeskConfig();
-  const condListId = useId();
-  const accListId = useId();
 
   const [customerQuery, setCustomerQuery] = useState('');
   const [selectedCustomer, setSelectedCustomer] = useState<CustomerDto | null>(null);
@@ -114,34 +112,37 @@ export function JobSheetIntakePanel({ onCreated }: { onCreated: (created: AdminJ
             getBrandsForDeviceType={getBrandsForDeviceType}
           />
 
-          <form onSubmit={submitJobSheet} className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
-            <FormSelect label="Service Mode" value={jobForm.fulfillmentMode} onChange={(e) => setJobForm((f) => ({ ...f, fulfillmentMode: e.target.value as FulfillmentMode }))}>
-              {enabledModes.map((m) => <option key={m} value={m}>{m.replace(/_/g, ' ')}</option>)}
-            </FormSelect>
-            <FormInput
-              label="Physical Condition" list={condListId} error={fieldErrors.physicalCondition} placeholder="e.g. Minor hinge scratch"
-              value={jobForm.physicalCondition} onChange={(e) => setJobForm((f) => ({ ...f, physicalCondition: e.target.value }))}
-            />
-            <FormInput
-              label="Received Accessories" list={accListId} error={fieldErrors.receivedAccessories} placeholder="e.g. Charger, Laptop Bag"
-              value={jobForm.receivedAccessories} onChange={(e) => setJobForm((f) => ({ ...f, receivedAccessories: e.target.value }))}
-            />
-            <datalist id={condListId}>{(bootstrap?.config.physicalConditionPresets || []).map((p) => <option key={p} value={p} />)}</datalist>
-            <datalist id={accListId}>{(bootstrap?.config.receivedAccessoriesPresets || []).map((p) => <option key={p} value={p} />)}</datalist>
-            <div className="col-span-full">
-              <SymptomPresetSelector presets={symptomPresets} reportedProblem={jobForm.reportedProblem} onSelectReportedProblem={(reportedProblem) => { clearFieldError('reportedProblem'); setJobForm((f) => ({ ...f, reportedProblem })); }} />
-            </div>
-            <div className="col-span-full">
-              <FormTextarea
-                label="Reported Problem" required rows={2} error={fieldErrors.reportedProblem} value={jobForm.reportedProblem}
-                onChange={(e) => { clearFieldError('reportedProblem'); setJobForm((f) => ({ ...f, reportedProblem: e.target.value })); }}
+          {selectedDeviceId ? (
+            <form onSubmit={submitJobSheet} className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-slate-200">
+              <p className="col-span-full text-sm font-semibold text-slate-700">3. Job Sheet details</p>
+              <FormSelect label="Service Mode" value={jobForm.fulfillmentMode} onChange={(e) => setJobForm((f) => ({ ...f, fulfillmentMode: e.target.value as FulfillmentMode }))}>
+                {enabledModes.map((m) => <option key={m} value={m}>{m.replace(/_/g, ' ')}</option>)}
+              </FormSelect>
+              <FormInput
+                label="Physical Condition" suggestions={bootstrap?.config.physicalConditionPresets} error={fieldErrors.physicalCondition} placeholder="e.g. Minor hinge scratch"
+                value={jobForm.physicalCondition} onChange={(e) => setJobForm((f) => ({ ...f, physicalCondition: e.target.value }))}
               />
-            </div>
-            <div className="col-span-full">
-              <FormTextarea label="Internal Staff Notes (Never Customer-Visible)" rows={2} error={fieldErrors.staffNotes} value={jobForm.staffNotes} onChange={(e) => setJobForm((f) => ({ ...f, staffNotes: e.target.value }))} />
-            </div>
-            <div className="col-span-full"><Button type="submit" variant="accent" loading={busy} disabled={!selectedDeviceId}>Create Job Sheet</Button></div>
-          </form>
+              <FormInput
+                label="Received Accessories" suggestions={bootstrap?.config.receivedAccessoriesPresets} error={fieldErrors.receivedAccessories} placeholder="e.g. Charger, Laptop Bag"
+                value={jobForm.receivedAccessories} onChange={(e) => setJobForm((f) => ({ ...f, receivedAccessories: e.target.value }))}
+              />
+              <div className="col-span-full">
+                <SymptomPresetSelector presets={symptomPresets} reportedProblem={jobForm.reportedProblem} onSelectReportedProblem={(reportedProblem) => { clearFieldError('reportedProblem'); setJobForm((f) => ({ ...f, reportedProblem })); }} />
+              </div>
+              <div className="col-span-full">
+                <FormTextarea
+                  label="Reported Problem" required rows={2} error={fieldErrors.reportedProblem} value={jobForm.reportedProblem}
+                  onChange={(e) => { clearFieldError('reportedProblem'); setJobForm((f) => ({ ...f, reportedProblem: e.target.value })); }}
+                />
+              </div>
+              <div className="col-span-full">
+                <FormTextarea label="Internal Staff Notes (Never Customer-Visible)" rows={2} error={fieldErrors.staffNotes} value={jobForm.staffNotes} onChange={(e) => setJobForm((f) => ({ ...f, staffNotes: e.target.value }))} />
+              </div>
+              <div className="col-span-full"><Button type="submit" variant="accent" loading={busy}>Create Job Sheet</Button></div>
+            </form>
+          ) : (
+            <p className="text-xs text-slate-500 pt-2 border-t border-slate-100">Select or save a device above to continue to Job Sheet details.</p>
+          )}
         </div>
       )}
     </SectionCard>

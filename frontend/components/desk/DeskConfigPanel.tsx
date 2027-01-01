@@ -67,10 +67,10 @@ function ConfigFormInner({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <FormInput label="Default Warranty (Days)" type="number" min={0} max={3650} disabled={!isSuperAdmin} value={defaultWarrantyDays} onChange={(e) => setDefaultWarrantyDays(e.target.value)} />
         <FormInput label="Non-GST Notice" disabled={!isSuperAdmin} value={nonGstNotice} onChange={(e) => setNonGstNotice(e.target.value)} />
-        <FormTextarea label="Physical Condition Presets (1 per line)" rows={4} disabled={!isSuperAdmin} value={conditionPresets} onChange={(e) => setConditionPresets(e.target.value)} />
-        <FormTextarea label="Received Accessories Presets (1 per line)" rows={4} disabled={!isSuperAdmin} value={accessoryPresets} onChange={(e) => setAccessoryPresets(e.target.value)} />
+        <FormTextarea label="Physical Condition Presets (1 per line)" rows={5} disabled={!isSuperAdmin} value={conditionPresets} onChange={(e) => setConditionPresets(e.target.value)} />
+        <FormTextarea label="Received Accessories Presets (1 per line)" rows={5} disabled={!isSuperAdmin} value={accessoryPresets} onChange={(e) => setAccessoryPresets(e.target.value)} />
         <div className="sm:col-span-2">
-          <FormTextarea label="Common Problem Presets (key | label | DEVICE_TYPE,...)" rows={4} disabled={!isSuperAdmin} value={symptomText} onChange={(e) => setSymptomText(e.target.value)} />
+          <FormTextarea label="Common Problem Presets (key | label | DEVICE_TYPE,...)" rows={5} disabled={!isSuperAdmin} value={symptomText} onChange={(e) => setSymptomText(e.target.value)} />
         </div>
       </div>
       {isSuperAdmin && <Button type="submit" size="sm" loading={busy}>Save Configuration</Button>}

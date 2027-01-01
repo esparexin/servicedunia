@@ -1,6 +1,7 @@
 'use client';
 
 import type { CommonProblemPresetDto } from '@servicedunia/contracts';
+import { ChoiceChip } from '@/components/ui/Button';
 
 export function SymptomPresetSelector({
   presets,
@@ -33,24 +34,15 @@ export function SymptomPresetSelector({
         <span className="font-normal text-slate-500">(optional preset — does not set diagnosis or estimate)</span>
       </p>
       <div className="flex flex-wrap gap-1.5">
-        {presets.map((preset) => {
-          const selected = activeSet.has(preset.label.toLowerCase());
-          return (
-            <button
-              key={preset.key}
-              type="button"
-              onClick={() => toggleSymptom(preset.label)}
-              aria-pressed={selected}
-              className={`px-2.5 py-1.5 text-xs rounded-lg border transition-colors ${
-                selected
-                  ? 'bg-blue-50 border-[var(--brand-primary)] text-[var(--brand-primary)] font-semibold'
-                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              {preset.label}
-            </button>
-          );
-        })}
+        {presets.map((preset) => (
+          <ChoiceChip
+            key={preset.key}
+            selected={activeSet.has(preset.label.toLowerCase())}
+            onClick={() => toggleSymptom(preset.label)}
+          >
+            {preset.label}
+          </ChoiceChip>
+        ))}
       </div>
     </div>
   );

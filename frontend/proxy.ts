@@ -38,25 +38,25 @@ function resolveSafeDeskOrigin(): string | null {
 }
 
 /**
- * Host-based routing isolating desk.servicedunia.com from public/CMS routes,
- * preventing direct /desk/* access on non-localhost public domains, and applying
- * X-Robots-Tag noindex protection to Vercel aliases and desk hosts.
+ * Host-based routing for Service Desk:
+ * - Serves /desk/* directly on primary and local hosts when NEXT_PUBLIC_DESK_ORIGIN is unset.
+ * - Redirects non-local /desk/* requests to NEXT_PUBLIC_DESK_ORIGIN when explicitly configured.
+ * - Isolates dedicated desk.* hosts from public/CMS routes.
+ * - Applies X-Robots-Tag noindex protection to /desk/*, desk hosts, and Vercel aliases.
  */
 export function proxy(request: NextRequest) {
   const hostname = getHostname(request);
-  const noIndex = isNoIndexHost(hostname);
   const { pathname } = request.nextUrl;
+  const isDeskPath = pathname === '/desk' || pathname.startsWith('/desk/');
+  const noIndex = isNoIndexHost(hostname) || isDeskPath;
 
   if (!isDeskHost(hostname)) {
-    if (!LOCAL_HOSTS.has(hostname) && (pathname === '/desk' || pathname.startsWith('/desk/'))) {
+    if (!LOCAL_HOSTS.has(hostname) && isDeskPath) {
       const deskOrigin = resolveSafeDeskOrigin();
       if (deskOrigin) {
         const subPath = pathname === '/desk' ? '/' : pathname.slice(5);
         return finalizeResponse(NextResponse.redirect(new URL(`${subPath}${request.nextUrl.search}`, deskOrigin)), noIndex);
       }
-      const target = request.nextUrl.clone();
-      target.pathname = '/';
-      return finalizeResponse(NextResponse.redirect(target), noIndex);
     }
     return finalizeResponse(NextResponse.next(), noIndex);
   }

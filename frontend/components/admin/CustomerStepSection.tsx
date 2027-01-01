@@ -43,7 +43,9 @@ export function CustomerStepSection({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm font-semibold text-slate-700">1. Search existing customer before registering a new one</p>
+        <p className="text-sm font-semibold text-slate-700">
+          {showNewCustomer ? '1. Register a new customer' : '1. Search existing customer before registering a new one'}
+        </p>
         <Button size="sm" variant="secondary" onClick={onToggleNew}>
           {showNewCustomer ? 'Back to Search' : '+ New Customer'}
         </Button>
@@ -72,9 +74,9 @@ export function CustomerStepSection({
         </>
       ) : (
         <form onSubmit={onSubmitNew} className="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-[var(--brand-border)]">
-          <FormInput label="Customer Name" required error={fieldErrors.name} value={custForm.name} onChange={(e) => { onClearError('name'); onChangeForm((f) => ({ ...f, name: e.target.value })); }} />
-          <FormInput label="Mobile Number" required error={fieldErrors.phone} value={custForm.phone} onChange={(e) => { onClearError('phone'); onChangeForm((f) => ({ ...f, phone: e.target.value })); }} />
-          <FormInput label="Email Address" type="email" required error={fieldErrors.email} value={custForm.email} onChange={(e) => { onClearError('email'); onChangeForm((f) => ({ ...f, email: e.target.value })); }} />
+          <FormInput label="Customer Name" required placeholder="e.g. Balaji" error={fieldErrors.name} value={custForm.name} onChange={(e) => { onClearError('name'); onChangeForm((f) => ({ ...f, name: e.target.value })); }} />
+          <FormInput label="Mobile Number" required placeholder="10-digit mobile" error={fieldErrors.phone} value={custForm.phone} onChange={(e) => { onClearError('phone'); onChangeForm((f) => ({ ...f, phone: e.target.value })); }} />
+          <FormInput label="Email Address" type="email" required placeholder="customer@example.com" error={fieldErrors.email} value={custForm.email} onChange={(e) => { onClearError('email'); onChangeForm((f) => ({ ...f, email: e.target.value })); }} />
           <label className="col-span-full flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
             <input
               type="checkbox"
@@ -84,7 +86,9 @@ export function CustomerStepSection({
             />
             <span>Confirmed email address directly with the customer</span>
           </label>
-          <Button type="submit" size="sm" loading={busy}>Register &amp; Select Customer</Button>
+          <div className="col-span-full">
+            <Button type="submit" size="sm" loading={busy}>Register &amp; Select Customer</Button>
+          </div>
         </form>
       )}
     </div>

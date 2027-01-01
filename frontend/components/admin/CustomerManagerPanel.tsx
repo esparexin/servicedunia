@@ -74,17 +74,32 @@ export function CustomerManagerPanel() {
     },
   ];
 
+  const emptyAction = pq.query ? (
+    <Button variant="secondary" size="sm" onClick={() => pq.setQuery('')}>Clear Search</Button>
+  ) : (
+    <Button variant="accent" size="sm" onClick={() => setShowForm(true)}>+ Register Customer</Button>
+  );
+
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-extrabold text-[var(--brand-primary)]">Customers</h1>
-        <p className="text-[var(--brand-muted)] text-sm">Search existing customers before registering a new record.</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-extrabold text-[var(--brand-primary)]">Customers</h1>
+          <p className="text-[var(--brand-muted)] text-sm">Search existing customers before registering a new record.</p>
+        </div>
+        <div className="hidden md:block shrink-0">
+          {showForm ? (
+            <Button variant="ghost" onClick={() => guardAction(resetForm)}>Back to Customers</Button>
+          ) : (
+            <Button variant="accent" onClick={() => setShowForm(true)}>+ New Customer</Button>
+          )}
+        </div>
       </div>
 
       {error && <StateBanner tone="error" message={error} action={<Button size="sm" variant="ghost" onClick={reload}>Retry</Button>} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
-      {showForm && (
+      {showForm ? (
         <SectionCard>
           <form id="desk-customer-form" onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <h2 className="col-span-full text-lg font-bold text-[var(--brand-primary)]">{editId ? 'Update Customer Contact' : 'Register Customer'}</h2>
@@ -93,39 +108,39 @@ export function CustomerManagerPanel() {
                 <StateBanner tone="warning" message="Changing mobile or email automatically revokes active Job Sheet access links and supersedes pending approval requests." />
               </div>
             )}
-            <FormInput label="Full Name" required error={fieldErrors.name} value={form.name} onChange={(e) => { clearFieldError('name'); setForm((f) => ({ ...f, name: e.target.value })); }} />
-            <FormInput label="Mobile Number" required error={fieldErrors.phone} value={form.phone} onChange={(e) => { clearFieldError('phone'); setForm((f) => ({ ...f, phone: e.target.value })); }} />
-            <FormInput label="Email Address" type="email" required error={fieldErrors.email} value={form.email} onChange={(e) => { clearFieldError('email'); setForm((f) => ({ ...f, email: e.target.value })); }} />
+            <FormInput label="Full Name" required placeholder="e.g. Balaji" error={fieldErrors.name} value={form.name} onChange={(e) => { clearFieldError('name'); setForm((f) => ({ ...f, name: e.target.value })); }} />
+            <FormInput label="Mobile Number" required placeholder="10-digit mobile" error={fieldErrors.phone} value={form.phone} onChange={(e) => { clearFieldError('phone'); setForm((f) => ({ ...f, phone: e.target.value })); }} />
+            <FormInput label="Email Address" type="email" required placeholder="customer@example.com" error={fieldErrors.email} value={form.email} onChange={(e) => { clearFieldError('email'); setForm((f) => ({ ...f, email: e.target.value })); }} />
             {editId && <FormInput label="Update Reason" error={fieldErrors.reason} placeholder="e.g. Customer requested email correction" value={form.reason} onChange={(e) => setForm((f) => ({ ...f, reason: e.target.value }))} />}
             <label className="col-span-full flex items-center gap-2 text-sm font-semibold text-slate-800 bg-[var(--brand-primary-light)] p-3 rounded-xl border border-[var(--brand-info-border)] cursor-pointer">
               <input type="checkbox" required checked={form.emailConfirmedWithCustomer} onChange={(e) => setForm((f) => ({ ...f, emailConfirmedWithCustomer: e.target.checked }))} className="w-4 h-4 rounded" />
               <span>Confirmed email address directly with the customer</span>
             </label>
+            <div className="col-span-full flex flex-wrap items-center gap-2.5 pt-1">
+              <Button type="submit" variant="primary" loading={busy}>{editId ? 'Save Changes' : 'Create Customer'}</Button>
+              <Button variant="ghost" onClick={() => guardAction(resetForm)}>Cancel</Button>
+            </div>
           </form>
         </SectionCard>
+      ) : (
+        <>
+          <SearchFilterBar
+            query={pq.query} onQueryChange={pq.setQuery} placeholder="Search customers by name, mobile, or email..."
+            searchLabel="Search customers" sortOptions={ADMIN_SORT_OPTIONS.CUSTOMER} activeSort={pq.sortBy} sortOrder={pq.sortOrder} onSortChange={pq.setSort}
+          />
+          {loading ? <StateBanner tone="loading" message="Searching customers..." /> : (
+            <DataTable
+              caption="Customer directory" columns={columns} rows={customers} rowKey={(c) => c._id}
+              emptyMessage={pq.query ? 'No matching customers found.' : 'No customers registered yet.'}
+              emptyAction={emptyAction}
+              pagination={{ ...data.pagination, onPageChange: pq.setPage, onLimitChange: pq.setLimit, itemLabel: 'customers' }}
+            />
+          )}
+          <StickyActionBar className="md:hidden">
+            <Button variant="accent" onClick={() => setShowForm(true)}>+ New Customer</Button>
+          </StickyActionBar>
+        </>
       )}
-
-      <SearchFilterBar
-        query={pq.query} onQueryChange={pq.setQuery} placeholder="Search customers by name, mobile, or email..."
-        searchLabel="Search customers" sortOptions={ADMIN_SORT_OPTIONS.CUSTOMER} activeSort={pq.sortBy} sortOrder={pq.sortOrder} onSortChange={pq.setSort}
-      />
-      {loading ? <StateBanner tone="loading" message="Searching customers..." /> : (
-        <DataTable
-          caption="Customer directory" columns={columns} rows={customers} rowKey={(c) => c._id}
-          emptyMessage="No matching customers found." pagination={{ ...data.pagination, onPageChange: pq.setPage, onLimitChange: pq.setLimit, itemLabel: 'customers' }}
-        />
-      )}
-
-      <StickyActionBar>
-        {showForm ? (
-          <>
-            <Button variant="ghost" size="sm" onClick={() => guardAction(resetForm)}>Cancel</Button>
-            <Button type="submit" form="desk-customer-form" size="sm" loading={busy}>{editId ? 'Save Changes' : 'Create Customer'}</Button>
-          </>
-        ) : (
-          <Button variant="accent" onClick={() => setShowForm(true)}>+ New Customer</Button>
-        )}
-      </StickyActionBar>
 
       <ConfirmDialog open={confirmOpen} title="Discard Unsaved Changes" message="You have unsaved customer edits in memory. Discard them?" confirmLabel="Discard" danger loading={false} onConfirm={confirmDiscard} onCancel={cancelDiscard} />
     </div>

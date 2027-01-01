@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import {
   DEVICE_TYPES,
   type DeviceBrandDto,
@@ -9,7 +9,7 @@ import {
 } from '@servicedunia/contracts';
 import { adminCreateDevice } from '@/lib/operations-api';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
-import { Button } from '@/components/ui/Button';
+import { Button, ChoiceChip } from '@/components/ui/Button';
 import { FormInput, FormSelect } from '@/components/ui/FormField';
 import { StateBanner } from '@/components/ui/StateBanner';
 
@@ -40,7 +40,6 @@ export function DeviceStepSection({
     model: string;
     serialOrImei: string;
   }>({ deviceType: enabledDeviceTypes[0] || DEVICE_TYPES.LAPTOP, brand: '', model: '', serialOrImei: '' });
-  const modelListId = useId();
   const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
 
   const matchingBrands = getBrandsForDeviceType(devForm.deviceType);
@@ -90,17 +89,31 @@ export function DeviceStepSection({
           )}
           <FormInput
             label="Model"
-            list={familySuggestions.length > 0 ? modelListId : undefined}
-            hint={familySuggestions.length > 0 ? `Families: ${familySuggestions.map((f) => f.name).join(', ')} (or enter exact model)` : 'Enter exact model or series'}
+            suggestions={familySuggestions.map((mf) => mf.name)}
+            placeholder="e.g. Inspiron 15 3520"
             value={devForm.model}
             onChange={(e) => setDevForm((f) => ({ ...f, model: e.target.value }))}
           />
+          <FormInput
+            label="Serial / IMEI"
+            placeholder="Optional"
+            value={devForm.serialOrImei}
+            onChange={(e) => setDevForm((f) => ({ ...f, serialOrImei: e.target.value }))}
+          />
           {familySuggestions.length > 0 && (
-            <datalist id={modelListId}>
-              {familySuggestions.map((mf) => <option key={mf.name} value={mf.name} />)}
-            </datalist>
+            <div className="col-span-full flex flex-wrap items-center gap-1.5">
+              <span className="text-xs font-medium text-slate-600 mr-1">Model family:</span>
+              {familySuggestions.map((mf) => (
+                <ChoiceChip
+                  key={mf.name}
+                  selected={devForm.model.trim().toLowerCase() === mf.name.toLowerCase()}
+                  onClick={() => setDevForm((f) => ({ ...f, model: mf.name }))}
+                >
+                  {mf.name}
+                </ChoiceChip>
+              ))}
+            </div>
           )}
-          <FormInput label="Serial / IMEI" value={devForm.serialOrImei} onChange={(e) => setDevForm((f) => ({ ...f, serialOrImei: e.target.value }))} />
           <div className="col-span-full"><Button type="submit" size="sm" loading={busy}>Save Device</Button></div>
         </form>
       ) : (

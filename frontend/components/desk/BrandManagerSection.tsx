@@ -93,7 +93,6 @@ export function BrandManagerSection({
       onChanged();
     }
   };
-  const pageIds = brands.map((b) => b._id);
 
   return (
     <section className="space-y-4 border-t border-[var(--brand-border)] pt-6">
@@ -106,34 +105,29 @@ export function BrandManagerSection({
 
       {isSuperAdmin && (
         <form onSubmit={handleAdd} className="bg-white border border-[var(--brand-border)] rounded-xl p-4 space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+          <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
             <FormInput label="Add Device Brand" required placeholder="e.g. Framework" value={name} onChange={(e) => setName(e.target.value)} />
             <FormInput label="Model Families (optional)" placeholder="e.g. Inspiron, Latitude" value={familiesText} onChange={(e) => setFamiliesText(e.target.value)} />
-            <Button type="submit" size="sm" loading={busy} disabled={types.length === 0}>+ Add Brand</Button>
+            <Button type="submit" loading={busy} disabled={types.length === 0}>+ Add Brand</Button>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {ALL_TYPES.map((dt) => (
-              <label key={dt} className="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
-                <input type="checkbox" checked={types.includes(dt)} onChange={() => toggleType(dt)} />
-                <span>{dt.replace(/_/g, ' ')}</span>
-              </label>
-            ))}
+          <div className="space-y-1.5">
+            <p className="text-xs font-bold text-slate-800">Applicable Device Types</p>
+            <div className="flex flex-wrap gap-2">
+              {ALL_TYPES.map((dt) => (
+                <label key={dt} className="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
+                  <input type="checkbox" checked={types.includes(dt)} onChange={() => toggleType(dt)} />
+                  <span>{dt.replace(/_/g, ' ')}</span>
+                </label>
+              ))}
+            </div>
           </div>
         </form>
       )}
 
       <PublicationToolbar
-        token={token}
-        entityType="BRAND"
-        isSuperAdmin={isSuperAdmin}
-        pq={pq}
-        sel={sel}
-        statusKey="publicStatus"
-        searchPlaceholder="Search brands or model families..."
-        searchLabel="Search device brands"
-        pageIds={pageIds}
-        busy={busy}
-        onBulkUpdate={handleBulk}
+        token={token} entityType="BRAND" isSuperAdmin={isSuperAdmin} pq={pq} sel={sel}
+        statusKey="publicStatus" searchPlaceholder="Search brands or model families..."
+        searchLabel="Search device brands" pageIds={brands.map((b) => b._id)} busy={busy} onBulkUpdate={handleBulk}
       />
       {loading ? <StateBanner tone="loading" message="Loading brand registry..." /> : brands.length === 0 ? <StateBanner tone="empty" message="No matching brands found." /> : (
         <div className="divide-y divide-[var(--brand-border)] bg-white border border-[var(--brand-border)] rounded-xl">

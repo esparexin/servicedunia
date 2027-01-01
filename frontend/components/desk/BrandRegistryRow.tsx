@@ -58,7 +58,7 @@ export function BrandRegistryRow({
           )}
           <div>
             <p className="font-semibold text-[var(--brand-text)]">{brand.name}</p>
-            <p className="text-xs text-[var(--brand-muted)]">{brand.deviceTypes.join(', ')}</p>
+            <p className="text-xs text-[var(--brand-muted)]">{brand.deviceTypes.map((dt) => dt.replace(/_/g, ' ')).join(', ')}</p>
             {brand.modelFamilies && brand.modelFamilies.length > 0 && (
               <p className="text-xs text-slate-600 mt-0.5">Families: {brand.modelFamilies.map((mf) => mf.name).join(', ')}</p>
             )}
@@ -66,10 +66,10 @@ export function BrandRegistryRow({
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {isSuperAdmin && <Button size="sm" variant="ghost" disabled={busy} onClick={openEditor}>{editing ? 'Close' : 'Models'}</Button>}
-          <Button size="sm" variant={brand.deskEnabled ? 'accent' : 'ghost'} disabled={!isSuperAdmin || busy} onClick={() => onToggleDesk(brand)}>
+          <Button size="sm" variant={brand.deskEnabled ? 'success' : 'ghost'} disabled={!isSuperAdmin || busy} onClick={() => onToggleDesk(brand)}>
             {brand.deskEnabled ? 'Desk: Active' : 'Desk: Hidden'}
           </Button>
-          <select aria-label={`Public status for ${brand.name}`} disabled={!isSuperAdmin || busy} value={brand.publicStatus} onChange={(e) => onChangePublic(brand, e.target.value as ContentStatus)} className="bg-slate-50 border border-[var(--brand-border)] rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+          <select aria-label={`Public status for ${brand.name}`} disabled={!isSuperAdmin || busy} value={brand.publicStatus} onChange={(e) => onChangePublic(brand, e.target.value as ContentStatus)} className="min-h-[36px] bg-slate-50 border border-[var(--brand-border)] rounded-lg px-2.5 py-1.5 text-xs font-semibold">
             <option value={CONTENT_STATUS.DRAFT}>Public: DRAFT</option>
             <option value={CONTENT_STATUS.PUBLISHED}>Public: PUBLISHED</option>
             <option value={CONTENT_STATUS.ARCHIVED}>Public: ARCHIVED</option>

@@ -2,13 +2,14 @@
 
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
-export type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'danger' | 'ghost';
+export type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'success' | 'danger' | 'ghost';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: 'bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white border border-transparent',
   accent: 'bg-[var(--brand-green)] hover:bg-[var(--brand-green-hover)] text-white border border-transparent',
   secondary: 'bg-[var(--brand-primary-light)] hover:bg-[#DCEFF7] text-[var(--brand-primary)] border border-[var(--brand-info-border)]',
+  success: 'bg-[var(--brand-success-bg)] hover:bg-[#DCFCE7] text-[var(--brand-success)] border border-[var(--brand-success-border)]',
   danger: 'bg-[var(--brand-error-bg)] hover:bg-[#FEE2E2] text-[var(--brand-error)] border border-[var(--brand-error-border)]',
   ghost: 'bg-white hover:bg-slate-100 text-slate-700 border border-[var(--brand-border)]',
 };
@@ -52,6 +53,29 @@ export function Button({
         </svg>
       )}
       <span>{children}</span>
+    </button>
+  );
+}
+
+/** Accessible toggle chip for selecting presets or quick-fill options. */
+export function ChoiceChip({
+  selected,
+  className = '',
+  children,
+  ...rest
+}: { selected: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      className={`px-2.5 py-1.5 text-xs rounded-lg border transition-colors cursor-pointer ${
+        selected
+          ? 'bg-[var(--brand-primary-light)] border-[var(--brand-primary)] text-[var(--brand-primary)] font-semibold'
+          : 'bg-white border-[var(--brand-border)] text-slate-700 hover:bg-slate-50'
+      } ${className}`}
+      {...rest}
+    >
+      {children}
     </button>
   );
 }

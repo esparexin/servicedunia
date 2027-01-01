@@ -18,6 +18,7 @@ export interface DataTableProps<T> {
   rows: T[];
   rowKey: (row: T) => string;
   emptyMessage?: string;
+  emptyAction?: ReactNode;
   pagination?: PaginationProps;
 }
 
@@ -28,13 +29,15 @@ export function DataTable<T>({
   rows,
   rowKey,
   emptyMessage = 'No records found.',
+  emptyAction,
   pagination,
 }: DataTableProps<T>) {
   if (rows.length === 0) {
     return (
       <div className="space-y-3">
-        <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-sm font-medium text-slate-600">
-          {emptyMessage}
+        <div className="bg-white border border-[var(--brand-border)] rounded-2xl px-6 py-10 text-center space-y-3">
+          <p className="text-sm font-medium text-slate-600">{emptyMessage}</p>
+          {emptyAction && <div className="flex justify-center">{emptyAction}</div>}
         </div>
         {pagination && pagination.total > 0 && <PaginationBar {...pagination} />}
       </div>

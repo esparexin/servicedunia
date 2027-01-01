@@ -33,7 +33,9 @@ test('Service Desk routes, DeskShell, host proxy, sticky action bar, and backend
   const proxy = readFrontend('proxy.ts');
   assert.ok(proxy.includes('desk.servicedunia.com'));
   assert.ok(proxy.includes("'/desk/job-sheets'"));
-  assert.ok(proxy.includes('LOCAL_HOSTS'), 'proxy must preserve localhost /desk/* while isolating production domains');
+  assert.ok(proxy.includes('LOCAL_HOSTS'), 'proxy must preserve localhost /desk/*');
+  assert.ok(proxy.includes('isDeskPath'), 'proxy must allow /desk/* on primary domains and mark it noindex');
+  assert.ok(!proxy.includes("if (!isDeskHost(hostname)) {\n    if (!LOCAL_HOSTS.has(hostname) && (pathname === '/desk'"), 'proxy must not block /desk/* on primary domains when NEXT_PUBLIC_DESK_ORIGIN is unset');
   assert.ok(proxy.includes('.vercel.app') && proxy.includes('X-Robots-Tag'), 'proxy must apply X-Robots-Tag noindex to Vercel and desk hosts');
 
   const nextConfig = readFrontend('next.config.ts');
@@ -105,9 +107,14 @@ test('customer Job Sheet financials and printable documents never expose private
 
   const loginForm = readFrontend('components/auth/StaffLoginForm.tsx');
   const pwdField = readFrontend('components/auth/PasswordInputField.tsx');
+  const formField = readFrontend('components/ui/FormField.tsx');
+  const symptomSel = readFrontend('components/admin/SymptomPresetSelector.tsx');
+  const deviceStep = readFrontend('components/admin/DeviceStepSection.tsx');
   const authHook = readFrontend('hooks/useAdminAuth.ts');
   const userPanel = readFrontend('components/admin/AdminUserManagerPanel.tsx');
   assert.ok(pwdField.includes('aria-pressed') && pwdField.includes('Show password'));
+  assert.ok(pwdField.includes('FieldChrome') && formField.includes('export function FieldChrome'));
+  assert.ok(symptomSel.includes('ChoiceChip') && deviceStep.includes('ChoiceChip'));
   assert.ok(loginForm.includes('PasswordInputField') && loginForm.includes('ROLES.SUPER_ADMIN'));
   assert.ok(authHook.includes('adminLogout'), 'Logout must revoke server tokenVersion via API');
   assert.ok(userPanel.includes('Deactivate') && userPanel.includes('PASSWORD_POLICY.MIN_LENGTH'));
