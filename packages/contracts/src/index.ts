@@ -4,6 +4,8 @@ export * from './canonical-url.js';
 export * from './settings.js';
 export * from './responses.js';
 export * from './errors.js';
+export * from './phone.js';
+export * from './validation.js';
 export * from './schemas/common.js';
 export * from './schemas/auth.js';
 export * from './schemas/catalog.js';

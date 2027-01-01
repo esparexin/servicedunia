@@ -238,3 +238,87 @@ test('shared Zod schemas validate valid payloads and reject invalid inputs', () 
   assert.equal(esmContracts.updateAdminSchema.safeParse({ isActive: false }).success, true);
   assert.equal(esmContracts.updateAdminSchema.safeParse({ password: 'too-short' }).success, false);
 });
+
+test('centralized Indian mobile validation, normalization, lookup variants, and shared schema mapper', () => {
+  const validInputs = [
+    '9876543210',
+    '98765 43210',
+    '987-654-3210',
+    '+919876543210',
+    '+91 98765 43210',
+    '+91-98765-43210',
+    '09876543210',
+    '0 98765 43210',
+    '919876543210',
+    '91 98765 43210',
+    '6000000000',
+  ];
+  for (const input of validInputs) {
+    assert.equal(esmContracts.normalizeIndianMobile(input), '9876543210'.startsWith(input[0]) || input.includes('98765') ? '9876543210' : '6000000000', `Expected valid Indian mobile for "${input}"`);
+  }
+
+  const invalidCases = [
+    ['', esmContracts.INDIAN_MOBILE_MESSAGES.REQUIRED],
+    ['   ', esmContracts.INDIAN_MOBILE_MESSAGES.REQUIRED],
+    ['98765abcde', esmContracts.INDIAN_MOBILE_MESSAGES.MALFORMED],
+    ['++919876543210', esmContracts.INDIAN_MOBILE_MESSAGES.MALFORMED],
+    ['+91--9876543210', esmContracts.INDIAN_MOBILE_MESSAGES.MALFORMED],
+    ['9876543210-', esmContracts.INDIAN_MOBILE_MESSAGES.MALFORMED],
+    ['+1 9876543210', esmContracts.INDIAN_MOBILE_MESSAGES.UNSUPPORTED_COUNTRY_CODE],
+    ['+44 7911123456', esmContracts.INDIAN_MOBILE_MESSAGES.UNSUPPORTED_COUNTRY_CODE],
+    ['987654321', esmContracts.INDIAN_MOBILE_MESSAGES.INVALID_LENGTH],
+    ['98852857466666666', esmContracts.INDIAN_MOBILE_MESSAGES.INVALID_LENGTH],
+    ['00919876543210', esmContracts.INDIAN_MOBILE_MESSAGES.INVALID_LENGTH],
+    ['5876543210', esmContracts.INDIAN_MOBILE_MESSAGES.INVALID_START],
+    ['05876543210', esmContracts.INDIAN_MOBILE_MESSAGES.INVALID_START],
+    ['+91 5876543210', esmContracts.INDIAN_MOBILE_MESSAGES.INVALID_START],
+  ];
+  for (const [input, expectedMessage] of invalidCases) {
+    const res = esmContracts.parseIndianMobile(input);
+    assert.equal(res.ok, false, `Expected "${input}" to be rejected`);
+    assert.equal(res.message, expectedMessage);
+    assert.equal(esmContracts.normalizeIndianMobile(input), null);
+  }
+
+  assert.deepEqual(esmContracts.getIndianMobileLookupVariants('+91 98765 43210'), [
+    '9876543210',
+    '919876543210',
+    '09876543210',
+  ]);
+  assert.deepEqual(esmContracts.getIndianMobileLookupVariants('+91 7799'), ['917799', '7799']);
+
+  const parsedCustomer = esmContracts.parseWithContractSchema(esmContracts.createCustomerSchema, {
+    name: '  Swapna  ',
+    phone: '+91 98765-43210',
+    email: 'SWAPNA@EXAMPLE.COM',
+    emailConfirmedWithCustomer: true,
+  });
+  assert.equal(parsedCustomer.ok, true);
+  assert.equal(parsedCustomer.data.phone, '9876543210');
+  assert.equal(parsedCustomer.data.email, 'swapna@example.com');
+
+  const invalidCustomer = cjsContracts.parseWithContractSchema(cjsContracts.createCustomerSchema, {
+    name: 'A',
+    phone: '98852857466666666',
+    email: 'bad-email',
+    emailConfirmedWithCustomer: false,
+  });
+  assert.equal(invalidCustomer.ok, false);
+  assert.equal(invalidCustomer.fieldErrors.phone, esmContracts.INDIAN_MOBILE_MESSAGES.INVALID_LENGTH);
+  assert.ok(invalidCustomer.fieldErrors.name);
+  assert.ok(invalidCustomer.fieldErrors.email);
+  assert.ok(invalidCustomer.fieldErrors.emailConfirmedWithCustomer);
+
+  assert.equal(
+    esmContracts.validateContractField(
+      esmContracts.createCustomerSchema,
+      { name: 'Swapna', phone: '98852857466666666', email: 'a@b.com', emailConfirmedWithCustomer: true },
+      'phone',
+    ),
+    esmContracts.INDIAN_MOBILE_MESSAGES.INVALID_LENGTH,
+  );
+  assert.equal(
+    esmContracts.updateCustomerSchema.safeParse({ phone: '09876543210' }).data.phone,
+    '9876543210',
+  );
+});
