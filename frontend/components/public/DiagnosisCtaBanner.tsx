@@ -18,7 +18,7 @@ export function DiagnosisCtaBanner({
   const inner = (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
       <h2 className="font-extrabold text-white mb-2">{title}</h2>
-      <p className="text-blue-50 text-sm sm:text-base mb-5">{subtitle}</p>
+      <p className="text-[var(--brand-primary-light)] text-sm sm:text-base mb-5">{subtitle}</p>
       <TrackedActionLink
         eventName={ANALYTICS_EVENTS.WHATSAPP_DIAGNOSIS_CLICK}
         placement="cta_banner"
