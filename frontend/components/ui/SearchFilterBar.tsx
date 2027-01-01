@@ -77,14 +77,14 @@ export function SearchFilterBar({
         </div>
 
         {sortOptions && sortOptions.length > 0 && onSortChange && (
-          <div className="flex items-center gap-1.5 text-xs shrink-0">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs shrink-0 max-w-full">
             <label htmlFor={sortId} className="text-[var(--brand-muted)] font-semibold whitespace-nowrap">Sort:</label>
             <select
               id={sortId}
               aria-label="Sort field"
               value={activeSort || sortOptions[0]?.value || ''}
               onChange={(e) => onSortChange(e.target.value, sortOrder)}
-              className="sd-compact sd-select h-9 bg-[var(--brand-surface)] border border-[var(--brand-border)] font-semibold text-[var(--brand-text)] px-2.5 rounded-lg focus:outline-none"
+              className="sd-compact sd-select h-9 min-w-0 max-w-full bg-[var(--brand-surface)] border border-[var(--brand-border)] font-semibold text-[var(--brand-text)] px-2.5 rounded-lg focus:outline-none"
             >
               {sortOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>{opt.label}</option>

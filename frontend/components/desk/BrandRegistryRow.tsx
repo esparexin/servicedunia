@@ -84,7 +84,7 @@ export function BrandRegistryRow({ brand, isSuperAdmin, busy, expanded, selected
 
       {expanded && (
         <div className="mt-2.5 pt-2.5 border-t border-[var(--brand-border-subtle)] space-y-2.5 text-xs">
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2">
+          <div className="grid grid-cols-1 min-[375px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2">
             <select
               aria-label={`Website status for ${brand.name}`}
               disabled={!isSuperAdmin || busy}
