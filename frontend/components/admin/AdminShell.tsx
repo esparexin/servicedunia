@@ -90,8 +90,11 @@ export function AdminShell({
             })}
           </nav>
 
-          <div className="border-t border-[var(--brand-border)] px-5 py-3.5 text-xs text-[var(--brand-muted)]">
-            Role: <span className="text-[var(--brand-primary)] font-semibold">{admin?.role || 'ADMIN'}</span>
+          <div className="border-t border-[var(--brand-border)] px-4 py-3 flex items-center justify-between gap-2 text-xs text-[var(--brand-muted)]">
+            <span className="truncate">
+              Role: <span className="text-[var(--brand-primary)] font-semibold">{admin?.role || 'ADMIN'}</span>
+            </span>
+            <Button variant="ghost" size="sm" className="lg:hidden" onClick={() => { setSidebarOpen(false); onLogout(); }}>Logout</Button>
           </div>
         </aside>
 
@@ -123,8 +126,8 @@ export function AdminShell({
                 <span className="text-base sm:text-lg font-semibold text-[var(--brand-text)]">{currentSection}</span>
               </div>
 
-              <div className="flex items-center gap-3">
-                <div className="hidden sm:block text-right">
+              <div className="hidden lg:flex items-center gap-3">
+                <div className="text-right">
                   <p className="text-sm font-medium text-[var(--brand-text)]">{admin?.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Staff Admin'}</p>
                   <p className="text-xs text-[var(--brand-muted)]">{admin?.email}</p>
                 </div>
@@ -133,7 +136,7 @@ export function AdminShell({
             </div>
           </header>
 
-          <main id="admin-main" tabIndex={-1} className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 focus:outline-none">
+          <main id="admin-main" tabIndex={-1} className="flex-1 p-4 sm:p-6 md:p-8 focus:outline-none">
             <div className="mx-auto max-w-7xl">{children}</div>
           </main>
         </div>

@@ -15,7 +15,6 @@ import { SearchFilterBar, type FilterOption } from '@/components/ui/SearchFilter
 import { ADMIN_SORT_OPTIONS } from '@/components/admin/PublicationToolbar';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { StickyActionBar } from '@/components/desk/StickyActionBar';
 import { JobSheetIntakePanel } from './JobSheetIntakePanel';
 
 const STATUS_FILTERS: FilterOption[] = [
@@ -105,7 +104,7 @@ export function JobSheetListPanel() {
       <PageHeader
         title="Job Sheets"
         subtitle="Intake devices, manage diagnosis/estimates, track customer approval & repair progress."
-        action={<div className="hidden md:block">{toggleButton}</div>}
+        action={toggleButton}
       />
 
       {createdInfo && (
@@ -139,8 +138,6 @@ export function JobSheetListPanel() {
           )}
         </>
       )}
-
-      <StickyActionBar className="md:hidden">{toggleButton}</StickyActionBar>
     </div>
   );
 }

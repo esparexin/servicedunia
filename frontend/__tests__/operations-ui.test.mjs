@@ -54,8 +54,8 @@ test('Service Desk routes, DeskShell, host proxy, sticky action bar, and backend
   const jobList = readFrontend('components/admin/JobSheetListPanel.tsx');
   const custPanel = readFrontend('components/admin/CustomerManagerPanel.tsx');
   const detailPanel = readFrontend('components/admin/JobSheetDetailPanel.tsx');
-  assert.ok(jobList.includes('StickyActionBar'));
-  assert.ok(custPanel.includes('StickyActionBar'));
+  assert.ok(!jobList.includes('StickyActionBar'), 'JobSheetListPanel should use PageHeader action without a blocking mobile bottom bar');
+  assert.ok(!custPanel.includes('StickyActionBar'), 'CustomerManagerPanel should use PageHeader action without a blocking mobile bottom bar');
   assert.ok(detailPanel.includes('StickyActionBar'));
 });
 

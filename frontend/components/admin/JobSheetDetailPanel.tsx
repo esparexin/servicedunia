@@ -59,7 +59,7 @@ export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
           : null;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-20 sm:pb-16">
       <div className="flex flex-wrap items-center justify-between gap-3 no-print">
         <div>
           <Link href="/desk/job-sheets" className="text-xs font-semibold text-[var(--brand-primary)] hover:underline">← Back to Job Sheets</Link>

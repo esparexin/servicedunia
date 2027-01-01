@@ -80,6 +80,10 @@ test('globals.css enforces keyboard-only skip-link, touch targets, modal overscr
   assert.ok(css.includes('--target-size: 44px'), 'Coarse pointer touch target minimum missing');
   assert.ok(css.includes('overscroll-behavior: contain'), 'Modal overscroll containment missing');
   assert.ok(css.includes('@container sd-table'), 'Container-query responsive table rules missing');
+  assert.ok(css.includes('.sd-pill-track') && css.includes('flex: 0 0 auto'), 'Non-shrinking pill track CSS missing');
+
+  const filterBarSrc = readFrontend('components/ui/SearchFilterBar.tsx');
+  assert.ok(filterBarSrc.includes('sd-pill-track') && filterBarSrc.includes('shrink-0'), 'SearchFilterBar filter pills must use sd-pill-track and shrink-0');
 
   const cardSrc = readFrontend('components/ui/Card.tsx');
   assert.ok(cardSrc.includes('<ol'), 'BreadcrumbNav must use semantic ordered list markup');

@@ -18,7 +18,6 @@ import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { ADMIN_SORT_OPTIONS } from '@/components/admin/PublicationToolbar';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { StickyActionBar } from '@/components/desk/StickyActionBar';
 
 const EMPTY_FORM = { name: '', phone: '', email: '', emailConfirmedWithCustomer: false, reason: '' };
 
@@ -91,11 +90,9 @@ export function CustomerManagerPanel() {
         title="Customers"
         subtitle="Search existing customers before registering a new record."
         action={
-          <div className="hidden md:block">
-            {showForm
-              ? <Button variant="ghost" onClick={() => guardAction(resetForm)}>Back to Customers</Button>
-              : <Button variant="accent" onClick={() => setShowForm(true)}>+ New Customer</Button>}
-          </div>
+          showForm
+            ? <Button variant="ghost" onClick={() => guardAction(resetForm)}>Back to Customers</Button>
+            : <Button variant="accent" onClick={() => setShowForm(true)}>+ New Customer</Button>
         }
       />
 
@@ -137,9 +134,6 @@ export function CustomerManagerPanel() {
               pagination={{ ...data.pagination, onPageChange: pq.setPage, onLimitChange: pq.setLimit, itemLabel: 'customers' }}
             />
           )}
-          <StickyActionBar className="md:hidden">
-            <Button variant="accent" onClick={() => setShowForm(true)}>+ New Customer</Button>
-          </StickyActionBar>
         </>
       )}
 

@@ -37,7 +37,7 @@ export function DataTable<T>({
   if (rows.length === 0) {
     return (
       <div className={`space-y-3 transition-opacity ${loading ? 'opacity-70' : ''}`} aria-busy={loading}>
-        <div className="bg-white border border-[var(--brand-border)] rounded-2xl px-6 py-10 text-center space-y-3">
+        <div className="bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-xl px-4 py-7 text-center space-y-3">
           <p className="text-sm font-medium text-slate-600">{emptyMessage}</p>
           {emptyAction && <div className="flex justify-center">{emptyAction}</div>}
         </div>

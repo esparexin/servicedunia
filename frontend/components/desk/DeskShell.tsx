@@ -80,8 +80,10 @@ export function DeskShell({
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="hidden sm:inline text-xs text-[var(--brand-muted)]">{admin?.email}</span>
-            <Button variant="ghost" size="sm" onClick={onLogout}>Logout</Button>
+            <div className="hidden md:flex items-center gap-2.5">
+              <span className="text-xs text-[var(--brand-muted)]">{admin?.email}</span>
+              <Button variant="ghost" size="sm" onClick={onLogout}>Logout</Button>
+            </div>
             <button
               type="button"
               onClick={() => setMenuOpenPath(isOpen ? null : pathname)}
@@ -117,12 +119,16 @@ export function DeskShell({
                   </Link>
                 );
               })}
+              <div className="flex items-center justify-between gap-2 pt-2 pb-1 px-2">
+                <span className="text-xs text-[var(--brand-muted)] truncate">{admin?.email}</span>
+                <Button variant="ghost" size="sm" onClick={() => { setMenuOpenPath(null); onLogout(); }}>Logout</Button>
+              </div>
             </nav>
           </>
         )}
       </header>
 
-      <main id="desk-main" tabIndex={-1} className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-24 focus:outline-none">
+      <main id="desk-main" tabIndex={-1} className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-8 focus:outline-none">
         {children}
       </main>
     </div>
