@@ -18,34 +18,31 @@ export function QuoteHeader({ settings }: { settings?: SiteSettings }) {
     searchParams.get('view') || searchParams.get('category') || searchParams.get('brand') || searchParams.get('q') || searchParams.get('specs'),
   );
   const isCatalogHome = pathname === '/quote' && !isListingQuery;
-  const isProducts = (pathname === '/quote' && isListingQuery) || (pathname.startsWith('/quote/') && !pathname.startsWith('/quote/basket') && !pathname.startsWith('/quote/history'));
+  const isProducts =
+    (pathname === '/quote' && isListingQuery) ||
+    (pathname.startsWith('/quote/') && !pathname.startsWith('/quote/basket') && !pathname.startsWith('/quote/history'));
   const isHistory = pathname.startsWith('/quote/history');
   const isBasket = pathname.startsWith('/quote/basket');
 
   const navCls = (active: boolean) =>
-    `sd-compact inline-flex min-h-[40px] items-center border-b-2 px-1.5 text-xs sm:text-sm whitespace-nowrap transition-colors ${
+    `sd-compact inline-flex min-h-[44px] items-center border-b-2 px-1 text-sm whitespace-nowrap transition-colors ${
       active
         ? 'border-[var(--brand-primary)] font-semibold text-[var(--brand-primary)]'
         : 'border-transparent font-medium text-[var(--brand-muted)] hover:text-[var(--brand-text)]'
     }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--brand-border)] bg-white">
-      <div className="mx-auto flex min-h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
-        <div className="flex min-w-0 items-center gap-3 sm:gap-5">
-          <Link href="/quote" onClick={() => {}} className="flex shrink-0 items-center gap-2 min-w-0" aria-label={`${biz.brandName} Quote Store`}>
-            <BrandLogo settings={settings} variant="header" size="sm" alt={`${biz.brandName} Hardware Quote Store`} />
+    <header className="sticky top-0 z-40 border-b border-[var(--brand-border)] bg-white print:hidden">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-3 sm:px-6 lg:px-8">
+        <div className="flex min-w-0 items-center gap-6">
+          <Link href="/quote" className="flex shrink-0 items-center min-w-0" aria-label={`${biz.brandName} Quote Store`}>
+            <BrandLogo settings={settings} variant="header" size="sm" alt={`${biz.brandName} Quote Store`} />
           </Link>
 
-          <Link
-            href="/"
-            className="sd-compact inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface-subtle)] px-2.5 text-xs font-semibold text-[var(--brand-text)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
-          >
-            <HomeIcon className="w-3.5 h-3.5 shrink-0" />
-            <span>Home</span>
-          </Link>
-
-          <nav aria-label="Quote navigation" className="hidden md:flex items-center gap-4">
+          <nav aria-label="Quote navigation" className="hidden md:flex items-center gap-5">
+            <Link href="/" className={navCls(false)}>
+              Home
+            </Link>
             <Link href="/quote" aria-current={isCatalogHome ? 'page' : undefined} className={navCls(isCatalogHome)}>
               Store
             </Link>
@@ -60,19 +57,19 @@ export function QuoteHeader({ settings }: { settings?: SiteSettings }) {
 
         <div className="flex shrink-0 items-center gap-2">
           <Link
-            href="/quote/history"
-            className={`md:hidden sd-compact inline-flex min-h-[36px] items-center rounded-lg px-2 text-xs font-semibold ${
-              isHistory ? 'bg-[var(--brand-primary-light)] text-[var(--brand-primary)]' : 'text-[var(--brand-muted)]'
-            }`}
+            href="/"
+            aria-label={`Return to ${biz.brandName} Home`}
+            className="md:hidden sd-compact inline-flex min-h-[38px] items-center gap-1 rounded-lg px-2 text-xs font-medium text-[var(--brand-muted)] hover:text-[var(--brand-primary)]"
           >
-            My Quotes
+            <HomeIcon className="w-4 h-4 shrink-0" />
+            <span>Home</span>
           </Link>
 
           <Link
             href="/quote/basket"
             aria-label={isMounted && totalQuantity > 0 ? `Quote Cart (${totalQuantity} items)` : 'Quote Cart'}
             aria-current={isBasket ? 'page' : undefined}
-            className={`sd-compact inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+            className={`sd-compact inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs sm:text-sm font-semibold transition-colors ${
               isBasket
                 ? 'border-[var(--brand-primary)] bg-[var(--brand-primary-light)] text-[var(--brand-primary)]'
                 : 'border-[var(--brand-border-strong)] bg-white text-[var(--brand-text)] hover:border-[var(--brand-primary)]'

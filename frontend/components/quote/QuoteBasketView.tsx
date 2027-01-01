@@ -2,20 +2,17 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { EMPTY_QUOTE_ADDRESS_DRAFT, QUOTE_PRICING_DISCLOSURES, customerEnquiryCreateSchema, parseQuoteAddressDraft, type CustomerEnquiryResponse } from '@servicedunia/contracts';
+import { EMPTY_QUOTE_ADDRESS_DRAFT, customerEnquiryCreateSchema, parseQuoteAddressDraft, type CustomerEnquiryResponse } from '@servicedunia/contracts';
 import { useQuoteBasket } from '@/hooks/useQuoteBasket';
 import { fetchGuestQuotations, submitQuoteEnquiry } from '@/lib/quote-api';
-import { Button } from '@/components/ui/Button';
-import { PageHeader } from '@/components/ui/Card';
 import { ArrowLeftIcon } from '@/components/ui/Icons';
-import { MobileActionBar } from '@/components/ui/MobileActionBar';
 import { StateBanner } from '@/components/ui/StateBanner';
-import { QuoteBasketList } from './QuoteBasketList';
-import { QuoteGuestContactFields } from './QuoteGuestContactFields';
-import { QuoteUnlistedSection } from './QuoteUnlistedSection';
+import { QuoteBasketStepReview } from './QuoteBasketStepReview';
+import { QuoteBasketStepSubmit } from './QuoteBasketStepSubmit';
 
 export function QuoteBasketView({ defaultUnlistedOpen = false }: { defaultUnlistedOpen?: boolean }) {
   const basket = useQuoteBasket();
+  const [step, setStep] = useState<'review' | 'submit'>('review');
   const [form, setForm] = useState({ customerName: '', customerPhone: '', customerEmail: '', customerNotes: '' });
   const [addressDraft, setAddressDraft] = useState(EMPTY_QUOTE_ADDRESS_DRAFT);
   const [idempotencyKey, setIdempotencyKey] = useState(() => `qt-${Date.now().toString(36)}`);
@@ -77,6 +74,7 @@ export function QuoteBasketView({ defaultUnlistedOpen = false }: { defaultUnlist
     try {
       setSubmitted(await submitQuoteEnquiry(parsed.data));
       basket.clearBasket();
+      setStep('review');
       setIdempotencyKey(`qt-${Date.now().toString(36)}`);
     } catch (err: unknown) {
       setSubmitError(err instanceof Error ? err.message : 'Unable to submit enquiry.');
@@ -87,46 +85,33 @@ export function QuoteBasketView({ defaultUnlistedOpen = false }: { defaultUnlist
 
   return (
     <div className="mx-auto max-w-4xl px-3 py-4 sm:px-6 sm:py-6 space-y-5">
-      <div className="flex items-center justify-between gap-2">
-        <Link href="/quote?view=all" className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--brand-border)] bg-white px-3 text-xs font-semibold text-[var(--brand-text)] hover:border-[var(--brand-primary)]"><ArrowLeftIcon /> Products</Link>
-        {basket.items.length > 0 && !submitted && <button type="button" onClick={basket.clearBasket} className="sd-compact text-xs font-semibold text-[var(--brand-error)] hover:underline">Clear cart</button>}
+      <div>
+        <Link href="/quote?view=all" className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--brand-border)] bg-white px-3 text-xs font-semibold text-[var(--brand-text)] hover:border-[var(--brand-primary)]">
+          <ArrowLeftIcon /> Products
+        </Link>
       </div>
-
-      <PageHeader title={`Quote Cart (${basket.totalQuantity})`} />
 
       {submitted ? (
         <div className="space-y-4">
           <StateBanner tone="success" message={`Quotation request ${submitted.referenceNumber} received!`} submessage={submitted.expectedResponseText ? `Expected response: ${submitted.expectedResponseText}` : undefined} />
           <div className="flex flex-wrap gap-2">
-            <Link href="/quote" className="sd-compact inline-flex min-h-[40px] items-center rounded-lg border border-[var(--brand-border)] bg-white px-4 text-xs font-semibold text-[var(--brand-text)]">Continue Browsing</Link>
-            <Link href="/quote/history" className="sd-compact inline-flex min-h-[40px] items-center rounded-lg bg-[var(--brand-primary)] px-4 text-xs font-semibold text-white hover:bg-[var(--brand-primary-hover)]">View My Quotations</Link>
+            <Link href="/quote" className="sd-compact inline-flex min-h-[42px] items-center rounded-xl border border-[var(--brand-border)] bg-white px-4 text-xs sm:text-sm font-semibold text-[var(--brand-text)]">Continue Browsing</Link>
+            <Link href="/quote/history" className="sd-compact inline-flex min-h-[42px] items-center rounded-xl bg-[var(--brand-primary)] px-4 text-xs sm:text-sm font-semibold text-white hover:bg-[var(--brand-primary-hover)]">View My Quotations</Link>
           </div>
         </div>
+      ) : step === 'submit' && basket.items.length > 0 ? (
+        <QuoteBasketStepSubmit
+          items={basket.items} totalQuantity={basket.totalQuantity}
+          {...form} addressDraft={addressDraft} fieldErrors={fieldErrors} submitError={submitError} submitting={submitting}
+          onFieldChange={updateField} onAddressChange={setAddressDraft}
+          onBack={() => setStep('review')} onSubmit={handleSubmit}
+        />
       ) : (
-        <>
-          <QuoteUnlistedSection defaultOpen={defaultUnlistedOpen} onAdd={basket.addUnlistedItem} />
-          {basket.items.length === 0 ? (
-            <StateBanner tone="empty" message="Your quote cart is empty. Add catalogue products or an unlisted item above." action={<Link href="/quote?view=all" className="sd-compact inline-flex min-h-[36px] items-center rounded-lg bg-[var(--brand-primary)] px-3.5 text-xs font-semibold text-white">Browse Products</Link>} />
-          ) : (
-            <form id="quote-enquiry-form" onSubmit={handleSubmit} className="space-y-4">
-              <QuoteBasketList items={basket.items} onUpdateQty={basket.updateQuantity} onRemoveItem={basket.removeItem} />
-              <p className="text-xs text-[var(--brand-muted)] leading-relaxed">{QUOTE_PRICING_DISCLOSURES.BASKET}</p>
-              {submitError && <StateBanner tone="error" message={submitError} />}
-              <div className="border border-[var(--brand-border)] rounded-xl bg-white p-3.5 sm:p-4">
-                <QuoteGuestContactFields {...form} addressDraft={addressDraft} fieldErrors={fieldErrors} onFieldChange={updateField} onAddressChange={setAddressDraft} />
-              </div>
-              <div className="hidden md:flex justify-end gap-2">
-                <Link href="/quote?view=all" className="sd-compact inline-flex min-h-[40px] items-center rounded-lg border border-[var(--brand-border)] bg-white px-4 text-xs font-semibold text-[var(--brand-text)]">Add More Items</Link>
-                <Button type="submit" variant="primary" loading={submitting}>Submit Quote Request ({basket.totalQuantity})</Button>
-              </div>
-            </form>
-          )}
-          {basket.items.length > 0 && (
-            <MobileActionBar ariaLabel="Submit quotation request">
-              <Button type="submit" form="quote-enquiry-form" variant="primary" className="w-full" loading={submitting}>Submit Quote Request ({basket.totalQuantity})</Button>
-            </MobileActionBar>
-          )}
-        </>
+        <QuoteBasketStepReview
+          items={basket.items} totalQuantity={basket.totalQuantity} defaultUnlistedOpen={defaultUnlistedOpen}
+          onUpdateQty={basket.updateQuantity} onRemoveItem={basket.removeItem} onClearBasket={basket.clearBasket}
+          onAddUnlisted={basket.addUnlistedItem} onContinue={() => setStep('submit')}
+        />
       )}
     </div>
   );

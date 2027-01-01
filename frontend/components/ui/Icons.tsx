@@ -71,6 +71,17 @@ export function HomeIcon({ className }: IconProps) {
   );
 }
 
+export function GridIcon({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <rect width="7" height="7" x="3" y="3" rx="1" />
+      <rect width="7" height="7" x="14" y="3" rx="1" />
+      <rect width="7" height="7" x="14" y="14" rx="1" />
+      <rect width="7" height="7" x="3" y="14" rx="1" />
+    </Svg>
+  );
+}
+
 export function CloseIcon({ className }: IconProps) {
   return <Svg className={className}><path d="M18 6 6 18M6 6l12 12" /></Svg>;
 }

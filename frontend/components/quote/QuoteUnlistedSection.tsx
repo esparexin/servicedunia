@@ -47,10 +47,10 @@ export function QuoteUnlistedSection({ defaultOpen = false, onAdd }: QuoteUnlist
   };
 
   return (
-    <section id="unlisted" className="border border-[var(--brand-border)] rounded-xl bg-white p-3.5 sm:p-4 space-y-3">
+    <section id="unlisted" className="border border-dashed border-[var(--brand-border-strong)] rounded-xl bg-[var(--brand-surface-subtle)]/50 p-3 sm:p-3.5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xs font-bold uppercase tracking-wide text-[var(--brand-text)]">Custom / Unlisted Hardware</h2>
-        <Button type="button" size="sm" variant="outline" icon={open ? undefined : <PlusIcon />} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <span className="text-xs font-medium text-[var(--brand-muted)]">Need an unlisted hardware or custom cable item?</span>
+        <Button type="button" size="sm" variant="ghost" icon={open ? undefined : <PlusIcon />} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
           {open ? 'Hide Form' : 'Add Unlisted Item'}
         </Button>
       </div>

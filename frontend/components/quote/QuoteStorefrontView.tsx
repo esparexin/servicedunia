@@ -2,14 +2,11 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { PUBLIC_QUOTE_SORT_OPTIONS, type PublicQuoteProductDto, type QuoteProductSort } from '@servicedunia/contracts';
+import type { PublicQuoteProductDto } from '@servicedunia/contracts';
 import { useQuoteBasket } from '@/hooks/useQuoteBasket';
 import { useQuoteCatalogue } from '@/hooks/useQuoteCatalogue';
-import { Button } from '@/components/ui/Button';
 import { ErrorView } from '@/components/ui/ErrorView';
-import { FilterIcon } from '@/components/ui/Icons';
 import { PaginationBar } from '@/components/ui/PaginationBar';
-import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { SkeletonPanel } from '@/components/ui/SkeletonPanel';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { QuoteActiveFiltersBar } from './QuoteActiveFiltersBar';
@@ -17,7 +14,9 @@ import { QuoteDiscoveryHome } from './QuoteDiscoveryHome';
 import { QuoteFacetPanel } from './QuoteFacetPanel';
 import { QuoteFilterDialog } from './QuoteFilterDialog';
 import { QuoteFixedFooter } from './QuoteFixedFooter';
+import { QuoteListingToolbar } from './QuoteListingToolbar';
 import { QuoteProductCard } from './QuoteProductCard';
+import { QuoteSearchInput } from './QuoteSearchInput';
 
 export function QuoteStorefrontView() {
   const cat = useQuoteCatalogue();
@@ -50,7 +49,7 @@ export function QuoteStorefrontView() {
   const listingHeading = catLabel || (brandLabel ? `${brandLabel} Products` : cat.search.trim() ? `Results for "${cat.search.trim()}"` : 'All Products');
 
   return (
-    <div className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8 space-y-4">
+    <div className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8 space-y-5">
       <div className="space-y-3 border-b border-[var(--brand-border)] pb-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           {cat.isListing ? (
@@ -62,27 +61,26 @@ export function QuoteStorefrontView() {
           ) : (
             <div>
               <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight text-[var(--brand-text)]">Hardware &amp; CCTV Quote Store</h1>
-              <p className="text-xs sm:text-sm text-[var(--brand-muted)]">Select products for an official itemized quotation</p>
+              <p className="text-xs sm:text-sm text-[var(--brand-muted)]">Official itemized quotations replied within 24 hours</p>
             </div>
           )}
           {!cat.isListing && (
-            <button type="button" onClick={() => cat.setViewAll(true)} className="sd-compact inline-flex min-h-[38px] items-center text-xs sm:text-sm font-semibold text-[var(--brand-primary)] hover:underline">Browse All Products &rarr;</button>
+            <button type="button" onClick={() => cat.setViewAll(true)} className="sd-compact inline-flex min-h-[38px] items-center text-xs sm:text-sm font-semibold text-[var(--brand-primary)] hover:underline">
+              Browse All Products &rarr;
+            </button>
           )}
         </div>
 
-        <SearchFilterBar
-          query={cat.search} onQueryChange={cat.setSearch} searchLabel="Search hardware catalogue"
-          placeholder="Search cameras, NVR, PoE switches, model, MPN, or SKU..."
-          sortOptions={cat.isListing ? PUBLIC_QUOTE_SORT_OPTIONS.map((o) => ({ label: o.label, value: o.value })) : undefined}
-          activeSort={cat.sort} showSortDirection={false} onSortChange={(nextSort) => cat.setSort(nextSort as QuoteProductSort)}
-          trailingAction={cat.isListing && hasFiltersAvailable ? (
-            <div className="flex items-center gap-2">
-              <Button type="button" size="sm" variant="outline" icon={<FilterIcon className="w-3.5 h-3.5 shrink-0" />} className="lg:hidden" onClick={() => setMobileFilterOpen(true)}>Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</Button>
-              {!sidebarOpen && <Button type="button" size="sm" variant="outline" icon={<FilterIcon className="w-3.5 h-3.5 shrink-0" />} className="hidden lg:inline-flex" onClick={() => setSidebarOpen(true)}>Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</Button>}
-              <span role="status" className="hidden lg:inline text-xs font-medium text-[var(--brand-muted)] tabular-nums">{cat.products.length} of {cat.total}</span>
-            </div>
-          ) : undefined}
-        />
+        {cat.isListing ? (
+          <QuoteListingToolbar
+            query={cat.search} onQueryChange={cat.setSearch} sort={cat.sort} onSortChange={cat.setSort}
+            hasFiltersAvailable={hasFiltersAvailable} sidebarOpen={sidebarOpen} activeFilterCount={activeFilterCount}
+            shownCount={cat.products.length} totalCount={cat.total} loading={cat.loading}
+            onOpenMobileFilters={() => setMobileFilterOpen(true)} onOpenDesktopSidebar={() => setSidebarOpen(true)}
+          />
+        ) : (
+          <QuoteSearchInput value={cat.search} onChange={cat.setSearch} className="max-w-2xl" />
+        )}
       </div>
 
       {!cat.isListing ? (
@@ -101,7 +99,7 @@ export function QuoteStorefrontView() {
             ) : cat.error ? (
               <ErrorView message={cat.error} onRetry={cat.reload} />
             ) : cat.products.length === 0 ? (
-              <StateBanner tone="empty" message="No published catalogue products match your current filters." action={<Link href="/quote/basket?unlisted=1#unlisted" className="sd-compact inline-flex min-h-[36px] items-center rounded-lg bg-[var(--brand-primary)] px-3.5 text-xs font-semibold text-white">Request Unlisted Item</Link>} />
+              <StateBanner tone="empty" message="No published catalogue products match your current filters." action={<Link href="/quote/basket?unlisted=1#unlisted" className="sd-compact inline-flex min-h-[38px] items-center rounded-lg bg-[var(--brand-primary)] px-3.5 text-xs font-semibold text-white">Request Unlisted Item</Link>} />
             ) : (
               <div className={`grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-3 ${showDesktopSidebar ? 'lg:grid-cols-3 xl:grid-cols-4' : 'lg:grid-cols-4 xl:grid-cols-5'}`}>
                 {cat.products.map((product) => (
@@ -115,7 +113,7 @@ export function QuoteStorefrontView() {
       )}
 
       <QuoteFilterDialog open={mobileFilterOpen} onClose={() => setMobileFilterOpen(false)} categories={cat.categories} brands={cat.brands} facets={cat.facets} selectedCategory={cat.categorySlug} selectedBrand={cat.brandSlug} activeSpecs={cat.specFilters} activeFilterCount={activeFilterCount} onSelectCategory={cat.setCategorySlug} onSelectBrand={cat.setBrandSlug} onToggleSpec={cat.toggleSpec} onClearAll={cat.resetFilters} />
-      <QuoteFixedFooter variant="storefront" totalQuantity={basket.totalQuantity} isMounted={basket.isMounted} />
+      <QuoteFixedFooter variant="storefront" isListing={cat.isListing} totalQuantity={basket.totalQuantity} isMounted={basket.isMounted} />
     </div>
   );
 }

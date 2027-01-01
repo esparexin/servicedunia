@@ -39,8 +39,10 @@ test('public quote storefront strictly omits pricing while keeping guest enquiry
 
   const catHook = readFrontend('hooks/useQuoteCatalogue.ts');
   const facetPanel = readFrontend('components/quote/QuoteFacetPanel.tsx');
-  assert.ok(storefront.includes('SearchFilterBar') && storefront.includes('PaginationBar'));
+  assert.ok(storefront.includes('QuoteListingToolbar') && storefront.includes('QuoteSearchInput') && storefront.includes('PaginationBar'));
+  assert.ok(!discovery.includes('Request Unlisted Item') && !fixedFooter.includes('Unlisted Item'));
   assert.ok(storefront.includes('QuoteActiveFiltersBar') && storefront.includes('QuoteFilterDialog'));
+  assert.ok(readFrontend('components/quote/QuoteBasketView.tsx').includes('QuoteBasketStepReview') && readFrontend('components/quote/QuoteBasketView.tsx').includes('QuoteBasketStepSubmit'));
   assert.ok(facetPanel.includes('flattenQuoteCategories'));
   assert.ok(catHook.includes('useDebouncedValue') && catHook.includes('AbortController') && catHook.includes('parseQuoteCatalogueRouteState'));
 

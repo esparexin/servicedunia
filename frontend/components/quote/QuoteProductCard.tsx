@@ -25,7 +25,7 @@ export function QuoteProductCard({
 
   return (
     <article className="group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] transition-colors hover:border-[var(--brand-border-strong)] focus-within:ring-2 focus-within:ring-[var(--brand-focus)] max-[359px]:flex-row">
-      <div className="relative flex aspect-[4/3] w-full shrink-0 items-center justify-center overflow-hidden bg-[var(--brand-surface-subtle)] max-[359px]:aspect-auto max-[359px]:w-24">
+      <div className="relative flex aspect-[4/3] w-full shrink-0 items-center justify-center overflow-hidden border-b border-[var(--brand-border-subtle)] bg-white max-[359px]:aspect-auto max-[359px]:w-24 max-[359px]:border-b-0 max-[359px]:border-r">
         <QuoteProductThumb
           src={primaryImage?.url}
           alt={primaryImage?.altText || product.name}
