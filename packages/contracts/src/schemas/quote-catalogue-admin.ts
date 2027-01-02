@@ -27,10 +27,10 @@ export const quoteVariantResponseSchema = z
     barcode: optionalBarcodeSchema,
     gtin: optionalGtinSchema,
     options: z.record(z.string(), z.unknown()),
-    mrpPaise: z.number().int().nonnegative().nullable(),
-    offerPricePaise: z.number().int().nonnegative().nullable(),
-    discountType: pricingDiscountTypeSchema.nullable(),
-    discountValue: z.number().int().nonnegative().nullable(),
+    mrpPaise: z.number().int().nonnegative().nullable().optional(),
+    offerPricePaise: z.number().int().nonnegative().nullable().optional(),
+    discountType: pricingDiscountTypeSchema.nullable().optional(),
+    discountValue: z.number().int().nonnegative().nullable().optional(),
     createdAt: z.string().datetime(),
     updatedAt: z.string().datetime(),
   })
@@ -128,10 +128,10 @@ export const adminQuoteProductListItemSchema = z
     unit: z.string(),
     specReviewRequired: z.boolean().optional(),
     status: quoteProductStatusSchema,
-    mrpPaise: z.number().int().nonnegative(),
-    offerPricePaise: z.number().int().nonnegative(),
-    discountType: pricingDiscountTypeSchema,
-    discountValue: z.number().int().nonnegative(),
+    mrpPaise: z.number().int().nonnegative().optional(),
+    offerPricePaise: z.number().int().nonnegative().optional(),
+    discountType: pricingDiscountTypeSchema.optional(),
+    discountValue: z.number().int().nonnegative().optional(),
     createdAt: z.string().datetime(),
     updatedAt: z.string().datetime(),
   })
@@ -164,7 +164,7 @@ export const adminQuoteProductDetailResponseSchema = adminQuoteProductListItemSc
     variants: z.array(quoteVariantResponseSchema),
     images: z.array(quoteImageResponseSchema),
     relationships: z.array(quoteRelationshipResponseSchema),
-    effectivePricing: pricingResultSchema,
+    effectivePricing: pricingResultSchema.optional(),
   })
   .strict();
 

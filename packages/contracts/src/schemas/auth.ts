@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ROLES } from '../enums.js';
+import { APPS, APP_ROLES, APP_ROLE_DEFINITIONS } from '../rbac.js';
 
 export const PASSWORD_POLICY = {
   MIN_LENGTH: 15,
@@ -16,6 +17,38 @@ export const staffPasswordSchema = z
     `Password must not exceed ${PASSWORD_POLICY.MAX_UTF8_BYTES} UTF-8 bytes`,
   );
 
+const BUSINESS_APPS = [APPS.SERVICEDUNIA, APPS.DESK, APPS.QUOTE] as const;
+const APP_ROLE_VALUES = Object.values(APP_ROLES) as [
+  (typeof APP_ROLES)[keyof typeof APP_ROLES],
+  ...(typeof APP_ROLES)[keyof typeof APP_ROLES][],
+];
+
+export const appRoleAssignmentSchema = z
+  .object({
+    app: z.enum(BUSINESS_APPS),
+    role: z.enum(APP_ROLE_VALUES),
+  })
+  .refine((entry) => APP_ROLE_DEFINITIONS[entry.role]?.app === entry.app, {
+    message: 'Assigned role does not belong to the specified application',
+    path: ['role'],
+  });
+
+export const appRolesListSchema = z
+  .array(appRoleAssignmentSchema)
+  .max(12)
+  .refine(
+    (list) => {
+      const seen = new Set<string>();
+      for (const item of list) {
+        const key = `${item.app}:${item.role}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+      }
+      return true;
+    },
+    { message: 'Duplicate application role assignment' },
+  );
+
 export const loginSchema = z.object({
   email: z.string().email('Invalid email address'),
   password: z.string().min(1, 'Password is required'),
@@ -25,6 +58,7 @@ export const createAdminSchema = z.object({
   email: z.string().email('Invalid email address'),
   password: staffPasswordSchema,
   role: z.enum([ROLES.SUPER_ADMIN, ROLES.ADMIN]).default(ROLES.ADMIN),
+  appRoles: appRolesListSchema.optional(),
 });
 
 export const updateAdminSchema = createAdminSchema.partial().extend({
@@ -40,6 +74,8 @@ export const adminUserDtoSchema = z.object({
   id: z.string().optional(),
   email: z.string().email(),
   role: z.enum([ROLES.SUPER_ADMIN, ROLES.ADMIN]),
+  appRoles: z.array(appRoleAssignmentSchema).optional(),
+  effectivePermissions: z.array(z.string()).optional(),
   isActive: z.boolean().optional(),
   createdAt: z.string().optional(),
   updatedAt: z.string().optional(),

@@ -162,6 +162,26 @@ export interface PublicationAuditLogDto {
   createdAt: string;
 }
 
+export const bulkPublicationResultDtoSchema = z.object({
+  status: CONTENT_STATUS_ENUM,
+  updatedCount: z.number().int().nonnegative(),
+  unchangedCount: z.number().int().nonnegative(),
+  failed: z.array(z.object({ id: z.string(), reason: z.string() })),
+});
+
+export const publicationAuditLogDtoSchema = z.object({
+  _id: z.string(),
+  entityType: z.string(),
+  entityId: z.string(),
+  entitySlug: z.string().optional(),
+  entityTitle: z.string().optional(),
+  previousStatus: z.string(),
+  nextStatus: z.string(),
+  mode: z.enum(['SINGLE', 'BULK']),
+  actorEmail: z.string().optional(),
+  createdAt: z.string(),
+});
+
 export const updateBookingStatusSchema = z.object({
   status: z.enum([
     BOOKING_STATUS.PENDING,

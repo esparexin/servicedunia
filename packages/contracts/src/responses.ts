@@ -72,3 +72,13 @@ export interface PaginatedList<T> {
   items: T[];
   pagination: PaginationMeta;
 }
+
+export const healthDtoSchema = z.object({
+  status: z.enum(['ok', 'degraded']),
+  ready: z.boolean(),
+  uptimeSeconds: z.number().int().nonnegative(),
+});
+
+export const messageResponseDtoSchema = z.object({
+  message: z.string().min(1),
+});
