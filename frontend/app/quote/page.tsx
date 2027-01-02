@@ -26,12 +26,20 @@ export async function generateMetadata({
   });
 }
 
-export default async function QuotePage({
+async function QuoteStorefrontServer({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const initialData = await fetchQuoteStorefrontInitialData(await searchParams);
+  return <QuoteStorefrontView initialData={initialData} />;
+}
+
+export default function QuotePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   return (
     <>
       <JsonLdScript
@@ -41,7 +49,7 @@ export default async function QuotePage({
         ])}
       />
       <Suspense fallback={<div className="mx-auto max-w-7xl px-3 py-6 sm:px-6 lg:px-8"><SkeletonPanel variant="cards" label="Loading quote storefront" /></div>}>
-        <QuoteStorefrontView initialData={initialData} />
+        <QuoteStorefrontServer searchParams={searchParams} />
       </Suspense>
     </>
   );

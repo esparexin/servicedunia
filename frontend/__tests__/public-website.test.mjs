@@ -14,6 +14,7 @@ function readFrontend(relPath) {
 test('Header and footer navigation hide Blog menu while preserving /blog routes and SEO sitemap', () => {
   const header = readFrontend('components/Header.tsx');
   assert.ok(header.includes('NAVIGATION_CONFIG.mainNav'), 'Header must consume centralized NAVIGATION_CONFIG.mainNav');
+  assert.ok(header.includes('ml-auto'), 'Header must align navigation and CTA cleanly to the right with flexible whitespace');
   assert.deepEqual(
     NAVIGATION_CONFIG.mainNav.map((item) => ({ label: item.label, href: item.href })),
     [
@@ -22,6 +23,14 @@ test('Header and footer navigation hide Blog menu while preserving /blog routes 
       { label: 'Get Quote', href: '/quote' },
       { label: 'About Us', href: '/about' },
       { label: 'Contact Us', href: '/contact' },
+    ],
+  );
+  assert.deepEqual(
+    NAVIGATION_CONFIG.quoteNav.map((item) => ({ label: item.label, href: item.href })),
+    [
+      { label: 'Catalogue', href: '/quote' },
+      { label: 'Products', href: '/quote?view=all' },
+      { label: 'Quotation History', href: '/quote/history' },
     ],
   );
   assert.ok(!NAVIGATION_CONFIG.footerCompany.some((item) => item.href === '/blog'), 'Footer company menu must hide /blog');

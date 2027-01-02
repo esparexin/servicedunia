@@ -151,6 +151,7 @@ body {
 }
 .sd-gallery-media { border-radius: var(--radius-hero); transition: border-color var(--duration-fast) var(--ease-standard); }
 @keyframes sd-rise { from { transform: translateY(6px); } to { transform: translateY(0); } }
+@keyframes sd-search-expand { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: translateX(0); } }
 .sd-gallery-track {
   display: flex;
   overflow-x: auto;
@@ -175,6 +176,7 @@ dialog.sd-lightbox::backdrop { background: rgba(15, 23, 42, 0.88); overflow: hid
 @media (prefers-reduced-motion: no-preference) {
   .sd-gallery-track { scroll-behavior: smooth; }
   .sd-hero-rise { animation: sd-rise var(--duration-slow) var(--ease-out-expo) both; }
+  .sd-header-search-enter { animation: sd-search-expand var(--duration-fast) var(--ease-out-expo) both; }
   dialog.sd-lightbox[open] { transition: opacity var(--duration-fast) var(--ease-standard); opacity: 1; }
   @starting-style { dialog.sd-lightbox[open] { opacity: 0; } }
 }

@@ -89,6 +89,11 @@ export const NAVIGATION_CONFIG = {
     { label: 'About Us', href: '/about' },
     { label: 'Contact Us', href: '/contact' },
   ] as const,
+  quoteNav: [
+    { label: 'Catalogue', href: '/quote' },
+    { label: 'Products', href: '/quote?view=all' },
+    { label: 'Quotation History', href: '/quote/history' },
+  ] as const,
   footerCompany: [
     { label: 'Home', href: '/' },
     { label: 'Get Quote', href: '/quote' },

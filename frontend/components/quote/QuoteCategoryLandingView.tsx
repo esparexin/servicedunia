@@ -7,7 +7,6 @@ import type { QuoteCategoryPageData } from '@/lib/quote-catalogue-state';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { StateBanner } from '@/components/ui/StateBanner';
-import { QuoteFixedFooter } from './QuoteFixedFooter';
 import { QuoteProductCard } from './QuoteProductCard';
 
 /** Server-hydrated indexable category landing view with child navigation and basket support. */
@@ -32,11 +31,9 @@ export function QuoteCategoryLandingView({ data }: { data: QuoteCategoryPageData
     ...data.ancestors.map((a) => ({ label: a.name, href: `/quote/category/${a.slug}` })),
     { label: category.name },
   ];
-  const hasCartItems = basket.isMounted && basket.totalQuantity > 0;
 
   return (
-    <>
-      <div className={`mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8 space-y-5 ${hasCartItems ? 'pb-14 md:pb-18' : ''}`}>
+    <div className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8 space-y-5">
         <BreadcrumbNav items={breadcrumbItems} />
 
         <header className="flex flex-col sm:flex-row sm:items-center gap-4 border-b border-[var(--brand-border)] pb-4">
@@ -108,8 +105,6 @@ export function QuoteCategoryLandingView({ data }: { data: QuoteCategoryPageData
             </div>
           </section>
         )}
-      </div>
-      <QuoteFixedFooter variant="storefront" isListing totalQuantity={basket.totalQuantity} isMounted={basket.isMounted} />
-    </>
+    </div>
   );
 }

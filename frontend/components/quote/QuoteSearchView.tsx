@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import type { PublicQuoteProductDto, QuoteCategoryResponse } from '@servicedunia/contracts';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
@@ -9,7 +10,7 @@ import { useQuoteBasket } from '@/hooks/useQuoteBasket';
 import { fetchQuoteCategories, fetchQuoteProducts } from '@/lib/quote-api';
 import { consumePendingQuoteRestoreScroll, consumeSearchReturnTarget, readQuoteCatalogueSnapshot, saveQuoteCatalogueSnapshot, updateQuoteCatalogueScroll } from '@/lib/quote-catalogue-state';
 import { ErrorView } from '@/components/ui/ErrorView';
-import { ArrowLeftIcon, CloseIcon } from '@/components/ui/Icons';
+import { ArrowLeftIcon, CartIcon, CloseIcon } from '@/components/ui/Icons';
 import { PaginationBar } from '@/components/ui/PaginationBar';
 import { SkeletonPanel } from '@/components/ui/SkeletonPanel';
 import { StateBanner } from '@/components/ui/StateBanner';
@@ -24,9 +25,9 @@ export function QuoteSearchView() {
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const initialQ = searchParams.get('q') || '';
-  const rawPage = Number(searchParams.get('page') || '1');
-  const initialPage = Number.isInteger(rawPage) && rawPage >= 1 ? rawPage : 1;
+  const initialPage = Math.max(1, Math.floor(Number(searchParams.get('page')) || 1));
   const initialSnap = useMemo(() => readQuoteCatalogueSnapshot(), []);
+  const hasCart = basket.isMounted && basket.totalQuantity > 0;
 
   const [query, setQuery] = useState(initialQ);
   const [page, setPage] = useState(initialPage);
@@ -81,12 +82,14 @@ export function QuoteSearchView() {
   usePullDownBack(containerRef, handleClose, true);
   const basketQtyForProduct = (productId: string) => basket.items.filter((i) => i.productId === productId).reduce((sum, i) => sum + i.quantity, 0);
   const loading = Boolean(debouncedQ) && settledKey !== requestKey;
+  const iconBtnCls = 'sd-compact flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-[var(--brand-surface-subtle)]';
+  const clearSearch = () => { setQuery(''); setPage(1); inputRef.current?.focus({ preventScroll: true }); };
 
   return (
     <div ref={containerRef} className="min-h-dvh overscroll-y-contain bg-[var(--brand-bg)] flex flex-col">
       <div className="sticky top-0 z-30 border-b border-[var(--brand-border)] bg-white px-2 py-2 pt-[max(0.5rem,env(safe-area-inset-top,0px))]">
         <form role="search" onSubmit={(e) => e.preventDefault()} className="mx-auto flex max-w-7xl items-center gap-1.5">
-          <button type="button" onClick={handleClose} aria-label="Back" className="sd-compact flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[var(--brand-text)] hover:bg-[var(--brand-surface-subtle)]">
+          <button type="button" onClick={handleClose} aria-label="Back" className={`${iconBtnCls} text-[var(--brand-text)]`}>
             <ArrowLeftIcon className="w-5 h-5 shrink-0" />
           </button>
           <label htmlFor="quote-search-field" className="sr-only">Search products</label>
@@ -96,14 +99,14 @@ export function QuoteSearchView() {
             className="min-h-[44px] min-w-0 flex-1 bg-transparent px-1 text-base sm:text-sm text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:outline-none"
           />
           {query && (
-            <button
-              type="button" aria-label="Clear search"
-              onClick={() => { setQuery(''); setPage(1); inputRef.current?.focus({ preventScroll: true }); }}
-              className="sd-compact flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[var(--brand-muted)] hover:text-[var(--brand-text)]"
-            >
+            <button type="button" aria-label="Clear search" onClick={clearSearch} className={`${iconBtnCls} text-[var(--brand-muted)] hover:text-[var(--brand-text)]`}>
               <CloseIcon className="w-4 h-4 shrink-0" />
             </button>
           )}
+          <Link href="/quote/basket" aria-label={hasCart ? `Quote Cart (${basket.totalQuantity} items)` : 'Quote Cart'} className={`${iconBtnCls} relative text-[var(--brand-text)] hover:text-[var(--brand-primary)]`}>
+            <CartIcon className="w-5 h-5 shrink-0" />
+            {hasCart && <span className="tabular-nums absolute right-1 top-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--brand-primary)] px-1 text-[10px] font-semibold text-white">{basket.totalQuantity}</span>}
+          </Link>
         </form>
       </div>
 
@@ -114,14 +117,10 @@ export function QuoteSearchView() {
             <div className="space-y-2.5">
               <p className="text-xs font-medium text-[var(--brand-muted)]">Browse Categories</p>
               <div className="flex flex-wrap gap-2">
-                {categories.map((cat) => (
-                  <button
-                    key={cat.id} type="button" onClick={() => router.push(`/quote?category=${encodeURIComponent(cat.slug)}`)}
-                    className="sd-compact inline-flex min-h-[44px] items-center rounded-lg border border-[var(--brand-border)] bg-white px-3.5 py-2 text-xs font-normal text-[var(--brand-text)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
-                  >
-                    {cat.name}
-                  </button>
-                ))}
+                {categories.map((cat) => {
+                  const catCls = 'sd-compact inline-flex min-h-[44px] items-center rounded-lg border border-[var(--brand-border)] bg-white px-3.5 py-2 text-xs text-[var(--brand-text)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]';
+                  return <button key={cat.id} type="button" onClick={() => router.push(`/quote?category=${encodeURIComponent(cat.slug)}`)} className={catCls}>{cat.name}</button>;
+                })}
               </div>
             </div>
           ) : null

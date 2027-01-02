@@ -2,18 +2,15 @@
 
 import Link from 'next/link';
 import { useGuestQuotations } from '@/hooks/useGuestQuotations';
-import { useQuoteBasket } from '@/hooks/useQuoteBasket';
 import { PageHeader } from '@/components/ui/Card';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { ArrowLeftIcon } from '@/components/ui/Icons';
 import { SkeletonPanel } from '@/components/ui/SkeletonPanel';
 import { StateBanner } from '@/components/ui/StateBanner';
-import { QuoteFixedFooter } from './QuoteFixedFooter';
 import { QuoteHistoryItem } from './QuoteHistoryItem';
 
 export function QuoteHistoryView() {
   const { quotations, loading, error, reload } = useGuestQuotations();
-  const { totalQuantity, isMounted } = useQuoteBasket();
 
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
@@ -42,8 +39,6 @@ export function QuoteHistoryView() {
           ))}
         </ul>
       )}
-
-      <QuoteFixedFooter variant="history" totalQuantity={totalQuantity} isMounted={isMounted} />
     </div>
   );
 }
