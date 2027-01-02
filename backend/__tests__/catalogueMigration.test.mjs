@@ -110,19 +110,28 @@ test('runCatalogueMigration refuses --apply without --confirm-apply and --backup
 
 test('planner excludes test drafts and legacy cctv, strips cctv from templates, rejects localhost URLs & invalid specs, and preserves prod brands', () => {
   const sourceData = makeSourceFixture();
+  const brandSony = { _id: oid(), name: 'Sony', slug: 'sony', deviceTypes: [DEVICE_TYPES.CCTV], aliases: ['sony'], publicStatus: CONTENT_STATUS.DRAFT };
+  const brandSonyVaio = { _id: oid(), name: 'Sony / VAIO', slug: 'sony-vaio', deviceTypes: ['LAPTOP'], aliases: ['Sony', 'Sony VAIO'], publicStatus: CONTENT_STATUS.PUBLISHED };
+  sourceData.brands.push(brandSony, brandSonyVaio);
   const targetBrand = {
     _id: oid(), name: 'CP PLUS', slug: 'cp-plus', deviceTypes: [], aliases: [],
     deskEnabled: true, publicStatus: CONTENT_STATUS.PUBLISHED,
   };
+  const targetSonyVaio = {
+    _id: oid(), name: 'Sony / VAIO', slug: 'sony-vaio', deviceTypes: ['LAPTOP'], aliases: ['Sony', 'Sony VAIO'],
+    deskEnabled: true, publicStatus: CONTENT_STATUS.PUBLISHED,
+  };
   const plan = buildMigrationPlan({
     sourceData,
-    targetData: { units: [], attributes: [], brands: [targetBrand], categories: [], templates: [], models: [], products: [] },
+    targetData: { units: [], attributes: [], brands: [targetBrand, targetSonyVaio], categories: [], templates: [], models: [], products: [] },
   });
 
   const byCol = Object.fromEntries(plan.summaryTable.map((r) => [r.collection, r]));
   assert.equal(byCol.categories.localCount, 2); // cctv excluded
   assert.equal(byCol.categories.create, 2);
+  assert.equal(byCol.brands.create, 1); // sony created separately, not merged into sony-vaio
   assert.equal(byCol.brands.update, 1);
+  assert.equal(byCol.brands.skip, 1); // sony-vaio untouched
   assert.equal(byCol.products.localCount, 3); // cpplus-2mp excluded
   assert.equal(byCol.products.create, 1); // only pvc-box valid
   assert.equal(byCol.products.invalid, 2); // localhost-cam + 16ch-smps ("1")

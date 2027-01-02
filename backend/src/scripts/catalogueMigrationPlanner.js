@@ -17,16 +17,12 @@ const mapSlugMap = (docs) => new Map((docs || []).map((d) => [String(d.slug || '
 
 function planBrandMerge(sourceBrands, targetBrands, ctx) {
   const bySlug = mapSlugMap(targetBrands);
-  const byAlias = new Map();
-  for (const tb of targetBrands || []) {
-    for (const alias of tb.aliases || []) byAlias.set(String(alias).toLowerCase(), tb);
-  }
   const ops = [];
   const stats = { localCount: sourceBrands.length, liveCount: targetBrands.length, create: 0, update: 0, skip: 0, conflicts: 0, invalid: 0 };
   for (const sb of sourceBrands) {
     const canon = resolveCanonicalQuoteBrand(sb.slug);
     const lookupSlug = canon.status === 'canonical' || canon.status === 'alias' ? canon.brand.slug : sb.slug;
-    const match = bySlug.get(lookupSlug) || byAlias.get(lookupSlug);
+    const match = bySlug.get(lookupSlug);
     if (!match) {
       const id = makeObjectId();
       ctx.brandIdMap.set(toIdStr(sb._id), id);
