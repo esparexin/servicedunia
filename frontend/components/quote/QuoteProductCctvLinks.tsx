@@ -50,7 +50,11 @@ export function QuoteProductCctvLinks({ product }: { product: PublicQuoteProduct
           <Link
             key={card.href}
             href={card.href}
-            className="group flex min-h-[52px] min-w-0 items-center justify-between gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-3 transition-colors hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)]/40 sm:p-3.5"
+            className={[
+              'group flex min-h-[52px] min-w-0 items-center justify-between gap-2 rounded-xl border',
+              'border-[var(--brand-border)] bg-[var(--brand-surface)] p-3 sm:p-3.5 transition-colors',
+              'hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)]/40',
+            ].join(' ')}
           >
             <span className="min-w-0">
               <span className="block break-words text-xs font-semibold leading-snug text-[var(--brand-primary)] group-hover:underline sm:text-sm">

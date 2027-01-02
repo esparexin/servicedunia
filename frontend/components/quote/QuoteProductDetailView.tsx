@@ -18,6 +18,7 @@ import { QuoteProductCctvLinks } from './QuoteProductCctvLinks';
 import { QuoteProductGallery } from './QuoteProductGallery';
 import { QuoteProductRelationsSection, partitionQuoteRecommendations } from './QuoteProductRelationsSection';
 import { QuoteProductSpecsSection } from './QuoteProductSpecsSection';
+import { QuoteProductVariantSelector } from './QuoteProductVariantSelector';
 
 function QuantityControl({ unit, cartQty, onDecrease, onIncrease, compact = false }: { unit: string; cartQty: number; onDecrease: () => void; onIncrease: () => void; compact?: boolean }) {
   return (
@@ -92,10 +93,17 @@ export function QuoteProductDetailView({ slug, initialData }: { slug: string; in
     </>
   );
 
+  const primaryCat = product.categories[0];
+  const breadcrumbItems = [
+    { label: 'Catalogue', href: '/quote' },
+    ...(primaryCat ? [{ label: primaryCat.name, href: `/quote/category/${primaryCat.slug}` }] : []),
+    { label: product.name },
+  ];
+
   return (
     <div ref={containerRef} className="mx-auto max-w-7xl overscroll-y-contain px-3 pt-2.5 pb-4 sm:px-6 sm:py-6 lg:px-8 space-y-4 sm:space-y-5">
       <PullToBackIndicator phase={pullPhase} />
-      <div className="hidden md:block"><BreadcrumbNav items={[{ label: 'Catalogue', href: '/quote' }, ...(product.categories[0] ? [{ label: product.categories[0].name, href: `/quote/category/${product.categories[0].slug}` }] : []), { label: product.name }]} /></div>
+      <div className="hidden md:block"><BreadcrumbNav items={breadcrumbItems} /></div>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10 items-start">
         <div className="lg:col-span-6 lg:sticky lg:top-20"><QuoteProductGallery productName={product.name} images={product.images} onBack={handleBackToListing} /></div>
         <div className="lg:col-span-6 space-y-3 sm:space-y-4">
@@ -118,19 +126,11 @@ export function QuoteProductDetailView({ slug, initialData }: { slug: string; in
               {longDesc && <button type="button" aria-expanded={descExpanded} onClick={() => setDescExpanded((v) => !v)} className="sd-compact mt-1 text-xs font-semibold text-[var(--brand-primary)] hover:underline">{descExpanded ? 'Show less' : 'Read more'}</button>}
             </div>
           )}
-          {product.variants.length > 0 && (
-            <div className="space-y-1.5 border-t border-[var(--brand-border-subtle)] pt-2.5">
-              <span className="block text-xs font-semibold text-[var(--brand-text)]">Option</span>
-              <div className="flex flex-wrap gap-2" role="group" aria-label="Product options">
-                {product.variants.map((v) => (
-                  <button key={v.id} type="button" aria-pressed={v.id === (activeVariant?.id || '')} onClick={() => setSelectedVariantId(v.id)} className={`sd-compact min-h-[42px] rounded-lg border px-3 py-1.5 text-left text-xs font-semibold ${v.id === (activeVariant?.id || '') ? 'border-[var(--brand-primary)] bg-[var(--brand-primary-light)] text-[var(--brand-primary)]' : 'border-[var(--brand-border)] bg-white text-[var(--brand-text)]'}`}>
-                    <span className="block">{v.model || v.sku || 'Standard'}</span>
-                    {v.sku && v.model && <span className="block font-mono text-[10px] font-normal text-[var(--brand-muted)]">{v.sku}</span>}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+          <QuoteProductVariantSelector
+            variants={product.variants}
+            activeVariantId={activeVariant?.id || ''}
+            onSelect={setSelectedVariantId}
+          />
           <QuoteProductSpecsSection rows={specRows} features={product.features} />
           <div className="hidden md:flex items-center gap-3 pt-1">{renderActions(false)}</div>
         </div>

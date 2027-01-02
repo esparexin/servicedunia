@@ -37,7 +37,12 @@ export function QuoteProductGallery({
           onClick={onBack}
           aria-label={backLabel}
           title={backLabel}
-          className="sd-compact absolute left-2.5 top-2.5 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--brand-border)] bg-white/90 text-[var(--brand-text)] shadow-xs backdrop-blur-sm transition-colors hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)] md:h-10 md:w-10"
+          className={[
+            'sd-compact absolute left-2.5 top-2.5 z-20 inline-flex h-11 w-11 md:h-10 md:w-10',
+            'items-center justify-center rounded-full border border-[var(--brand-border)]',
+            'bg-white/90 text-[var(--brand-text)] shadow-xs backdrop-blur-sm transition-colors',
+            'hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]',
+          ].join(' ')}
         >
           <ArrowLeftIcon className="h-5 w-5 shrink-0" />
         </button>
