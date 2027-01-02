@@ -2,12 +2,10 @@
 
 import type { PublicQuoteProductDto, QuoteCategoryResponse } from '@servicedunia/contracts';
 import { ErrorView } from '@/components/ui/ErrorView';
-import { GridIcon } from '@/components/ui/Icons';
 import { SkeletonPanel } from '@/components/ui/SkeletonPanel';
 import { StateBanner } from '@/components/ui/StateBanner';
-import { QuoteBrandLogo } from './QuoteBrandLogo';
+import { QuoteDiscoveryTabs } from './QuoteDiscoveryTabs';
 import { QuoteProductCard } from './QuoteProductCard';
-import { QuoteProductThumb } from './QuoteProductThumb';
 
 interface QuoteDiscoveryHomeProps {
   categories: QuoteCategoryResponse[];
@@ -24,65 +22,28 @@ interface QuoteDiscoveryHomeProps {
   onRetry: () => void;
 }
 
-/** Discovery catalogue ordering: Browse by Category -> Featured Hardware -> Browse by Brand. */
+/** Discovery catalogue ordering: Tabbed Category/Brand Navigation -> Featured Hardware. */
 export function QuoteDiscoveryHome({
   categories, brands, products, loading, error,
   onBrowseAll, onSelectCategory, onSelectBrand,
   getBasketQty, onAddProduct, onSetBasketQty, onRetry,
 }: QuoteDiscoveryHomeProps) {
-  const byId = new Map(categories.map((c) => [c.id, c]));
-  const rootCategories = categories.filter((c) => !c.parentId || !byId.has(c.parentId));
-  const visibleCats = (rootCategories.length > 0 ? rootCategories : categories).slice(0, 8);
-
   return (
     <div className="space-y-6">
-      {visibleCats.length > 0 && (
-        <section aria-labelledby="quote-cat-heading" className="space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <h2 id="quote-cat-heading" className="text-xs sm:text-sm font-medium text-[var(--brand-muted)]">
-              Browse by Category
-            </h2>
-            {(rootCategories.length > 8 || categories.length > visibleCats.length) && (
-              <button type="button" onClick={onBrowseAll} className="sd-compact text-xs font-medium text-[var(--brand-primary)] hover:underline">
-                View All &rarr;
-              </button>
-            )}
-          </div>
-          <div className="grid grid-cols-1 gap-2 min-[340px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-            {visibleCats.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => onSelectCategory(cat.slug)}
-                className="flex min-h-[56px] items-center gap-2.5 rounded-xl border border-[var(--brand-border)] bg-white p-2.5 text-left transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)]/30"
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[var(--brand-primary-light)] text-[var(--brand-primary)]">
-                  {cat.imageUrl ? (
-                    <QuoteProductThumb src={cat.imageUrl} alt={cat.name} className="h-full w-full object-contain p-0.5" />
-                  ) : (
-                    <GridIcon className="h-4 w-4 shrink-0" />
-                  )}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="line-clamp-2 block text-xs font-medium leading-snug text-[var(--brand-text)]">{cat.name}</span>
-                  {typeof cat.productCount === 'number' && (
-                    <span className="block truncate text-[11px] tabular-nums text-[var(--brand-muted)]">
-                      {cat.productCount} {cat.productCount === 1 ? 'product' : 'products'}
-                    </span>
-                  )}
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
+      <QuoteDiscoveryTabs
+        categories={categories}
+        brands={brands}
+        onBrowseAll={onBrowseAll}
+        onSelectCategory={onSelectCategory}
+        onSelectBrand={onSelectBrand}
+      />
 
-      <section aria-labelledby="quote-recent-heading" className="space-y-2.5">
+      <section aria-labelledby="quote-recent-heading" className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 id="quote-recent-heading" className="text-xs sm:text-sm font-medium text-[var(--brand-muted)]">
+          <h2 id="quote-recent-heading" className="text-sm sm:text-base font-semibold tracking-tight text-[var(--brand-text)]">
             Featured Hardware
           </h2>
-          <button type="button" onClick={onBrowseAll} className="sd-compact text-xs font-medium text-[var(--brand-primary)] hover:underline">
+          <button type="button" onClick={onBrowseAll} className="sd-compact text-xs font-semibold text-[var(--brand-primary)] hover:underline">
             Browse all &rarr;
           </button>
         </div>
@@ -106,27 +67,6 @@ export function QuoteDiscoveryHome({
           </div>
         )}
       </section>
-
-      {brands.length > 0 && (
-        <section aria-labelledby="quote-brand-heading" className="space-y-2.5">
-          <h2 id="quote-brand-heading" className="text-xs sm:text-sm font-medium text-[var(--brand-muted)]">
-            Browse by Brand
-          </h2>
-          <div className="flex flex-wrap gap-2.5">
-            {brands.slice(0, 12).map((brand) => (
-              <button
-                key={brand.id}
-                type="button"
-                aria-label={`Browse ${brand.name} products`}
-                onClick={() => onSelectBrand(brand.slug)}
-                className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-[var(--brand-border)] bg-white px-4 py-2 transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)]/30"
-              >
-                <QuoteBrandLogo slug={brand.slug} name={brand.name} />
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
     </div>
   );
 }

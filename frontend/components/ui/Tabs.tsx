@@ -67,15 +67,21 @@ export function TabsNav<T extends string>({
             tabIndex={selected ? 0 : -1}
             onClick={() => selectByIndex(idx)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className={`sd-compact shrink-0 min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
+            className={`sd-compact shrink-0 min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
               selected
-                ? 'border-[var(--brand-primary)] text-[var(--brand-primary)] font-bold'
-                : 'border-transparent text-[var(--brand-muted)] hover:text-[var(--brand-text)] hover:border-[var(--brand-border-strong)] font-semibold'
+                ? 'border-[var(--brand-primary)] text-[var(--brand-primary)]'
+                : 'border-transparent text-[var(--brand-muted)] hover:text-[var(--brand-text)] hover:border-[var(--brand-border-strong)]'
             }`}
           >
             <span>{tab.label}</span>
             {tab.badge && (
-              <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[var(--brand-surface-subtle)] text-[var(--brand-muted)]">
+              <span
+                className={`tabular-nums text-[11px] font-semibold px-1.5 py-0.5 rounded-md ${
+                  selected
+                    ? 'bg-[var(--brand-primary-light)] text-[var(--brand-primary)]'
+                    : 'bg-[var(--brand-surface-subtle)] text-[var(--brand-muted)]'
+                }`}
+              >
                 {tab.badge}
               </span>
             )}

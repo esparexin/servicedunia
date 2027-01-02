@@ -54,9 +54,12 @@ test('public quote storefront strictly omits pricing while keeping guest enquiry
   assert.ok(readFrontend('hooks/usePullDownBack.ts').includes('PULL_THRESHOLD_PX') && readFrontend('hooks/usePullDownBack.ts').includes('readTop() > 2'));
   assert.ok(readFrontend('components/quote/QuoteFilterDialog.tsx').includes('h-dvh') && readFrontend('components/quote/QuoteFilterDialog.tsx').includes('Apply Filters') && readFrontend('components/quote/QuoteFilterDialog.tsx').includes('usePullDownBack'));
   assert.ok(storefront.includes('QuoteDiscoveryHome') && !storefront.includes('QuoteFixedFooter'));
-  assert.ok(discovery.includes('Browse by Category') && discovery.includes('Browse by Brand') && !discovery.includes('Shop by'));
-  assert.ok(discovery.indexOf('Featured Hardware') < discovery.indexOf('Browse by Brand'));
-  assert.ok(discovery.includes('QuoteBrandLogo'));
+  const discoveryTabs = readFrontend('components/quote/QuoteDiscoveryTabs.tsx');
+  assert.ok(discovery.includes('QuoteDiscoveryTabs') && !discovery.includes('Browse by Brand') && !discovery.includes('Shop by'));
+  assert.ok(discovery.indexOf('QuoteDiscoveryTabs') < discovery.indexOf('Featured Hardware'));
+  assert.ok(discoveryTabs.includes('TabsNav') && discoveryTabs.includes('Browse by Category') && discoveryTabs.includes('Browse by Brand'));
+  assert.ok(discoveryTabs.includes('role="tabpanel"') && discoveryTabs.includes("useState<DiscoveryTab>('categories')"));
+  assert.ok(discoveryTabs.includes('QuoteBrandLogo'));
   assert.ok(fixedFooter.includes('useMobileKeyboardOpen') && fixedFooter.includes('Quote Cart') && fixedFooter.includes('NAVIGATION_CONFIG.quoteNav') && !fixedFooter.includes('View Quote Cart') && mobileBar.includes('useMobileKeyboardOpen'));
   assert.ok(!fixedFooter.includes('My Quotes') && !/>Store</.test(readFrontend('components/quote/QuoteHeader.tsx')) && !/>Store</.test(readFrontend('components/quote/QuoteFooter.tsx')));
   assert.ok(readFrontend('components/quote/QuoteBasketStepSubmit.tsx').includes('QUOTE_PRICING_DISCLOSURES.BASKET') && readFrontend('components/quote/QuoteBasketStepSubmit.tsx').includes('Submit Quote Request'));
@@ -115,7 +118,7 @@ test('public quote storefront strictly omits pricing while keeping guest enquiry
   assert.ok(readFrontend('components/quote/QuoteProductThumb.tsx').includes('width={400}'), 'Lazy-loaded QuoteProductThumb images must include explicit dimensions');
   assert.ok(readFrontend('app/sitemap.ts').includes('API_ENDPOINTS.PUBLIC.QUOTE_PRODUCTS'), 'Sitemap must include published SmartQuote product URLs');
   assert.ok(!readFrontend('components/admin/AdminQuotationsPanel.tsx').includes('useDebouncedValue(search, 350)'), 'AdminQuotationsPanel must use centralized SEARCH_DEBOUNCE_MS');
-  assert.ok(discovery.includes('rootCategories') && !discovery.includes('!parentIds.has(c.id)'), 'Discovery home must display meaningful parent categories rather than hiding them');
+  assert.ok(discoveryTabs.includes('rootCategories') && !discoveryTabs.includes('!parentIds.has(c.id)'), 'Discovery home must display meaningful parent categories rather than hiding them');
   assert.ok(storefront.includes('QuoteSubcategoryBar') && readFrontend('components/quote/QuoteSubcategoryBar.tsx').includes('All {branchParent.name}'));
   assert.ok(catHook.includes("isListing ? fetchQuoteFacets(queryBase, c.signal) : Promise.resolve({ attributes: [] })"), 'useQuoteCatalogue must skip facet fetch on Discovery Home');
   assert.ok(searchView.includes('PaginationBar') && searchView.includes('SEARCH_PAGE_SIZE'), 'QuoteSearchView must paginate search results beyond 24 items');
