@@ -1,6 +1,7 @@
 import type { PublicAttributeFacet, PublicQuoteProductDto, PublicQuoteRecommendationItem, QuoteCategoryResponse, QuoteProductSort } from '@servicedunia/contracts';
 
 export const QUOTE_CATALOGUE_PAGE_SIZE = 24;
+export const SNAPSHOT_MAX_AGE_MS = 60_000;
 
 export interface QuoteProductPageData {
   product: PublicQuoteProductDto | null;
@@ -50,6 +51,7 @@ export interface QuoteCatalogueSnapshot {
   total: number;
   scrollY: number;
   pendingRestoreScrollY: number | null;
+  savedAt: number;
 }
 
 let cachedSnapshot: QuoteCatalogueSnapshot | null = null;
@@ -84,15 +86,29 @@ export function consumeSearchReturnTarget(): string {
   return origin.url || '/quote';
 }
 
+export function isQuoteSnapshotFresh(snapshot: QuoteCatalogueSnapshot | null, now = Date.now()): boolean {
+  return Boolean(snapshot && typeof snapshot.savedAt === 'number' && now - snapshot.savedAt <= SNAPSHOT_MAX_AGE_MS);
+}
+
 export function readQuoteCatalogueSnapshot(): QuoteCatalogueSnapshot | null {
+  if (!cachedSnapshot) return null;
+  if (!isQuoteSnapshotFresh(cachedSnapshot) && cachedSnapshot.pendingRestoreScrollY === null) {
+    cachedSnapshot = null;
+    return null;
+  }
   return cachedSnapshot;
 }
 
-export function saveQuoteCatalogueSnapshot(next: Omit<QuoteCatalogueSnapshot, 'pendingRestoreScrollY'>): void {
+export function saveQuoteCatalogueSnapshot(next: Omit<QuoteCatalogueSnapshot, 'pendingRestoreScrollY' | 'savedAt'> & { savedAt?: number }): void {
   cachedSnapshot = {
     ...next,
+    savedAt: next.savedAt ?? Date.now(),
     pendingRestoreScrollY: cachedSnapshot?.pendingRestoreScrollY ?? null,
   };
+}
+
+export function clearQuoteCatalogueSnapshot(): void {
+  cachedSnapshot = null;
 }
 
 export function updateQuoteCatalogueScroll(scrollY: number): void {
