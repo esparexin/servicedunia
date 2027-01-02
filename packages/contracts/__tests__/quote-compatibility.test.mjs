@@ -90,3 +90,90 @@ test('evaluateQuoteCctvCompatibility validates channel headroom, tech/res match,
   assert.equal(esmContracts.formatSpecificationValue('lens-size', '3-6mm'), '3.6mm');
   assert.equal(esmContracts.formatSpecificationValue('power-supply', 'poe'), 'PoE (802.3af/at)');
 });
+
+test('evaluateSmartQuoteRules executes declarative Admin-configured rules, ratios, exclusions, and capacities without eval', () => {
+  const mkRule = (override) => ({
+    id: '507f1f77bcf86cd799439011',
+    name: 'Rule',
+    slug: 'rule-slug',
+    ruleType: 'recommend_accessory',
+    sourceCategorySlugs: ['cctv-cameras'],
+    targetCategorySlug: 'bnc-dc-connectors',
+    sourceConditions: [],
+    exclusionConditions: [],
+    targetConditions: [],
+    quantityMode: 'per_source_unit',
+    quantityRatio: 2,
+    quantityMin: 2,
+    requirement: 'essential',
+    priority: 100,
+    customerTitle: 'BNC Connectors',
+    customerMessage: 'Add {qty} connectors for {sourceQty} cameras.',
+    status: 'PUBLISHED',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    ...override,
+  });
+
+  const rules = [
+    mkRule({
+      slug: 'bnc-connectors',
+      sourceConditions: [{ attributeSlug: 'camera-connectivity', operator: 'in', value: ['bnc'] }],
+      exclusionConditions: [{ attributeSlug: 'power-supply', operator: 'in', value: ['solar-battery'] }],
+    }),
+    mkRule({
+      id: '507f1f77bcf86cd799439012',
+      name: 'DVR Channels',
+      slug: 'dvr-channels',
+      ruleType: 'capacity_check',
+      sourceCategorySlugs: ['dvr-recorders'],
+      targetCategorySlug: 'cctv-cameras',
+      capacityAttributeSlug: 'channels',
+      quantityMode: 'fixed',
+      quantityRatio: 1,
+      customerTitle: 'DVR Channel Check',
+      customerMessage: 'Exceeds {capacity} channels by {qty}.',
+    }),
+    mkRule({
+      id: '507f1f77bcf86cd799439013',
+      name: 'Resolution Check',
+      slug: 'res-check',
+      ruleType: 'compatibility_check',
+      sourceCategorySlugs: ['cctv-cameras'],
+      targetCategorySlug: 'dvr-recorders',
+      compareAttributeSlug: 'resolution',
+      compareTargetAttributeSlug: 'max-resolution-supported',
+      compareOperator: 'lte',
+      requirement: 'warning',
+      customerTitle: 'Resolution mismatch',
+      customerMessage: 'Camera resolution exceeds DVR limit.',
+    }),
+    mkRule({
+      id: '507f1f77bcf86cd799439014',
+      name: 'Draft Disabled Rule',
+      slug: 'draft-rule',
+      status: 'DRAFT',
+      customerTitle: 'Should not appear',
+    }),
+  ];
+
+  // 3x 5MP Analog BNC cameras + 4Ch 4MP DVR -> capacity ok (1 left), res warning, 6 BNC recommended
+  const analogOut = esmContracts.evaluateSmartQuoteRules(
+    [
+      { name: '4Ch 4MP DVR', quantity: 1, categorySlugs: ['dvr-recorders'], specifications: { channels: '4-ch', 'max-resolution-supported': '4mp' } },
+      { name: '5MP Bullet', quantity: 3, categorySlugs: ['cctv-cameras'], specifications: { 'camera-connectivity': ['bnc'], resolution: '5mp' } },
+    ],
+    rules,
+  );
+  assert.ok(analogOut.some((f) => f.id === 'rule-dvr-channels' && f.level === 'ok' && f.remainingCapacity === 1));
+  assert.ok(analogOut.some((f) => f.id === 'rule-res-check' && f.level === 'warning'));
+  assert.ok(analogOut.some((f) => f.id === 'rule-bnc-connectors' && f.recommendedQuantity === 6 && f.detail.includes('6 connectors for 3 cameras')));
+  assert.ok(!analogOut.some((f) => f.id === 'rule-draft-rule'));
+
+  // Standalone solar camera is excluded from BNC connectors
+  const solarOut = esmContracts.evaluateSmartQuoteRules(
+    [{ name: 'Solar 4G Cam', quantity: 2, categorySlugs: ['cctv-cameras'], specifications: { 'camera-connectivity': ['bnc'], 'power-supply': 'solar-battery' } }],
+    rules,
+  );
+  assert.equal(solarOut.some((f) => f.id === 'rule-bnc-connectors'), false);
+});

@@ -29,6 +29,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavEntry[] }> = [
       { href: '/admin/quote-categories', label: 'Categories & Subcategories' },
       { href: '/admin/brands', label: 'Brands' },
       { href: '/admin/quote-master-data', label: 'Master Data' },
+      { href: '/admin/quote-rules', label: 'Smart Quote Rules' },
       { href: '/admin/quotations', label: 'Quotations' },
       { href: '/admin/quote-imports', label: 'Bulk Import' },
     ],

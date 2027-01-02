@@ -29,6 +29,7 @@ export const API_ENDPOINTS = {
     QUOTE_CATEGORY_BY_SLUG: (slug: string) => `/public/quote/categories/${slug}`,
     QUOTE_BRANDS: '/public/quote/brands',
     QUOTE_FACETS: '/public/quote/facets',
+    QUOTE_RULES: '/public/quote/rules',
     QUOTE_ENQUIRIES: '/public/quote/enquiries',
     QUOTE_GUEST_QUOTATIONS: '/public/quote/guest/quotations',
     QUOTE_GUEST_PROFILE: '/public/quote/guest/profile',
@@ -123,6 +124,9 @@ export const API_ENDPOINTS = {
     QUOTE_FORM_TEMPLATE_CATEGORIES: (id: string) =>
       `/admin/quote/master-data/templates/${id}/categories`,
     QUOTE_PRODUCT_FORM: '/admin/quote/master-data/product-form',
+    QUOTE_RULES: '/admin/quote/rules',
+    QUOTE_RULE_BY_ID: (id: string) => `/admin/quote/rules/${id}`,
+    QUOTE_RULE_STATUS: (id: string) => `/admin/quote/rules/${id}/status`,
     QUOTE_IMPORTS_PREVIEW: '/admin/quote/imports/preview',
     QUOTE_IMPORTS_CONFIRM: (batchId: string) => `/admin/quote/imports/batches/${batchId}/confirm`,
     QUOTE_IMPORTS_BATCHES: '/admin/quote/imports/batches',

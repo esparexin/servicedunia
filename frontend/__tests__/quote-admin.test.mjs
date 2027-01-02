@@ -109,3 +109,21 @@ test('Phase 3 nested category tree, grouped AdminShell nav, brands page, product
   assert.ok(productForm.includes('modelId:') && productForm.includes('unitId:') && productForm.includes('features,'));
   assert.ok(specsSec.includes('Key Features'));
 });
+
+test('Phase 5 Smart Quote Rules builder and customer cart recommendation actions are wired', () => {
+  const shell = readFrontend('components/admin/AdminShell.tsx');
+  assert.ok(shell.includes('/admin/quote-rules'));
+  assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/admin/quote-rules/page.tsx')));
+
+  const rulesPanel = readFrontend('components/admin/AdminQuoteRulesPanel.tsx');
+  const ruleForm = readFrontend('components/admin/AdminQuoteRuleForm.tsx');
+  const condEditor = readFrontend('components/admin/QuoteRuleConditionsEditor.tsx');
+  const compatHook = readFrontend('hooks/useQuoteCompatibility.ts');
+  const compatNotice = readFrontend('components/quote/QuoteCompatibilityNotice.tsx');
+
+  assert.ok(rulesPanel.includes('useDebouncedValue') && rulesPanel.includes('ConfirmDialog') && rulesPanel.includes('ROLES.SUPER_ADMIN'));
+  assert.ok(ruleForm.includes('QuoteRuleConditionsEditor') && ruleForm.includes('quantityRatio'));
+  assert.ok(condEditor.includes('QUOTE_RULE_OPERATORS'));
+  assert.ok(compatHook.includes('evaluateSmartQuoteRules') && compatHook.includes('fetchPublicQuoteRules'));
+  assert.ok(compatNotice.includes('alreadyInCart') && compatNotice.includes('onAddProduct(prod, vid, recQty)'));
+});
