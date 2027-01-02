@@ -35,7 +35,7 @@ export function QuoteGuestContactFields({
         id="quote-customer-phone"
         name="customerPhone"
         type="tel"
-        label="Phone Number"
+        label="Phone Number (Optional)"
         autoComplete="section-quote tel-national"
         inputMode="tel"
         enterKeyHint="next"

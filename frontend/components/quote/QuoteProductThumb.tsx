@@ -26,6 +26,8 @@ export function QuoteProductThumb({
       <img
         src={src}
         alt={alt}
+        width={400}
+        height={300}
         loading={loading}
         onError={() => setFailedSrc(src)}
         className={className}

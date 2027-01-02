@@ -13,7 +13,7 @@ interface QuoteBrandLogoProps {
 export function QuoteBrandLogo({ slug, name, className = 'h-6 w-auto max-w-[110px] object-contain' }: QuoteBrandLogoProps) {
   const [failedSlug, setFailedSlug] = useState<string | null>(null);
   const resolved = resolveCanonicalQuoteBrand(slug || name);
-  const canonicalSlug = resolved.status === 'canonical' || resolved.status === 'alias' ? resolved.brand.slug : slug.trim().toLowerCase();
+  const canonicalSlug = resolved.status === 'canonical' || resolved.status === 'alias' ? resolved.brand.slug : '';
 
   if (!canonicalSlug || failedSlug === canonicalSlug) {
     return <span className="truncate text-xs font-medium text-[var(--brand-text)]">{name}</span>;

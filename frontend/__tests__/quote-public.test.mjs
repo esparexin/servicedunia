@@ -96,4 +96,11 @@ test('public quote storefront strictly omits pricing while keeping guest enquiry
   assert.ok(storefront.includes('QuoteSubcategoryBar') && readFrontend('components/quote/QuoteSubcategoryBar.tsx').includes('All {branchParent.name}'));
   assert.ok(catHook.includes("isListing ? fetchQuoteFacets(queryBase, c.signal) : Promise.resolve({ attributes: [] })"), 'useQuoteCatalogue must skip facet fetch on Discovery Home');
   assert.ok(searchView.includes('PaginationBar') && searchView.includes('SEARCH_PAGE_SIZE'), 'QuoteSearchView must paginate search results beyond 24 items');
+  assert.ok(readFrontend('components/quote/QuoteBrandLogo.tsx').includes("resolved.status === 'alias' ? resolved.brand.slug : ''"), 'QuoteBrandLogo must only load SVG assets for canonical/alias CCTV brands');
+  assert.ok(readFrontend('components/quote/QuoteBasketList.tsx').includes('min-h-[44px] min-w-[44px]') && !readFrontend('components/quote/QuoteBasketList.tsx').includes('from basket'));
+  assert.ok(readFrontend('components/quote/QuoteProductGallery.tsx').includes('min-h-[44px] min-w-[44px]'));
+  assert.ok(readFrontend('components/quote/QuoteProductCard.tsx').includes('min-h-[44px]'));
+  assert.ok(readFrontend('components/quote/QuoteUnlistedSection.tsx').includes('Add to Quote Cart'));
+  assert.ok(readFrontend('app/quote/[slug]/page.tsx').includes('notFound()') && readFrontend('app/quote/[slug]/page.tsx').includes('noIndex: missing'));
+  assert.ok(readFrontend('app/sitemap.ts').includes('fetchAllSitemapQuoteProducts') && readFrontend('app/quote/search/page.tsx').includes('noIndex: true'));
 });

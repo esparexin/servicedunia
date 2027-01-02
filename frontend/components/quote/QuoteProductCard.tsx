@@ -57,7 +57,7 @@ export function QuoteProductCard({
             <Link
               href={`/quote/${product.slug}`}
               className={[
-                'flex min-h-[40px] w-full items-center justify-center whitespace-nowrap rounded-lg border lg:min-h-[38px]',
+                'flex min-h-[44px] w-full items-center justify-center whitespace-nowrap rounded-lg border lg:min-h-[38px]',
                 'border-[var(--brand-border-strong)] bg-[var(--brand-surface-subtle)] px-2.5 py-1.5 text-xs font-medium',
                 'text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)] hover:text-[var(--brand-primary)]',
               ].join(' ')}
@@ -65,12 +65,12 @@ export function QuoteProductCard({
               Options ({product.variants.length})
             </Link>
           ) : inBasketQty > 0 ? (
-            <div className="flex min-h-[40px] items-center justify-between rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-primary-light)] text-xs font-medium text-[var(--brand-primary)] lg:min-h-[38px]">
+            <div className="flex min-h-[44px] items-center justify-between rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-primary-light)] text-xs font-medium text-[var(--brand-primary)] lg:min-h-[38px]">
               <button
                 type="button"
                 onClick={() => onSetBasketQty(defaultVariantId, inBasketQty - 1)}
                 aria-label={`Decrease quantity for ${product.name}`}
-                className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-l-lg hover:bg-[var(--brand-primary)]/15 lg:min-h-[38px] lg:min-w-[38px]"
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-l-lg hover:bg-[var(--brand-primary)]/15 lg:min-h-[38px] lg:min-w-[38px]"
               >
                 -
               </button>
@@ -81,7 +81,7 @@ export function QuoteProductCard({
                 type="button"
                 onClick={() => onAddToBasket(defaultVariantId)}
                 aria-label={`Increase quantity for ${product.name}`}
-                className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-r-lg hover:bg-[var(--brand-primary)]/15 lg:min-h-[38px] lg:min-w-[38px]"
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-r-lg hover:bg-[var(--brand-primary)]/15 lg:min-h-[38px] lg:min-w-[38px]"
               >
                 +
               </button>
@@ -91,7 +91,7 @@ export function QuoteProductCard({
               type="button"
               onClick={() => onAddToBasket(defaultVariantId)}
               className={[
-                'flex min-h-[40px] w-full items-center justify-center whitespace-nowrap rounded-lg border lg:min-h-[38px]',
+                'flex min-h-[44px] w-full items-center justify-center whitespace-nowrap rounded-lg border lg:min-h-[38px]',
                 'border-[var(--brand-primary)]/40 bg-[var(--brand-primary-light)] px-2.5 py-1.5 text-xs font-medium',
                 'text-[var(--brand-primary)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white',
               ].join(' ')}

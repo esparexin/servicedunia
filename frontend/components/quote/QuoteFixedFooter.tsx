@@ -15,7 +15,7 @@ interface QuoteFixedFooterProps {
 }
 
 /**
- * Mobile: contextual fixed Quote Cart CTA strip above 4-tab storefront nav (Home | Products | Quote Cart | My Quotes).
+ * Mobile: contextual fixed Quote Cart CTA strip above 4-tab storefront nav (Store | Products | Quote Cart | My Quotes).
  * Desktop: floating bottom-right fixed Quote Cart pill avoiding full-width product card CTA overlap.
  */
 export function QuoteFixedFooter({ variant, isListing = false, totalQuantity, isMounted }: QuoteFixedFooterProps) {
@@ -83,7 +83,7 @@ export function QuoteFixedFooter({ variant, isListing = false, totalQuantity, is
         <div className="grid grid-cols-4">
           <Link href="/quote" aria-current={isStoreActive ? 'page' : undefined} className={tabCls(isStoreActive)}>
             <HomeIcon className="h-5 w-5 shrink-0" />
-            <span className="truncate">Home</span>
+            <span className="truncate">Store</span>
           </Link>
           <Link href="/quote?view=all" aria-current={isProductsActive ? 'page' : undefined} className={tabCls(isProductsActive)}>
             <GridIcon className="h-5 w-5 shrink-0" />
