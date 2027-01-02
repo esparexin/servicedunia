@@ -83,7 +83,11 @@ export function AdminShell({ admin, onLogout, children }: { admin: AdminSessionU
                   return (
                     <Link
                       key={item.href} href={item.href} aria-current={active ? 'page' : undefined} onClick={() => setSidebarOpen(false)}
-                      className={`min-h-[40px] flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${active ? 'bg-[var(--brand-primary-light)] text-[var(--brand-primary)] font-semibold' : 'text-[var(--brand-muted)] hover:bg-slate-100 hover:text-[var(--brand-text)] font-medium'}`}
+                      className={`min-h-[40px] flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${
+                        active
+                          ? 'bg-[var(--brand-primary-light)] text-[var(--brand-primary)] font-semibold'
+                          : 'text-[var(--brand-muted)] hover:bg-slate-100 hover:text-[var(--brand-text)] font-medium'
+                      }`}
                     >
                       <span>{item.label}</span>
                       {item.href === '/admin/settings' && <GearIcon className="w-4 h-4 shrink-0" />}
@@ -103,7 +107,14 @@ export function AdminShell({ admin, onLogout, children }: { admin: AdminSessionU
           <header className="sticky top-0 z-20 border-b border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 sm:px-6">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <button type="button" aria-label="Toggle admin menu" aria-expanded={sidebarOpen} aria-controls={sidebarId} onClick={() => setSidebarOpen((v) => !v)} className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg border border-[var(--brand-border)] text-[var(--brand-text)] hover:bg-slate-100 lg:hidden">
+                <button
+                  type="button"
+                  aria-label="Toggle admin menu"
+                  aria-expanded={sidebarOpen}
+                  aria-controls={sidebarId}
+                  onClick={() => setSidebarOpen((v) => !v)}
+                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg border border-[var(--brand-border)] text-[var(--brand-text)] hover:bg-slate-100 lg:hidden"
+                >
                   <MenuIcon className="h-5 w-5" />
                 </button>
                 <span className="text-base sm:text-lg font-semibold text-[var(--brand-text)]">{currentSection}</span>

@@ -26,6 +26,10 @@ import { AdminQuoteProductFilters } from './AdminQuoteProductFilters';
 import { PUBLICATION_STATUS_FILTERS } from './BulkPublicationBar';
 
 const PAGE_SIZE = 25;
+const EDIT_LINK_CLS =
+  'sd-compact inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface-subtle)] text-[var(--brand-text)] hover:border-[var(--brand-primary)]';
+const statusTone = (status: ContentStatus) =>
+  status === CONTENT_STATUS.PUBLISHED ? 'success' : status === CONTENT_STATUS.ARCHIVED ? 'warning' : 'neutral';
 
 export function AdminQuoteProductsPanel() {
   const { token, admin } = useAdminAuth();
@@ -79,12 +83,23 @@ export function AdminQuoteProductsPanel() {
   const columns: Array<TableColumn<AdminQuoteProductListItem>> = [
     { key: 'name', header: 'Product', render: (r) => <div><div className="font-bold">{r.name}</div><div className="text-[11px] text-[var(--brand-muted)]">{r.model || r.mpn || r.slug}</div></div> },
     { key: 'price', header: 'Offer / MRP', align: 'right', render: (r) => <span className="tabular-nums text-xs font-semibold">{formatInrFromPaise(r.offerPricePaise)} / {formatInrFromPaise(r.mrpPaise)}</span> },
-    { key: 'status', header: 'Status', render: (r) => <div className="flex flex-wrap items-center gap-1"><StatusBadge tone={r.status === CONTENT_STATUS.PUBLISHED ? 'success' : r.status === CONTENT_STATUS.ARCHIVED ? 'warning' : 'neutral'} icon={<StatusIcon status={r.status} />}>{r.status}</StatusBadge>{r.specReviewRequired && <StatusBadge tone="warning">Review Specs</StatusBadge>}</div> },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (r) => (
+        <div className="flex flex-wrap items-center gap-1">
+          <StatusBadge tone={statusTone(r.status)} icon={<StatusIcon status={r.status} />}>{r.status}</StatusBadge>
+          {r.specReviewRequired && <StatusBadge tone="warning">Review Specs</StatusBadge>}
+        </div>
+      ),
+    },
     {
       key: 'actions', header: 'Actions', align: 'right',
       render: (r) => (
         <div className="inline-flex items-center justify-end gap-1.5">
-          <Link href={`/admin/quote-products/${r.id}`} aria-label={`Edit ${r.name}`} className="sd-compact inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface-subtle)] text-[var(--brand-text)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"><PencilIcon className="w-4 h-4 shrink-0" /></Link>
+          <Link href={`/admin/quote-products/${r.id}`} aria-label={`Edit ${r.name}`} className={EDIT_LINK_CLS}>
+            <PencilIcon className="w-4 h-4 shrink-0" />
+          </Link>
           {isSuper && (r.status !== CONTENT_STATUS.PUBLISHED
             ? <Button size="sm" variant="success" iconOnly icon={<CheckCircleIcon />} aria-label={`Publish ${r.name}`} onClick={() => handleStatus(r, CONTENT_STATUS.PUBLISHED)} />
             : <Button size="sm" variant="ghost" iconOnly icon={<DocumentIcon />} aria-label={`Move ${r.name} to Draft`} onClick={() => handleStatus(r, CONTENT_STATUS.DRAFT)} />)}
@@ -98,7 +113,15 @@ export function AdminQuoteProductsPanel() {
     <div className="space-y-4">
       <PageHeader
         title="Quote Catalogue"
-        action={<Link href="/admin/quote-products/new" aria-label="Add product" className="sd-compact inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg bg-[var(--brand-accent)] text-white hover:bg-[var(--brand-accent-hover)]"><PlusIcon className="w-4 h-4 shrink-0" /></Link>}
+        action={(
+          <Link
+            href="/admin/quote-products/new"
+            aria-label="Add product"
+            className="sd-compact inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg bg-[var(--brand-accent)] text-white hover:bg-[var(--brand-accent-hover)]"
+          >
+            <PlusIcon className="w-4 h-4 shrink-0" />
+          </Link>
+        )}
       />
       <TabsNav activeId={tab} onChange={setTab} ariaLabel="Catalogue sections" idPrefix="quote-cat-tab" tabs={[{ id: 'products', label: 'Products' }, { id: 'categories', label: 'Categories' }]} />
       {error && <StateBanner tone="error" message={error} onDismiss={() => setError('')} />}

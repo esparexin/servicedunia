@@ -87,7 +87,16 @@ export function AdminQuoteRulesPanel() {
         action={<Button size="sm" variant="accent" icon={<PlusIcon />} onClick={() => { setEditing(null); setFormOpen(true); }}>New Rule</Button>}
       />
       {error && <StateBanner tone="error" message={error} onDismiss={() => setError('')} />}
-      <SearchFilterBar query={search} onQueryChange={setSearch} searchLabel="Search compatibility rules" placeholder="Search rule names or slugs..." filterVariant="select" filters={PUBLICATION_STATUS_FILTERS} activeFilter={statusFilter || 'all'} onFilterChange={(v) => setStatusFilter(v === 'all' ? '' : v)} />
+      <SearchFilterBar
+        query={search}
+        onQueryChange={setSearch}
+        searchLabel="Search compatibility rules"
+        placeholder="Search rule names or slugs..."
+        filterVariant="select"
+        filters={PUBLICATION_STATUS_FILTERS}
+        activeFilter={statusFilter || 'all'}
+        onFilterChange={(v) => setStatusFilter(v === 'all' ? '' : v)}
+      />
 
       {formOpen && (
         <AdminQuoteRuleForm key={editing?.id || 'new'} editing={editing} categories={categories} attributes={attributes} busy={busy} onSave={handleSave} onCancel={() => { setFormOpen(false); setEditing(null); }} />
