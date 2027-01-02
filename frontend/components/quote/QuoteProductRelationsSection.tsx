@@ -48,26 +48,35 @@ interface QuoteProductRelationsSectionProps {
   onSetBasketQty: (productId: string, variantId: string | null, qty: number) => void;
 }
 
-/** Renders Recommended or Related quote products using unified e-commerce ProductCard tiles. */
+/** Renders Recommended or Related quote products as a mobile swipe carousel and tablet/desktop grid. */
 export function QuoteProductRelationsSection({
   headingId, title, products, getBasketQty, onAddProduct, onSetBasketQty,
 }: QuoteProductRelationsSectionProps) {
   if (products.length === 0) return null;
 
   return (
-    <section aria-labelledby={headingId} className="border-t border-[var(--brand-border)] pt-5 space-y-3">
+    <section aria-labelledby={headingId} className="border-t border-[var(--brand-border)] pt-4 sm:pt-5 space-y-2.5 sm:space-y-3">
       <h2 id={headingId} className="text-sm font-bold text-[var(--brand-text)] sm:text-base">
         {title}
       </h2>
-      <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
+      <div
+        data-gesture-ignore="true"
+        className={[
+          'flex items-stretch gap-2.5 overflow-x-auto snap-x snap-mandatory overscroll-x-contain pb-1',
+          '[touch-action:pan-x_pan-y] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          'sm:grid sm:grid-cols-3 sm:gap-3 sm:overflow-visible sm:pb-0 lg:grid-cols-4',
+        ].join(' ')}
+      >
         {products.map((product) => (
-          <QuoteProductCard
-            key={product.id}
-            product={product}
-            inBasketQty={getBasketQty(product.id)}
-            onAddToBasket={(variantId) => onAddProduct(product, variantId)}
-            onSetBasketQty={(variantId, nextQty) => onSetBasketQty(product.id, variantId, nextQty)}
-          />
+          <div key={product.id} className="w-[62%] min-w-[168px] max-w-[208px] shrink-0 snap-start sm:w-auto sm:min-w-0 sm:max-w-none">
+            <QuoteProductCard
+              product={product}
+              carouselSlide
+              inBasketQty={getBasketQty(product.id)}
+              onAddToBasket={(variantId) => onAddProduct(product, variantId)}
+              onSetBasketQty={(variantId, nextQty) => onSetBasketQty(product.id, variantId, nextQty)}
+            />
+          </div>
         ))}
       </div>
     </section>

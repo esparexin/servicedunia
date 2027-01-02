@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useImageGallery } from '@/hooks/useImageGallery';
+import { ArrowLeftIcon } from '@/components/ui/Icons';
 import { ModalDialog } from '@/components/ui/ModalDialog';
 import { QuoteProductThumb } from './QuoteProductThumb';
 
@@ -10,8 +11,18 @@ interface GalleryItem {
   altText: string;
 }
 
-/** Swipeable single-view product gallery with mouse drag, keyboard nav, and minimal bar indicators. */
-export function QuoteProductGallery({ productName, images }: { productName: string; images: GalleryItem[] }) {
+/** Swipeable single-view product gallery with mouse drag, keyboard nav, and top-left back action. */
+export function QuoteProductGallery({
+  productName,
+  images,
+  onBack,
+  backLabel = 'Back to Products',
+}: {
+  productName: string;
+  images: GalleryItem[];
+  onBack?: () => void;
+  backLabel?: string;
+}) {
   const { trackRef, activeIndex, announcement, goToSlide, handleTrackScroll } = useImageGallery(images.length);
   const [zoomOpen, setZoomOpen] = useState(false);
   const dragRef = useRef<{ startX: number; scrollLeft: number; dragged: boolean } | null>(null);
@@ -19,7 +30,23 @@ export function QuoteProductGallery({ productName, images }: { productName: stri
   const activeImg = images[activeIndex] || images[0] || null;
 
   return (
-    <div data-gesture-ignore="true" className="relative aspect-[4/3] max-h-[340px] w-full overflow-hidden rounded-xl border border-[var(--brand-border)] bg-white sm:max-h-[400px] lg:aspect-[5/4] lg:max-h-[420px]">
+    <div data-gesture-ignore="true" className="relative aspect-[4/3] max-h-[320px] w-full overflow-hidden rounded-xl border border-[var(--brand-border)] bg-white sm:max-h-[400px] lg:aspect-[5/4] lg:max-h-[420px]">
+      {onBack && (
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label={backLabel}
+          title={backLabel}
+          className={[
+            'sd-compact absolute left-2.5 top-2.5 z-20 inline-flex h-11 w-11 md:h-10 md:w-10',
+            'items-center justify-center rounded-full border border-[var(--brand-border)]',
+            'bg-white/90 text-[var(--brand-text)] shadow-xs backdrop-blur-sm transition-colors',
+            'hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]',
+          ].join(' ')}
+        >
+          <ArrowLeftIcon className="h-5 w-5 shrink-0" />
+        </button>
+      )}
       {images.length === 0 ? (
         <div className="flex h-full w-full items-center justify-center bg-slate-50/75 p-4">
           <QuoteProductThumb src={null} alt={productName} iconClassName="h-12 w-12 text-slate-300" />

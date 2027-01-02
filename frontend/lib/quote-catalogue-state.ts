@@ -64,10 +64,33 @@ export interface QuoteCatalogueSnapshot {
   savedAt: number;
 }
 
+const RETURN_STORAGE_KEY = 'sd_quote_return_target';
+
 let cachedSnapshot: QuoteCatalogueSnapshot | null = null;
 let searchOrigin: { url: string; scrollY: number } | null = null;
 let mobileFiltersOpen = false;
 const filterListeners = new Set<() => void>();
+
+function writeStoredReturn(url: string, scrollY: number): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.setItem(RETURN_STORAGE_KEY, JSON.stringify({ url, scrollY, savedAt: Date.now() }));
+  } catch { /* ignore storage quota/privacy mode failures */ }
+}
+
+function readStoredReturn(): { url: string; scrollY: number } | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage.getItem(RETURN_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { url?: unknown; scrollY?: unknown; savedAt?: unknown };
+    if (typeof parsed.url !== 'string' || typeof parsed.savedAt !== 'number') return null;
+    if (Date.now() - parsed.savedAt > SNAPSHOT_MAX_AGE_MS * 10) return null;
+    return { url: parsed.url, scrollY: typeof parsed.scrollY === 'number' ? parsed.scrollY : 0 };
+  } catch {
+    return null;
+  }
+}
 
 export function subscribeMobileFiltersOpen(listener: () => void): () => void {
   filterListeners.add(listener);
@@ -115,6 +138,7 @@ export function saveQuoteCatalogueSnapshot(next: Omit<QuoteCatalogueSnapshot, 'p
     savedAt: next.savedAt ?? Date.now(),
     pendingRestoreScrollY: cachedSnapshot?.pendingRestoreScrollY ?? null,
   };
+  writeStoredReturn(cachedSnapshot.url, cachedSnapshot.scrollY);
 }
 
 export function clearQuoteCatalogueSnapshot(): void {
@@ -126,14 +150,36 @@ export function updateQuoteCatalogueScroll(scrollY: number): void {
 }
 
 export function markQuoteRestoreScroll(): string {
-  if (!cachedSnapshot) return '/quote?view=all';
+  if (!cachedSnapshot) {
+    const stored = readStoredReturn();
+    if (!stored) return '/quote?view=all';
+    if (typeof window !== 'undefined') {
+      try {
+        window.sessionStorage.setItem(RETURN_STORAGE_KEY, JSON.stringify({ ...stored, pendingRestore: true, savedAt: Date.now() }));
+      } catch { /* ignore */ }
+    }
+    return stored.url || '/quote?view=all';
+  }
   cachedSnapshot.pendingRestoreScrollY = cachedSnapshot.scrollY;
+  writeStoredReturn(cachedSnapshot.url, cachedSnapshot.scrollY);
   return cachedSnapshot.url || '/quote?view=all';
 }
 
 export function consumePendingQuoteRestoreScroll(): number | null {
-  if (!cachedSnapshot || cachedSnapshot.pendingRestoreScrollY === null) return null;
-  const y = cachedSnapshot.pendingRestoreScrollY;
-  cachedSnapshot.pendingRestoreScrollY = null;
-  return y;
+  if (cachedSnapshot && cachedSnapshot.pendingRestoreScrollY !== null) {
+    const y = cachedSnapshot.pendingRestoreScrollY;
+    cachedSnapshot.pendingRestoreScrollY = null;
+    return y;
+  }
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage.getItem(RETURN_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { pendingRestore?: boolean; scrollY?: number; url?: string; savedAt?: number };
+    if (!parsed.pendingRestore || typeof parsed.scrollY !== 'number') return null;
+    writeStoredReturn(parsed.url || '/quote?view=all', parsed.scrollY);
+    return parsed.scrollY;
+  } catch {
+    return null;
+  }
 }

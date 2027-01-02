@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
+import type { PullDownBackPhase } from '@/hooks/usePullDownBack';
+import { ArrowLeftIcon } from '@/components/ui/Icons';
 
 const NON_TEXT_INPUT_TYPES = new Set([
   'button',
@@ -114,6 +116,32 @@ export function MobileActionBar({
       ].join(' ')}
     >
       <div className="mx-auto flex max-w-xl items-center gap-2">{children}</div>
+    </div>
+  );
+}
+
+/** Floating zero-CLS pull-to-back gesture feedback pill rendered only while actively pulling. */
+export function PullToBackIndicator({ phase }: { phase: PullDownBackPhase }) {
+  if (phase === 'idle') return null;
+  const ready = phase === 'ready';
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-x-0 top-[calc(4.35rem+env(safe-area-inset-top,0px))] z-30 flex justify-center md:hidden"
+    >
+      <div
+        className={[
+          'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold shadow-sm backdrop-blur-sm transition-colors',
+          ready
+            ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white'
+            : 'border-[var(--brand-border)] bg-white/95 text-[var(--brand-text)]',
+        ].join(' ')}
+      >
+        <ArrowLeftIcon
+          className={`h-3.5 w-3.5 shrink-0 transition-transform motion-reduce:transition-none ${ready ? 'rotate-0' : '-rotate-90'}`}
+        />
+        <span>{ready ? 'Release to go back' : 'Pull down to go back'}</span>
+      </div>
     </div>
   );
 }

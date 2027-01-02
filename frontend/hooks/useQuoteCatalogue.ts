@@ -9,9 +9,8 @@ import {
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { buildQuoteCatalogueUrl, fetchQuoteBrands, fetchQuoteCategories, fetchQuoteFacets, fetchQuoteProducts } from '@/lib/quote-api';
 import {
-  QUOTE_CATALOGUE_PAGE_SIZE, buildQuoteCatalogueRequestKey, consumePendingQuoteRestoreScroll,
-  isQuoteSnapshotFresh, readQuoteCatalogueSnapshot, saveQuoteCatalogueSnapshot, updateQuoteCatalogueScroll,
-  type QuoteStorefrontInitialData,
+  QUOTE_CATALOGUE_PAGE_SIZE, buildQuoteCatalogueRequestKey, consumePendingQuoteRestoreScroll, isQuoteSnapshotFresh,
+  readQuoteCatalogueSnapshot, saveQuoteCatalogueSnapshot, updateQuoteCatalogueScroll, type QuoteStorefrontInitialData,
 } from '@/lib/quote-catalogue-state';
 
 export function useQuoteCatalogue(initialData?: QuoteStorefrontInitialData) {
@@ -79,11 +78,14 @@ export function useQuoteCatalogue(initialData?: QuoteStorefrontInitialData) {
 
   useEffect(() => {
     categoriesRef.current = categories; brandsRef.current = brands;
+    if (settledKey === requestKey && !error) {
+      saveQuoteCatalogueSnapshot({ url: `${window.location.pathname}${window.location.search}`, requestKey, categories, brands, products, facets, total, scrollY: window.scrollY });
+    }
     if (!initialData || syncedInitialRef.current === initialData) return;
     syncedInitialRef.current = initialData;
     if (!initialData.metaError) metaCycleRef.current = reloadNonce;
     if (!initialData.error && initialData.requestKey === requestKey) dataCycleRef.current = `${requestKey}|${reloadNonce}`;
-  }, [categories, brands, initialData, reloadNonce, requestKey]);
+  }, [settledKey, requestKey, error, categories, brands, products, facets, total, initialData, reloadNonce]);
 
   useEffect(() => {
     if (metaCycleRef.current === reloadNonce) return undefined;
@@ -118,7 +120,6 @@ export function useQuoteCatalogue(initialData?: QuoteStorefrontInitialData) {
         dataCycleRef.current = cycleKey;
         const nextFacets = facetRes.attributes || [];
         setProducts(prodRes.items); setTotal(prodRes.total); setFacets(nextFacets); setError(null); setSettledKey(requestKey);
-        saveQuoteCatalogueSnapshot({ url: `${window.location.pathname}${window.location.search}`, requestKey, categories: categoriesRef.current, brands: brandsRef.current, products: prodRes.items, facets: nextFacets, total: prodRes.total, scrollY: window.scrollY });
       })
       .catch((err: unknown) => {
         if (c.signal.aborted) return;
