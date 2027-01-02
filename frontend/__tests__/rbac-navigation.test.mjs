@@ -82,12 +82,24 @@ test('AppSwitcher, shells, PermissionGate, Administration panels, and bookmark r
   const usersPanel = readFrontend('components/admin/AdminUserManagerPanel.tsx');
   const appRolesField = readFrontend('components/admin/UserAppRolesField.tsx');
   const rolesPanel = readFrontend('components/admin/RolesPermissionsPanel.tsx');
+  const roleCard = readFrontend('components/admin/RolePermissionCard.tsx');
   const auditPanel = readFrontend('components/admin/AuditLogsPanel.tsx');
+  const pubTab = readFrontend('components/admin/PublicationHistoryTab.tsx');
+  const brandsPanel = readFrontend('components/admin/AdminBrandsPanel.tsx');
   const settings = readFrontend('components/admin/AdminSettingsWorkspace.tsx');
+  const nextConfig = readFrontend('next.config.ts');
+  const tsconfig = readFrontend('tsconfig.json');
+  const eslintConfig = readFrontend('eslint.config.mjs');
 
   assert.ok(usersPanel.includes('UserAppRolesField') && usersPanel.includes('PERMISSIONS.ADMIN_USERS_READ'));
   assert.ok(appRolesField.includes('APP_ROLE_DEFINITIONS') && appRolesField.includes('Deny-by-Default'));
-  assert.ok(rolesPanel.includes('adminGetRolesMatrix') && rolesPanel.includes('TabsNav'));
-  assert.ok(auditPanel.includes('adminGetAuditLogs') && auditPanel.includes('PublicationAuditModal'));
+  assert.ok(rolesPanel.includes('adminGetRolesMatrix') && rolesPanel.includes('RolePermissionCard') && rolesPanel.includes('Show technical keys'));
+  assert.ok(roleCard.includes('getPermissionMetadata') && roleCard.includes('Restricted in this role'));
+  assert.ok(auditPanel.includes('adminGetAuditLogs') && auditPanel.includes('PublicationHistoryTab') && auditPanel.includes('getAuditActionLabel'));
+  assert.ok(pubTab.includes('adminGetPublicationAudit'));
+  assert.ok(brandsPanel.includes('Brand Management'));
+  assert.ok(STAFF_NAVIGATION_CONFIG.some((s) => s.items.some((i) => i.label === 'Brand Management')));
   assert.ok(settings.includes("about: '/admin/about'") && settings.includes("users: '/admin/users'"));
+  assert.ok(nextConfig.includes('PHASE_DEVELOPMENT_SERVER') && nextConfig.includes("'.next-dev'"), 'next.config.ts must isolate dev build directory');
+  assert.ok(tsconfig.includes('.next-dev/types/**/*.ts') && eslintConfig.includes('.next-dev/**'));
 });

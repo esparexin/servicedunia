@@ -77,7 +77,7 @@ export const STAFF_NAVIGATION_CONFIG: readonly StaffAppSection[] = [
       { id: 'users', label: 'Users', href: '/admin/users', matchPrefixes: ['/admin/users'], requiredPermissions: [P.ADMIN_USERS_READ] },
       { id: 'roles', label: 'Roles & Permissions', href: '/admin/roles', matchPrefixes: ['/admin/roles'], requiredPermissions: [P.ADMIN_ROLES_READ] },
       { id: 'audit-logs', label: 'Audit Logs', href: '/admin/audit-logs', matchPrefixes: ['/admin/audit-logs'], requiredPermissions: [P.ADMIN_AUDIT_READ] },
-      { id: 'shared-brands', label: 'Shared Brands', href: '/admin/brands', matchPrefixes: ['/admin/brands'], requiredPermissions: [P.SHARED_BRANDS_MANAGE] },
+      { id: 'shared-brands', label: 'Brand Management', href: '/admin/brands', matchPrefixes: ['/admin/brands'], requiredPermissions: [P.SHARED_BRANDS_MANAGE] },
       { id: 'settings', label: 'Settings', href: '/admin/settings', matchPrefixes: ['/admin/settings'], requiredPermissions: [P.ADMIN_SETTINGS_READ] },
     ],
   },

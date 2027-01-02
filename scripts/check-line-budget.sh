@@ -31,7 +31,7 @@ TIERS = {
 }
 
 # Only justified generated, build-output, static-asset, or third-party directories are excluded.
-IGNORED_DIRS = {"node_modules", ".next", "dist", "build", "coverage", ".git", ".turbo", "public", "uploads"}
+IGNORED_DIRS = {"node_modules", ".next", ".next-dev", "dist", "build", "coverage", ".git", ".turbo", "public", "uploads"}
 GENERATED_FILES = {"next-env.d.ts"}
 SOURCE_EXTS = (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".css")
 TEST_SUFFIXES = (".test.ts", ".test.tsx", ".test.js", ".test.mjs", ".test.cjs", ".spec.ts", ".spec.tsx")

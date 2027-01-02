@@ -9,7 +9,7 @@ const QuoteImportRow = require('../src/models/quoteImportRow.model');
 const QuoteImportBatch = require('../src/models/quoteImportBatch.model');
 const QuoteProduct = require('../src/models/quoteProduct.model');
 const { verifyProductionSecurityConfig } = require('../src/config/security');
-const { redactMetadata, recordAuditEvent } = require('../src/services/audit.service');
+const { redactMetadata, recordAuditEvent, listAuditLogs } = require('../src/services/audit.service');
 const { confirmProductImport } = require('../src/services/quote/quoteImportCommit.service');
 const { backfillAdminAppRoles } = require('../src/scripts/backfillAdminAppRoles');
 const { APPS, APP_ROLES, AUDIT_ACTION_TYPES, CONTENT_STATUS, PUBLICATION_ENTITY_TYPES, ROLES } = require('../src/constants');
@@ -122,6 +122,11 @@ test('audit service redacts secrets/PII, fails closed in strict mode, and produc
   );
   assert.doesNotThrow(
     () => verifyProductionSecurityConfig({ NODE_ENV: 'production', JWT_SECRET: 'jwt-s', GUEST_COOKIE_SECRET: 'guest-s' }),
+  );
+
+  await assert.rejects(
+    () => listAuditLogs({ app: 'invalid_app', outcome: 'BAD' }),
+    (err) => err && err.status === 400 && err.code === 'VALIDATION_ERROR',
   );
 });
 

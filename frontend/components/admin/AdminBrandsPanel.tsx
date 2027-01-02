@@ -13,11 +13,11 @@ export function AdminBrandsPanel() {
   const canPublish = can(PERMISSIONS.SHARED_BRANDS_PUBLISH);
 
   return (
-    <PermissionGate anyOf={[PERMISSIONS.SHARED_BRANDS_MANAGE]} denialMessage="Only administrators with Shared Brands management access can open this registry.">
+    <PermissionGate anyOf={[PERMISSIONS.SHARED_BRANDS_MANAGE]} denialMessage="Only administrators with Brand Management access can open this registry.">
       <div className="space-y-4">
         <PageHeader
-          title="Shared Brands Registry"
-          subtitle="Manage centralized hardware & service brands used across ServiceDunia, Desk, and Smart Quote."
+          title="Brand Management"
+          subtitle="Single shared brand registry across ServiceDunia Website, ServiceDunia Desk, and Smart Quote (optional on products so generic/unbranded items remain valid)."
         />
         <BrandManagerSection
           token={token || ''}

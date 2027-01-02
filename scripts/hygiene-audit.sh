@@ -17,7 +17,7 @@ if git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
 else
   BACKUP_MATCHES="$(
     find "$ROOT" \
-      \( -path "$ROOT/node_modules" -o -path "$ROOT/*/node_modules" -o -path "$ROOT/.git" -o -path "$ROOT/frontend/.next" \) -prune \
+      \( -path "$ROOT/node_modules" -o -path "$ROOT/*/node_modules" -o -path "$ROOT/.git" -o -path "$ROOT/frontend/.next" -o -path "$ROOT/frontend/.next-dev" \) -prune \
       -o -type f \( -iname "*final2*" -o -iname "old-*" -o -iname "*-old.*" -o -iname "*-old-*" -o -iname "*copy-*" -o -iname "*bak-*" -o -iname "*.bak" -o -iname "*.orig" -o -iname "*.rej" -o -iname "*.tmp" -o -iname "*-backup.*" -o -iname "*.backup.*" \) -print || true
   )"
 fi
@@ -27,9 +27,9 @@ if [ -n "$BACKUP_MATCHES" ]; then
 fi
 
 # 2. No dist/coverage/build outputs tracked in git
-if git -C "$ROOT" ls-files | grep -E '(^|/)(dist|coverage|\.next)/' | grep -q .; then
-  git -C "$ROOT" ls-files | grep -E '(^|/)(dist|coverage|\.next)/' | head -20
-  fail "build artefacts (dist/coverage/.next) must not be tracked in git"
+if git -C "$ROOT" ls-files | grep -E '(^|/)(dist|coverage|\.next|\.next-dev)/' | grep -q .; then
+  git -C "$ROOT" ls-files | grep -E '(^|/)(dist|coverage|\.next|\.next-dev)/' | head -20
+  fail "build artefacts (dist/coverage/.next/.next-dev) must not be tracked in git"
 fi
 
 # 3. No .env secrets committed (except .env.example)

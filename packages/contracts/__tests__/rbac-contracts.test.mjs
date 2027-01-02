@@ -8,19 +8,26 @@ const cjsContracts = require('../dist/cjs/index.js');
 
 const {
   ADMIN_WORKSPACE_PERMISSIONS,
+  ALL_PERMISSIONS,
   APPS,
+  APP_DISPLAY_NAMES,
   APP_ROLES,
   APP_ROLE_DEFINITIONS,
+  AUDIT_ACTION_METADATA,
   AUDIT_ACTION_TYPES,
   AUDIT_OUTCOMES,
+  AUDIT_OUTCOME_LABELS,
   PERMISSIONS,
+  PERMISSION_METADATA,
   PUBLICATION_ENTITY_TYPES,
   ROLES,
   STAFF_NAVIGATION_CONFIG,
   appRoleAssignmentSchema,
   auditLogDtoSchema,
   createAdminSchema,
+  getAuditActionLabel,
   getAuthorizedAppSections,
+  getPermissionMetadata,
   hasAnyPermission,
   hasPermission,
   resolveDefaultStaffLandingPath,
@@ -119,4 +126,26 @@ test('multi-app role assignments combine cleanly and reject mismatched app/role 
     outcome: AUDIT_OUTCOMES.SUCCESS,
     createdAt: new Date().toISOString(),
   }).success);
+});
+
+test('every permission and audit action has valid centralized display metadata in SSOT', () => {
+  assert.deepEqual(cjsContracts.PERMISSION_METADATA, PERMISSION_METADATA);
+  assert.deepEqual(cjsContracts.AUDIT_ACTION_METADATA, AUDIT_ACTION_METADATA);
+  for (const perm of ALL_PERMISSIONS) {
+    const meta = getPermissionMetadata(perm);
+    assert.ok(meta.label.trim().length > 2, `Missing label for ${perm}`);
+    assert.ok(meta.description.trim().length > 5, `Missing description for ${perm}`);
+    assert.ok(meta.group.trim().length > 2, `Missing group for ${perm}`);
+    assert.ok(['read', 'draft_write', 'write', 'restricted'].includes(meta.accessLevel), `Invalid accessLevel for ${perm}`);
+  }
+  for (const action of Object.values(AUDIT_ACTION_TYPES)) {
+    assert.ok(AUDIT_ACTION_METADATA[action]?.label, `Missing audit action label for ${action}`);
+    assert.ok(getAuditActionLabel(action).length > 2);
+  }
+  for (const app of Object.values(APPS)) {
+    assert.ok(APP_DISPLAY_NAMES[app]);
+  }
+  for (const outcome of Object.values(AUDIT_OUTCOMES)) {
+    assert.ok(AUDIT_OUTCOME_LABELS[outcome]);
+  }
 });

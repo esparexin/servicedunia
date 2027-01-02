@@ -2,9 +2,11 @@ const mongoose = require('mongoose');
 const {
   APPS,
   AUDIT_OUTCOMES,
+  ERROR_CODES,
   auditLogDtoSchema,
   auditLogListQuerySchema,
   paginatedAuditLogResponseSchema,
+  parseWithContractSchema,
 } = require('@servicedunia/contracts');
 const AuditLog = require('../models/auditLog.model');
 const { escapeRegex, paginateModel } = require('../utils/pagination');
@@ -125,7 +127,15 @@ function mapAuditLogDto(doc) {
 }
 
 async function listAuditLogs(rawQuery = {}) {
-  const query = auditLogListQuerySchema.parse(rawQuery);
+  const parsedQuery = parseWithContractSchema(auditLogListQuerySchema, rawQuery);
+  if (!parsedQuery.ok) {
+    throw Object.assign(new Error(parsedQuery.message || 'Invalid audit log filter query'), {
+      status: 400,
+      code: ERROR_CODES.VALIDATION_ERROR,
+      fieldErrors: parsedQuery.fieldErrors,
+    });
+  }
+  const query = parsedQuery.data;
   const filter = {};
   if (query.app) filter.app = query.app;
   if (query.action) filter.action = query.action;

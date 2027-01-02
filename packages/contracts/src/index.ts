@@ -1,5 +1,6 @@
 export * from './enums.js';
 export * from './rbac.js';
+export * from './rbac-metadata.js';
 export * from './staff-nav.js';
 export * from './endpoints.js';
 export * from './canonical-url.js';

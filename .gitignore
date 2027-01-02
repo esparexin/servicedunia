@@ -1,6 +1,7 @@
-﻿# Workspace dependencies and build outputs
+# Workspace dependencies and build outputs
 **/node_modules/
 **/.next/
+**/.next-dev/
 **/dist/
 **/build/
 **/coverage/
