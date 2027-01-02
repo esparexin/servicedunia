@@ -1,5 +1,8 @@
 'use client';
 
+import type { StoreSection } from '@servicedunia/contracts';
+import { StoreSections } from './StoreSections';
+
 import { useState } from 'react';
 import { useQuoteBasket } from '@/hooks/useQuoteBasket';
 import { useQuoteCatalogue } from '@/hooks/useQuoteCatalogue';
@@ -12,10 +15,10 @@ import { QuoteDiscoveryHome } from './QuoteDiscoveryHome';
 import { QuoteFacetPanel } from './QuoteFacetPanel';
 import { QuoteFilterDialog } from './QuoteFilterDialog';
 import { QuoteListingToolbar } from './QuoteListingToolbar';
-import { QuoteProductCard } from './QuoteProductCard';
+import { QuoteProductGrid } from './QuoteProductGrid';
 import { QuoteSubcategoryBar } from './QuoteSubcategoryBar';
 
-export function QuoteStorefrontView({ initialData }: { initialData?: QuoteStorefrontInitialData }) {
+export function QuoteStorefrontView({ initialData, sections }: { sections: StoreSection[]; initialData?: QuoteStorefrontInitialData }) {
   const cat = useQuoteCatalogue(initialData);
   const basket = useQuoteBasket();
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -23,9 +26,6 @@ export function QuoteStorefrontView({ initialData }: { initialData?: QuoteStoref
 
   const hasFiltersAvailable = cat.categories.length > 1 || cat.brands.length > 0 || cat.facets.length > 0;
   const showDesktopSidebar = cat.isListing && hasFiltersAvailable && sidebarOpen;
-
-  const basketQtyForProduct = (productId: string) =>
-    basket.items.filter((i) => i.productId === productId).reduce((sum, i) => sum + i.quantity, 0);
 
   const resetAll = () => { cat.resetFilters(); };
   const activeFilterCount =
@@ -65,13 +65,13 @@ export function QuoteStorefrontView({ initialData }: { initialData?: QuoteStoref
             </div>
           )}
 
+          {!cat.isListing && <StoreSections sections={sections} basket={basket} />}
           {!cat.isListing ? (
             <QuoteDiscoveryHome
               categories={cat.categories} brands={cat.brands} products={cat.products}
               loading={cat.loading} error={cat.error} onBrowseAll={() => cat.setViewAll(true)}
               onSelectCategory={cat.setCategorySlug} onSelectBrand={cat.setBrandSlug}
-              getBasketQty={basketQtyForProduct} onAddProduct={basket.addProduct}
-              onSetBasketQty={basket.setCatalogueItemQuantity} onRetry={cat.reload}
+              basket={basket} onRetry={cat.reload}
             />
           ) : (
             <div className={showDesktopSidebar ? 'lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-6' : ''}>
@@ -91,7 +91,7 @@ export function QuoteStorefrontView({ initialData }: { initialData?: QuoteStoref
                   selectedCategory={cat.categorySlug} selectedBrand={cat.brandSlug} selectedSpecs={cat.specFilters}
                   query={cat.search} onClearCategory={() => cat.setCategorySlug('')}
                   onClearBrand={() => cat.setBrandSlug('')} onClearSpec={cat.toggleSpec}
-                  onClearQuery={() => cat.setSearch('')} onClearAll={resetAll}
+                  onClearQuery={cat.clearQuery} onClearAll={resetAll}
                 />
                 {cat.loading ? (
                   <SkeletonPanel variant="cards" label="Loading quote catalogue" />
@@ -104,15 +104,7 @@ export function QuoteStorefrontView({ initialData }: { initialData?: QuoteStoref
                     <button type="button" onClick={resetAll} className="mt-4 inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--brand-primary-hover)]">Clear Filters</button>
                   </div>
                 ) : (
-                  <div className={`grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-3.5 ${showDesktopSidebar ? 'lg:grid-cols-3 xl:grid-cols-4' : 'lg:grid-cols-4 xl:grid-cols-5'}`}>
-                    {cat.products.map((product) => (
-                      <QuoteProductCard
-                        key={product.id} product={product} inBasketQty={basketQtyForProduct(product.id)}
-                        onAddToBasket={(variantId) => basket.addProduct(product, variantId, 1)}
-                        onSetBasketQty={(variantId, nextQty) => basket.setCatalogueItemQuantity(product.id, variantId, nextQty)}
-                      />
-                    ))}
-                  </div>
+                  <QuoteProductGrid products={cat.products} basket={basket} />
                 )}
                 {cat.total > cat.pageSize && <PaginationBar page={cat.page} pages={cat.pages} limit={cat.pageSize} total={cat.total} itemLabel="products" onPageChange={cat.setPage} />}
               </section>
