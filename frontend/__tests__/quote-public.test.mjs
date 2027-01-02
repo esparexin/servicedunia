@@ -36,8 +36,10 @@ test('public quote storefront strictly omits pricing while keeping guest enquiry
   assert.ok(detail.includes('MobileActionBar') && detail.includes('ArrowLeftIcon') && detail.includes('QUOTE_PRICING_DISCLOSURES'));
   assert.ok(detail.includes('usePullDownBack') && detail.includes('markQuoteRestoreScroll'));
   assert.ok(!detail.toLowerCase().includes('swipe up') && !detail.toLowerCase().includes('swipe down'));
-  assert.ok(detail.indexOf('Specifications') < detail.indexOf('+ Add to Quote Cart'));
+  assert.ok(detail.indexOf('QuoteProductSpecsSection') < detail.indexOf('+ Add to Quote Cart'));
+  assert.ok(readFrontend('components/quote/QuoteProductSpecsSection.tsx').includes('Specifications') && readFrontend('components/quote/QuoteProductSpecsSection.tsx').includes('aria-expanded'));
   assert.ok(detail.includes('Recommended Products') && detail.includes('Related Products'));
+  assert.ok(detail.indexOf('Recommended Products') < detail.indexOf('<QuoteProductCctvLinks'));
   assert.ok(detail.includes('Required Quantity') && detail.includes('Request Quotation'));
   const gallery = readFrontend('components/quote/QuoteProductGallery.tsx');
   assert.ok(gallery.includes('data-gesture-ignore="true"') && gallery.includes('useImageGallery') && gallery.includes('sd-gallery-track'));

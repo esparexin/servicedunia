@@ -16,6 +16,7 @@ import { SkeletonPanel } from '@/components/ui/SkeletonPanel';
 import { QuoteProductCctvLinks } from './QuoteProductCctvLinks';
 import { QuoteProductGallery } from './QuoteProductGallery';
 import { QuoteProductRelationsSection, partitionQuoteRecommendations } from './QuoteProductRelationsSection';
+import { QuoteProductSpecsSection } from './QuoteProductSpecsSection';
 
 function QuantityControl({ unit, cartQty, onDecrease, onIncrease, compact = false }: { unit: string; cartQty: number; onDecrease: () => void; onIncrease: () => void; compact?: boolean }) {
   return (
@@ -119,14 +120,7 @@ export function QuoteProductDetailView({ slug, initialData }: { slug: string; in
               </div>
             </div>
           )}
-          {specRows.length > 0 && (
-            <section className="border-t border-[var(--brand-border)] pt-3 space-y-2">
-              <h2 className="text-xs font-bold text-[var(--brand-muted)]">Specifications</h2>
-              <dl className="divide-y divide-[var(--brand-border-subtle)] border-t border-[var(--brand-border-subtle)] text-xs sm:text-sm">
-                {specRows.map((row) => <div key={row.key} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] gap-3 py-2"><dt className="text-[var(--brand-muted)]">{row.label}</dt><dd className="font-semibold text-[var(--brand-text)]">{row.value}</dd></div>)}
-              </dl>
-            </section>
-          )}
+          <QuoteProductSpecsSection rows={specRows} />
           <details className="border-t border-[var(--brand-border)] pt-2.5 text-xs text-[var(--brand-muted)]">
             <summary className="cursor-pointer font-medium text-[var(--brand-text)] select-none">Quotation request only — does not confirm a purchase. <span className="text-[var(--brand-primary)] underline">Details</span></summary>
             <p className="mt-1.5 leading-relaxed">{QUOTE_PRICING_DISCLOSURES.PRIMARY}</p>
@@ -138,9 +132,9 @@ export function QuoteProductDetailView({ slug, initialData }: { slug: string; in
         </div>
       </div>
 
-      <QuoteProductCctvLinks product={product} />
       <QuoteProductRelationsSection headingId="quote-recommended-heading" title="Recommended Products" products={recommendedProducts} getBasketQty={getBasketQty} onAddProduct={basket.addProduct} onSetBasketQty={basket.setCatalogueItemQuantity} />
       <QuoteProductRelationsSection headingId="quote-related-heading" title="Related Products" products={relatedProducts} getBasketQty={getBasketQty} onAddProduct={basket.addProduct} onSetBasketQty={basket.setCatalogueItemQuantity} />
+      <QuoteProductCctvLinks product={product} />
       <MobileActionBar ariaLabel="Product quotation actions" hideOnKeyboard={false}>
         {cartQty > 0 ? <QuantityControl compact unit={product.unit} cartQty={cartQty} onDecrease={handleDec} onIncrease={handleInc} /> : <Button type="button" variant="outline" size="sm" onClick={handleInc}>+ Add to Quote Cart</Button>}
         <Button type="button" variant="primary" className="flex-1" onClick={handleRequestQuote}>{cartQty > 0 ? 'View Quote Cart →' : 'Request Quotation'}</Button>
