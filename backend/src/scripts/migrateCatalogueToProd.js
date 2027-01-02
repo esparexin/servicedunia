@@ -28,6 +28,10 @@ function getArg(args, prefix) {
   return hit ? hit.slice(prefix.length + 1).trim() : '';
 }
 
+function parseSlugListArg(raw) {
+  return raw ? raw.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean) : [];
+}
+
 function parseCollectionsArg(raw) {
   if (!raw) return MIGRATION_COLLECTIONS;
   const list = raw.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
@@ -63,6 +67,9 @@ async function runCatalogueMigration({
   targetDb,
   targetSnapshotPath,
   collections = MIGRATION_COLLECTIONS,
+  excludeCategorySlugs = [],
+  excludeProductSlugs = [],
+  holdDraftSlugs = [],
   apply = false,
   confirmApply = false,
   backupConfirmed = false,
@@ -92,7 +99,14 @@ async function runCatalogueMigration({
       targetData = await loadCatalogueSnapshot(targetModels, { includeDeletedProducts: true });
     }
 
-    const plan = buildMigrationPlan({ sourceData, targetData, collections });
+    const plan = buildMigrationPlan({
+      sourceData,
+      targetData,
+      collections,
+      excludeCategorySlugs,
+      excludeProductSlugs,
+      holdDraftSlugs,
+    });
     if (!apply) {
       return { mode: 'dry-run', sourceIdentity, targetIdentity, ...plan };
     }
@@ -140,6 +154,9 @@ async function runCli(argv = process.argv.slice(2)) {
     targetDb: getArg(argv, '--target-db') || process.env.TARGET_MONGODB_DB_NAME,
     targetSnapshotPath: getArg(argv, '--target-snapshot'),
     collections: parseCollectionsArg(getArg(argv, '--collections')),
+    excludeCategorySlugs: parseSlugListArg(getArg(argv, '--exclude-categories')),
+    excludeProductSlugs: parseSlugListArg(getArg(argv, '--exclude-products')),
+    holdDraftSlugs: parseSlugListArg(getArg(argv, '--hold-draft')),
     apply,
     confirmApply,
     backupConfirmed,

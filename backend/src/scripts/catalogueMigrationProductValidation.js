@@ -8,16 +8,17 @@ const {
   validateSpecificationsAgainstFields,
 } = require('@servicedunia/contracts');
 const {
-  EXCLUDED_CATEGORY_SLUGS,
-  FLAGGED_DRAFT_HOLD_SLUGS,
   cleanStr,
   formatZodError,
   isValidPublicImageUrl,
 } = require('./catalogueMigrationValidation');
 
-function resolveFieldsForSourceProduct(doc, { sourceCategories, sourceTemplates, sourceAttributes, sourceUnits }) {
+function resolveFieldsForSourceProduct(
+  doc,
+  { sourceCategories, sourceTemplates, sourceAttributes, sourceUnits, excludeCategorySlugs = new Set() },
+) {
   const catNodes = sourceCategories
-    .filter((c) => !EXCLUDED_CATEGORY_SLUGS.has(c.slug))
+    .filter((c) => !excludeCategorySlugs.has(c.slug))
     .map((c) => ({ ...c, id: String(c._id), parentId: c.parentId ? String(c.parentId) : null }));
   const unitSymbols = new Map(sourceUnits.map((u) => [String(u._id), u.symbol]));
   const attrMap = new Map(
@@ -57,11 +58,14 @@ function resolveFieldsForSourceProduct(doc, { sourceCategories, sourceTemplates,
   return mergeResolvedFieldLists(branchLists);
 }
 
-function validateProductRecord(doc, { mappedBrandId, mappedCatIds, mappedTemplateId, mappedUnitId, resolvedFields }) {
+function validateProductRecord(
+  doc,
+  { mappedBrandId, mappedCatIds, mappedTemplateId, mappedUnitId, resolvedFields, holdDraftSlugs = new Set() },
+) {
   const errors = [];
   const warnings = [];
   const shouldHoldDraft =
-    FLAGGED_DRAFT_HOLD_SLUGS.has(doc.slug) ||
+    holdDraftSlugs.has(doc.slug) ||
     Boolean(doc.specReviewRequired) ||
     !Array.isArray(doc.images) ||
     doc.images.length === 0;

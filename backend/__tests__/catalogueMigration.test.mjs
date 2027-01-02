@@ -124,6 +124,9 @@ test('planner excludes test drafts and legacy cctv, strips cctv from templates, 
   const plan = buildMigrationPlan({
     sourceData,
     targetData: { units: [], attributes: [], brands: [targetBrand, targetSonyVaio], categories: [], templates: [], models: [], products: [] },
+    excludeCategorySlugs: ['cctv'],
+    excludeProductSlugs: ['cpplus-2mp'],
+    holdDraftSlugs: ['16ch-smps'],
   });
 
   const byCol = Object.fromEntries(plan.summaryTable.map((r) => [r.collection, r]));

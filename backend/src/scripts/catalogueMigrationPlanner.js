@@ -1,9 +1,10 @@
 const mongoose = require('mongoose');
-const { CONTENT_STATUS, DEVICE_TYPES, resolveCanonicalQuoteBrand } = require('@servicedunia/contracts');
+const { CONTENT_STATUS, resolveCanonicalQuoteBrand } = require('@servicedunia/contracts');
 const {
-  EXCLUDED_CATEGORY_SLUGS,
-  EXCLUDED_PRODUCT_SLUGS,
   MIGRATION_COLLECTIONS,
+  buildBrandCreateDoc,
+  buildBrandMergePatch,
+  toSlugSet,
   validateAttributeRecord,
   validateCategoryRecord,
   validateTemplateRecord,
@@ -26,36 +27,14 @@ function planBrandMerge(sourceBrands, targetBrands, ctx) {
     if (!match) {
       const id = makeObjectId();
       ctx.brandIdMap.set(toIdStr(sb._id), id);
-      ops.push({
-        action: 'create',
-        slug: sb.slug,
-        doc: {
-          _id: id,
-          name: sb.name,
-          slug: sb.slug,
-          deviceTypes: Array.isArray(sb.deviceTypes) && sb.deviceTypes.length > 0 ? sb.deviceTypes : [DEVICE_TYPES.CCTV],
-          aliases: sb.aliases || [],
-          parentBrandSlug: sb.parentBrandSlug || '',
-          relationshipNote: sb.relationshipNote || '',
-          deskEnabled: false,
-          publicStatus: CONTENT_STATUS.DRAFT,
-          slugLocked: false,
-        },
-      });
+      ops.push({ action: 'create', slug: sb.slug, doc: buildBrandCreateDoc(sb, id) });
       stats.create += 1;
       continue;
     }
     ctx.brandIdMap.set(toIdStr(sb._id), match._id);
-    const mergedTypes = Array.from(new Set([...(match.deviceTypes || []), ...(sb.deviceTypes || []).filter((t) => t === DEVICE_TYPES.CCTV)]));
-    const mergedAliases = Array.from(new Set([...(match.aliases || []), ...(sb.aliases || [])]));
-    if (mergedTypes.length > (match.deviceTypes || []).length || mergedAliases.length > (match.aliases || []).length) {
-      ops.push({
-        action: 'update',
-        id: match._id,
-        slug: match.slug,
-        before: { deviceTypes: [...(match.deviceTypes || [])], aliases: [...(match.aliases || [])] },
-        patch: { deviceTypes: mergedTypes, aliases: mergedAliases },
-      });
+    const diff = buildBrandMergePatch(sb, match);
+    if (diff) {
+      ops.push({ action: 'update', id: match._id, slug: match.slug, ...diff });
       stats.update += 1;
     } else {
       stats.skip += 1;
@@ -99,7 +78,7 @@ function planSimpleBySlug(items, targetDocs, idMap, validateFn, checkConflictFn)
 }
 
 function planCategories(sourceCats, targetCats, ctx) {
-  const scoped = sourceCats.filter((c) => !EXCLUDED_CATEGORY_SLUGS.has(c.slug));
+  const scoped = sourceCats.filter((c) => !ctx.excludeCategorySlugs.has(c.slug));
   const targetBySlug = mapSlugMap(targetCats);
   const sourceById = new Map(scoped.map((c) => [toIdStr(c._id), c]));
   const availableSlugs = new Set(targetCats.map((c) => c.slug));
@@ -151,7 +130,7 @@ function planCategories(sourceCats, targetCats, ctx) {
 }
 
 function planProducts(sourceProds, targetProds, sourceData, ctx) {
-  const scoped = sourceProds.filter((p) => !p.isDeleted && !EXCLUDED_PRODUCT_SLUGS.has(p.slug));
+  const scoped = sourceProds.filter((p) => !p.isDeleted && !ctx.excludeProductSlugs.has(p.slug));
   const targetBySlug = mapSlugMap(targetProds);
   const targetMpnSet = new Set(targetProds.filter((p) => p.brandId && p.mpn).map((p) => `${p.brandId}:${p.mpn}`));
   const targetSkuSet = new Set(targetProds.flatMap((p) => (p.variants || []).map((v) => v.sku).filter(Boolean)));
@@ -185,6 +164,7 @@ function planProducts(sourceProds, targetProds, sourceData, ctx) {
       sourceTemplates: sourceData.templates,
       sourceAttributes: sourceData.attributes,
       sourceUnits: sourceData.units,
+      excludeCategorySlugs: ctx.excludeCategorySlugs,
     });
     const check = validateProductRecord(p, {
       mappedBrandId,
@@ -192,6 +172,7 @@ function planProducts(sourceProds, targetProds, sourceData, ctx) {
       mappedTemplateId: p.templateId ? ctx.tplIdMap.get(toIdStr(p.templateId)) : null,
       mappedUnitId: p.unitId ? ctx.unitIdMap.get(toIdStr(p.unitId)) : null,
       resolvedFields,
+      holdDraftSlugs: ctx.holdDraftSlugs,
     });
     for (const w of check.warnings) warnings.push({ collection: 'products', slug: p.slug, message: w });
     if (!check.valid) {
@@ -214,9 +195,26 @@ function mapTemplateDoc(doc, ctx) {
   return { valid: true, errors: [], payload: { ...rest, assignedCategoryIds: categoryIds } };
 }
 
-function buildMigrationPlan({ sourceData, targetData, collections = MIGRATION_COLLECTIONS } = {}) {
+function buildMigrationPlan({
+  sourceData,
+  targetData,
+  collections = MIGRATION_COLLECTIONS,
+  excludeCategorySlugs = [],
+  excludeProductSlugs = [],
+  holdDraftSlugs = [],
+} = {}) {
   const selected = new Set(collections);
-  const ctx = { unitIdMap: new Map(), attrIdMap: new Map(), brandIdMap: new Map(), catIdMap: new Map(), tplIdMap: new Map(), prodIdMap: new Map() };
+  const ctx = {
+    unitIdMap: new Map(),
+    attrIdMap: new Map(),
+    brandIdMap: new Map(),
+    catIdMap: new Map(),
+    tplIdMap: new Map(),
+    prodIdMap: new Map(),
+    excludeCategorySlugs: toSlugSet(excludeCategorySlugs),
+    excludeProductSlugs: toSlugSet(excludeProductSlugs),
+    holdDraftSlugs: toSlugSet(holdDraftSlugs),
+  };
   const units = planSimpleBySlug(sourceData.units || [], targetData.units || [], ctx.unitIdMap, validateUnitRecord);
   const attributes = planSimpleBySlug(sourceData.attributes || [], targetData.attributes || [], ctx.attrIdMap, (a) =>
     validateAttributeRecord(a, a.unitId ? String(ctx.unitIdMap.get(toIdStr(a.unitId)) || '') || null : null),

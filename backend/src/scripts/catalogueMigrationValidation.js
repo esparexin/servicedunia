@@ -1,5 +1,6 @@
 const {
   CONTENT_STATUS,
+  DEVICE_TYPES,
   adminQuoteCategoryCreateSchema,
   formTemplateCreateSchema,
   masterAttributeCreateSchema,
@@ -7,14 +8,15 @@ const {
 } = require('@servicedunia/contracts');
 
 const MIGRATION_COLLECTIONS = ['units', 'attributes', 'brands', 'categories', 'templates', 'models', 'products'];
-const EXCLUDED_CATEGORY_SLUGS = new Set(['cctv']);
-const EXCLUDED_PRODUCT_SLUGS = new Set(['cpplus-2mp', 'hikvision-4mp']);
-const FLAGGED_DRAFT_HOLD_SLUGS = new Set([
-  '16ch-smps',
-  'cp-plus-2-4mp-1920x1080p-ir-dome-camera-with-30m-ir-range-cp-urc-dc24pl3c',
-  'cp-plus-2-4mp-full-colour-hd-dome-camera-20-m-range-built-in-mic-code-cp-gpc-da24pl2c-se',
-  'cp-unc-be51e-vmd-q-5mp-network-box-camera',
-]);
+
+function toSlugSet(values) {
+  if (values instanceof Set) return values;
+  return new Set(
+    (Array.isArray(values) ? values : [])
+      .map((s) => String(s || '').trim().toLowerCase())
+      .filter(Boolean),
+  );
+}
 
 function isValidPublicImageUrl(rawUrl) {
   if (!rawUrl || typeof rawUrl !== 'string') return false;
@@ -132,14 +134,41 @@ function validateTemplateRecord(doc, { mappedAttrIds, mappedUnitIds, mappedCatId
   return { valid: errors.length === 0, errors, payload };
 }
 
+function buildBrandCreateDoc(sb, id) {
+  return {
+    _id: id,
+    name: sb.name,
+    slug: sb.slug,
+    deviceTypes: Array.isArray(sb.deviceTypes) && sb.deviceTypes.length > 0 ? sb.deviceTypes : [DEVICE_TYPES.CCTV],
+    aliases: sb.aliases || [],
+    parentBrandSlug: sb.parentBrandSlug || '',
+    relationshipNote: sb.relationshipNote || '',
+    deskEnabled: false,
+    publicStatus: CONTENT_STATUS.DRAFT,
+    slugLocked: false,
+  };
+}
+
+function buildBrandMergePatch(sb, match) {
+  const mergedTypes = Array.from(new Set([...(match.deviceTypes || []), ...(sb.deviceTypes || []).filter((t) => t === DEVICE_TYPES.CCTV)]));
+  const mergedAliases = Array.from(new Set([...(match.aliases || []), ...(sb.aliases || [])]));
+  if (mergedTypes.length <= (match.deviceTypes || []).length && mergedAliases.length <= (match.aliases || []).length) {
+    return null;
+  }
+  return {
+    before: { deviceTypes: [...(match.deviceTypes || [])], aliases: [...(match.aliases || [])] },
+    patch: { deviceTypes: mergedTypes, aliases: mergedAliases },
+  };
+}
+
 module.exports = {
   MIGRATION_COLLECTIONS,
-  EXCLUDED_CATEGORY_SLUGS,
-  EXCLUDED_PRODUCT_SLUGS,
-  FLAGGED_DRAFT_HOLD_SLUGS,
+  toSlugSet,
   cleanStr,
   formatZodError,
   isValidPublicImageUrl,
+  buildBrandCreateDoc,
+  buildBrandMergePatch,
   validateUnitRecord,
   validateAttributeRecord,
   validateCategoryRecord,
