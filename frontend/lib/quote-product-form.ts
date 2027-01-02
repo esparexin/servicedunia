@@ -1,16 +1,19 @@
 import {
   PRICING_DISCOUNT_TYPES,
+  QUOTE_PRODUCT_ROLE,
   paiseToRupeeInput,
   quoteSlugify,
   rupeesToPaise,
   type AdminQuoteProductDetailResponse,
   type GalleryImageDto,
   type PricingDiscountType,
+  type QuoteProductRole,
 } from '@servicedunia/contracts';
 
 export interface QuoteProductEditorValues {
   name: string;
   slug: string;
+  productRole: QuoteProductRole;
   brandId: string;
   categoryIds: string[];
   templateId: string;
@@ -27,7 +30,7 @@ export interface QuoteProductEditorValues {
 }
 
 export const toInitialQuoteProductValues = (product: AdminQuoteProductDetailResponse | null): QuoteProductEditorValues => ({
-  name: product?.name || '', slug: product?.slug || '', brandId: product?.brandId || '',
+  name: product?.name || '', slug: product?.slug || '', productRole: product?.productRole || QUOTE_PRODUCT_ROLE.MAIN_PRODUCT, brandId: product?.brandId || '',
   categoryIds: product?.categories?.map((c) => c.id) ?? [],
   templateId: product?.templateId || '', model: product?.model || '', mpn: product?.mpn || '', unit: product?.unit || 'piece',
   description: product?.description || '', mrpRupees: paiseToRupeeInput(product?.mrpPaise || 0, true), offerRupees: paiseToRupeeInput(product?.offerPricePaise || 0, true),
@@ -37,7 +40,7 @@ export const toInitialQuoteProductValues = (product: AdminQuoteProductDetailResp
 });
 
 export const buildQuoteProductPayload = (values: QuoteProductEditorValues) => ({
-  name: values.name.trim(), slug: values.slug.trim() || quoteSlugify(values.name),
+  name: values.name.trim(), slug: values.slug.trim() || quoteSlugify(values.name), productRole: values.productRole,
   brandId: values.brandId || null, categoryIds: values.categoryIds, templateId: values.templateId || null,
   model: values.model.trim() || null, mpn: values.mpn.trim() || null, unit: values.unit.trim() || 'piece', description: values.description.trim() || null,
   mrpPaise: values.mrpRupees ? rupeesToPaise(values.mrpRupees) : 0, offerPricePaise: values.offerRupees ? rupeesToPaise(values.offerRupees) : 0,

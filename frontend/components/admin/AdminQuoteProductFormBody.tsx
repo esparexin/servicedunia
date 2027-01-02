@@ -4,6 +4,7 @@ import {
   CONTENT_STATUS,
   MEDIA_TARGETS,
   QUOTE_PRODUCT_IMAGE_LIMITS,
+  QUOTE_PRODUCT_ROLE,
   formatInrFromPaise,
   quoteSlugify,
   type AdminQuoteProductDetailResponse,
@@ -11,6 +12,7 @@ import {
   type FormTemplateDto,
   type PricingDiscountType,
   type QuoteCategoryResponse,
+  type QuoteProductRole,
 } from '@servicedunia/contracts';
 import type { QuoteProductEditorValues } from '@/lib/quote-admin-api';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
@@ -56,8 +58,11 @@ export function AdminQuoteProductFormBody({
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </FormSelect>
           <FormSelect label="Brand" value={values.brandId} onChange={(e) => onPatch({ brandId: e.target.value })}>
-            <option value="">None</option>
+            <option value="">None (Generic / Unbranded)</option>
             {brands.map((b) => <option key={b._id} value={b._id}>{b.name}</option>)}
+          </FormSelect>
+          <FormSelect label="Product Role" value={values.productRole} onChange={(e) => onPatch({ productRole: e.target.value as QuoteProductRole })}>
+            {Object.values(QUOTE_PRODUCT_ROLE).map((role) => <option key={role} value={role}>{role.replaceAll('_', ' ')}</option>)}
           </FormSelect>
           <FormInput label="Model" value={values.model} onChange={(e) => onPatch({ model: e.target.value })} />
           <FormInput label="MPN / Part No" value={values.mpn} onChange={(e) => onPatch({ mpn: e.target.value })} />

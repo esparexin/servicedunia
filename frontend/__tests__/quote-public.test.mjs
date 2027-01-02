@@ -108,4 +108,8 @@ test('public quote storefront strictly omits pricing while keeping guest enquiry
   assert.ok(readFrontend('components/quote/QuoteUnlistedSection.tsx').includes('Add to Quote Cart'));
   assert.ok(readFrontend('app/quote/[slug]/page.tsx').includes('notFound()') && readFrontend('app/quote/[slug]/page.tsx').includes('noIndex: missing'));
   assert.ok(readFrontend('app/sitemap.ts').includes('fetchAllSitemapQuoteProducts') && readFrontend('app/quote/search/page.tsx').includes('noIndex: true'));
+  assert.ok(readFrontend('components/quote/QuoteBasketStepReview.tsx').includes('QuoteCompatibilityNotice'));
+  assert.ok(detail.includes('QuoteProductCctvLinks'));
+  assert.ok(readFrontend('components/public/DivisionCatalogueView.tsx').includes('quoteCategorySlug'));
+  assert.ok(readFrontend('components/public/ServiceSpecsSection.tsx').includes('/quote?category=cctv-cameras'));
 });
