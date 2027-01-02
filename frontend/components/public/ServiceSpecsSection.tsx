@@ -14,6 +14,7 @@ export function ServiceSpecsSection({ service, categorySlug }: { service: Servic
   const showHingeLink = service.slug === 'laptop-screen-display-replacement-macherla';
   const showAuthorisedLink =
     service.slug.includes('motherboard') || service.slug.includes('macbook-air-pro') || categorySlug === 'data-recovery';
+  const isCctvService = categorySlug === 'cctv-service' || Boolean(service.deviceTypes?.includes('CCTV'));
 
   return (
     <div className="space-y-5">
@@ -105,6 +106,12 @@ export function ServiceSpecsSection({ service, categorySlug }: { service: Servic
           )}
           {showDataRecoveryLink && (
             <Link href="/services/data-recovery" className="font-semibold text-[var(--brand-green)] hover:underline">Dedicated Data Recovery in Macherla →</Link>
+          )}
+          {isCctvService && (
+            <>
+              <Link href="/quote?category=cctv-cameras" className="font-semibold text-[var(--brand-primary)] hover:underline">Browse CCTV Cameras &amp; DVR/NVR in Smart Quote →</Link>
+              <Link href="/quote?category=cctv-accessories-power-connectors" className="font-semibold text-[var(--brand-primary)] hover:underline">Cables, SMPS &amp; Accessories →</Link>
+            </>
           )}
         </div>
       </section>

@@ -10,16 +10,16 @@ const { buildLaunchCatalogPayload } = require('../src/scripts/seedLaunchCatalogu
 const LAUNCH_DIVISIONS = new Set(['laptop-repair', 'macbook-repair', 'desktop-repair', 'data-recovery']);
 const NON_LAUNCH_SLUGS = new Set([
   'printer-paper-jam-streaks-wifi-troubleshooting',
-  'cctv-maintenance-checklist-dvr-storage-mobile-view',
 ]);
 
-test('42-guide archive covers all 22 symptoms and 37 launch services without policy leaks', () => {
+test('54-guide archive covers all 27 symptoms, 37 launch services, and 13 CCTV guides without policy leaks', () => {
   const { services, blogs } = buildLaunchCatalogPayload();
-  assert.equal(blogs.length, 42, 'Expected consolidated 42-guide DRAFT inventory');
+  assert.equal(blogs.length, 54, 'Expected consolidated 54-guide DRAFT inventory (41 non-CCTV + 13 CCTV)');
 
   const serviceSlugs = new Set(services.map((s) => s.slug));
   const brandSlugs = new Set(DEFAULT_DEVICE_BRANDS.map((b) => buildBrandSlug(b.name)));
   const seenSlugs = new Set();
+  let cctvGuideCount = 0;
 
   for (const post of blogs) {
     assert.ok(!seenSlugs.has(post.slug), `Duplicate guide slug: ${post.slug}`);
@@ -36,14 +36,22 @@ test('42-guide archive covers all 22 symptoms and 37 launch services without pol
       assert.ok(brandSlugs.has(rb), `Unknown relatedBrandSlug "${rb}" in ${post.slug}`);
     }
 
+    const isCctvGuide = (post.tags || []).includes('cctv-service');
+    if (isCctvGuide) cctvGuideCount += 1;
+
     if (!NON_LAUNCH_SLUGS.has(post.slug)) {
       assert.ok(post.quickAnswer && post.quickAnswer.length <= 400, `Missing/long quickAnswer on ${post.slug}`);
-      assert.ok(!/doorstep|pickup\s*&\s*delivery|pickup-delivery|\bAMC\b/i.test(`${post.title} ${post.content} ${(post.tags || []).join(' ')}`), `Removed policy claim leaked in ${post.slug}`);
+      if (!isCctvGuide) {
+        assert.ok(!/doorstep|pickup\s*&\s*delivery|pickup-delivery|\bAMC\b/i.test(`${post.title} ${post.content} ${(post.tags || []).join(' ')}`), `Removed policy claim leaked in ${post.slug}`);
+      } else {
+        assert.ok(!/[₹]|\bRs\.?\s*\d/i.test(`${post.title} ${post.content}`), `CCTV guide ${post.slug} must not invent pricing`);
+      }
       if (!post.slug.startsWith('case-study-')) {
         assert.ok((post.faqItems || []).length >= 3, `Expected >= 3 FAQs on ${post.slug}`);
       }
     }
   }
+  assert.equal(cctvGuideCount, 13, 'Expected 13 comprehensive CCTV & Surveillance guides');
 
   const allGuideTags = new Set(blogs.flatMap((b) => b.tags || []));
   for (const preset of DEFAULT_COMMON_PROBLEM_PRESETS) {
@@ -59,5 +67,12 @@ test('42-guide archive covers all 22 symptoms and 37 launch services without pol
       (b) => (b.relatedServiceSlugs || []).includes(svc.slug) || (b.tags || []).some((t) => symTags.has(t)),
     );
     assert.ok(matched, `Launch service ${svc.slug} has no matching guide`);
+  }
+
+  const cctvServices = services.filter((s) => s.categorySlug === 'cctv-service');
+  assert.equal(cctvServices.length, 8, 'Expected 8 comprehensive CCTV services');
+  for (const svc of cctvServices) {
+    assert.ok(svc.deviceTypes.includes('CCTV'), `CCTV service ${svc.slug} must include CCTV deviceType`);
+    assert.ok((svc.faqItems || []).length >= 3, `CCTV service ${svc.slug} must include >= 3 FAQs`);
   }
 });

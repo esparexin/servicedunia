@@ -101,6 +101,16 @@ export function getBrandRepairProfile(brand: DeviceBrandDto): BrandRepairProfile
   const slug = brand.slug.toLowerCase();
   if (BRAND_PROFILES[slug]) return BRAND_PROFILES[slug];
   if (brand.parentBrandSlug && BRAND_PROFILES[brand.parentBrandSlug]) return BRAND_PROFILES[brand.parentBrandSlug];
+  if (getBrandOfficialSupport(brand).isCctvBrand) {
+    return {
+      commonIssues: [
+        `${brand.name} CCTV camera no-video, IR night-vision blackout & BNC/PoE link drops`,
+        `${brand.name} DVR/NVR beeping, surveillance HDD errors & 12V SMPS power faults`,
+        `${brand.name} mobile P2P remote viewing offline fixes & multi-camera expansion`,
+      ],
+      modelGuidance: `${brand.name} camera resolution, DVR/NVR channel capacity, PoE budget, and cabling compatibility are verified prior to installation or repair at our ${BUSINESS_SETTINGS.address.city} centre.`,
+    };
+  }
 
   return {
     commonIssues: [
@@ -117,6 +127,25 @@ export function buildBrandFaqs(brand: DeviceBrandDto): FaqItemDto[] {
   const profile = getBrandRepairProfile(brand);
   const support = getBrandOfficialSupport(brand);
   const series = (brand.modelFamilies || []).slice(0, 4).map((m) => m.name).join(', ');
+
+  if (support.isCctvBrand) {
+    return [
+      {
+        question: `Is ServiceDunia an authorised ${brand.name} CCTV dealer or service centre?`,
+        answer:
+          `No. ServiceDunia is an independent sales, installation, and repair provider in ${city}, ${district}, ${state}—not an authorised ${brand.name} dealer or service centre. ` +
+          `Active manufacturer hardware warranty claims follow official ${brand.name} invoice and brand policy terms.`,
+      },
+      {
+        question: `Which ${brand.name} CCTV services and products can I enquire about in ${city}?`,
+        answer: `We handle ${brand.name} Analog HD, IP/PoE, and Wi-Fi camera installations, DVR/NVR repairs, surveillance HDD checks, mobile remote viewing, AMC maintenance, and Smart Quote product enquiries.`,
+      },
+      {
+        question: `Can ${brand.name} cameras be combined with generic accessories in a Smart Quote?`,
+        answer: `Yes. Standard 12V SMPS supplies, BNC/DC connectors, coaxial/Cat6 cables, PVC boxes, and DVR racks are compatible across ${brand.name} setups without brand lock-in.`,
+      },
+    ];
+  }
 
   if (support.isStorageBrand) {
     return [

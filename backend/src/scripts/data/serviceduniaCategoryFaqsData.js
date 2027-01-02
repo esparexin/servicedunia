@@ -154,4 +154,15 @@ const CATEGORY_FAQS = {
   ],
 };
 
-module.exports = { CATEGORY_FAQS };
+const CCTV_CATEGORY_FAQS = [
+  f('Which CCTV systems does ServiceDunia install and service in Macherla?',
+    'We support Analog HD (BNC), IP/PoE network, Wi-Fi, and 4G/SIM surveillance cameras along with DVR, NVR, and hybrid XVR recorders for homes, shops, godowns, and offices.'),
+  f('How do I get an estimate for CCTV cameras, DVR/NVR, cables, and accessories?',
+    'Use the ServiceDunia Smart Quote catalogue to select cameras, recorders, surveillance HDDs, SMPS, PoE switches, and cabling, then submit a quote request for final discussion and site confirmation.'),
+  f('Can you repair existing CCTV cameras, DVR/NVR units, or add extra cameras?',
+    'Yes. We check no-video channels, 12V SMPS power supplies, BNC/RJ45 connectors, surveillance hard disks, mobile remote viewing, and available channel capacity before recommending upgrades.'),
+  f('Is ServiceDunia an authorised service centre for CCTV camera brands?',
+    'No. ServiceDunia is an independent sales, installation, and repair provider in Macherla, Palnadu. Active manufacturer warranty terms apply per the brand invoice and policy, while installation workmanship terms are agreed separately.'),
+];
+
+module.exports = { CATEGORY_FAQS, CCTV_CATEGORY_FAQS };

@@ -11,13 +11,14 @@ const {
   MONITOR,
   PRINTER,
   NETWORKING,
+  CCTV,
   MOBILE_PHONE,
 } = DEVICE_TYPES;
 
 const VALID_DEVICE_TYPE_SET = new Set(Object.values(DEVICE_TYPES));
 
 const DEFAULT_COMMON_PROBLEM_PRESETS = [
-  { key: 'no_power', label: 'Device not turning on', deviceTypes: [LAPTOP, DESKTOP, MACBOOK, MONITOR, PRINTER] },
+  { key: 'no_power', label: 'Device not turning on', deviceTypes: [LAPTOP, DESKTOP, MACBOOK, MONITOR, PRINTER, CCTV] },
   { key: 'not_charging', label: 'Battery not charging', deviceTypes: [LAPTOP, MACBOOK, MOBILE_PHONE] },
   { key: 'no_display', label: 'Black screen or no display', deviceTypes: [LAPTOP, DESKTOP, MACBOOK, MONITOR] },
   { key: 'display_damage', label: 'Cracked or flickering screen', deviceTypes: [LAPTOP, MACBOOK, MONITOR, MOBILE_PHONE] },
@@ -26,11 +27,11 @@ const DEFAULT_COMMON_PROBLEM_PRESETS = [
   { key: 'overheating', label: 'Overheating', deviceTypes: [LAPTOP, DESKTOP, MACBOOK] },
   { key: 'keyboard_fault', label: 'Keyboard not working', deviceTypes: [LAPTOP, MACBOOK] },
   { key: 'battery_drain', label: 'Battery draining quickly', deviceTypes: [LAPTOP, MACBOOK, MOBILE_PHONE] },
-  { key: 'storage_not_detected', label: 'Storage not detected', deviceTypes: [STORAGE, LAPTOP, DESKTOP, MACBOOK] },
-  { key: 'data_loss', label: 'Data loss / accidental format', deviceTypes: [STORAGE, LAPTOP, DESKTOP, MACBOOK] },
+  { key: 'storage_not_detected', label: 'Storage not detected', deviceTypes: [STORAGE, LAPTOP, DESKTOP, MACBOOK, CCTV] },
+  { key: 'data_loss', label: 'Data loss / accidental format', deviceTypes: [STORAGE, LAPTOP, DESKTOP, MACBOOK, CCTV] },
   { key: 'liquid_damage', label: 'Liquid damage', deviceTypes: [LAPTOP, MACBOOK, MOBILE_PHONE] },
   { key: 'boot_failure', label: 'Boot failure / OS error', deviceTypes: [LAPTOP, DESKTOP, MACBOOK] },
-  { key: 'wireless_fault', label: 'Wi-Fi or Bluetooth failure', deviceTypes: [LAPTOP, DESKTOP, MACBOOK, NETWORKING] },
+  { key: 'wireless_fault', label: 'Wi-Fi or Bluetooth failure', deviceTypes: [LAPTOP, DESKTOP, MACBOOK, NETWORKING, CCTV] },
   { key: 'hinge_body_port', label: 'Hinge, body or port damage', deviceTypes: [LAPTOP, MACBOOK, DESKTOP, MOBILE_PHONE] },
   { key: 'audio_webcam_fault', label: 'Speaker, microphone or webcam issue', deviceTypes: [LAPTOP, MACBOOK, DESKTOP] },
   { key: 'windows_software_issue', label: 'Windows error, update or malware issue', deviceTypes: [LAPTOP, DESKTOP] },
@@ -38,7 +39,12 @@ const DEFAULT_COMMON_PROBLEM_PRESETS = [
   { key: 'touchscreen_fault', label: 'Touchscreen not working or ghost touch', deviceTypes: [LAPTOP] },
   { key: 'bios_firmware_error', label: 'BIOS, UEFI or firmware corruption', deviceTypes: [LAPTOP, DESKTOP, MACBOOK] },
   { key: 'gaming_gpu_issue', label: 'Graphics glitch, GPU crash or gaming lag', deviceTypes: [LAPTOP, DESKTOP, MACBOOK] },
-  { key: 'power_button_fault', label: 'Power button unresponsive or intermittent power', deviceTypes: [LAPTOP, DESKTOP, MACBOOK] },
+  { key: 'power_button_fault', label: 'Power button unresponsive or intermittent power', deviceTypes: [LAPTOP, DESKTOP, MACBOOK, CCTV] },
+  { key: 'cctv_no_video', label: 'CCTV camera no video or signal loss', deviceTypes: [CCTV] },
+  { key: 'cctv_dvr_hdd_error', label: 'DVR / NVR beeping or HDD recording error', deviceTypes: [CCTV] },
+  { key: 'cctv_night_vision_fault', label: 'CCTV night vision / IR LEDs not working', deviceTypes: [CCTV] },
+  { key: 'cctv_remote_view_offline', label: 'CCTV mobile remote viewing offline', deviceTypes: [CCTV, NETWORKING] },
+  { key: 'cctv_power_cable_fault', label: 'CCTV SMPS power, BNC or PoE cable fault', deviceTypes: [CCTV] },
 ];
 
 function normalizeCommonProblemPresets(list = []) {

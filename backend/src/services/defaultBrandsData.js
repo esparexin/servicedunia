@@ -1,21 +1,21 @@
+const { QUOTE_CANONICAL_BRANDS } = require('@servicedunia/contracts');
 const { DEVICE_TYPES } = require('../constants');
 
 const {
-  LAPTOP,
-  DESKTOP,
-  MACBOOK,
-  MOTHERBOARD,
-  STORAGE,
-  MONITOR,
-  PRINTER,
-  SCANNER,
-  NETWORKING,
-  CCTV,
-  MOBILE_PHONE,
-  OTHER,
+  LAPTOP, DESKTOP, MACBOOK, MOTHERBOARD, STORAGE, MONITOR,
+  PRINTER, SCANNER, NETWORKING, CCTV, MOBILE_PHONE, OTHER,
 } = DEVICE_TYPES;
 
 const fam = (deviceType, names) => names.map((name) => ({ name, deviceType }));
+const CANONICAL_NAME_OVERRIDES = { godrej: 'Godrej', axis: 'Axis', 'cp-plus': 'CP Plus' };
+const DEDICATED_CCTV_BRANDS = QUOTE_CANONICAL_BRANDS
+  .filter((b) => b.slug !== 'tp-link')
+  .map((b, idx) => ({
+    name: CANONICAL_NAME_OVERRIDES[b.slug] || b.name,
+    deviceTypes: [CCTV],
+    aliases: [...b.aliases],
+    sortOrder: 290 + idx,
+  }));
 
 const DEFAULT_DEVICE_BRANDS = [
   {
@@ -202,14 +202,12 @@ const DEFAULT_DEVICE_BRANDS = [
   { name: 'Epson', deviceTypes: [PRINTER, SCANNER], sortOrder: 210 },
   { name: 'Brother', deviceTypes: [PRINTER, SCANNER], sortOrder: 220 },
   { name: 'Xerox', deviceTypes: [PRINTER, SCANNER], sortOrder: 230 },
-  { name: 'TP-Link', deviceTypes: [NETWORKING, CCTV], sortOrder: 240 },
+  { name: 'TP-Link', deviceTypes: [NETWORKING, CCTV], aliases: ['TP-Link Tapo', 'TP-Link VIGI', 'Tapo', 'VIGI'], sortOrder: 240 },
   { name: 'D-Link', deviceTypes: [NETWORKING, CCTV], sortOrder: 250 },
   { name: 'Cisco', deviceTypes: [NETWORKING], sortOrder: 260 },
   { name: 'Tenda', deviceTypes: [NETWORKING], sortOrder: 270 },
   { name: 'Netgear', deviceTypes: [NETWORKING], sortOrder: 280 },
-  { name: 'Hikvision', deviceTypes: [CCTV], sortOrder: 290 },
-  { name: 'CP Plus', deviceTypes: [CCTV], sortOrder: 300 },
-  { name: 'Dahua', deviceTypes: [CCTV], sortOrder: 310 },
+  ...DEDICATED_CCTV_BRANDS,
   { name: 'OnePlus', deviceTypes: [MOBILE_PHONE], sortOrder: 320 },
   {
     name: 'Xiaomi / Redmi',

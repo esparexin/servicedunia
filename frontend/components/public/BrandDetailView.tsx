@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ANALYTICS_EVENTS, resolveBusinessSettings, type FaqItemDto } from '@servicedunia/contracts';
 import { resolveAssetUrl, type Blog, type Brand, type Service, type SiteSettings } from '@/lib/api';
 import { resolveGalleryImages } from '@/lib/media';
+import { getBrandOfficialSupport } from '@/lib/brandMetadata';
 import { getBrandRepairProfile } from '@/lib/brandKnowledge';
 import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
 import { BreadcrumbNav } from '@/components/ui/Card';
@@ -20,6 +21,11 @@ const TYPE_LABELS: Record<string, string> = {
   MOTHERBOARD: 'Motherboard',
   STORAGE: 'Storage & Drives',
   MONITOR: 'Monitor',
+  PRINTER: 'Printer',
+  SCANNER: 'Scanner',
+  NETWORKING: 'Networking',
+  CCTV: 'CCTV & Surveillance',
+  MOBILE_PHONE: 'Mobile',
 };
 
 export function BrandDetailView({
@@ -46,6 +52,7 @@ export function BrandDetailView({
     resolveUrl: resolveAssetUrl,
   });
   const profile = getBrandRepairProfile(brand);
+  const { isCctvBrand } = getBrandOfficialSupport(brand);
   const families = brand.modelFamilies || [];
   const primaryArea = settings.serviceAreas?.find((a) => a.status === 'PUBLISHED' && a.isPrimary);
 
@@ -75,6 +82,9 @@ export function BrandDetailView({
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-[var(--brand-muted)]">
           {primaryArea && (
             <span>Repair Centre: <Link href={`/locations/${primaryArea.slug}`} className="font-semibold text-[var(--brand-primary)] hover:underline">{primaryArea.name}, {primaryArea.district} →</Link></span>
+          )}
+          {isCctvBrand && (
+            <span>Smart Quote: <Link href={`/quote?brand=${brand.slug}`} className="font-semibold text-[var(--brand-primary)] hover:underline">{brand.name} CCTV Catalogue →</Link></span>
           )}
           {relatedBrands.map((rb) => (
             <span key={rb._id}>Related: <Link href={`/brands/${rb.slug}`} className="font-semibold text-[var(--brand-primary)] hover:underline">{rb.name} →</Link></span>

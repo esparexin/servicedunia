@@ -1,4 +1,4 @@
-import { BUSINESS_SETTINGS, SEO_LIMITS, type DeviceBrandDto } from '@servicedunia/contracts';
+import { BUSINESS_SETTINGS, QUOTE_CANONICAL_BRANDS, SEO_LIMITS, type DeviceBrandDto } from '@servicedunia/contracts';
 
 export interface BrandSeoProfile {
   title: string;
@@ -7,6 +7,7 @@ export interface BrandSeoProfile {
   officialSupportLabel?: string;
   isStorageBrand?: boolean;
   isPrinterBrand?: boolean;
+  isCctvBrand?: boolean;
 }
 
 const TEMPLATE_SUFFIX_LEN = ` | ${BUSINESS_SETTINGS.brandName}`.length;
@@ -164,6 +165,8 @@ const BRAND_SEO_MAP: Record<string, BrandSeoProfile> = {
   },
 };
 
+const CANONICAL_CCTV_BRAND_BY_SLUG = new Map(QUOTE_CANONICAL_BRANDS.map((b) => [b.slug, b]));
+
 const clamp = (value: string, max: number) =>
   value.length > max ? `${value.slice(0, max - 1).trimEnd()}…` : value;
 
@@ -177,6 +180,16 @@ export function buildBrandSeoMetadata(brand: DeviceBrandDto): { title: string; d
     };
   }
   const { city, district } = BUSINESS_SETTINGS.address;
+  const isCctvOnly = brand.deviceTypes?.includes('CCTV') && !brand.deviceTypes.some((t) => ['LAPTOP', 'MACBOOK', 'DESKTOP'].includes(t));
+  if (isCctvOnly || CANONICAL_CCTV_BRAND_BY_SLUG.has(slug)) {
+    return {
+      title: clamp(`${brand.name} CCTV Sales, Installation & Repair ${city}`, MAX_RAW_BRAND_TITLE),
+      description: clamp(
+        `Independent ${brand.name} CCTV camera, DVR/NVR installation, repair, AMC & Smart Quote enquiries in ${city}, ${district}.`,
+        SEO_LIMITS.DESCRIPTION_MAX,
+      ),
+    };
+  }
   const series = (brand.modelFamilies || []).slice(0, 3).map((m) => m.name).join(', ');
   return {
     title: clamp(`Looking for ${brand.name} Repair in ${city}?`, MAX_RAW_BRAND_TITLE),
@@ -187,13 +200,16 @@ export function buildBrandSeoMetadata(brand: DeviceBrandDto): { title: string; d
   };
 }
 
-export function getBrandOfficialSupport(brand: DeviceBrandDto): Pick<BrandSeoProfile, 'officialSupportUrl' | 'officialSupportLabel' | 'isStorageBrand' | 'isPrinterBrand'> {
+export function getBrandOfficialSupport(brand: DeviceBrandDto): Pick<BrandSeoProfile, 'officialSupportUrl' | 'officialSupportLabel' | 'isStorageBrand' | 'isPrinterBrand' | 'isCctvBrand'> {
   const slug = brand.slug.toLowerCase();
   const entry = BRAND_SEO_MAP[slug] || (brand.parentBrandSlug ? BRAND_SEO_MAP[brand.parentBrandSlug] : undefined);
+  const cctvBrand = CANONICAL_CCTV_BRAND_BY_SLUG.get(slug);
+  const isCctvBrand = Boolean(cctvBrand) || Boolean(brand.deviceTypes?.includes('CCTV') && !brand.deviceTypes.some((t) => ['LAPTOP', 'MACBOOK', 'DESKTOP', 'STORAGE'].includes(t)));
   return {
-    officialSupportUrl: entry?.officialSupportUrl,
-    officialSupportLabel: entry?.officialSupportLabel,
+    officialSupportUrl: entry?.officialSupportUrl || cctvBrand?.website,
+    officialSupportLabel: entry?.officialSupportLabel || (cctvBrand ? `Official ${brand.name} Product & Support Site` : undefined),
     isStorageBrand: Boolean(entry?.isStorageBrand) || brand.deviceTypes?.every((t) => t === 'STORAGE'),
     isPrinterBrand: Boolean(entry?.isPrinterBrand) || brand.deviceTypes?.every((t) => t === 'PRINTER' || t === 'SCANNER'),
+    isCctvBrand,
   };
 }

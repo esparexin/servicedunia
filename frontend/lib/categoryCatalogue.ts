@@ -6,6 +6,7 @@ export const CATEGORY_BRAND_TYPES: Record<string, string> = {
   'macbook-repair': 'MACBOOK',
   'desktop-repair': 'DESKTOP',
   'data-recovery': 'STORAGE',
+  'cctv-service': 'CCTV',
 };
 
 export async function loadCategoryCatalogueData(category: string) {
@@ -34,6 +35,7 @@ export interface DivisionCatalogueConfig {
   fullTitle: string;
   fullSubtitle: string;
   modelSeriesNote?: string;
+  quoteCategorySlug?: string;
   groups: LaptopRepairGroup[];
 }
 
@@ -87,6 +89,21 @@ export const DIVISION_CATALOGUES: Record<string, DivisionCatalogueConfig> = {
     groups: [
       { id: 'dr-devices', title: 'Dead Laptop, Desktop & Internal Drives', slugs: ['dead-laptop-desktop-storage-extraction-macherla', 'hard-drive-ssd-data-recovery-macherla'] },
       { id: 'dr-media', title: 'External Drives, Pen Drives & Partitions', slugs: ['external-hard-drive-portable-ssd-recovery-macherla', 'usb-pendrive-sd-memory-card-recovery-macherla', 'deleted-files-formatted-partition-recovery-macherla'] },
+    ],
+  },
+  'cctv-service': {
+    heading: 'Popular CCTV & Surveillance Services',
+    subtitle: 'Sales enquiries, Analog HD & IP installation, DVR/NVR repair, AMC maintenance, and mobile viewing in Macherla.',
+    anchorId: 'full-cctv-catalogue',
+    anchorLabel: 'View all CCTV services →',
+    fullTitle: 'Full CCTV & Surveillance Service Directory',
+    fullSubtitle: 'End-to-end camera installation, repairs, accessories, upgrades, and warranty guidance in Macherla, Palnadu.',
+    modelSeriesNote: 'Covers Analog HD (BNC), IP/PoE network, Wi-Fi, and 4G/SIM cameras, plus DVR, NVR, XVR, SMPS, PoE switches, and 24x7 surveillance HDDs.',
+    quoteCategorySlug: 'cctv-cameras',
+    groups: [
+      { id: 'cctv-setup', title: 'Installation & Camera Sales Enquiries', slugs: ['cctv-installation-dvr-repair-macherla', 'cctv-camera-sales-consultation-macherla'] },
+      { id: 'cctv-repair', title: 'Repairs, Remote View & Upgrades', slugs: ['cctv-camera-dvr-nvr-repair-macherla', 'cctv-remote-viewing-network-setup-macherla', 'cctv-system-upgrade-camera-expansion-macherla'] },
+      { id: 'cctv-care', title: 'Maintenance AMC, Accessories & Warranty', slugs: ['cctv-maintenance-amc-macherla', 'cctv-cables-smps-accessories-supply-macherla', 'cctv-warranty-support-claim-assistance-macherla'] },
     ],
   },
 };

@@ -88,23 +88,6 @@ const SUPPORT_SERVICES_SEED = [
     },
   },
   {
-    title: 'CCTV Camera Installation, DVR Repair & Mobile View Setup',
-    slug: 'cctv-installation-dvr-repair-macherla',
-    categorySlug: 'cctv-service',
-    shortDescription: 'HD & IP security camera installation, DVR/NVR storage checks, no-video fixes, and phone viewing setup.',
-    description:
-      'End-to-end CCTV installation and troubleshooting for homes, godowns, medical shops, and commercial complexes in Macherla and Palnadu. Covers SMPS power boxes, BNC/RJ45 connectors, surveillance HDDs, and remote mobile alerts.',
-    price: 'Free Diagnosis',
-    isPopular: true,
-    status: CONTENT_STATUS.DRAFT,
-    location: LOCATION,
-    seo: {
-      metaTitle: 'CCTV Camera Installation & Repair Macherla',
-      metaDescription: 'Complete HD/IP CCTV installation, DVR hard disk repair, cabling, and phone app setup in Macherla, Palnadu.',
-      keywords: ['cctv camera installation macherla', 'cctv repair near me'],
-    },
-  },
-  {
     title: 'Short-Term & Business Laptop Rentals in Macherla',
     slug: 'laptop-rentals-macherla-palnadu',
     categorySlug: 'laptop-rentals',
