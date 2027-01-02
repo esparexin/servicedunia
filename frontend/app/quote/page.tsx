@@ -1,4 +1,6 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { parseQuoteCatalogueRouteState } from '@servicedunia/contracts';
 import { QuoteStorefrontView } from '@/components/quote/QuoteStorefrontView';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 import { SkeletonPanel } from '@/components/ui/SkeletonPanel';
@@ -7,12 +9,22 @@ import { buildBreadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata = buildPageMetadata({
-  title: 'Request a Product Quotation | Hardware & CCTV Quote',
-  description:
-    'Browse CCTV cameras, NVRs, networking gear, and computer hardware or request a custom itemized quotation from ServiceDunia.',
-  path: '/quote',
-});
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const route = parseQuoteCatalogueRouteState(await searchParams);
+  const hasFilters = Boolean(route.category || route.brand || route.specs || route.q || route.viewAll || route.page > 1);
+  const isPureCategory = Boolean(route.category && !route.brand && !route.specs && !route.q && route.page <= 1);
+  return buildPageMetadata({
+    title: 'Request a Product Quotation | Hardware & CCTV Quote',
+    description:
+      'Browse CCTV cameras, NVRs, networking gear, and computer hardware or request a custom itemized quotation from ServiceDunia.',
+    path: isPureCategory ? `/quote/category/${route.category}` : '/quote',
+    noIndex: hasFilters,
+  });
+}
 
 export default async function QuotePage({
   searchParams,

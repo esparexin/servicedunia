@@ -94,7 +94,9 @@ async function createCategory(body, actor) {
     nextStatus: status,
     actor,
   });
-  if (status === CONTENT_STATUS.PUBLISHED) triggerFrontendRevalidation(['/quote', '/sitemap.xml']);
+  if (status === CONTENT_STATUS.PUBLISHED) {
+    triggerFrontendRevalidation(['/quote', `/quote/category/${created.slug}`, '/sitemap.xml']);
+  }
   return toQuoteCategoryDto(created.toObject());
 }
 
@@ -165,7 +167,9 @@ async function deleteCategory(id) {
   await assertCategorySafeToDelete(existing._id);
   await QuoteCategory.deleteOne({ _id: existing._id });
   if (existing.imageUrl) await mediaLifecycle.cleanupStaleGalleryAssets([existing.imageUrl], []);
-  if (existing.status === CONTENT_STATUS.PUBLISHED) triggerFrontendRevalidation(['/quote', '/sitemap.xml']);
+  if (existing.status === CONTENT_STATUS.PUBLISHED) {
+    triggerFrontendRevalidation(['/quote', `/quote/category/${existing.slug}`, '/sitemap.xml']);
+  }
   return quoteDeleteResponseSchema.parse({ id: String(existing._id) });
 }
 

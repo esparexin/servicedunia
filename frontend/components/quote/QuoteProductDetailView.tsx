@@ -86,7 +86,7 @@ export function QuoteProductDetailView({ slug, initialData }: { slug: string; in
     <div ref={containerRef} className="mx-auto max-w-7xl overscroll-y-contain px-3 py-4 pb-8 sm:px-6 sm:py-6 lg:px-8 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button type="button" onClick={handleBackToListing} className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 text-xs font-semibold text-[var(--brand-muted)] hover:text-[var(--brand-primary)]"><ArrowLeftIcon /> Back to Products</button>
-        <div className="hidden md:block"><BreadcrumbNav items={[{ label: 'Catalogue', href: '/quote' }, ...(product.categories[0] ? [{ label: product.categories[0].name, href: `/quote?category=${product.categories[0].slug}` }] : []), { label: product.name }]} /></div>
+        <div className="hidden md:block"><BreadcrumbNav items={[{ label: 'Catalogue', href: '/quote' }, ...(product.categories[0] ? [{ label: product.categories[0].name, href: `/quote/category/${product.categories[0].slug}` }] : []), { label: product.name }]} /></div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">

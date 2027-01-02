@@ -10,6 +10,16 @@ export interface QuoteProductPageData {
   categoryPeers: PublicQuoteProductDto[];
 }
 
+export interface QuoteCategoryPageData {
+  category: QuoteCategoryResponse | null;
+  ancestors: QuoteCategoryResponse[];
+  children: QuoteCategoryResponse[];
+  products: PublicQuoteProductDto[];
+  total: number;
+  missing: boolean;
+  error?: string | null;
+}
+
 export interface QuoteStorefrontInitialData {
   requestKey: string;
   categories: QuoteCategoryResponse[];

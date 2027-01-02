@@ -4,6 +4,7 @@ const {
   parseSpecFilters,
   publicCatalogueFacetsResponseSchema,
   publicQuoteBrandListResponseSchema,
+  publicQuoteCategoryDetailSchema,
   publicQuoteProductListResponseSchema,
   publicQuoteRecommendationListResponseSchema,
   quoteCategoryListResponseSchema,
@@ -24,9 +25,8 @@ const {
 } = require('./quoteCatalogueFilters');
 const { toPublicQuoteProductDto, toPublicQuoteRef, toQuoteCategoryDto } = require('./quoteDto');
 
-async function listPublicQuoteCategories() {
-  const { categories, publishedIds } = await getPublishedCategoryContext();
-  if (publishedIds.length === 0) return quoteCategoryListResponseSchema.parse({ items: [], total: 0 });
+async function countBranchProducts(categories, publishedIds) {
+  if (publishedIds.length === 0) return new Map();
   const products = await QuoteProduct.find({
     status: CONTENT_STATUS.PUBLISHED,
     categoryIds: { $in: publishedIds },
@@ -44,18 +44,46 @@ async function listPublicQuoteCategories() {
       directProductIds.set(key, set);
     }
   }
-
-  const items = [];
+  const counts = new Map();
   for (const cat of categories) {
     const branchIds = collectDescendantCategoryIds(cat.id, categories);
-    const uniqueProducts = new Set();
+    const unique = new Set();
     for (const bid of branchIds) {
-      for (const pid of directProductIds.get(bid) || []) uniqueProducts.add(pid);
+      for (const pid of directProductIds.get(bid) || []) unique.add(pid);
     }
-    if (uniqueProducts.size === 0) continue;
-    items.push(toQuoteCategoryDto({ ...cat, productCount: uniqueProducts.size }));
+    counts.set(cat.id, unique.size);
   }
+  return counts;
+}
+
+async function listPublicQuoteCategories() {
+  const { categories, publishedIds } = await getPublishedCategoryContext();
+  const counts = await countBranchProducts(categories, publishedIds);
+  const items = categories
+    .filter((cat) => (counts.get(cat.id) ?? 0) > 0)
+    .map((cat) => toQuoteCategoryDto({ ...cat, productCount: counts.get(cat.id) }));
   return quoteCategoryListResponseSchema.parse({ items, total: items.length });
+}
+
+async function getPublicQuoteCategoryBySlug(slug) {
+  const normalized = String(slug || '').trim().toLowerCase();
+  if (!normalized) return null;
+  const { categories, publishedIds, slugToId } = await getPublishedCategoryContext();
+  const catId = slugToId.get(normalized);
+  if (!catId) return null;
+  const counts = await countBranchProducts(categories, publishedIds);
+  const chain = getCategoryAncestorChain(catId, categories);
+  const target = chain[chain.length - 1];
+  if (!target) return null;
+  const ancestors = chain.slice(0, -1).map((c) => toQuoteCategoryDto({ ...c, productCount: counts.get(c.id) ?? 0 }));
+  const children = categories
+    .filter((c) => c.parentId === target.id && (counts.get(c.id) ?? 0) > 0)
+    .map((c) => toQuoteCategoryDto({ ...c, productCount: counts.get(c.id) }));
+  return publicQuoteCategoryDetailSchema.parse({
+    category: toQuoteCategoryDto({ ...target, productCount: counts.get(target.id) ?? 0 }),
+    ancestors,
+    children,
+  });
 }
 
 async function listPublicQuoteBrands() {
@@ -210,6 +238,7 @@ async function getPublicQuoteFacets(query) {
 }
 
 module.exports = {
+  getPublicQuoteCategoryBySlug,
   getPublicQuoteFacets,
   getPublicQuoteProductBySlug,
   listPublicQuoteBrands,

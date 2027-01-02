@@ -26,6 +26,12 @@ exports.listCategories = asyncHandler(async (_req, res) => {
   return sendSuccess(res, data);
 });
 
+exports.getCategoryBySlug = asyncHandler(async (req, res) => {
+  const data = await catalogueService.getPublicQuoteCategoryBySlug(req.params.slug);
+  if (!data) return sendError(res, 'Quote category not found', 404, req.originalUrl);
+  return sendSuccess(res, data);
+});
+
 exports.listBrands = asyncHandler(async (_req, res) => {
   const data = await catalogueService.listPublicQuoteBrands();
   return sendSuccess(res, data);

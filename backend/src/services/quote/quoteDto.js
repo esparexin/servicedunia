@@ -28,9 +28,21 @@ async function recordQuoteAuditAndRevalidate({ entityType, existing, prevStatus,
     actor,
   });
   if (existing.status === CONTENT_STATUS.PUBLISHED || prevStatus === CONTENT_STATUS.PUBLISHED) {
-    const slugPath = entityType === PUBLICATION_ENTITY_TYPES.QUOTE_PRODUCT && existing.slug ? [`/quote/${existing.slug}`] : [];
+    const slugPath =
+      entityType === PUBLICATION_ENTITY_TYPES.QUOTE_PRODUCT && existing.slug
+        ? [`/quote/${existing.slug}`]
+        : entityType === PUBLICATION_ENTITY_TYPES.QUOTE_CATEGORY && existing.slug
+          ? [`/quote/category/${existing.slug}`]
+          : [];
     triggerFrontendRevalidation(['/quote', '/sitemap.xml', ...slugPath]);
   }
+}
+
+function toCleanSeoDto(seo) {
+  if (!seo || typeof seo !== 'object') return undefined;
+  const out = pickDefinedOptional(seo, ['metaTitle', 'metaDescription', 'canonicalUrl', 'ogTitle', 'ogDescription', 'ogImage']);
+  if (Array.isArray(seo.keywords) && seo.keywords.length > 0) out.keywords = seo.keywords.filter(Boolean);
+  return Object.keys(out).length > 0 ? out : undefined;
 }
 
 function mapVariantIdentifiers(v) {
@@ -56,6 +68,7 @@ function toQuoteCategoryDto(doc) {
   const description = optStr(doc.description);
   const imageUrl = optStr(doc.imageUrl);
   const imageAlt = optStr(doc.imageAlt);
+  const seo = toCleanSeoDto(doc.seo);
   return quoteCategoryResponseSchema.parse({
     id: String(doc._id),
     name: doc.name,
@@ -64,6 +77,7 @@ function toQuoteCategoryDto(doc) {
     ...(description !== undefined ? { description } : {}),
     ...(imageUrl !== undefined ? { imageUrl } : {}),
     ...(imageAlt !== undefined ? { imageAlt } : {}),
+    ...(seo !== undefined ? { seo } : {}),
     displayOrder: doc.displayOrder ?? 0,
     status: doc.status,
     ...(typeof doc.productCount === 'number' ? { productCount: doc.productCount } : {}),

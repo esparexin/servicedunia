@@ -13,6 +13,7 @@ import { buildHierarchicalCategoryOptions, getDescendantIdSet } from '@/lib/quot
 import { Button } from '@/components/ui/Button';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
 import { GalleryManagerField } from '@/components/ui/GalleryManagerField';
+import { AdminQuoteCategorySeoFields } from './AdminQuoteCategorySeoFields';
 
 export interface CategoryFormPayload {
   name: string;
@@ -22,6 +23,7 @@ export interface CategoryFormPayload {
   description: string | null;
   imageUrl: string | null;
   imageAlt: string | null;
+  seo?: { metaTitle?: string; metaDescription?: string };
   attributeIds: string[];
 }
 
@@ -46,6 +48,8 @@ export function AdminQuoteCategoryForm({
   const [parentId, setParentId] = useState(editing ? editing.parentId || '' : initialParentId);
   const [displayOrder, setDisplayOrder] = useState(String(editing?.displayOrder ?? 0));
   const [description, setDescription] = useState(editing?.description || '');
+  const [metaTitle, setMetaTitle] = useState(editing?.seo?.metaTitle || '');
+  const [metaDescription, setMetaDescription] = useState(editing?.seo?.metaDescription || '');
   const [gallery, setGallery] = useState<GalleryImageDto[]>(() =>
     editing?.imageUrl ? [{ secure_url: editing.imageUrl, alt: editing.imageAlt || editing.name, order: 0 }] : [],
   );
@@ -58,6 +62,8 @@ export function AdminQuoteCategoryForm({
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
+    const cleanTitle = metaTitle.trim();
+    const cleanDesc = metaDescription.trim();
     await onSave({
       name: name.trim(),
       slug: slug.trim() || quoteSlugify(name),
@@ -66,6 +72,7 @@ export function AdminQuoteCategoryForm({
       description: description.trim() || null,
       imageUrl: gallery[0]?.secure_url || null,
       imageAlt: gallery[0]?.alt?.trim() || null,
+      ...((cleanTitle || cleanDesc) ? { seo: { ...(cleanTitle ? { metaTitle: cleanTitle } : {}), ...(cleanDesc ? { metaDescription: cleanDesc } : {}) } } : {}),
       attributeIds: attrIds,
     });
   };
@@ -98,6 +105,7 @@ export function AdminQuoteCategoryForm({
         <FormInput label="Display Order" type="number" min="0" max="10000" value={displayOrder} onChange={(e) => setDisplayOrder(e.target.value)} />
       </div>
       <FormTextarea label="Description (for Admin & Public Category SEO)" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
+      <AdminQuoteCategorySeoFields metaTitle={metaTitle} metaDescription={metaDescription} onMetaTitleChange={setMetaTitle} onMetaDescriptionChange={setMetaDescription} />
       <GalleryManagerField
         label="Category Image & Alt Text (Optional)"
         token={token}

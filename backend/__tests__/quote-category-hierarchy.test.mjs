@@ -107,3 +107,43 @@ test('quote DTOs map category imageAlt/productCount and structured product featu
   );
   assert.equal('features' in pubNoFeatures, false);
 });
+
+test('getPublicQuoteCategoryBySlug returns reachable category with ancestors, non-empty children, and category SEO', async () => {
+  const QuoteCategory = require('../src/models/quoteCategory.model');
+  const origCatFind = QuoteCategory.find;
+  const origProdFind = QuoteProduct.find;
+  const { getPublicQuoteCategoryBySlug } = require('../src/services/quote/quoteCataloguePublic.service');
+
+  const rootId = '507f1f77bcf86cd799439101';
+  const childId = '507f1f77bcf86cd799439102';
+  const emptyChildId = '507f1f77bcf86cd799439103';
+
+  QuoteCategory.find = () => ({
+    sort() { return this; },
+    lean: async () => [
+      { _id: rootId, name: 'CCTV Cameras', slug: 'cctv-cameras', parentId: null, status: CONTENT_STATUS.PUBLISHED, seo: { metaTitle: 'CCTV Cameras', metaDescription: 'All cameras', canonicalUrl: 'https://www.servicedunia.com/quote/category/cctv-cameras' } },
+      { _id: childId, name: 'Solar Cameras', slug: 'solar-cameras', parentId: rootId, status: CONTENT_STATUS.PUBLISHED },
+      { _id: emptyChildId, name: 'Box Cameras', slug: 'box-cameras', parentId: rootId, status: CONTENT_STATUS.PUBLISHED },
+    ],
+  });
+  QuoteProduct.find = () => ({
+    select() { return this; },
+    lean: async () => [{ _id: '507f1f77bcf86cd799439201', categoryIds: [childId] }],
+  });
+
+  try {
+    const rootRes = await getPublicQuoteCategoryBySlug('cctv-cameras');
+    assert.ok(rootRes);
+    assert.equal(rootRes.category.slug, 'cctv-cameras');
+    assert.equal(rootRes.category.productCount, 1);
+    assert.equal(rootRes.children.length, 1);
+    assert.equal(rootRes.children[0].slug, 'solar-cameras');
+
+    const childRes = await getPublicQuoteCategoryBySlug('solar-cameras');
+    assert.ok(childRes);
+    assert.deepEqual(childRes.ancestors.map((a) => a.slug), ['cctv-cameras']);
+  } finally {
+    QuoteCategory.find = origCatFind;
+    QuoteProduct.find = origProdFind;
+  }
+});

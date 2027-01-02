@@ -26,6 +26,7 @@ export const API_ENDPOINTS = {
     QUOTE_PRODUCT_RECOMMENDATIONS: (productIdOrSlug: string) =>
       `/public/quote/products/${productIdOrSlug}/recommendations`,
     QUOTE_CATEGORIES: '/public/quote/categories',
+    QUOTE_CATEGORY_BY_SLUG: (slug: string) => `/public/quote/categories/${slug}`,
     QUOTE_BRANDS: '/public/quote/brands',
     QUOTE_FACETS: '/public/quote/facets',
     QUOTE_ENQUIRIES: '/public/quote/enquiries',
