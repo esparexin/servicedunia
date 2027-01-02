@@ -62,3 +62,75 @@ test('Admin quote product editor preserves multi_select specs, multi-category as
   assert.ok(formBody.includes("c.status !== CONTENT_STATUS.PUBLISHED ? ` (${c.status})` : ''"));
   assert.ok(specFields.includes("field.valueType === 'select' || field.valueType === 'text'") && specFields.includes('(legacy value)'));
 });
+
+test('Phase 2 template editor and master options preserve overrides, rules, and specReviewRequired indicators', () => {
+  const tplFields = readFrontend('components/admin/AdminQuoteTemplateFieldsEditor.tsx');
+  const tplOverrides = readFrontend('components/admin/AdminQuoteTemplateFieldOverrides.tsx');
+  const attrRules = readFrontend('components/admin/QuoteAttributeRuleFields.tsx');
+  const masterOpts = readFrontend('lib/quote-master-options.ts');
+  const productsPanel = readFrontend('components/admin/AdminQuoteProductsPanel.tsx');
+  const productEditor = readFrontend('components/admin/AdminQuoteProductEditor.tsx');
+
+  for (const fieldKey of ['defaultValue', 'unitIdOverride', 'optionsOverride', 'conditionalRuleOverride']) {
+    assert.ok(tplFields.includes(fieldKey), `AdminQuoteTemplateFieldsEditor missing ${fieldKey}`);
+  }
+  assert.ok(tplOverrides.includes('unitIdOverride') && tplOverrides.includes('conditionalRuleOverride'));
+  assert.ok(attrRules.includes('dependsOnSlug') && attrRules.includes('validationRegex'));
+  assert.ok(masterOpts.includes('parseAttributeOptionsInput') && masterOpts.includes('existingMatch?.value'));
+  assert.ok(productsPanel.includes('Review Specs') && productEditor.includes('specReviewRequired'));
+});
+
+test('Phase 3 nested category tree, grouped AdminShell nav, brands page, product metadata, and features are wired', async () => {
+  const shell = readFrontend('components/admin/AdminShell.tsx');
+  for (const route of ['/admin/quote-categories', '/admin/brands']) {
+    assert.ok(shell.includes(route), `AdminShell missing ${route}`);
+    assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app', route.slice(1), 'page.tsx')));
+  }
+  assert.ok(shell.includes('Website Management') && shell.includes('Quote Management'));
+
+  const { buildCategoryTreeNodes, getDescendantIdSet } = await import('../lib/quote-category-tree.ts');
+  const sampleCats = [
+    { id: 'c1', name: 'CCTV & Surveillance', slug: 'cctv', parentId: null, displayOrder: 0, status: 'PUBLISHED', createdAt: '', updatedAt: '' },
+    { id: 'c2', name: 'CCTV Cameras', slug: 'cctv-cameras', parentId: 'c1', displayOrder: 0, status: 'DRAFT', createdAt: '', updatedAt: '' },
+    { id: 'c3', name: 'Solar Cameras', slug: 'solar-cameras', parentId: 'c2', displayOrder: 0, status: 'PUBLISHED', createdAt: '', updatedAt: '' },
+  ];
+  const filtered = buildCategoryTreeNodes(sampleCats, new Set(), 'solar');
+  assert.deepEqual(filtered.map((n) => [n.category.slug, n.depth]), [['cctv', 0], ['cctv-cameras', 1], ['solar-cameras', 2]]);
+  assert.equal(filtered[2].unpublishedParentWarning, true);
+  const blocked = getDescendantIdSet('c1', sampleCats);
+  assert.deepEqual([...blocked].sort(), ['c1', 'c2', 'c3']);
+
+  const productsPanel = readFrontend('components/admin/AdminQuoteProductsPanel.tsx');
+  const productMeta = readFrontend('components/admin/QuoteProductMetadataFields.tsx');
+  const productForm = readFrontend('lib/quote-product-form.ts');
+  const specsSec = readFrontend('components/quote/QuoteProductSpecsSection.tsx');
+  assert.ok(productsPanel.includes('AdminQuoteProductFilters'));
+  assert.ok(productMeta.includes('compatibleModelIds') && productMeta.includes('featuresText'));
+  assert.ok(productForm.includes('modelId:') && productForm.includes('unitId:') && productForm.includes('features,'));
+  assert.ok(specsSec.includes('Key Features'));
+});
+
+test('Phase 5 Smart Quote Rules builder and customer cart recommendation actions are wired', () => {
+  const shell = readFrontend('components/admin/AdminShell.tsx');
+  assert.ok(shell.includes('/admin/quote-rules'));
+  assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/admin/quote-rules/page.tsx')));
+
+  const rulesPanel = readFrontend('components/admin/AdminQuoteRulesPanel.tsx');
+  const ruleForm = readFrontend('components/admin/AdminQuoteRuleForm.tsx');
+  const condEditor = readFrontend('components/admin/QuoteRuleConditionsEditor.tsx');
+  const rulesHook = readFrontend('hooks/usePublicQuoteRules.ts');
+  const compatHook = readFrontend('hooks/useQuoteCompatibility.ts');
+  const compatNotice = readFrontend('components/quote/QuoteCompatibilityNotice.tsx');
+  const cctvLinks = readFrontend('components/quote/QuoteProductCctvLinks.tsx');
+
+  assert.ok(rulesPanel.includes('useDebouncedValue') && rulesPanel.includes('ConfirmDialog') && rulesPanel.includes('ROLES.SUPER_ADMIN'));
+  assert.ok(ruleForm.includes('QuoteRuleConditionsEditor') && ruleForm.includes('quantityRatio'));
+  assert.ok(condEditor.includes('QUOTE_RULE_OPERATORS'));
+  assert.ok(rulesHook.includes('fetchPublicQuoteRules') && rulesHook.includes("status: 'error'"));
+  assert.ok(compatHook.includes('resolveSmartQuoteFindings') && compatHook.includes('usePublicQuoteRules'));
+  assert.ok(cctvLinks.includes('resolveSmartQuoteFindings') && cctvLinks.includes('usePublicQuoteRules'));
+  assert.ok(compatNotice.includes("mode === 'error'") && compatNotice.includes('alreadyInCart') && compatNotice.includes('onAddProduct(prod, vid, recQty)'));
+
+  const masterApi = readFrontend('lib/quote-master-api.ts');
+  assert.ok(masterApi.includes('{ items } satisfies CategoryAttributeAssignInput'));
+});

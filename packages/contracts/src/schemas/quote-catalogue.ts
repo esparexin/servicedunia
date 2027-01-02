@@ -99,6 +99,7 @@ export const quoteProductSharedMetadataShape = {
   gtin: optionalGtinSchema,
   compatibleModelIds: z.array(objectIdSchema).max(50).optional(),
   description: z.string().trim().max(5000).nullable().optional(),
+  features: z.array(z.string().trim().min(1).max(200)).max(20).optional(),
   unitId: objectIdSchema.nullable().optional(),
   specReviewRequired: z.boolean().optional(),
 };
@@ -165,6 +166,7 @@ export const publicQuoteProductSchema = z
     barcode: z.string().optional(),
     gtin: z.string().optional(),
     description: z.string().nullable(),
+    features: z.array(z.string()).optional(),
     unit: z.string(),
     specifications: z.record(z.string(), z.unknown()),
     brand: publicRefSchema.nullable(),

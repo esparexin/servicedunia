@@ -18,6 +18,7 @@ type SitemapBlog = { slug: string; status?: string; isPublished?: boolean; isArc
 type SitemapBrand = { slug: string; publicStatus?: string; updatedAt?: string };
 type SitemapSettings = { updatedAt?: string; serviceAreas?: Array<{ slug?: string; status?: string }> };
 type SitemapQuoteProductList = { items?: Array<{ slug: string; updatedAt?: string }>; total?: number };
+type SitemapQuoteCategoryList = { items?: Array<{ slug: string; updatedAt?: string }>; total?: number };
 
 type SitemapSnapshot = {
   categories?: SitemapCategory[];
@@ -25,6 +26,7 @@ type SitemapSnapshot = {
   blogs?: SitemapBlog[];
   brands?: SitemapBrand[];
   settings?: SitemapSettings;
+  quoteCategories?: SitemapQuoteCategoryList;
   quoteProducts?: SitemapQuoteProductList;
 };
 
@@ -99,12 +101,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastKnownEpoch = epoch;
   }
 
-  const [catSettled, svcSettled, blogSettled, brandSettled, settingsSettled, quoteSettled] = await Promise.allSettled([
+  const [catSettled, svcSettled, blogSettled, brandSettled, settingsSettled, quoteCatSettled, quoteSettled] = await Promise.allSettled([
     fetchSitemapJson<SitemapCategory[]>(API_ENDPOINTS.PUBLIC.CATEGORIES, 'categories'),
     fetchSitemapJson<SitemapService[]>(API_ENDPOINTS.PUBLIC.SERVICES, 'services'),
     fetchSitemapJson<SitemapBlog[]>(API_ENDPOINTS.PUBLIC.BLOGS, 'blogs'),
     fetchSitemapJson<SitemapBrand[]>(API_ENDPOINTS.PUBLIC.BRANDS, 'brands'),
     fetchSitemapJson<SitemapSettings>(API_ENDPOINTS.PUBLIC.SETTINGS_LOGO, 'settings'),
+    fetchSitemapJson<SitemapQuoteCategoryList>(API_ENDPOINTS.PUBLIC.QUOTE_CATEGORIES, 'quote-categories'),
     fetchAllSitemapQuoteProducts(),
   ]);
 
@@ -113,6 +116,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const blogs = resolveSection(blogSettled, 'blogs', []);
   const brands = resolveSection(brandSettled, 'brands', []);
   const settings = resolveSection(settingsSettled, 'settings', {});
+  const quoteCategories = resolveSection(quoteCatSettled, 'quoteCategories', { items: [] });
   const quoteProducts = resolveSection(quoteSettled, 'quoteProducts', { items: [] });
 
   const settingsUpdated = settings.updatedAt ? new Date(settings.updatedAt) : undefined;
@@ -161,6 +165,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     }));
 
+  const quoteCategoryPages: MetadataRoute.Sitemap = (quoteCategories.items || [])
+    .filter((c) => Boolean(c.slug))
+    .map((c) => ({
+      url: `${base}/quote/category/${c.slug}`,
+      ...(c.updatedAt ? { lastModified: new Date(c.updatedAt) } : {}),
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    }));
+
   const quoteProductPages: MetadataRoute.Sitemap = (quoteProducts.items || [])
     .filter((p) => Boolean(p.slug))
     .map((p) => ({
@@ -170,5 +183,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.75,
     }));
 
-  return [...staticPages, ...locationPages, ...categoryPages, ...servicePages, ...brandPages, ...blogPages, ...quoteProductPages];
+  return [...staticPages, ...locationPages, ...categoryPages, ...servicePages, ...brandPages, ...blogPages, ...quoteCategoryPages, ...quoteProductPages];
 }

@@ -246,4 +246,5 @@ export type MasterConditionalRule = z.infer<typeof masterConditionalRuleSchema>;
 export type MasterAttributeDto = z.infer<typeof masterAttributeDtoSchema>;
 export type MasterUnitDto = z.infer<typeof masterUnitDtoSchema>;
 export type MasterModelDto = z.infer<typeof masterModelDtoSchema>;
+export type CategoryAttributeAssignInput = z.infer<typeof categoryAttributeAssignSchema>;
 export type CategoryAttributeDto = z.infer<typeof categoryAttributeDtoSchema>;

@@ -147,7 +147,7 @@ async function updateDeskConfig(payload = {}, adminId) {
 async function createBrand(payload, actor) {
   const slug = await resolveSlugForCreate({ sourceText: payload.name, requestedSlug: payload.slug, Model: DeviceBrand, fieldName: 'name', slugBuilder: buildBrandSlug });
   const publicStatus = resolveCreateStatus({ status: payload.publicStatus }, actor);
-  return await DeviceBrand.create({
+  const created = await DeviceBrand.create({
     name: payload.name.trim(),
     slug,
     deviceTypes: payload.deviceTypes,
@@ -160,6 +160,10 @@ async function createBrand(payload, actor) {
     ...(publicStatus === CONTENT_STATUS.PUBLISHED ? { slugLocked: true } : {}),
     sortOrder: Number.isFinite(payload.sortOrder) ? payload.sortOrder : 0,
   });
+  if (publicStatus === CONTENT_STATUS.PUBLISHED) {
+    triggerFrontendRevalidation([`/brands/${created.slug}`, '/quote', '/sitemap.xml']);
+  }
+  return created;
 }
 
 async function updateBrand(id, payload, actor) {

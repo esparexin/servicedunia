@@ -1,19 +1,28 @@
+'use client';
+
 import Link from 'next/link';
-import { evaluateQuoteCctvCompatibility, type PublicQuoteProductDto } from '@servicedunia/contracts';
+import { resolveSmartQuoteFindings, type PublicQuoteProductDto } from '@servicedunia/contracts';
+import { usePublicQuoteRules } from '@/hooks/usePublicQuoteRules';
 
-/** Displays verified CCTV installation compatibility notes & service links on CCTV product pages. */
+/** Displays configured compatibility notes & service links on hardware product pages. */
 export function QuoteProductCctvLinks({ product }: { product: PublicQuoteProductDto }) {
-  const summary = evaluateQuoteCctvCompatibility([
-    {
-      name: product.name,
-      quantity: 1,
-      categorySlugs: product.categories.map((c) => c.slug),
-      specifications: product.specifications,
-      productRole: product.productRole,
-    },
-  ]);
+  const { status, rules, rulesConfigured } = usePublicQuoteRules();
+  const { findings, hasLegacyCctvItems } = resolveSmartQuoteFindings({
+    items: [
+      {
+        name: product.name,
+        quantity: 1,
+        categorySlugs: product.categories.map((c) => c.slug),
+        specifications: product.specifications,
+        productRole: product.productRole,
+      },
+    ],
+    rulesStatus: status,
+    rules,
+    rulesConfigured,
+  });
 
-  if (!summary.hasCctvItems) return null;
+  if (findings.length === 0 && !hasLegacyCctvItems) return null;
 
   return (
     <section
@@ -26,16 +35,16 @@ export function QuoteProductCctvLinks({ product }: { product: PublicQuoteProduct
         </h2>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold">
           <Link href="/services/cctv-service" className="text-[var(--brand-primary)] hover:underline">
-            CCTV Installation &amp; Repair →
+            CCTV Installation &amp; Repair &rarr;
           </Link>
           <Link href="/quote?category=cctv-accessories-power-connectors" className="text-[var(--brand-primary)] hover:underline">
-            Cables, SMPS &amp; Connectors →
+            Cables, SMPS &amp; Connectors &rarr;
           </Link>
         </div>
       </div>
-      {summary.checks.length > 0 && (
+      {findings.length > 0 && (
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[var(--brand-muted)]">
-          {summary.checks.slice(0, 4).map((chk) => (
+          {findings.slice(0, 4).map((chk) => (
             <li key={chk.id} className="rounded-lg border border-[var(--brand-border)] bg-[var(--brand-bg)] p-3 space-y-0.5">
               <p className="font-semibold text-[var(--brand-text)]">{chk.title}</p>
               <p>{chk.detail}</p>

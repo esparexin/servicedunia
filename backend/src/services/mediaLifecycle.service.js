@@ -3,6 +3,8 @@ const About = require('../models/about.model');
 const Blog = require('../models/blog.model');
 const Category = require('../models/category.model');
 const PendingMedia = require('../models/pendingMedia.model');
+const QuoteCategory = require('../models/quoteCategory.model');
+const QuoteProduct = require('../models/quoteProduct.model');
 const Service = require('../models/service.model');
 const Setting = require('../models/setting.model');
 const { ROLES } = require('../constants');
@@ -24,7 +26,7 @@ function extractPublicIds(items = []) {
           if (typeof item === 'string') return imageService.extractCloudinaryPublicId(item) || item.trim();
           return (
             (typeof item?.public_id === 'string' ? item.public_id.trim() : '') ||
-            imageService.extractCloudinaryPublicId(item?.secure_url) ||
+            imageService.extractCloudinaryPublicId(item?.secure_url || item?.url) ||
             ''
           );
         })
@@ -38,21 +40,34 @@ function collectRemovedPublicIds(previousItems = [], nextItems = []) {
   return extractPublicIds(previousItems).filter((id) => !nextSet.has(id));
 }
 
+function isModelQueryable(Model) {
+  return (
+    typeof Model?.exists === 'function' &&
+    (mongoose.connection?.readyState === 1 || Object.prototype.hasOwnProperty.call(Model, 'exists'))
+  );
+}
+
 async function isPublicIdReferenced(publicId) {
   const checks = [];
   const urlPattern = new RegExp(`/${publicId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\.[a-z0-9]+)?(?:\\?|$)`, 'i');
-  if (typeof Service.exists === 'function') {
+  if (isModelQueryable(Service)) {
     checks.push(Service.exists({ $or: [{ 'images.public_id': publicId }, { 'image.public_id': publicId }] }));
   }
-  if (typeof Category.exists === 'function') checks.push(Category.exists({ 'images.public_id': publicId }));
-  if (typeof Blog.exists === 'function') {
+  if (isModelQueryable(Category)) checks.push(Category.exists({ 'images.public_id': publicId }));
+  if (isModelQueryable(Blog)) {
     checks.push(Blog.exists({ $or: [{ 'images.public_id': publicId }, { image: urlPattern }] }));
   }
-  if (typeof About.exists === 'function') {
+  if (isModelQueryable(About)) {
     checks.push(About.exists({ $or: [{ 'images.public_id': publicId }, { image: urlPattern }] }));
   }
-  if (typeof Setting.exists === 'function') {
+  if (isModelQueryable(Setting)) {
     checks.push(Setting.exists({ $or: [{ 'heroGallery.public_id': publicId }, { 'centerGallery.public_id': publicId }] }));
+  }
+  if (isModelQueryable(QuoteProduct)) {
+    checks.push(QuoteProduct.exists({ $or: [{ 'images.public_id': publicId }, { 'images.url': urlPattern }] }));
+  }
+  if (isModelQueryable(QuoteCategory)) {
+    checks.push(QuoteCategory.exists({ imageUrl: urlPattern }));
   }
   const hits = await Promise.all(checks);
   return hits.some(Boolean);

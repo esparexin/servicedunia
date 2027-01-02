@@ -110,6 +110,10 @@ export function PhotoIcon({ className }: IconProps) {
   return <Svg className={className}><rect width="18" height="18" x="3" y="3" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></Svg>;
 }
 
+export function MenuIcon({ className }: IconProps) {
+  return <Svg className={className}><path d="M4 6h16" /><path d="M4 12h16" /><path d="M4 18h16" /></Svg>;
+}
+
 export function StatusIcon({ status, className = 'w-3.5 h-3.5 shrink-0' }: { status: string; className?: string }) {
   if (status === 'PUBLISHED') return <CheckCircleIcon className={className} />;
   if (status === 'ARCHIVED') return <ArchiveBoxIcon className={className} />;

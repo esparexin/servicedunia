@@ -10,6 +10,8 @@ import {
   type AdminQuoteProductDetailResponse,
   type DeviceBrandDto,
   type FormTemplateDto,
+  type MasterModelDto,
+  type MasterUnitDto,
   type PricingDiscountType,
   type QuoteCategoryResponse,
   type QuoteProductRole,
@@ -17,6 +19,7 @@ import {
 import type { QuoteProductEditorValues } from '@/lib/quote-admin-api';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
 import { GalleryManagerField } from '@/components/ui/GalleryManagerField';
+import { QuoteProductMetadataFields } from './QuoteProductMetadataFields';
 import { QuoteProductNestedPanel } from './QuoteProductNestedPanel';
 import { QuoteProductSpecFields } from './QuoteProductSpecFields';
 
@@ -30,6 +33,8 @@ interface AdminQuoteProductFormBodyProps {
   categories: QuoteCategoryResponse[];
   brands: DeviceBrandDto[];
   templates: FormTemplateDto[];
+  units: MasterUnitDto[];
+  models: MasterModelDto[];
   allProducts: Array<{ id: string; name: string }>;
   onPatch: (patch: Partial<ProductEditorValues>) => void;
   onNestedUpdated: (next: AdminQuoteProductDetailResponse) => void;
@@ -37,7 +42,7 @@ interface AdminQuoteProductFormBodyProps {
 }
 
 export function AdminQuoteProductFormBody({
-  tab, token, product, values, categories, brands, templates, allProducts, onPatch, onNestedUpdated, onError,
+  tab, token, product, values, categories, brands, templates, units, models, allProducts, onPatch, onNestedUpdated, onError,
 }: AdminQuoteProductFormBodyProps) {
   return (
     <>
@@ -82,6 +87,7 @@ export function AdminQuoteProductFormBody({
         </div>
         {product && <p className="text-xs text-[var(--brand-muted)]">Effective unit price: {formatInrFromPaise(product.effectivePricing.finalUnitPricePaise)}</p>}
         <FormTextarea label="Description" rows={3} value={values.description} onChange={(e) => onPatch({ description: e.target.value })} />
+        <QuoteProductMetadataFields values={values} units={units} models={models} onPatch={onPatch} />
         {categories.length > 1 && (
           <fieldset className="rounded-lg border border-[var(--brand-border)] p-2.5 space-y-1.5">
             <legend className="px-1 text-xs font-semibold text-[var(--brand-text)]">Additional Categories</legend>

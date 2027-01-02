@@ -44,3 +44,20 @@ test('SmartQuote SSR pages, hooks, and sitemap use React.cache, prevent duplicat
   const sitemapSrc = readFrontend('app/sitemap.ts');
   assert.ok(sitemapSrc.includes('p.updatedAt ? { lastModified: new Date(p.updatedAt) } : {}'));
 });
+
+test('Phase 4 indexable /quote/category/[slug] pages, CollectionPage JSON-LD, sitemap, and duplicate filter noIndex are wired', () => {
+  const catPage = readFrontend('app/quote/category/[slug]/page.tsx');
+  assert.ok(catPage.includes("export const dynamic = 'force-dynamic'"));
+  assert.ok(catPage.includes('getQuoteCategoryPageData'));
+  assert.ok(catPage.includes('buildCollectionJsonLd') && catPage.includes('buildBreadcrumbJsonLd'));
+  assert.ok(catPage.includes('notFound()'));
+
+  const catView = readFrontend('components/quote/QuoteCategoryLandingView.tsx');
+  assert.ok(catView.includes('/quote/category/${child.slug}') && catView.includes('/quote?category=${category.slug}'));
+
+  const quotePage = readFrontend('app/quote/page.tsx');
+  assert.ok(quotePage.includes('generateMetadata') && quotePage.includes('noIndex: hasFilters'));
+
+  const sitemapSrc = readFrontend('app/sitemap.ts');
+  assert.ok(sitemapSrc.includes('API_ENDPOINTS.PUBLIC.QUOTE_CATEGORIES') && sitemapSrc.includes('/quote/category/${c.slug}'));
+});

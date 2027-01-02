@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
     ? body.tags.filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
     : [];
   for (const tag of new Set([PUBLIC_CATALOG_TAG, ...tags])) {
-    revalidateTag(tag, 'max');
+    revalidateTag(tag, { expire: 0 });
   }
 
   revalidatePath('/sitemap.xml');

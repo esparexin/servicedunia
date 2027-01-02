@@ -82,13 +82,16 @@ async function updateProductImage(productId, imageId, body, actor) {
   if (!product) return null;
   const img = product.images.id(imageId);
   if (!img) return null;
+  const previous = img.toObject();
   if (body.isPrimary) {
     product.images.forEach((item) => {
       item.isPrimary = false;
     });
   }
   Object.assign(img, body);
-  return saveAndRevalidateProduct(product);
+  const result = await saveAndRevalidateProduct(product);
+  await mediaLifecycle.cleanupStaleGalleryAssets([previous], product.images || []);
+  return result;
 }
 
 async function deleteProductImage(productId, imageId, actor) {

@@ -23,14 +23,18 @@ const {
   masterUnitUpdateSchema,
   productFormQuerySchema,
   quoteCategoryListQuerySchema,
+  quoteCompatibilityRuleCreateSchema,
+  quoteCompatibilityRuleUpdateSchema,
   quoteExportProductsQuerySchema,
   quoteProductListQuerySchema,
+  quoteRuleListQuerySchema,
   updatePublicationStatusSchema,
 } = require('@servicedunia/contracts');
 const router = express.Router();
 const catalogueCtrl = require('../controllers/quoteCatalogueAdmin.controller');
 const masterCtrl = require('../controllers/quoteMasterData.controller');
 const importCtrl = require('../controllers/quoteImportExport.controller');
+const rulesCtrl = require('../controllers/quoteCompatibilityRules.controller');
 const { ROLES } = require('../constants');
 const { authorize } = require('../middlewares/auth.middleware');
 const { sensitiveOpLimiter, uploadLimiter } = require('../config/security');
@@ -122,5 +126,11 @@ router.get('/imports/batches/:batchId', importCtrl.getBatchById);
 router.get('/imports/template', importCtrl.downloadTemplate);
 router.get('/imports/batches/:batchId/errors/export', importCtrl.exportBatchErrors);
 router.get('/exports/products', validate(quoteExportProductsQuerySchema, 'query'), importCtrl.exportProducts);
+
+router.get('/rules', validate(quoteRuleListQuerySchema, 'query'), rulesCtrl.listAdminRules);
+router.post('/rules', validate(quoteCompatibilityRuleCreateSchema), rulesCtrl.createRule);
+router.put('/rules/:id', validate(quoteCompatibilityRuleUpdateSchema), rulesCtrl.updateRule);
+router.patch('/rules/:id/status', authorize(ROLES.SUPER_ADMIN), validate(updatePublicationStatusSchema), rulesCtrl.updateRuleStatus);
+router.delete('/rules/:id', authorize(ROLES.SUPER_ADMIN), rulesCtrl.deleteRule);
 
 module.exports = router;

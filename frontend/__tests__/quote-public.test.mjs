@@ -3,6 +3,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { NAVIGATION_CONFIG, parseQuoteCatalogueRouteState } from '@servicedunia/contracts';
+import {
+  SNAPSHOT_MAX_AGE_MS,
+  clearQuoteCatalogueSnapshot,
+  isQuoteSnapshotFresh,
+  readQuoteCatalogueSnapshot,
+  saveQuoteCatalogueSnapshot,
+} from '../lib/quote-catalogue-state.ts';
 
 const FRONTEND_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const readFrontend = (relPath) => fs.readFileSync(path.join(FRONTEND_ROOT, relPath), 'utf-8');
@@ -36,8 +43,10 @@ test('public quote storefront strictly omits pricing while keeping guest enquiry
   assert.ok(detail.includes('MobileActionBar') && detail.includes('ArrowLeftIcon') && detail.includes('QUOTE_PRICING_DISCLOSURES'));
   assert.ok(detail.includes('usePullDownBack') && detail.includes('markQuoteRestoreScroll'));
   assert.ok(!detail.toLowerCase().includes('swipe up') && !detail.toLowerCase().includes('swipe down'));
-  assert.ok(detail.indexOf('Specifications') < detail.indexOf('+ Add to Quote Cart'));
+  assert.ok(detail.indexOf('QuoteProductSpecsSection') < detail.indexOf('+ Add to Quote Cart'));
+  assert.ok(readFrontend('components/quote/QuoteProductSpecsSection.tsx').includes('Specifications') && readFrontend('components/quote/QuoteProductSpecsSection.tsx').includes('aria-expanded'));
   assert.ok(detail.includes('Recommended Products') && detail.includes('Related Products'));
+  assert.ok(detail.indexOf('Recommended Products') < detail.indexOf('<QuoteProductCctvLinks'));
   assert.ok(detail.includes('Required Quantity') && detail.includes('Request Quotation'));
   const gallery = readFrontend('components/quote/QuoteProductGallery.tsx');
   assert.ok(gallery.includes('data-gesture-ignore="true"') && gallery.includes('useImageGallery') && gallery.includes('sd-gallery-track'));
@@ -117,4 +126,18 @@ test('public quote storefront strictly omits pricing while keeping guest enquiry
   assert.ok(!/metaCycleRef\.current = reloadNonce;\s*const c = new AbortController/.test(catHook), 'useQuoteCatalogue must not commit metaCycleRef before fetch succeeds');
   assert.ok(!/dataCycleRef\.current = cycleKey;\s*const c = new AbortController/.test(catHook), 'useQuoteCatalogue must not commit dataCycleRef before fetch succeeds');
   assert.ok(!/attemptedSlugsRef\.current\.add\(slug\)\);\s*const c = new AbortController/.test(readFrontend('components/quote/QuoteCompatibilityNotice.tsx')), 'QuoteCompatibilityNotice must not mark slugs attempted before fetch succeeds');
+  assert.ok(
+    catHook.includes('hasFreshInitialMeta ? initialData!.categories') &&
+      catHook.includes('canReuseInitial ? initialData!.products') &&
+      catHook.includes('isQuoteSnapshotFresh'),
+    'useQuoteCatalogue must prefer fresh SSR initialData over stale client snapshots',
+  );
+  clearQuoteCatalogueSnapshot();
+  saveQuoteCatalogueSnapshot({
+    url: '/quote', requestKey: '||newest||1', categories: [], brands: [], products: [], facets: [], total: 0, scrollY: 0,
+    savedAt: Date.now() - SNAPSHOT_MAX_AGE_MS - 1000,
+  });
+  assert.equal(isQuoteSnapshotFresh(readQuoteCatalogueSnapshot()), false);
+  assert.equal(readQuoteCatalogueSnapshot(), null, 'Expired catalogue snapshots must auto-evict');
+  clearQuoteCatalogueSnapshot();
 });
