@@ -26,7 +26,7 @@ export function QuoteSearchInput({
   onClose,
   onSubmit,
   onKeyDown,
-  placeholder = 'Search cameras, NVR, PoE switches, model, MPN, or SKU...',
+  placeholder = 'Search by product, model or SKU',
   label = 'Search hardware catalogue',
   compact = false,
   className = 'w-full',

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { StoreOptions, StoreTile, StoreSection } from '@servicedunia/contracts';
+import type { StoreOptions, StoreTile } from '@servicedunia/contracts';
 import { Button } from '@/components/ui/Button';
 import { FormInput } from '@/components/ui/FormField';
 import { StateBanner } from '@/components/ui/StateBanner';
@@ -10,11 +10,10 @@ import { commitDebouncedSearch } from '@/hooks/usePaginatedQuery';
 import { fetchQuoteProducts } from '@/lib/quote-api';
 import { QUOTE_CATALOGUE_PAGE_SIZE as limit } from '@/lib/quote-catalogue-state';
 
-export type Options = StoreOptions & Pick<StoreSection, 'categories' | 'brands'>;
 type Target = StoreTile['actions'][number]['target'];
 interface Props {
   target: Target;
-  options: Options;
+  options: StoreOptions;
   selected: string[];
   change: (ids: string[]) => void;
   single?: boolean;
@@ -28,8 +27,9 @@ export function StoreReferences({ target, options, selected, change, single }: P
   const committed = commitDebouncedSearch(cursor, debounced);
   if (committed !== cursor) setCursor(committed);
   const { page, debouncedQuery: q } = committed;
+  const active = target === 'products' && (!single || !!q);
   const search = useAsyncResource(signal => fetchQuoteProducts({ q, offset: (page - 1) * limit, limit }, signal),
-    { items: [], total: 0 }, [q, page], target === 'products');
+    { items: [], total: 0 }, [q, page], active);
   const entries = target === 'categories' || target === 'brands' || target === 'services' ? options[target] : search.data.items;
   const matches = target === 'products' ? entries : entries.filter(item => item.name.toLowerCase().includes(q.toLowerCase()));
   const total = target === 'products' ? search.data.total : matches.length;
@@ -49,7 +49,8 @@ export function StoreReferences({ target, options, selected, change, single }: P
           <Button variant="ghost" onClick={() => change(selected.filter(value => value !== id))}>Remove</Button>
         </div>
       ))}
-      {search.loading || query.trim() !== q ? <StateBanner tone="loading" message="Searching…" /> :
+      {target === 'products' && !active ? <p className="text-xs text-[var(--brand-muted)]">Enter a product name to search.</p> :
+        search.loading || query.trim() !== q ? <StateBanner tone="loading" message="Searching…" /> :
         search.error ? <StateBanner tone="error" message={search.error} /> :
         !visible.length ? <StateBanner tone="empty" message="No matches" /> :
         <div className="max-h-44 divide-y divide-[var(--brand-border)] overflow-auto">
@@ -62,7 +63,7 @@ export function StoreReferences({ target, options, selected, change, single }: P
               }}>{item.name}</button>
           ))}
         </div>}
-      {total > limit && <PaginationBar limit={limit} total={total} pages={Math.ceil(total / limit)} page={page}
+      {(target !== 'products' || active) && total > limit && <PaginationBar limit={limit} total={total} pages={Math.ceil(total / limit)} page={page}
         onPageChange={next => setCursor({ ...committed, page: next })} />}
     </div>
   );

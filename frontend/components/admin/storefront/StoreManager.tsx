@@ -67,10 +67,10 @@ export function StoreManager({ panel }: { panel: keyof typeof storefrontPanels }
       <header className="flex flex-wrap items-center gap-2">
         <div className="mr-auto">
           <p className="text-xs font-semibold uppercase tracking-widest text-[var(--brand-primary)]">Storefront</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight">{library ? storefrontPanels.templates : storefrontPanels[panel]}</h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight">{library ? storefrontPanels.templates : panel === 'templates' ? storefrontPanels.layouts : storefrontPanels[panel]}</h1>
         </div>
         {publish && <Button variant="outline" onClick={() => setHistory(true)}>Publication history</Button>}
-        {write && <Button onClick={() => { setQuery(''); setLibrary(!library); }}>{library ? 'View sections' : 'Choose template'}</Button>}
+        {write && <Button onClick={() => { setQuery(''); setMessage(''); setLibrary(!library); }}>{library ? 'View sections' : 'Choose template'}</Button>}
       </header>
       {message && <StateBanner tone="success" message={message} onDismiss={() => setMessage('')} />}
       {error && <StateBanner tone="error" message={error} onRetry={rows.reload} />}
@@ -88,7 +88,7 @@ export function StoreManager({ panel }: { panel: keyof typeof storefrontPanels }
                 <article key={row.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--brand-border)] bg-white p-4">
                   <div className="mr-auto min-w-0 space-y-1">
                     <p className="text-xs font-semibold capitalize text-[var(--brand-primary)]">{draft.page} · {draft.order} · {storefrontTemplates[draft.template][0]}</p>
-                    <h2 className="break-words font-semibold">{draft.tiles[0].heading || 'Untitled section'}</h2>
+                    <h2 className="break-words text-lg font-semibold">{draft.tiles[0].heading || 'Untitled section'}</h2>
                     <p className="text-xs text-[var(--brand-muted)]">{status}{live && row.pending && ' · Draft changes'}{!draft.visible && ' · Hidden'}</p>
                     {!ready.success && <p className="text-xs text-[var(--brand-error)]">{ready.error.issues[0].message}</p>}
                   </div>

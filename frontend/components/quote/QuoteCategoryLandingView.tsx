@@ -5,7 +5,7 @@ import { StoreSections } from './StoreSections';
 
 import { useEffect } from 'react';
 import Link from 'next/link';
-import { BUSINESS_SETTINGS } from '@servicedunia/contracts';
+import { QuoteProductThumb } from './QuoteProductThumb';
 import { useQuoteBasket } from '@/hooks/useQuoteBasket';
 import {
   consumePendingQuoteRestoreScroll,
@@ -63,20 +63,17 @@ export function QuoteCategoryLandingView({ data, sections }: { sections: StoreSe
 
         <header className="flex flex-col sm:flex-row sm:items-center gap-4 border-b border-[var(--brand-border)] pb-4">
           {category.imageUrl && (
-            <img
+            <QuoteProductThumb
               src={category.imageUrl}
               alt={category.imageAlt || category.name}
-              className="h-20 w-20 shrink-0 rounded-xl border border-[var(--brand-border)] object-cover bg-white"
+              className="h-20 w-20 shrink-0 rounded-xl border border-[var(--brand-border)] object-contain bg-white"
             />
           )}
           <div className="space-y-1.5 min-w-0 flex-1">
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--brand-text)]">
               {category.name}
             </h1>
-            <p className="text-sm text-[var(--brand-muted)] leading-relaxed">
-              {category.description ||
-                `Browse ${category.name} hardware models supported by ${BUSINESS_SETTINGS.brandName} across ${BUSINESS_SETTINGS.address.city} and nearby service areas for custom itemized quotations.`}
-            </p>
+            {category.description && <p className="text-sm text-[var(--brand-muted)] leading-relaxed">{category.description}</p>}
             <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
               <Link href={`/quote?category=${category.slug}`} className="font-semibold text-[var(--brand-primary)] hover:underline">
                 Filter {category.name} specifications &rarr;

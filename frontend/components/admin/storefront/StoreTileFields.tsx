@@ -1,15 +1,15 @@
 import {
-  MEDIA_TARGETS, needsReference, storeButtons, storeTargets, type StoreTile,
+  MEDIA_TARGETS, needsReference, storeButtons, storeTargets, type StoreOptions, type StoreTile,
 } from '@servicedunia/contracts';
 import { Button } from '@/components/ui/Button';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
 import { GalleryManagerField } from '@/components/ui/GalleryManagerField';
-import { StoreReferences, type Options } from './StoreReferences';
+import { StoreReferences } from './StoreReferences';
 
 type Action = StoreTile['actions'][number];
 interface Props {
   item: StoreTile;
-  options: Options;
+  options: StoreOptions;
   token: string;
   patch: (values: Partial<StoreTile>) => void;
   error: (message: string) => void;

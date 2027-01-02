@@ -30,15 +30,17 @@ export function StoreBanner({ section, item, priority = false }: { section: Stor
   const { theme, template } = section;
   const full = template === 'full' || template === 'carousel';
   const small = ['cards', 'support', 'bento'].includes(template);
+  const headingOnly = !small && !item.desktop && !item.actions.length && !item.subtitle && !item.description;
+  if (headingOnly) return <h2 className={`rounded-xl px-4 py-3 text-xl font-bold tracking-tight ${storePalette[theme]}`}>{item.heading}</h2>;
   const lightText = theme === 'ink' || theme === 'primary' || full;
   const align = item.align === 'center' ? 'text-center items-center mx-auto' : item.align === 'right' ? 'text-right items-end ml-auto' : 'items-start';
   return (
     <article className={`@container relative isolate min-w-0 overflow-hidden rounded-2xl border border-[var(--brand-border)] ${storePalette[theme]}`}>
-      {full && <><Art item={item} priority={priority} /><div className="absolute inset-0 bg-[var(--brand-text)]/70" /></>}
+      {full && <><Art item={item} priority={priority} /><div className={`absolute inset-0 ${theme === 'primary' ? 'bg-[var(--brand-primary-hover)]/85' : 'bg-[var(--brand-text)]/70'}`} /></>}
       <div className={`relative flex h-full flex-col ${item.align === 'right' ? '@min-[520px]:flex-row' : '@min-[520px]:flex-row-reverse'}`}>
         {!full && item.desktop && (
           <div className={`relative min-h-40 @min-[520px]:min-h-56 ${template === 'split' ? '@min-[520px]:w-1/2' : '@min-[520px]:w-[44%]'}
-            ${template === 'vibrant' ? '@min-[520px]:[clip-path:polygon(12%_0,100%_0,100%_100%,0_100%)]' : ''}`}>
+            ${template === 'vibrant' ? '@min-[520px]:rounded-[3rem] @min-[520px]:m-4 @min-[520px]:overflow-hidden' : ''}`}>
             <Art item={item} priority={priority} />
           </div>
         )}

@@ -6,12 +6,11 @@ import {
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { adminCall } from '@/lib/quote-admin-api';
-import { fetchQuoteBrands, fetchQuoteCategories } from '@/lib/quote-api';
 import { Button } from '@/components/ui/Button';
 import { FormInput, FormSelect } from '@/components/ui/FormField';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
-import { StoreReferences, type Options } from './StoreReferences';
+import { StoreReferences } from './StoreReferences';
 import { StoreTileFields } from './StoreTileFields';
 import { StorePreview } from './StorePreview';
 
@@ -47,13 +46,9 @@ export function StoreEditor({ initial, token, close }: Props) {
   const { template, page, tiles } = draft;
   const kind = storeReferenceType(template);
   const patch = (values: Partial<StoreDraft>) => setDraft(current => ({ ...current, ...values }));
-  const options = useAsyncResource<Options | null>(async signal => {
-    const [data, categories, brands] = await Promise.all([
-      adminCall<StoreOptions>('GET', base + '/options', token, undefined, signal),
-      fetchQuoteCategories(signal), fetchQuoteBrands(signal),
-    ]);
-    return { ...data, categories, brands };
-  }, null, [token]);
+  const options = useAsyncResource<StoreOptions | null>(
+    signal => adminCall<StoreOptions>('GET', base + '/options', token, undefined, signal), null, [token],
+  );
   async function submit(previewOnly: boolean) {
     const parsed = storeDraftSchema.safeParse(draft);
     if (!parsed.success) {
@@ -74,9 +69,10 @@ export function StoreEditor({ initial, token, close }: Props) {
   }
   return (
     <div className="mx-auto max-w-5xl space-y-4">
-      <div className="sticky top-0 z-20 flex flex-wrap items-center gap-2 rounded-xl border border-[var(--brand-border)] bg-white p-3">
+      <h1 className="sr-only">Storefront section editor</h1>
+      <div className="sticky top-16 z-10 flex flex-wrap items-center gap-2 rounded-xl border border-[var(--brand-border)] bg-white p-3">
         <Button variant="ghost" disabled={busy} onClick={() => guard.guardAction(() => close())}>Back</Button>
-        <h2 className="mr-auto font-semibold">{storefrontTemplates[template][0]}</h2>
+        <h2 className="mr-auto text-base font-semibold">{storefrontTemplates[template][0]}</h2>
         <Button variant="outline" disabled={busy} onClick={() => submit(true)}>Preview</Button>
         <Button disabled={busy} onClick={() => submit(false)}>Save draft</Button>
         {error && <div className="w-full"><StateBanner tone="error" message={error} onDismiss={() => setError('')} /></div>}

@@ -37,13 +37,13 @@ export function QuoteDiscoveryHome({
 
       <section aria-labelledby="quote-recent-heading" className="min-w-0 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 id="quote-recent-heading" className="text-sm sm:text-base font-semibold tracking-tight text-[var(--brand-text)]">
+          <h2 id="quote-recent-heading" className="text-lg sm:text-xl font-bold tracking-tight text-[var(--brand-text)]">
             Catalogue
           </h2>
           <button
             type="button"
             onClick={onBrowseAll}
-            className="sd-compact inline-flex min-h-[36px] items-center text-xs font-semibold text-[var(--brand-primary)] hover:underline"
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--brand-primary)] hover:underline"
           >
             Browse all &rarr;
           </button>

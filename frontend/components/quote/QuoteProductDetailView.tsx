@@ -23,11 +23,11 @@ import { QuoteProductRelationsSection, partitionQuoteRecommendations } from './Q
 import { QuoteProductSpecsSection } from './QuoteProductSpecsSection';
 import { QuoteProductVariantSelector } from './QuoteProductVariantSelector';
 
-function QuantityControl({ unit, cartQty, onDecrease, onIncrease, compact = false }: { unit: string; cartQty: number; onDecrease: () => void; onIncrease: () => void; compact?: boolean }) {
+function QuantityControl({ unit, cartQty, onDecrease, onIncrease }: { unit: string; cartQty: number; onDecrease: () => void; onIncrease: () => void }) {
   return (
     <div role="group" aria-label={`Required Quantity (${unit})`} className="flex shrink-0 items-center rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-primary-light)] text-[var(--brand-primary)]">
       <button type="button" onClick={onDecrease} aria-label="Decrease required quantity" className="sd-compact h-11 w-11 flex items-center justify-center font-bold hover:bg-[var(--brand-primary)]/15">-</button>
-      <span aria-live="polite" className={`tabular-nums text-center text-sm font-semibold ${compact ? 'w-8' : 'w-12'}`}>{cartQty}</span>
+      <span aria-live="polite" className="w-10 tabular-nums text-center text-sm font-semibold">{cartQty}</span>
       <button type="button" onClick={onIncrease} aria-label="Increase required quantity" className="sd-compact h-11 w-11 flex items-center justify-center font-bold hover:bg-[var(--brand-primary)]/15">+</button>
     </div>
   );
@@ -86,11 +86,11 @@ export function QuoteProductDetailView({ slug, initialData, sections }: { sectio
   const handleInc = () => (cartQty === 0 ? basket.addProduct(product, activeVariantKey, 1) : basket.setCatalogueItemQuantity(product.id, activeVariantKey, cartQty + 1));
   const handleDec = () => cartQty > 0 && basket.setCatalogueItemQuantity(product.id, activeVariantKey, cartQty - 1);
   const handleRequestQuote = () => { if (cartQty === 0) basket.addProduct(product, activeVariantKey, 1); router.push('/quote/basket'); };
-  const renderActions = (compact: boolean) => (
+  const actions = (
     <>
-      {cartQty > 0 ? <QuantityControl compact={compact} unit={product.unit} cartQty={cartQty} onDecrease={handleDec} onIncrease={handleInc} />
-        : <Button type="button" variant="outline" size={compact ? 'sm' : 'md'} onClick={handleInc}>+ Add to Quote Cart</Button>}
-      <Button type="button" variant="primary" className="flex-1" onClick={handleRequestQuote}>{cartQty > 0 ? 'View Quote Cart →' : 'Request Quotation'}</Button>
+      {cartQty > 0 ? <QuantityControl unit={product.unit} cartQty={cartQty} onDecrease={handleDec} onIncrease={handleInc} />
+        : <Button type="button" variant="outline" onClick={handleInc}>+ Add to Quote Cart</Button>}
+      <Button type="button" variant="primary" className="min-w-40 flex-1" onClick={handleRequestQuote}>{cartQty > 0 ? 'View Quote Cart →' : 'Request Quotation'}</Button>
     </>
   );
 
@@ -140,7 +140,9 @@ export function QuoteProductDetailView({ slug, initialData, sections }: { sectio
         <summary className="cursor-pointer font-medium text-[var(--brand-text)] select-none">Quotation request only — does not confirm a purchase. <span className="text-[var(--brand-primary)] underline">Details</span></summary>
         <p className="mt-1.5 leading-relaxed">{QUOTE_PRICING_DISCLOSURES.PRIMARY}</p>
       </details>
-      <div role="group" aria-label="Product quotation actions" className="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--brand-border)] bg-white p-4 sm:max-w-xl">{renderActions(true)}</div>
+      <div role="group" aria-label="Product quotation actions" className="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--brand-border)] bg-white p-4 sm:max-w-xl">
+        {actions}
+      </div>
     </div>
   );
 }

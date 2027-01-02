@@ -1,4 +1,5 @@
 const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES, publishStoreSchema, storeRecordSchema } = require('@servicedunia/contracts');
+const { runInTransaction } = require('../../config/db');
 const Storefront = require('../../models/storefront.model');
 const { assertCanTransitionStatus, assertPublishableContent } = require('../publication.guard');
 const { recordPublicationAudit } = require('../publication.service');
@@ -28,13 +29,16 @@ async function publicSections({ page, categories }) {
   return resolveSections(docs);
 }
 
-async function persist(doc, previous) {
+async function persist(doc, session) {
   try {
-    await doc.save();
+    await doc.save({ session });
   } catch (error) {
     if (error.name === 'VersionError') throw conflict();
     throw error;
   }
+}
+
+async function finish(doc, previous) {
   const current = [...mediaOf(doc.draft), ...mediaOf(doc.live)];
   await cleanupStaleGalleryAssets(previous.filter(item => item.public_id.startsWith('servicedunia/quote-storefront/')), current);
   return record(doc);
@@ -47,7 +51,8 @@ async function save({ id, version, draft }, actor) {
   const previous = mediaOf(doc.draft);
   doc.draft = draft;
   doc.pending = true;
-  return persist(doc, previous);
+  await persist(doc);
+  return finish(doc, previous);
 }
 
 async function transition({ id, status, version }, actor) {
@@ -70,13 +75,15 @@ async function transition({ id, status, version }, actor) {
     doc.pending = true;
   }
   doc.status = status;
-  const saved = await persist(doc, previous);
-  triggerFrontendRevalidation(['/quote'], { storefront: true });
-  await recordPublicationAudit({
-    entityType: PUBLICATION_ENTITY_TYPES.STOREFRONT, entityId: id, entityTitle: doc.draft.tiles[0].heading,
-    previousStatus: previousStatus === status && doc.live ? CONTENT_STATUS.DRAFT : previousStatus, nextStatus: status, actor,
+  await runInTransaction(async session => {
+    await persist(doc, session);
+    await recordPublicationAudit({
+      entityType: PUBLICATION_ENTITY_TYPES.STOREFRONT, entityId: id, entityTitle: doc.draft.tiles[0].heading,
+      previousStatus, nextStatus: status, actor, session, replacement: status === CONTENT_STATUS.PUBLISHED,
+    });
   });
-  return saved;
+  triggerFrontendRevalidation(['/quote'], { storefront: true });
+  return finish(doc, previous);
 }
 
 module.exports = { list, publicSections, save, transition };

@@ -2,6 +2,7 @@ import { cache } from 'react';
 import {
   API_ENDPOINTS,
   parseQuoteCatalogueRouteState,
+  type StoreDraft, type StoreSection, storeSectionSchema,
   type PublicAttributeFacet,
   type PublicQuoteCategoryDetail,
   type PublicQuoteProductDto,
@@ -154,13 +155,16 @@ export const getQuoteCategoryPageData = cache(async (slug: string): Promise<Quot
 });
 
 // Withdrawal and expiry must never fall back to the catalogue's last-known-good cache.
-export async function fetchStoreSections(page: import('@servicedunia/contracts').StoreDraft['page'], categories: string[] = []) {
+export async function fetchStoreSections(page: StoreDraft['page'], categories: string[] = []) {
   const query = new URLSearchParams({ page, categories: categories.join(',') });
   try {
     const response = await fetch(`${API_BASE}${API_ENDPOINTS.PUBLIC.STOREFRONT}?${query}`, {
       cache: 'no-store', signal: AbortSignal.timeout(2500),
     });
-    if (response.ok) return (await response.json()).data as import('@servicedunia/contracts').StoreSection[];
+    if (response.ok) {
+      const sections: StoreSection[] = storeSectionSchema.array().parse((await response.json()).data);
+      return sections;
+    }
   } catch {
     // Catalogue navigation and quotation remain available during a presentation outage.
   }

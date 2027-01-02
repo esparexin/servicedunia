@@ -128,7 +128,7 @@ test('public quote storefront strictly omits pricing while keeping guest enquiry
   assert.equal(parseQuoteCatalogueRouteState(new URLSearchParams('category=dome-cameras')).category, 'dome-cameras');
 
   // Regression guards for catalogue state, duplicate-fetch prevention, and UI accessibility
-  assert.ok(catHook.includes('categoriesRef') && catHook.includes('metaError'), 'useQuoteCatalogue must prevent duplicate fetches on metadata load and surface metadata errors');
+  assert.ok(catHook.includes('metaCycleRef.current === reloadNonce') && catHook.includes('metaError'), 'useQuoteCatalogue must prevent duplicate fetches on metadata load and surface metadata errors');
   assert.ok(catHook.includes('goHome') && catHook.includes('resetFilters'), 'useQuoteCatalogue must keep Clear Filters in listing mode while Home returns to /quote');
   assert.ok(catHook.includes('search: route.q') && catHook.includes('clearQuery:') && !catHook.includes('searchDraft'), 'useQuoteCatalogue must prevent stale debounced query snap-back on clear and external route change');
   assert.ok(!facetPanel.includes('<fieldset className="space-y-1 border-t'), 'Brands fieldset must not place border-t directly through legend text');

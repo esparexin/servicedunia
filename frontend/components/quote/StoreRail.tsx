@@ -1,10 +1,40 @@
 'use client';
 
-import { useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 
 export function StoreRail({ children, label, full = false }: { children: ReactNode; label: string; full?: boolean }) {
   const track = useRef<HTMLDivElement>(null);
   const id = useId();
+  const controls = useRef<HTMLDivElement>(null);
+  const status = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    function sync() {
+      if (!el || !controls.current) return;
+      const max = el.scrollWidth - el.clientWidth;
+      controls.current.hidden = max <= 1;
+      const buttons = controls.current.querySelectorAll('button');
+      buttons[0]?.setAttribute('aria-disabled', String(el.scrollLeft <= 1));
+      buttons[1]?.setAttribute('aria-disabled', String(el.scrollLeft >= max - 1));
+    }
+    function announce() {
+      if (!el || !status.current) return;
+      const left = el.getBoundingClientRect().left;
+      const index = Array.from(el.children).findIndex(child => child.getBoundingClientRect().left >= left - 1);
+      if (index >= 0) status.current.textContent = `Item ${index + 1} of ${el.children.length}`;
+    }
+    const observer = new ResizeObserver(sync);
+    observer.observe(el);
+    sync();
+    el.addEventListener('scroll', sync, { passive: true });
+    el.addEventListener('scrollend', announce);
+    return () => {
+      observer.disconnect();
+      el.removeEventListener('scroll', sync);
+      el.removeEventListener('scrollend', announce);
+    };
+  }, [children]);
   function move(direction: number) {
     const el = track.current;
     if (!el) return;
@@ -19,14 +49,17 @@ export function StoreRail({ children, label, full = false }: { children: ReactNo
           ${full ? '[&>*]:w-full' : '[&>*]:w-[clamp(10rem,45%,14rem)]'}`}>
         {children}
       </div>
-      <div className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-between pointer-events-none">
+      <span role="status" className="sr-only" ref={status} />
+      <div ref={controls} hidden className="absolute inset-x-0 top-1/2 -translate-y-1/2 pointer-events-none">
+        <div className="flex justify-between">
         {[-1, 1].map(direction => (
           <button type="button" key={direction} aria-controls={id} onClick={() => move(direction)}
             aria-label={direction < 0 ? 'Previous item' : 'Next item'}
-            className="pointer-events-auto grid size-11 place-items-center rounded-full border border-[var(--brand-border)] bg-white text-xl text-[var(--brand-primary)] shadow-sm hover:bg-[var(--brand-primary-light)]">
+            className="pointer-events-auto aria-disabled:invisible grid size-11 place-items-center rounded-full border border-[var(--brand-border)] bg-white text-xl text-[var(--brand-primary)] shadow-sm hover:bg-[var(--brand-primary-light)]">
             {direction < 0 ? '‹' : '›'}
           </button>
         ))}
+        </div>
       </div>
     </section>
   );

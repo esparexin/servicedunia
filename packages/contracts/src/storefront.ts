@@ -38,6 +38,7 @@ const actionSchema = z.object({
   label: copy(48), target: z.enum(storeTargets), id: objectIdSchema.optional(), style: z.enum(storeButtons),
 }).strict();
 const media = galleryImageSchema.required({ public_id: true, width: true, height: true }).strict();
+const instant = z.string().datetime().transform(value => new Date(value).toISOString());
 const percent = z.number().int().min(0).max(100);
 const tile = z.object({
   heading: copy(96), subtitle: copy(100), description: copy(320),
@@ -48,7 +49,7 @@ const tile = z.object({
 export const storeDraftSchema = z.object({
   template: z.enum(templateKeys), theme: z.enum(storeThemes), page: z.enum(storePages),
   categoryId: objectIdSchema.optional(), order: z.number().int().min(0).max(999),
-  visible: z.boolean(), starts: z.string().datetime().optional(), ends: z.string().datetime().optional(),
+  visible: z.boolean(), starts: instant.optional(), ends: instant.optional(),
   tiles: z.array(tile).min(1).max(8), references: z.array(objectIdSchema).max(24),
 }).strict();
 export type StoreDraft = z.infer<typeof storeDraftSchema>;
@@ -80,6 +81,7 @@ export const publishStoreSchema = storeDraftSchema.superRefine((draft, ctx) => {
     for (const image of [item.desktop, item.mobile]) {
       if (image && (image.width > 6 * image.height || image.height > 3 * image.width)) fail('Use an image between 1:3 and 6:1');
     }
+    if (draft.template === 'support' && !item.actions.length) fail('Select a support destination');
     for (const action of item.actions) {
       if (!action.label || needsReference(action.target) !== !!action.id) fail('Complete all button labels and destinations');
     }
@@ -105,5 +107,6 @@ export type StoreSection = z.infer<typeof storeSectionSchema>;
 export const storeOptionsSchema = z.object({
   services: z.array(z.object({ id: objectIdSchema, name: z.string(), slug: z.string() })),
   images: z.array(media),
+  categories: storeSectionSchema.shape.categories, brands: storeSectionSchema.shape.brands,
 });
 export type StoreOptions = z.infer<typeof storeOptionsSchema>;

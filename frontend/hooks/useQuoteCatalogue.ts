@@ -21,7 +21,7 @@ export function useQuoteCatalogue(initialData?: QuoteStorefrontInitialData) {
   const specFilters = useMemo(() => parseSpecFilters(route.specs), [route.specs]);
 
   const effectiveQ = route.q;
-  const isListing = Boolean(route.isListing || effectiveQ);
+  const isListing = route.isListing;
   const effectiveSort: QuoteProductSort = route.sort || (isListing ? 'name_asc' : 'newest');
   const activePage = route.page;
   const requestKey = buildQuoteCatalogueRequestKey({ q: effectiveQ, category: route.category, brand: route.brand, sort: effectiveSort, specs: route.specs, page: activePage });
@@ -32,8 +32,6 @@ export function useQuoteCatalogue(initialData?: QuoteStorefrontInitialData) {
   const [categories, setCategories] = useState<QuoteCategoryResponse[]>(() => (hasFreshInitialMeta ? initialData!.categories : snapFresh && initialSnap?.categories.length ? initialSnap.categories : []));
   const [brands, setBrands] = useState<Array<{ id: string; name: string; slug: string }>>(() => (hasFreshInitialMeta ? initialData!.brands : snapFresh && initialSnap?.brands.length ? initialSnap.brands : []));
   const [prevInitialData, setPrevInitialData] = useState(initialData);
-  const categoriesRef = useRef(categories);
-  const brandsRef = useRef(brands);
   const [products, setProducts] = useState<PublicQuoteProductDto[]>(() => (canReuseInitial ? initialData!.products : canReuseSnap ? initialSnap!.products : []));
   const [facets, setFacets] = useState<PublicAttributeFacet[]>(() => (canReuseInitial ? initialData!.facets : canReuseSnap ? initialSnap!.facets : []));
   const [total, setTotal] = useState(() => (canReuseInitial ? initialData!.total : canReuseSnap ? initialSnap!.total : 0));
@@ -68,7 +66,6 @@ export function useQuoteCatalogue(initialData?: QuoteStorefrontInitialData) {
   }, []);
 
   useEffect(() => {
-    categoriesRef.current = categories; brandsRef.current = brands;
     if (settledKey === requestKey && !error) {
       saveQuoteCatalogueSnapshot({ url: `${window.location.pathname}${window.location.search}`, requestKey, categories, brands, products, facets, total, scrollY: window.scrollY });
     }
@@ -84,7 +81,7 @@ export function useQuoteCatalogue(initialData?: QuoteStorefrontInitialData) {
     Promise.all([fetchQuoteCategories(c.signal), fetchQuoteBrands(c.signal)])
       .then(([cats, brs]) => {
         if (c.signal.aborted) return;
-        metaCycleRef.current = reloadNonce; categoriesRef.current = cats; brandsRef.current = brs;
+        metaCycleRef.current = reloadNonce;
         setCategories(cats); setBrands(brs); setMetaError(null);
       })
       .catch((err: unknown) => {

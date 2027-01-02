@@ -5,7 +5,11 @@ const Service = require('../../models/service.model');
 const Storefront = require('../../models/storefront.model');
 const Setting = require('../../models/setting.model');
 const PendingMedia = require('../../models/pendingMedia.model');
-const { listPublicQuoteBrands, listPublicQuoteCategories, listPublicQuoteProducts } = require('./quoteCataloguePublic.service');
+const QuoteProduct = require('../../models/quoteProduct.model');
+const { getPublishedCategoryContext } = require('./quoteCatalogueFilters');
+const { toPublicQuoteProductDto } = require('./quoteDto');
+const { loadFormContext, resolveProductForm, buildPublicSpecMetadata } = require('./quoteFormTemplates.service');
+const { listPublicQuoteBrands, listPublicQuoteCategories } = require('./quoteCataloguePublic.service');
 
 const invalid = message => Object.assign(new Error(message), { status: 400 });
 
@@ -49,8 +53,11 @@ async function validateMedia(section, actor) {
 }
 
 async function options() {
-  const [items, images] = await Promise.all([services(), savedImages()]);
-  return storeOptionsSchema.parse({ services: items, images });
+  const context = await getPublishedCategoryContext();
+  const [items, images, categories, brands] = await Promise.all([
+    services(), savedImages(), listPublicQuoteCategories(context), listPublicQuoteBrands(context),
+  ]);
+  return storeOptionsSchema.parse({ services: items, images, categories: categories.items, brands: brands.items });
 }
 
 const links = {
@@ -67,18 +74,27 @@ async function resolveSections(records, strict = false) {
     for (const id of live.references) ids[storeReferenceType(live.template)]?.add(id);
     for (const action of live.tiles.flatMap(tile => tile.actions)) if (action.id) ids[action.target]?.add(action.id);
   }
-  const products = [...ids.products];
-  const batches = [];
-  for (let i = 0; i < products.length; i += 100) {
-    batches.push(listPublicQuoteProducts({ limit: 100 }, products.slice(i, i + 100)));
-  }
-  const [pages, categories, brands, serviceList] = await Promise.all([
-    Promise.all(batches), ids.categories.size && listPublicQuoteCategories(),
-    ids.brands.size && listPublicQuoteBrands(), ids.services.size ? services([...ids.services]) : [],
+  const context = ids.products.size || ids.categories.size || ids.brands.size ? await getPublishedCategoryContext() : null;
+  const rich = new Set(records.flatMap(({ live }) => live.template === 'specs' ? live.references : []));
+  const [products, categories, brands, serviceList, forms] = await Promise.all([
+    ids.products.size ? QuoteProduct.find({
+      _id: { $in: [...ids.products] }, status: CONTENT_STATUS.PUBLISHED, categoryIds: { $in: context.publishedIds },
+    }).lean() : [],
+    ids.categories.size && listPublicQuoteCategories(context),
+    (ids.brands.size || ids.products.size) && listPublicQuoteBrands(context),
+    ids.services.size ? services([...ids.services]) : [],
+    rich.size && loadFormContext(),
   ]);
   const index = items => new Map(items.map(item => [item.id, item]));
+  const brandMap = index((brands.items || []).map(brand => ({ ...brand, _id: brand.id })));
+  const items = await Promise.all(products.map(async doc => {
+    const form = rich.has(String(doc._id)) && await resolveProductForm({
+      categoryIds: doc.categoryIds.map(String), templateId: doc.templateId, context: forms,
+    });
+    return toPublicQuoteProductDto(doc, context.categoryMap, brandMap, buildPublicSpecMetadata(form));
+  }));
   const lookup = {
-    products: index(pages.flatMap(page => page.items)), categories: index(categories.items || []),
+    products: index(items), categories: index(categories.items || []),
     brands: index(brands.items || []), services: index(serviceList),
   };
   function resolve(type, id) {
@@ -98,7 +114,8 @@ async function resolveSections(records, strict = false) {
         const ref = action.id && resolve(action.target, action.id);
         return action.id && !ref ? [] : [{ ...action, href: links[action.target](ref) }];
       }),
-    }));
+    })).filter(tile => layout.template !== 'support' || tile.actions.length || strict);
+    if (!resolved.length) return [];
     return [storeSectionSchema.parse({
       ...layout, id: String(_id), tiles: resolved, products: [], categories: [], brands: [], ...(kind && { [kind]: items }),
     })];

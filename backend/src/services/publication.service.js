@@ -18,8 +18,9 @@ async function recordPublicationAudit({
   actor,
   auditModel = PublicationAuditLog,
   session = null,
+  replacement = false,
 }) {
-  if (!entityId || !nextStatus || previousStatus === nextStatus) return null;
+  if (!entityId || !nextStatus || (previousStatus === nextStatus && !replacement)) return null;
   if (auditModel === PublicationAuditLog && mongoose.connection.readyState !== 1) {
     return null;
   }

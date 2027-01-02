@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
 import { parseQuoteCatalogueRouteState } from '@servicedunia/contracts';
 import { QuoteStorefrontView } from '@/components/quote/QuoteStorefrontView';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
-import { SkeletonPanel } from '@/components/ui/SkeletonPanel';
 import { fetchStoreSections, fetchQuoteStorefrontInitialData } from '@/lib/quote-server';
 import { buildBreadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
 
@@ -52,9 +50,7 @@ export default function QuotePage({
           { label: 'Get Quote', href: '/quote' },
         ])}
       />
-      <Suspense fallback={<div className="mx-auto max-w-7xl px-3 py-6 sm:px-6 lg:px-8"><SkeletonPanel variant="cards" label="Loading quote storefront" /></div>}>
-        <QuoteStorefrontServer searchParams={searchParams} />
-      </Suspense>
+      <QuoteStorefrontServer searchParams={searchParams} />
     </>
   );
 }

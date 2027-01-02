@@ -30,7 +30,6 @@ export function QuoteDiscoveryTabs({
   const rootCategories = categories.filter((c) => !c.parentId || !byId.has(c.parentId));
   const visibleCats = rootCategories.length > 0 ? rootCategories : categories;
 
-
   const tabs: TabOption<DiscoveryTab>[] = [
     { id: 'categories', label: 'Browse by Category', badge: visibleCats.length > 0 ? String(visibleCats.length) : undefined },
     { id: 'brands', label: 'Browse by Brand', badge: brands.length > 0 ? String(brands.length) : undefined },
@@ -59,7 +58,7 @@ export function QuoteDiscoveryTabs({
           ) : (
             <CatalogueChoices categories={visibleCats} onSelect={onSelectCategory} />
           )}
-          {(rootCategories.length > visibleCats.length || categories.length > visibleCats.length) && (
+          {(categories.length > visibleCats.length) && (
             <div className="flex justify-end">
               <button type="button" onClick={onBrowseAll} className="sd-compact text-xs font-semibold text-[var(--brand-primary)] hover:underline">
                 View all categories &rarr;

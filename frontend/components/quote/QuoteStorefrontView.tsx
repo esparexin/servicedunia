@@ -40,7 +40,7 @@ export function QuoteStorefrontView({ initialData, sections }: { sections: Store
 
   return (
     <div className="mx-auto max-w-7xl min-w-0 px-3 py-4 sm:px-6 sm:py-5 lg:px-8">
-      <h1 className="sr-only">ServiceDunia Hardware Catalogue</h1>
+      <h1 className="sr-only">Product catalogue</h1>
         <div className={mobileFilterOpen ? 'hidden md:block min-w-0 space-y-4' : 'min-w-0 space-y-4'}>
           {cat.isListing && (
             <div className="min-w-0 space-y-2.5">

@@ -56,8 +56,8 @@ async function countBranchProducts(categories, publishedIds) {
   return counts;
 }
 
-async function listPublicQuoteCategories() {
-  const { categories, publishedIds } = await getPublishedCategoryContext();
+async function listPublicQuoteCategories(context) {
+  const { categories, publishedIds } = context || await getPublishedCategoryContext();
   const counts = await countBranchProducts(categories, publishedIds);
   const items = categories
     .filter((cat) => (counts.get(cat.id) ?? 0) > 0)
@@ -86,8 +86,8 @@ async function getPublicQuoteCategoryBySlug(slug) {
   });
 }
 
-async function listPublicQuoteBrands() {
-  const { publishedIds } = await getPublishedCategoryContext();
+async function listPublicQuoteBrands(storefrontContext) {
+  const { publishedIds } = storefrontContext || await getPublishedCategoryContext();
   if (publishedIds.length === 0) return publicQuoteBrandListResponseSchema.parse({ items: [], total: 0 });
   const brandIds = await QuoteProduct.distinct('brandId', {
     status: CONTENT_STATUS.PUBLISHED,
@@ -95,7 +95,8 @@ async function listPublicQuoteBrands() {
     brandId: { $ne: null },
     categoryIds: { $in: publishedIds },
   });
-  const brands = brandIds.length > 0 ? await DeviceBrand.find({ _id: { $in: brandIds } }).sort({ name: 1 }).lean() : [];
+  const filter = { _id: { $in: brandIds }, ...(storefrontContext && { publicStatus: CONTENT_STATUS.PUBLISHED }) };
+  const brands = brandIds.length > 0 ? await DeviceBrand.find(filter).sort({ name: 1 }).lean() : [];
   const items = brands.map(toPublicQuoteRef);
   return publicQuoteBrandListResponseSchema.parse({ items, total: items.length });
 }
@@ -112,7 +113,7 @@ async function resolveBrandFilter(query) {
   return brand ? brand._id : 'MISSING';
 }
 
-async function listPublicQuoteProducts(query, selectedIds) {
+async function listPublicQuoteProducts(query) {
   const categoryCtx = await getPublishedCategoryContext();
   const [brandFilter, searchContext] = await Promise.all([
     resolveBrandFilter(query),
@@ -130,13 +131,12 @@ async function listPublicQuoteProducts(query, selectedIds) {
         : { name: 1, _id: 1 };
   const specClauses = buildSpecAndClauses(parseSpecFilters(query.specs));
   const filter = specClauses.length > 0 ? { ...built.filter, $and: specClauses } : built.filter;
-  if (selectedIds) filter._id = { $in: selectedIds };
   const limit = Math.min(Number(query.limit) || 24, 100);
   const offset = Math.max(Number(query.offset) || 0, 0);
 
   const [paged, total] = await Promise.all([
     QuoteProduct.find(filter).sort(sortOrder).skip(offset).limit(limit).lean(),
-    selectedIds ? null : QuoteProduct.countDocuments(filter),
+    QuoteProduct.countDocuments(filter),
   ]);
   const brandIds = Array.from(new Set(paged.map((p) => p.brandId).filter(Boolean)));
   const brands = brandIds.length > 0 ? await DeviceBrand.find({ _id: { $in: brandIds } }).lean() : [];
@@ -144,7 +144,7 @@ async function listPublicQuoteProducts(query, selectedIds) {
 
   return publicQuoteProductListResponseSchema.parse({
     items: paged.map((doc) => toPublicQuoteProductDto(doc, categoryCtx.categoryMap, brandMap)),
-    total: total ?? paged.length,
+    total,
   });
 }
 

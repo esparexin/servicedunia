@@ -30,14 +30,14 @@ export function QuoteProductCctvLinks({ product }: { product: PublicQuoteProduct
       <h2 id="quote-cctv-ecosystem-heading" className="text-sm font-bold text-[var(--brand-text)] sm:text-base">
         Compatibility
       </h2>
-        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[var(--brand-muted)]">
-          {findings.slice(0, 4).map((chk) => (
-            <li key={chk.id} className="rounded-lg border border-[var(--brand-border)] bg-[var(--brand-bg)] p-3 space-y-0.5">
-              <p className="font-semibold text-[var(--brand-text)]">{chk.title}</p>
-              <p>{chk.detail}</p>
-            </li>
-          ))}
-        </ul>
+      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[var(--brand-muted)]">
+        {findings.slice(0, 4).map((chk) => (
+          <li key={chk.id} className="rounded-lg border border-[var(--brand-border)] bg-[var(--brand-bg)] p-3 space-y-0.5">
+            <p className="font-semibold text-[var(--brand-text)]">{chk.title}</p>
+            <p>{chk.detail}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
