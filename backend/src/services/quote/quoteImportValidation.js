@@ -202,14 +202,15 @@ function validateImportRow(rowNumber, norm, mode, match, actor) {
     errors.push({ rowNumber, field: 'status', reason: 'Only Super Admin may import or publish PUBLISHED products' });
   }
   const imgCount = norm.imageUrls?.length ?? match?.product?.images?.length ?? 0;
-  if (
-    targetStatus === CONTENT_STATUS.PUBLISHED &&
-    (imgCount < QUOTE_PRODUCT_IMAGE_LIMITS.MIN_FOR_PUBLISHED || imgCount > QUOTE_PRODUCT_IMAGE_LIMITS.MAX_PER_PRODUCT)
-  ) {
+  const { MIN_FOR_PUBLISHED, MAX_PER_PRODUCT } = QUOTE_PRODUCT_IMAGE_LIMITS;
+  if (targetStatus === CONTENT_STATUS.PUBLISHED && (imgCount < MIN_FOR_PUBLISHED || imgCount > MAX_PER_PRODUCT)) {
     errors.push({
       rowNumber,
       field: 'status',
-      reason: `Published products require ${QUOTE_PRODUCT_IMAGE_LIMITS.MIN_FOR_PUBLISHED}-${QUOTE_PRODUCT_IMAGE_LIMITS.MAX_PER_PRODUCT} images`,
+      reason:
+        MIN_FOR_PUBLISHED > 0
+          ? `Published products require ${MIN_FOR_PUBLISHED}-${MAX_PER_PRODUCT} images`
+          : `Published products cannot exceed ${MAX_PER_PRODUCT} images`,
     });
   }
   return errors;

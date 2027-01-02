@@ -201,4 +201,34 @@ test('spec filters, route state, regex safety, and form validation work determin
   ]);
   assert.deepEqual(reachable.map((c) => c.id), [OID_1, OID_2]);
   assert.deepEqual(esmContracts.collectDescendantCategoryIds(OID_1, reachable), [OID_1, OID_2]);
+
+  assert.equal(esmContracts.QUOTE_PRODUCT_IMAGE_LIMITS.MIN_FOR_PUBLISHED, 0);
+  const pubNoBrandNoImg = esmContracts.adminQuoteProductCreateSchema.safeParse({
+    name: 'Generic 16CH SMPS',
+    slug: 'generic-16ch-smps',
+    status: 'PUBLISHED',
+    categoryIds: [OID_1],
+    images: [],
+  });
+  assert.equal(pubNoBrandNoImg.success, true, 'Published product without brand or images must be allowed');
+  const badUrlImg = esmContracts.adminQuoteProductCreateSchema.safeParse({
+    name: 'Generic Item',
+    slug: 'generic-item',
+    status: 'PUBLISHED',
+    images: [{ url: 'not-a-url', altText: 'bad', sortOrder: 0, isPrimary: true }],
+  });
+  assert.equal(badUrlImg.success, false, 'Invalid supplied image URL must fail validation');
+
+  assert.equal(esmContracts.formatSpecificationValue('warranty', '6 months'), '6 Months');
+  assert.equal(esmContracts.formatSpecificationValue('warranty', '12 months'), '1 Year');
+  assert.equal(esmContracts.formatSpecificationValue('warranty', '18 months'), '18 Months');
+  assert.equal(esmContracts.formatSpecificationValue('warranty', '24 months'), '2 Years');
+  assert.equal(esmContracts.formatSpecificationValue('warranty', '36 months'), '3 Years');
+  assert.equal(esmContracts.normalizeWarrantyForSave('12 months'), '1 year');
+  assert.equal(esmContracts.normalizeWarrantyForSave('24 months'), '2 years');
+  assert.equal(esmContracts.formatSpecificationValue('warranty', '1'), '');
+  assert.deepEqual(esmContracts.formatProductSpecifications({ warranty: '1' }), []);
+  const warrantyField = { ...fields[0], attributeId: OID_2, slug: 'warranty', name: 'Warranty', valueType: 'text', isRequired: false };
+  assert.ok(esmContracts.validateSpecValueType(warrantyField, '12'));
+  assert.equal(esmContracts.validateSpecValueType(warrantyField, '12 months'), null);
 });

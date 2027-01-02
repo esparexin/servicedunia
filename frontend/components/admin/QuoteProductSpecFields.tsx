@@ -117,6 +117,7 @@ export function QuoteProductSpecFields({
             label={label}
             required={field.isRequired}
             type={field.valueType === 'number' ? 'number' : 'text'}
+            placeholder={field.slug === 'warranty' ? 'e.g. 6 months, 12 months, 1 year, 2 years' : undefined}
             value={val === undefined || val === null ? '' : String(val)}
             onChange={(e) =>
               setSpec(

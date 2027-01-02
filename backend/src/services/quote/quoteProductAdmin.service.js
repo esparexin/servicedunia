@@ -38,14 +38,22 @@ async function validateAndCleanSpecs(categoryIds, templateId, specs, status) {
 }
 
 function assertPublishedImagesCount(status, images = []) {
-  if (status !== CONTENT_STATUS.PUBLISHED) return;
   const { MIN_FOR_PUBLISHED, MAX_PER_PRODUCT } = QUOTE_PRODUCT_IMAGE_LIMITS;
-  if (images.length < MIN_FOR_PUBLISHED || images.length > MAX_PER_PRODUCT) {
+  if (images.length > MAX_PER_PRODUCT) {
+    throw Object.assign(new Error(`Product cannot have more than ${MAX_PER_PRODUCT} images`), { status: 400 });
+  }
+  if (status === CONTENT_STATUS.PUBLISHED && images.length < MIN_FOR_PUBLISHED) {
     throw Object.assign(
       new Error(`Published products must have between ${MIN_FOR_PUBLISHED} and ${MAX_PER_PRODUCT} images`),
       { status: 400 },
     );
   }
+}
+
+async function assertValidBrandReference(brandId) {
+  if (brandId === undefined || brandId === null) return;
+  const exists = await DeviceBrand.exists({ _id: brandId, isDeleted: { $ne: true } });
+  if (!exists) throw Object.assign(new Error('Invalid brand reference'), { status: 400 });
 }
 
 async function hydrateProductDetail(doc) {
@@ -86,6 +94,7 @@ async function getAdminProductById(id) {
 async function createProduct(body, actor) {
   const status = resolveCreateStatus(body, actor);
   assertPublishedImagesCount(status, body.images || []);
+  await assertValidBrandReference(body.brandId);
   const slug = await resolveSlugForCreate({
     Model: QuoteProduct,
     sourceText: body.name,
@@ -142,6 +151,7 @@ async function updateProduct(id, body, actor) {
   assertCanUpdateContent(existing, body, actor);
   const nextStatus = body.status ?? existing.status;
   assertPublishedImagesCount(nextStatus, body.images ?? existing.images ?? []);
+  if (body.brandId !== undefined) await assertValidBrandReference(body.brandId);
   const prevStatus = existing.status;
   const patch = { ...body };
   unsetNullishFields(existing, patch, [

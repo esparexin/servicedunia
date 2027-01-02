@@ -3,6 +3,7 @@ import {
   isSafeValidationRegex,
   type MasterConditionalRule,
 } from './schemas/quote-master-data.js';
+import { normalizeWarrantyForSave, parseWarrantyDuration } from './quote-specs.js';
 
 export function isConditionalRuleSatisfied(
   rule: MasterConditionalRule | null | undefined,
@@ -151,7 +152,7 @@ export function validateSpecValueType(
   field: Pick<
     ResolvedProductFieldDto,
     'name' | 'valueType' | 'options' | 'minValue' | 'maxValue' | 'stepValue' | 'validationRegex'
-  >,
+  > & { slug?: string },
   value: unknown,
 ): string | null {
   if (!hasSpecValue(value)) return null;
@@ -161,6 +162,9 @@ export function validateSpecValueType(
   if (field.valueType === 'number') return validateNumberSpecValue(field, value);
   if (field.valueType === 'select' || field.valueType === 'multi_select') {
     return validateSelectSpecValue(field, value);
+  }
+  if (field.slug === 'warranty' && typeof value === 'string' && !parseWarrantyDuration(value)) {
+    return 'Warranty must specify a duration in months or years (e.g., 6 months, 12 months, 1 year, 2 years).';
   }
   return validateTextSpecValue(field, value);
 }
@@ -196,6 +200,10 @@ export function cleanSpecificationsForSave(
   for (const [k, v] of Object.entries(specs)) {
     const key = k.trim();
     if (!key || hiddenSlugs.has(key) || !hasSpecValue(v)) continue;
+    if (key === 'warranty' && typeof v === 'string') {
+      out[key] = normalizeWarrantyForSave(v);
+      continue;
+    }
     out[key] = typeof v === 'string' ? v.trim() : v;
   }
   return out;

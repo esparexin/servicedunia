@@ -175,3 +175,45 @@ test('confirmProductImport update_existing preserves multi-category assignments 
     restore();
   }
 });
+
+test('previewProductImport accepts PUBLISHED generic product without brand or images and normalizes warranty', async () => {
+  const catId = '507f1f77bcf86cd799439031';
+  const attrId = '507f1f77bcf86cd799439032';
+  const restore = stubCatalogModels({
+    categories: [{
+      _id: catId, name: 'SMPS', slug: 'smps', status: CONTENT_STATUS.PUBLISHED,
+      attributes: [{ attributeId: attrId, isRequired: false, sortOrder: 0 }],
+    }],
+    attrs: [{
+      _id: attrId, name: 'Warranty', slug: 'warranty', valueType: 'text',
+      options: [], isFilterable: false, isSearchable: true, sortOrder: 0, isActive: true,
+    }],
+  });
+  QuoteImportBatch.create = async (p) => ({ _id: '507f1f77bcf86cd799439096', ...p, async save() { return this; } });
+  QuoteImportRow.insertMany = async (rows) => rows;
+
+  try {
+    const csv = [
+      'name,product_role,category_name,status,specifications',
+      'Generic SMPS 16CH,accessory,SMPS,PUBLISHED,"{""warranty"":""12 months""}"',
+      'Bad Warranty SMPS,accessory,SMPS,PUBLISHED,"{""warranty"":""12""}"',
+      'Bad Image SMPS,accessory,SMPS,PUBLISHED,',
+    ].join('\n').replace('Bad Image SMPS,accessory,SMPS,PUBLISHED,', 'Bad Image SMPS,accessory,SMPS,PUBLISHED,') + '\n';
+    const csvWithBadImg = csv.replace(
+      'Bad Image SMPS,accessory,SMPS,PUBLISHED,',
+      'Bad Image SMPS,accessory,SMPS,PUBLISHED,"{""warranty"":""24 months""}"',
+    );
+    const res = await previewProductImport({
+      csvContent: csvWithBadImg,
+      mode: 'create_only',
+      actor: { _id: '507f1f77bcf86cd799439001', role: ROLES.SUPER_ADMIN },
+    });
+    assert.equal(res.validRows, 2);
+    assert.equal(res.invalidRows, 1);
+    assert.equal(res.previewRows[0].specifications.warranty, '1 year');
+    assert.equal(res.previewRows[2].specifications.warranty, '2 years');
+    assert.ok(res.errors.some((e) => e.rowNumber === 2 && e.field === 'specifications'));
+  } finally {
+    restore();
+  }
+});

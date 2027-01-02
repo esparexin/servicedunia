@@ -54,6 +54,7 @@ test('Admin quote product editor preserves multi_select specs, multi-category as
   assert.ok(adminApi.includes('fetchAllAdminQuoteCategories') && adminApi.includes('fetchAllAdminQuoteBrands') && adminApi.includes('fetchAllAdminQuoteProducts'));
   assert.ok(formHelper.includes('categoryIds: product?.categories?.map') && formHelper.includes('categoryIds: values.categoryIds'));
   assert.ok(specFields.includes("field.valueType === 'multi_select'") && specFields.includes('Array.isArray(val)'));
+  assert.ok(specFields.includes("field.slug === 'warranty'"));
   assert.ok(formBody.includes('Primary Category') && formBody.includes('Additional Categories'));
   assert.ok(variantSection.includes('f.isVariantOption') && variantSection.includes('options: cleanedOptions'));
   assert.ok(productEditor.includes('fetchAllAdminQuoteCategories') && productEditor.includes('fetchAllAdminQuoteProducts'));

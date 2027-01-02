@@ -89,8 +89,15 @@ async function deleteProductImage(productId, imageId, actor) {
   if (!product) return null;
   const img = product.images.id(imageId);
   if (!img) return null;
-  if (product.status === 'PUBLISHED' && product.images.length <= QUOTE_PRODUCT_IMAGE_LIMITS.MIN_FOR_PUBLISHED) {
-    throw Object.assign(new Error('Published product must retain at least 1 image'), { status: 400 });
+  if (
+    product.status === 'PUBLISHED' &&
+    QUOTE_PRODUCT_IMAGE_LIMITS.MIN_FOR_PUBLISHED > 0 &&
+    product.images.length <= QUOTE_PRODUCT_IMAGE_LIMITS.MIN_FOR_PUBLISHED
+  ) {
+    throw Object.assign(
+      new Error(`Published product must retain at least ${QUOTE_PRODUCT_IMAGE_LIMITS.MIN_FOR_PUBLISHED} image`),
+      { status: 400 },
+    );
   }
   const wasPrimary = img.isPrimary;
   const removed = [img.toObject()];

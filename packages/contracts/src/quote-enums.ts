@@ -77,7 +77,7 @@ export const QUOTE_PRODUCT_RELATIONSHIP_TYPES = [
 export type QuoteProductRelationshipType = (typeof QUOTE_PRODUCT_RELATIONSHIP_TYPES)[number];
 
 export const QUOTE_PRODUCT_IMAGE_LIMITS = {
-  MIN_FOR_PUBLISHED: 1,
+  MIN_FOR_PUBLISHED: 0,
   MAX_PER_PRODUCT: 8,
 } as const;
 

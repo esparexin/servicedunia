@@ -136,7 +136,10 @@ export const adminQuoteProductCreateSchema = z
       (data.images.length >= QUOTE_PRODUCT_IMAGE_LIMITS.MIN_FOR_PUBLISHED &&
         data.images.length <= QUOTE_PRODUCT_IMAGE_LIMITS.MAX_PER_PRODUCT),
     {
-      message: `Published products must have between ${QUOTE_PRODUCT_IMAGE_LIMITS.MIN_FOR_PUBLISHED} and ${QUOTE_PRODUCT_IMAGE_LIMITS.MAX_PER_PRODUCT} images`,
+      message:
+        QUOTE_PRODUCT_IMAGE_LIMITS.MIN_FOR_PUBLISHED > 0
+          ? `Published products must have between ${QUOTE_PRODUCT_IMAGE_LIMITS.MIN_FOR_PUBLISHED} and ${QUOTE_PRODUCT_IMAGE_LIMITS.MAX_PER_PRODUCT} images`
+          : `Product cannot have more than ${QUOTE_PRODUCT_IMAGE_LIMITS.MAX_PER_PRODUCT} images`,
       path: ['images'],
     },
   );
