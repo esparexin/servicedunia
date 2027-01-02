@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const { BOOKING_STATUS, SOURCES } = require('../constants');
+const { attachSoftDelete } = require('./shared/softDelete.schema');
 
 const bookingSchema = new mongoose.Schema(
     {
@@ -51,10 +52,7 @@ bookingSchema.index({ phone: 1 });
 bookingSchema.index({ status: 1 });
 bookingSchema.index({ createdAt: -1 });
 
-// Soft delete filter
-bookingSchema.pre(/^find/, function (next) {
-    this.where({ isDeleted: false });
-    next();
-});
+// Soft delete filter (covers find, countDocuments, aggregate)
+attachSoftDelete(bookingSchema);
 
 module.exports = mongoose.model('Booking', bookingSchema);

@@ -6,10 +6,12 @@ const {
   toResolvedFieldFromCategoryAttribute,
   toResolvedFieldFromTemplate,
 } = require('@servicedunia/contracts');
+const { runInTransaction } = require('../../config/db');
 const QuoteCategory = require('../../models/quoteCategory.model');
 const QuoteFormTemplate = require('../../models/quoteFormTemplate.model');
 const QuoteMasterAttribute = require('../../models/quoteMasterAttribute.model');
 const QuoteMasterUnit = require('../../models/quoteMasterUnit.model');
+const QuoteProduct = require('../../models/quoteProduct.model');
 const { toFormTemplateDto, toMasterAttributeDto } = require('./quoteMasterDto');
 
 async function loadAttributeMap() {
@@ -31,37 +33,43 @@ async function getTemplateById(id) {
   return doc ? toFormTemplateDto(doc, attrMap) : null;
 }
 
-async function clearDuplicateCategoryOwnership(excludeTemplateId, categoryIds) {
+async function clearDuplicateCategoryOwnership(excludeTemplateId, categoryIds, session = null) {
   if (!categoryIds || categoryIds.length === 0) return;
   await QuoteFormTemplate.updateMany(
     { _id: { $ne: excludeTemplateId } },
     { $pull: { assignedCategoryIds: { $in: categoryIds } } },
+    session ? { session } : undefined,
   );
 }
 
 async function createTemplate(body) {
   const { categoryIds, ...rest } = body;
-  const created = await QuoteFormTemplate.create({
-    ...rest,
-    assignedCategoryIds: categoryIds || [],
+  const created = await runInTransaction(async (session) => {
+    const payload = { ...rest, assignedCategoryIds: categoryIds || [] };
+    const doc = session
+      ? (await QuoteFormTemplate.create([payload], { session }))[0]
+      : await QuoteFormTemplate.create(payload);
+    await clearDuplicateCategoryOwnership(doc._id, doc.assignedCategoryIds, session);
+    return doc;
   });
-  await clearDuplicateCategoryOwnership(created._id, created.assignedCategoryIds);
   const attrMap = await loadAttributeMap();
   return toFormTemplateDto(created.toObject(), attrMap);
 }
 
 async function updateTemplate(id, body) {
   const { categoryIds, ...rest } = body;
-  const updateFields = { ...rest };
-  if (categoryIds !== undefined) {
-    await clearDuplicateCategoryOwnership(id, categoryIds);
-    updateFields.assignedCategoryIds = categoryIds;
-  }
-  const updated = await QuoteFormTemplate.findByIdAndUpdate(
-    id,
-    { $set: updateFields },
-    { new: true, runValidators: true },
-  ).lean();
+  const updated = await runInTransaction(async (session) => {
+    const updateFields = { ...rest };
+    if (categoryIds !== undefined) {
+      await clearDuplicateCategoryOwnership(id, categoryIds, session);
+      updateFields.assignedCategoryIds = categoryIds;
+    }
+    return await QuoteFormTemplate.findByIdAndUpdate(
+      id,
+      { $set: updateFields },
+      { new: true, runValidators: true, ...(session ? { session } : {}) },
+    ).lean();
+  });
   if (!updated) return null;
   const attrMap = await loadAttributeMap();
   return toFormTemplateDto(updated, attrMap);
@@ -84,16 +92,25 @@ async function duplicateTemplate(id, body) {
 }
 
 async function assignTemplateCategories(id, categoryIds) {
-  const template = await QuoteFormTemplate.findById(id);
+  const template = await runInTransaction(async (session) => {
+    const query = QuoteFormTemplate.findById(id);
+    const found = await (session && typeof query?.session === 'function' ? query.session(session) : query);
+    if (!found) return null;
+    await clearDuplicateCategoryOwnership(found._id, categoryIds, session);
+    found.assignedCategoryIds = categoryIds;
+    await found.save(session ? { session } : undefined);
+    return found;
+  });
   if (!template) return null;
-  await clearDuplicateCategoryOwnership(template._id, categoryIds);
-  template.assignedCategoryIds = categoryIds;
-  await template.save();
   const attrMap = await loadAttributeMap();
   return toFormTemplateDto(template.toObject(), attrMap);
 }
 
 async function deleteTemplate(id) {
+  const inUse = await QuoteProduct.exists({ templateId: id, isDeleted: { $in: [false, true] } });
+  if (inUse) {
+    throw Object.assign(new Error('Form template is assigned to products and cannot be deleted'), { status: 409 });
+  }
   const deleted = await QuoteFormTemplate.findByIdAndDelete(id).lean();
   return deleted ? { id: String(deleted._id) } : null;
 }

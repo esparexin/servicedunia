@@ -1,5 +1,6 @@
 const JobSheet = require('../models/jobSheet.model');
 const PaymentTransaction = require('../models/paymentTransaction.model');
+const { runInTransaction } = require('../config/db');
 const { getOperationsConfig } = require('../config/operations');
 const { APPROVAL_STATUS, JOB_SHEET_STATUS, NOTIFICATION_TEMPLATES } = require('../constants');
 const { createJobSheet, getAdminJobSheetById } = require('./jobSheet.service');
@@ -114,62 +115,69 @@ async function saveWarranty(jobSheetId, input) {
 }
 
 async function deliverAndCloseJobSheet(jobSheetId, input = {}) {
-  const jobSheet = await JobSheet.findById(jobSheetId)
-    .populate('customer', 'name email phone')
-    .populate('device', 'deviceType brand model serialOrImei');
-  if (!jobSheet) throw Object.assign(new Error('Job Sheet not found'), { status: 404 });
-  if (jobSheet.closedAt || jobSheet.lifecycleStatus === JOB_SHEET_STATUS.CLOSED) {
-    throw Object.assign(new Error('Job Sheet is already closed'), { status: 409 });
-  }
+  const jobSheet = await runInTransaction(async (session) => {
+    const baseQuery = JobSheet.findById(jobSheetId);
+    const scopedQuery = session && typeof baseQuery?.session === 'function' ? baseQuery.session(session) : baseQuery;
+    const found = await scopedQuery
+      .populate('customer', 'name email phone')
+      .populate('device', 'deviceType brand model serialOrImei');
+    if (!found) throw Object.assign(new Error('Job Sheet not found'), { status: 404 });
+    if (found.closedAt || found.lifecycleStatus === JOB_SHEET_STATUS.CLOSED) {
+      throw Object.assign(new Error('Job Sheet is already closed'), { status: 409 });
+    }
 
-  if (jobSheet.latestApproval?.status === APPROVAL_STATUS.APPROVED && !jobSheet.bill) {
-    throw Object.assign(new Error('Finalize the Non-GST customer bill before device delivery'), { status: 409 });
-  }
-  if (
-    jobSheet.latestApproval?.status === APPROVAL_STATUS.APPROVED &&
-    ![JOB_SHEET_STATUS.COMPLETED, JOB_SHEET_STATUS.READY_FOR_DELIVERY, JOB_SHEET_STATUS.DELIVERED].includes(
-      jobSheet.lifecycleStatus,
-    )
-  ) {
-    throw Object.assign(
-      new Error('Complete or mark the repaired device Ready for Delivery before customer delivery'),
-      { status: 409 },
-    );
-  }
+    if (found.latestApproval?.status === APPROVAL_STATUS.APPROVED && !found.bill) {
+      throw Object.assign(new Error('Finalize the Non-GST customer bill before device delivery'), { status: 409 });
+    }
+    if (
+      found.latestApproval?.status === APPROVAL_STATUS.APPROVED &&
+      ![JOB_SHEET_STATUS.COMPLETED, JOB_SHEET_STATUS.READY_FOR_DELIVERY, JOB_SHEET_STATUS.DELIVERED].includes(
+        found.lifecycleStatus,
+      )
+    ) {
+      throw Object.assign(
+        new Error('Complete or mark the repaired device Ready for Delivery before customer delivery'),
+        { status: 409 },
+      );
+    }
 
-  const payments = await PaymentTransaction.find({ jobSheet: jobSheet._id });
-  const summary = computePaymentSummary(jobSheet.bill, payments);
-  jobSheet.paymentSummary = summary;
-  if (summary.balanceDue > 0) {
-    throw Object.assign(
-      new Error(`Device delivery blocked: outstanding balance of ₹${summary.balanceDue.toFixed(2)} must be settled first`),
-      { status: 409 },
-    );
-  }
+    const payQuery = PaymentTransaction.find({ jobSheet: found._id });
+    const payments = await (session && typeof payQuery?.session === 'function' ? payQuery.session(session) : payQuery);
+    const summary = computePaymentSummary(found.bill, payments);
+    found.paymentSummary = summary;
+    if (summary.balanceDue > 0) {
+      throw Object.assign(
+        new Error(`Device delivery blocked: outstanding balance of ₹${summary.balanceDue.toFixed(2)} must be settled first`),
+        { status: 409 },
+      );
+    }
 
-  const now = new Date();
-  jobSheet.deliveredAt = jobSheet.deliveredAt || now;
-  if (input.receivedByName) jobSheet.deliveredToName = input.receivedByName;
-  if (input.deliveryNotes) jobSheet.deliveryNotes = input.deliveryNotes;
+    const now = new Date();
+    found.deliveredAt = found.deliveredAt || now;
+    if (input.receivedByName) found.deliveredToName = input.receivedByName;
+    if (input.deliveryNotes) found.deliveryNotes = input.deliveryNotes;
 
-  if (jobSheet.warranty?.applicable && jobSheet.warranty.durationDays > 0 && !jobSheet.warranty.startsAt) {
-    jobSheet.warranty.startsAt = jobSheet.deliveredAt;
-    jobSheet.warranty.expiresAt = new Date(
-      jobSheet.deliveredAt.getTime() + jobSheet.warranty.durationDays * 24 * 60 * 60 * 1000,
-    );
-  }
+    if (found.warranty?.applicable && found.warranty.durationDays > 0 && !found.warranty.startsAt) {
+      found.warranty.startsAt = found.deliveredAt;
+      found.warranty.expiresAt = new Date(
+        found.deliveredAt.getTime() + found.warranty.durationDays * 24 * 60 * 60 * 1000,
+      );
+    }
 
-  const shouldClose = input.closeJobSheet !== false;
-  if (shouldClose) {
-    const { postClosureAccessDays } = getOperationsConfig();
-    jobSheet.lifecycleStatus = JOB_SHEET_STATUS.CLOSED;
-    jobSheet.closedAt = now;
-    jobSheet.access.expiresAt = new Date(now.getTime() + postClosureAccessDays * 24 * 60 * 60 * 1000);
-  } else {
-    jobSheet.lifecycleStatus = JOB_SHEET_STATUS.DELIVERED;
-  }
+    const shouldClose = input.closeJobSheet !== false;
+    if (shouldClose) {
+      const { postClosureAccessDays } = getOperationsConfig();
+      found.lifecycleStatus = JOB_SHEET_STATUS.CLOSED;
+      found.closedAt = now;
+      found.access.expiresAt = new Date(now.getTime() + postClosureAccessDays * 24 * 60 * 60 * 1000);
+    } else {
+      found.lifecycleStatus = JOB_SHEET_STATUS.DELIVERED;
+    }
 
-  await jobSheet.save();
+    await found.save(session ? { session } : undefined);
+    return found;
+  });
+
   if (jobSheet.customer) {
     await notificationService.dispatchNotification({
       jobSheet,

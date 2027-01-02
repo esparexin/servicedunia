@@ -6,6 +6,7 @@ const {
   QUOTE_PRODUCT_ROLE,
 } = require('../constants');
 const { SLUG_LOCKED_FIELD, STATUS_FIELD, attachSlugLock, attachStatusVirtuals } = require('./shared/publication.schema');
+const { attachSoftDelete } = require('./shared/softDelete.schema');
 
 const DISCOUNT_VALUES = Object.values(PRICING_DISCOUNT_TYPES);
 
@@ -108,10 +109,7 @@ quoteProductSchema.pre('validate', function (next) {
   return next();
 });
 
-quoteProductSchema.pre(/^find/, function (next) {
-  this.where({ isDeleted: false });
-  next();
-});
+attachSoftDelete(quoteProductSchema);
 
 quoteProductSchema.index({ status: 1, name: 1 });
 quoteProductSchema.index({ categoryIds: 1, status: 1 });

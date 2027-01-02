@@ -16,12 +16,13 @@ async function recordPublicationAudit({
   mode = 'SINGLE',
   actor,
   auditModel = PublicationAuditLog,
+  session = null,
 }) {
   if (!entityId || !nextStatus || previousStatus === nextStatus) return null;
   if (auditModel === PublicationAuditLog && mongoose.connection.readyState !== 1) {
     return null;
   }
-  return await auditModel.create({
+  const payload = {
     entityType,
     entityId,
     entitySlug: String(entitySlug || ''),
@@ -31,7 +32,8 @@ async function recordPublicationAudit({
     mode,
     actorId: actor?._id || actor?.id || null,
     actorEmail: actor?.email || '',
-  });
+  };
+  return session ? (await auditModel.create([payload], { session }))[0] : await auditModel.create(payload);
 }
 
 async function bulkUpdatePublicationStatus({

@@ -75,7 +75,12 @@ async function assertNoSlugConflict({ Model, slug, excludeId, fieldName = 'title
   if (Model.findOne === mongoose.Model.findOne && mongoose.connection.readyState !== 1) {
     return;
   }
-  const query = excludeId ? { slug, _id: { $ne: excludeId } } : { slug };
+  const hasSoftDelete = Boolean(Model.schema && typeof Model.schema.path === 'function' && Model.schema.path('isDeleted'));
+  const query = {
+    slug,
+    ...(excludeId ? { _id: { $ne: excludeId } } : {}),
+    ...(hasSoftDelete ? { isDeleted: { $in: [false, true] } } : {}),
+  };
   const existing = await Model.findOne(query);
   if (existing) {
     throw createSlugError(

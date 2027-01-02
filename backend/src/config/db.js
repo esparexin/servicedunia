@@ -104,6 +104,11 @@ async function runInTransaction(work) {
   }
 }
 
+const withSession = (query, session) => (session && typeof query?.session === 'function' ? query.session(session) : query);
+
+const createInSession = async (Model, doc, session) =>
+  session ? (await Model.create([doc], { session }))[0] : await Model.create(doc);
+
 module.exports = {
   getDbConfig,
   connectDB,
@@ -111,4 +116,6 @@ module.exports = {
   getDbReadiness,
   registerShutdownHandlers,
   runInTransaction,
+  withSession,
+  createInSession,
 };

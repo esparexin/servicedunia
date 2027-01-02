@@ -5,6 +5,7 @@ const {
   resolveCanonicalQuoteBrand,
 } = require('@servicedunia/contracts');
 const { CONTENT_STATUS, DEVICE_TYPES, PUBLICATION_ENTITY_TYPES } = require('../../constants');
+const { runInTransaction } = require('../../config/db');
 const DeviceBrand = require('../../models/deviceBrand.model');
 const QuoteCategory = require('../../models/quoteCategory.model');
 const QuoteImportBatch = require('../../models/quoteImportBatch.model');
@@ -16,7 +17,10 @@ const { escapeRegex } = require('../../utils/pagination');
 const { stringifyCsv } = require('./quoteCsv.service');
 const { toBatchDto, toRowDto } = require('./quoteImportPreview.service');
 
-async function resolveBrandId(brandName) {
+const createDoc = async (Model, doc, session) =>
+  session ? (await Model.create([doc], { session }))[0] : await Model.create(doc);
+
+async function resolveBrandId(brandName, session = null) {
   if (!brandName) return null;
   const resolved = resolveCanonicalQuoteBrand(brandName);
   const slug =
@@ -26,64 +30,63 @@ async function resolveBrandId(brandName) {
   const name =
     resolved.status === 'canonical' || resolved.status === 'alias' ? resolved.brand.name : brandName.trim();
   if (!slug) return null;
-  let brand = await DeviceBrand.findOne({ slug }).select('_id').lean();
+  let brand = await DeviceBrand.findOne({ slug }).session(session).select('_id').lean();
   if (!brand) {
-    brand = await DeviceBrand.create({
-      name,
-      slug,
-      deviceTypes: [DEVICE_TYPES.CCTV],
-      deskEnabled: false,
-      publicStatus: CONTENT_STATUS.DRAFT,
-    });
+    brand = await createDoc(
+      DeviceBrand,
+      { name, slug, deviceTypes: [DEVICE_TYPES.CCTV], deskEnabled: false, publicStatus: CONTENT_STATUS.DRAFT },
+      session,
+    );
   }
   return brand._id;
 }
 
-async function resolveCategoryId(categoryName) {
+async function resolveCategoryId(categoryName, session = null) {
   if (!categoryName) return null;
   const slug = quoteSlugify(categoryName);
   let cat = await QuoteCategory.findOne({
     $or: [{ slug }, { name: { $regex: `^${escapeRegex(categoryName.trim())}$`, $options: 'i' } }],
   })
+    .session(session)
     .select('_id')
     .lean();
   if (!cat && slug) {
-    cat = await QuoteCategory.create({
-      name: categoryName.trim(),
-      slug,
-      status: CONTENT_STATUS.DRAFT,
-    });
+    cat = await createDoc(QuoteCategory, { name: categoryName.trim(), slug, status: CONTENT_STATUS.DRAFT }, session);
   }
   return cat?._id || null;
 }
 
-async function applyCreateRow(row, actor) {
+async function applyCreateRow(row, actor, session = null) {
   const data = row.rawData || {};
   const [brandId, categoryId] = await Promise.all([
-    resolveBrandId(data.brandName),
-    resolveCategoryId(data.categoryName),
+    resolveBrandId(data.brandName, session),
+    resolveCategoryId(data.categoryName, session),
   ]);
   const status = data.status === CONTENT_STATUS.PUBLISHED ? assertCanTransitionStatus(CONTENT_STATUS.PUBLISHED, actor) : CONTENT_STATUS.DRAFT;
-  const created = await QuoteProduct.create({
-    brandId,
-    categoryIds: categoryId ? [categoryId] : [],
-    name: data.name,
-    slug: data.slug || quoteSlugify(data.name),
-    productRole: data.productRole,
-    model: data.model ?? null,
-    mpn: data.mpn || undefined,
-    barcode: data.barcode || undefined,
-    gtin: data.gtin || undefined,
-    description: data.description ?? null,
-    status,
-    slugLocked: status !== CONTENT_STATUS.DRAFT,
-    mrpPaise: data.mrpPaise ?? 0,
-    offerPricePaise: data.sellingPricePaise ?? 0,
-    variants: data.sku
-      ? [{ sku: data.sku, model: data.model || null, mrpPaise: data.mrpPaise ?? null, offerPricePaise: data.sellingPricePaise ?? null }]
-      : [],
-    images: (data.imageUrls || []).map((url, idx) => ({ url, sortOrder: idx, isPrimary: idx === 0 })),
-  });
+  const created = await createDoc(
+    QuoteProduct,
+    {
+      brandId,
+      categoryIds: categoryId ? [categoryId] : [],
+      name: data.name,
+      slug: data.slug || quoteSlugify(data.name),
+      productRole: data.productRole,
+      model: data.model ?? null,
+      mpn: data.mpn || undefined,
+      barcode: data.barcode || undefined,
+      gtin: data.gtin || undefined,
+      description: data.description ?? null,
+      status,
+      slugLocked: status !== CONTENT_STATUS.DRAFT,
+      mrpPaise: data.mrpPaise ?? 0,
+      offerPricePaise: data.sellingPricePaise ?? 0,
+      variants: data.sku
+        ? [{ sku: data.sku, model: data.model || null, mrpPaise: data.mrpPaise ?? null, offerPricePaise: data.sellingPricePaise ?? null }]
+        : [],
+      images: (data.imageUrls || []).map((url, idx) => ({ url, sortOrder: idx, isPrimary: idx === 0 })),
+    },
+    session,
+  );
   await recordPublicationAudit({
     entityType: PUBLICATION_ENTITY_TYPES.QUOTE_PRODUCT,
     entityId: created._id,
@@ -92,13 +95,14 @@ async function applyCreateRow(row, actor) {
     previousStatus: CONTENT_STATUS.DRAFT,
     nextStatus: status,
     actor,
+    session,
   });
   return created._id;
 }
 
-async function applyUpdateRow(row, actor) {
+async function applyUpdateRow(row, actor, session = null) {
   const data = row.rawData || {};
-  const product = await QuoteProduct.findById(row.productId);
+  const product = await QuoteProduct.findById(row.productId).session(session);
   if (!product) throw new Error('Product missing during commit');
   if (data.status && data.status !== product.status) {
     assertCanTransitionStatus(data.status, actor);
@@ -116,7 +120,7 @@ async function applyUpdateRow(row, actor) {
     if (data.mrpPaise !== undefined) product.mrpPaise = data.mrpPaise;
     if (data.sellingPricePaise !== undefined) product.offerPricePaise = data.sellingPricePaise;
   }
-  await product.save();
+  await product.save(session ? { session } : undefined);
   return product._id;
 }
 
@@ -135,10 +139,13 @@ async function confirmProductImport(batchId, actor) {
   let appliedRows = 0;
   for (const row of validRows) {
     try {
-      const productId = batch.mode === 'create_only' ? await applyCreateRow(row, actor) : await applyUpdateRow(row, actor);
-      row.productId = productId;
-      row.status = 'applied';
-      await row.save();
+      await runInTransaction(async (session) => {
+        const productId =
+          batch.mode === 'create_only' ? await applyCreateRow(row, actor, session) : await applyUpdateRow(row, actor, session);
+        row.productId = productId;
+        row.status = 'applied';
+        await row.save(session ? { session } : undefined);
+      });
       appliedRows += 1;
     } catch (err) {
       row.status = 'invalid';

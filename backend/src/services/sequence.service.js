@@ -5,11 +5,11 @@ function formatDocumentNumber(prefix, value) {
   return `${prefix}-${seq}`;
 }
 
-async function nextDocumentNumber(key, prefix) {
+async function nextDocumentNumber(key, prefix, session = null) {
   const doc = await Sequence.findOneAndUpdate(
     { key },
     { $inc: { value: 1 } },
-    { new: true, upsert: true, setDefaultsOnInsert: true },
+    { new: true, upsert: true, setDefaultsOnInsert: true, ...(session ? { session } : {}) },
   );
   return formatDocumentNumber(prefix, doc.value);
 }

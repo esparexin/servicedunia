@@ -1,8 +1,10 @@
 const { findConditionalRuleCycle } = require('@servicedunia/contracts');
 const QuoteCategory = require('../../models/quoteCategory.model');
+const QuoteFormTemplate = require('../../models/quoteFormTemplate.model');
 const QuoteMasterAttribute = require('../../models/quoteMasterAttribute.model');
 const QuoteMasterModel = require('../../models/quoteMasterModel.model');
 const QuoteMasterUnit = require('../../models/quoteMasterUnit.model');
+const QuoteProduct = require('../../models/quoteProduct.model');
 const { toMasterAttributeDto, toMasterModelDto, toMasterUnitDto } = require('./quoteMasterDto');
 
 async function listUnits() {
@@ -21,6 +23,14 @@ async function updateUnit(id, body) {
 }
 
 async function deleteUnit(id) {
+  const [attrRef, tplRef, prodRef] = await Promise.all([
+    QuoteMasterAttribute.exists({ unitId: id }),
+    QuoteFormTemplate.exists({ 'fields.unitIdOverride': id }),
+    QuoteProduct.exists({ unitId: id, isDeleted: { $in: [false, true] } }),
+  ]);
+  if (attrRef || tplRef || prodRef) {
+    throw Object.assign(new Error('Unit is referenced by attributes, templates, or products'), { status: 409 });
+  }
   const deleted = await QuoteMasterUnit.findByIdAndDelete(id).lean();
   return deleted ? { id: String(deleted._id) } : null;
 }
@@ -45,6 +55,13 @@ async function updateModel(id, body) {
 }
 
 async function deleteModel(id) {
+  const inUse = await QuoteProduct.exists({
+    $or: [{ modelId: id }, { compatibleModelIds: id }],
+    isDeleted: { $in: [false, true] },
+  });
+  if (inUse) {
+    throw Object.assign(new Error('Master model is referenced by products and cannot be deleted'), { status: 409 });
+  }
   const deleted = await QuoteMasterModel.findByIdAndDelete(id).lean();
   return deleted ? { id: String(deleted._id) } : null;
 }
@@ -81,6 +98,13 @@ async function updateAttribute(id, body) {
 }
 
 async function deleteAttribute(id) {
+  const [catRef, tplRef] = await Promise.all([
+    QuoteCategory.exists({ 'attributes.attributeId': id }),
+    QuoteFormTemplate.exists({ 'fields.attributeId': id }),
+  ]);
+  if (catRef || tplRef) {
+    throw Object.assign(new Error('Attribute is assigned to categories or form templates'), { status: 409 });
+  }
   const deleted = await QuoteMasterAttribute.findByIdAndDelete(id).lean();
   return deleted ? { id: String(deleted._id) } : null;
 }

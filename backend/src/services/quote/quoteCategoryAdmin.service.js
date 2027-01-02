@@ -132,7 +132,7 @@ async function updateCategoryStatus(id, status, actor) {
 async function deleteCategory(id) {
   const existing = await QuoteCategory.findById(id).lean();
   if (!existing) return null;
-  const inUse = await QuoteProduct.exists({ categoryIds: existing._id });
+  const inUse = await QuoteProduct.exists({ categoryIds: existing._id, isDeleted: { $in: [false, true] } });
   if (inUse) {
     throw Object.assign(new Error('Category has assigned products and cannot be deleted'), { status: 409 });
   }
