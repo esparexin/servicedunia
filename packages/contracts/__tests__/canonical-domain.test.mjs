@@ -68,3 +68,27 @@ test('resolveCanonicalUrl and normalizeConfiguredSiteUrl always resolve canonica
   assert.equal(esm.normalizeConfiguredSiteUrl('http://localhost:3000/'), 'http://localhost:3000');
   assert.equal(esm.normalizeConfiguredSiteUrl(''), 'https://www.servicedunia.com');
 });
+
+test('publicQuoteProductSchema supports optional ISO updatedAt while strictly rejecting pricing fields', () => {
+  const base = {
+    id: '507f1f77bcf86cd799439011',
+    slug: '4mp-dome-camera',
+    name: '4MP Dome Camera',
+    model: null,
+    description: null,
+    unit: 'piece',
+    specifications: {},
+    brand: null,
+    categories: [],
+    variants: [],
+    images: [],
+  };
+  assert.equal(esm.publicQuoteProductSchema.safeParse(base).success, true);
+  assert.equal(
+    esm.publicQuoteProductSchema.safeParse({ ...base, updatedAt: '2026-12-15T10:00:00.000Z' }).success,
+    true,
+  );
+  assert.equal(esm.publicQuoteProductSchema.safeParse({ ...base, updatedAt: 'not-a-date' }).success, false);
+  assert.equal(esm.publicQuoteProductSchema.safeParse({ ...base, updatedAt: null }).success, false);
+  assert.equal(esm.publicQuoteProductSchema.safeParse({ ...base, offerPricePaise: 1000 }).success, false);
+});

@@ -14,18 +14,10 @@ import { fetchPublicResource, isNotFoundError } from './public-cache';
 import {
   QUOTE_CATALOGUE_PAGE_SIZE,
   buildQuoteCatalogueRequestKey,
+  buildQuoteQuery,
   type QuoteProductPageData,
   type QuoteStorefrontInitialData,
 } from './quote-catalogue-state';
-
-function buildQuery(params: Record<string, string | number | undefined>): string {
-  const qs = new URLSearchParams();
-  for (const [k, v] of Object.entries(params)) {
-    if (v !== undefined && v !== '') qs.set(k, String(v));
-  }
-  const str = qs.toString();
-  return str ? `?${str}` : '';
-}
 
 function fetchQuoteServerJson<T>(endpoint: string, tag: string, cacheKey = endpoint): Promise<T> {
   return fetchPublicResource<{ data: T }>(`${API_BASE}${endpoint}`, {
@@ -54,13 +46,13 @@ export async function fetchQuoteStorefrontInitialData(
     brandSlug: route.brand || undefined,
     specs: route.specs || undefined,
   };
-  const productsQs = buildQuery({
+  const productsQs = buildQuoteQuery({
     ...queryBase,
     sort: effectiveSort,
     limit: QUOTE_CATALOGUE_PAGE_SIZE,
     offset: (route.page - 1) * QUOTE_CATALOGUE_PAGE_SIZE,
   });
-  const facetsQs = buildQuery(queryBase);
+  const facetsQs = buildQuoteQuery(queryBase);
 
   const [catsSettled, brandsSettled, prodsSettled, facetsSettled] = await Promise.allSettled([
     fetchQuoteServerJson<{ items: QuoteCategoryResponse[] }>(API_ENDPOINTS.PUBLIC.QUOTE_CATEGORIES, 'quote-categories'),
@@ -107,7 +99,7 @@ export const getQuoteProductPageData = cache(async (slug: string): Promise<Quote
     ),
     primaryCatSlug
       ? fetchQuoteServerJson<PublicQuoteProductListResponse>(
-          `${API_ENDPOINTS.PUBLIC.QUOTE_PRODUCTS}${buildQuery({ categorySlug: primaryCatSlug, limit: 8 })}`,
+          `${API_ENDPOINTS.PUBLIC.QUOTE_PRODUCTS}${buildQuoteQuery({ categorySlug: primaryCatSlug, limit: 8 })}`,
           'quote-products',
         )
       : Promise.resolve({ items: [] as PublicQuoteProductDto[], total: 0 }),

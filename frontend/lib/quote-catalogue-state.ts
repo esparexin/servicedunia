@@ -20,6 +20,15 @@ export interface QuoteStorefrontInitialData {
   metaError?: string | null;
 }
 
+export function buildQuoteQuery(params: Record<string, string | number | undefined>): string {
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== '') qs.set(k, String(v));
+  }
+  const str = qs.toString();
+  return str ? `?${str}` : '';
+}
+
 export function buildQuoteCatalogueRequestKey(params: {
   q?: string;
   category?: string;

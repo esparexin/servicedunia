@@ -13,19 +13,11 @@ import {
   type QuoteCategoryResponse,
 } from '@servicedunia/contracts';
 import { API_BASE, requestJson } from './http-client';
+import { buildQuoteQuery } from './quote-catalogue-state';
 
 interface ApiEnvelope<T> {
   success: boolean;
   data: T;
-}
-
-function buildQuery(params: Record<string, string | number | undefined>) {
-  const qs = new URLSearchParams();
-  for (const [k, v] of Object.entries(params)) {
-    if (v !== undefined && v !== '') qs.set(k, String(v));
-  }
-  const str = qs.toString();
-  return str ? `?${str}` : '';
 }
 
 export async function fetchQuoteCategories(signal?: AbortSignal): Promise<QuoteCategoryResponse[]> {
@@ -58,7 +50,7 @@ export async function fetchQuoteProducts(
   },
   signal?: AbortSignal,
 ): Promise<PublicQuoteProductListResponse> {
-  const qs = buildQuery(params);
+  const qs = buildQuoteQuery(params);
   const res = await requestJson<ApiEnvelope<PublicQuoteProductListResponse>>(
     `${API_ENDPOINTS.PUBLIC.QUOTE_PRODUCTS}${qs}`,
     { audience: 'public', signal },
@@ -92,7 +84,7 @@ export async function fetchQuoteFacets(
   params: { q?: string; categorySlug?: string; brandSlug?: string; specs?: string },
   signal?: AbortSignal,
 ): Promise<PublicCatalogueFacetsResponse> {
-  const qs = buildQuery(params);
+  const qs = buildQuoteQuery(params);
   const res = await requestJson<ApiEnvelope<PublicCatalogueFacetsResponse>>(
     `${API_ENDPOINTS.PUBLIC.QUOTE_FACETS}${qs}`,
     { audience: 'public', signal },
