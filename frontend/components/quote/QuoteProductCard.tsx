@@ -9,6 +9,7 @@ interface QuoteProductCardProps {
   inBasketQty: number;
   onAddToBasket: (variantId: string | null) => void;
   onSetBasketQty: (variantId: string | null, nextQty: number) => void;
+  carouselSlide?: boolean;
 }
 
 /** Clean, aligned product card using centralized tokens and live quote cart stepper. */
@@ -17,6 +18,7 @@ export function QuoteProductCard({
   inBasketQty,
   onAddToBasket,
   onSetBasketQty,
+  carouselSlide = false,
 }: QuoteProductCardProps) {
   const defaultVariantId = product.variants[0]?.id || null;
   const hasVariants = product.variants.length > 1;
@@ -30,14 +32,14 @@ export function QuoteProductCard({
         'group relative flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-xl border',
         'border-[var(--brand-border)] bg-[var(--brand-surface)] transition-[border-color,box-shadow]',
         'hover:border-[var(--brand-secondary)] hover:shadow-[var(--shadow-card)]',
-        'focus-within:ring-2 focus-within:ring-[var(--brand-focus)] max-[359px]:flex-row',
+        `focus-within:ring-2 focus-within:ring-[var(--brand-focus)] ${carouselSlide ? '' : 'max-[359px]:flex-row'}`,
       ].join(' ')}
     >
       <div
         className={[
           'relative flex aspect-[4/3] w-full shrink-0 items-center justify-center overflow-hidden',
           'border-b border-[var(--brand-border-subtle)] bg-[var(--brand-surface-subtle)]',
-          'max-[359px]:aspect-auto max-[359px]:w-24 max-[359px]:border-b-0 max-[359px]:border-r',
+          carouselSlide ? '' : 'max-[359px]:aspect-auto max-[359px]:w-24 max-[359px]:border-b-0 max-[359px]:border-r',
         ].join(' ')}
       >
         <QuoteProductThumb
