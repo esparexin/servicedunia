@@ -2,10 +2,12 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { PERMISSIONS } from '@servicedunia/contracts';
 import { adminGetJobSheet, adminReissueJobSheetAccess } from '@/lib/operations-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
+import { PermissionGate } from '@/components/auth/PermissionGate';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
@@ -21,7 +23,14 @@ import { BillingPaymentsPanel } from '@/components/admin/BillingPaymentsPanel';
 import { WarrantyDeliveryPanel } from '@/components/admin/WarrantyDeliveryPanel';
 
 export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
-  const { token, admin } = useAdminAuth();
+  const { token, can, canAny } = useAdminAuth();
+  const canRead = can(PERMISSIONS.DESK_JOBSHEETS_READ);
+  const canReissue = can(PERMISSIONS.DESK_JOBSHEETS_CREATE);
+  const canEstimate = can(PERMISSIONS.DESK_ESTIMATES_MANAGE);
+  const canExpenses = can(PERMISSIONS.DESK_EXPENSES_READ);
+  const canBilling = can(PERMISSIONS.DESK_BILLING_READ);
+  const canDelivery = canAny([PERMISSIONS.DESK_DELIVERY_MANAGE, PERMISSIONS.DESK_REPAIRS_UPDATE]);
+  const canNotes = can(PERMISSIONS.DESK_JOBSHEETS_NOTES_READ);
   const [freshLink, setFreshLink] = useState('');
   const [confirmReissue, setConfirmReissue] = useState(false);
   const [activeTab, setActiveTab] = useState<'all' | 'estimate' | 'billing' | 'delivery' | 'history'>('all');
@@ -31,11 +40,11 @@ export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
     () => adminGetJobSheet(token || '', jobSheetId).then((res) => res.data),
     null,
     [token, jobSheetId],
-    Boolean(token && jobSheetId),
+    Boolean(token && jobSheetId) && canRead,
   );
 
   const handleReissue = async () => {
-    if (!token) return;
+    if (!token || !canReissue) return;
     const res = await runMutation(() => adminReissueJobSheetAccess(token, jobSheetId), 'Issued new customer Job Sheet link (previous link revoked).');
     if (res?.data?.customerAccessUrl) {
       setFreshLink(res.data.customerAccessUrl);
@@ -44,19 +53,27 @@ export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
     }
   };
 
+  if (!canRead) return <PermissionGate anyOf={[PERMISSIONS.DESK_JOBSHEETS_READ]}>{null}</PermissionGate>;
   if (loading) return <StateBanner tone="loading" message="Loading Job Sheet..." />;
   if (error || !jobSheet) return <StateBanner tone="error" message={error || 'Job Sheet not found.'} onRetry={reload} />;
 
   const balanceDue = jobSheet.paymentSummary?.balanceDue ?? 0;
   const isClosed = Boolean(jobSheet.closedAt || jobSheet.lifecycleStatus === 'CLOSED');
   const nextStep =
-    (jobSheet.lifecycleStatus === 'RECEIVED' || jobSheet.lifecycleStatus === 'DIAGNOSIS') && activeTab !== 'estimate'
+    canEstimate && (jobSheet.lifecycleStatus === 'RECEIVED' || jobSheet.lifecycleStatus === 'DIAGNOSIS') && activeTab !== 'estimate'
       ? { label: 'Diagnosis & Estimate', tab: 'estimate' as const }
-      : balanceDue > 0 && activeTab !== 'billing'
+      : canBilling && balanceDue > 0 && activeTab !== 'billing'
         ? { label: 'Record Payment', tab: 'billing' as const }
-        : !isClosed && activeTab !== 'delivery'
+        : canDelivery && !isClosed && activeTab !== 'delivery'
           ? { label: 'Warranty & Deliver', tab: 'delivery' as const }
           : null;
+  const visibleTabs = [
+    ['all', 'All & Print'] as const,
+    ...(canEstimate ? [['estimate', 'Estimate & Approval'] as const] : []),
+    ...((canBilling || canExpenses) ? [['billing', 'Billing & Expenses'] as const] : []),
+    ...(canDelivery ? [['delivery', 'Warranty & Delivery'] as const] : []),
+    ['history', 'Lifecycle'] as const,
+  ];
 
   return (
     <div className="space-y-4 pb-16">
@@ -74,13 +91,7 @@ export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
       </div>
 
       <div className="sd-pill-track border-b border-[var(--brand-border)] pb-2.5 no-print" role="tablist" aria-label="Job sheet workspace sections">
-        {([
-          ['all', 'All & Print'],
-          ['estimate', 'Estimate & Approval'],
-          ['billing', 'Billing & Expenses'],
-          ['delivery', 'Warranty & Delivery'],
-          ['history', 'Lifecycle'],
-        ] as const).map(([key, label]) => (
+        {visibleTabs.map(([key, label]) => (
           <button
             key={key}
             type="button"
@@ -104,13 +115,13 @@ export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
         <BillReceiptPrintView jobSheet={jobSheet} />
       </div>
 
-      {token && (activeTab === 'all' || activeTab === 'estimate') && <EstimateEditorPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
-      {token && (activeTab === 'all' || activeTab === 'billing') && <JobExpensesPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
-      {token && (activeTab === 'all' || activeTab === 'billing') && <BillingPaymentsPanel token={token} adminRole={admin?.role} jobSheet={jobSheet} onUpdated={reload} />}
-      {token && (activeTab === 'all' || activeTab === 'delivery') && <WarrantyDeliveryPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
+      {token && canEstimate && (activeTab === 'all' || activeTab === 'estimate') && <EstimateEditorPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
+      {token && canExpenses && (activeTab === 'all' || activeTab === 'billing') && <JobExpensesPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
+      {token && canBilling && (activeTab === 'all' || activeTab === 'billing') && <BillingPaymentsPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
+      {token && canDelivery && (activeTab === 'all' || activeTab === 'delivery') && <WarrantyDeliveryPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
       {token && (activeTab === 'all' || activeTab === 'history') && <LifecycleHistoryPanel token={token} jobSheet={jobSheet} onUpdated={reload} />}
 
-      {(jobSheet.staffNotes || jobSheet.internalNotes) && (
+      {canNotes && (jobSheet.staffNotes || jobSheet.internalNotes) && (
         <SectionCard className="bg-[var(--brand-warning-bg)]/40 border-[var(--brand-warning-border)] no-print space-y-2">
           <h2 className="text-sm font-bold text-[var(--brand-warning)] uppercase tracking-wider">Internal Staff &amp; Technician Notes (Private)</h2>
           {jobSheet.staffNotes && <p className="text-sm text-[var(--brand-text)]"><strong>Intake Note:</strong> {jobSheet.staffNotes}</p>}
@@ -119,7 +130,7 @@ export function JobSheetDetailPanel({ jobSheetId }: { jobSheetId: string }) {
       )}
 
       <StickyActionBar>
-        {!isClosed && <Button variant="ghost" size="sm" onClick={() => setConfirmReissue(true)}>Reissue Link</Button>}
+        {canReissue && !isClosed && <Button variant="ghost" size="sm" onClick={() => setConfirmReissue(true)}>Reissue Link</Button>}
         <Button variant="secondary" size="sm" onClick={() => window.print()}>Print</Button>
         {nextStep && <Button variant="primary" size="sm" onClick={() => setActiveTab(nextStep.tab)}>{nextStep.label}</Button>}
       </StickyActionBar>

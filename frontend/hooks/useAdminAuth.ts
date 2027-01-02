@@ -2,51 +2,39 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import type { Role } from '@servicedunia/contracts';
+import { hasAnyPermission, hasPermission, type AppRoleAssignment, type Permission, type Role } from '@servicedunia/contracts';
 import { adminLogout } from '@/lib/api';
 import { onStaffSessionExpired } from '@/lib/http-client';
+import { adminGetProfile } from '@/lib/rbac-api';
 
 export interface AdminSessionUser {
   id?: string;
+  _id?: string;
   email: string;
   role: Role | string;
+  appRoles?: AppRoleAssignment[];
+  effectivePermissions?: string[];
+  isActive?: boolean;
 }
 
-export interface AdminSession {
-  token: string | null;
-  admin: AdminSessionUser | null;
-}
+export interface AdminSession { token: string | null; admin: AdminSessionUser | null }
 
 const inMemoryDrafts = new Map<string, unknown>();
-
-export function setInMemoryDraft<T>(key: string, value: T): void {
-  inMemoryDrafts.set(key, value);
-}
-
-export function getInMemoryDraft<T>(key: string): T | undefined {
-  return inMemoryDrafts.get(key) as T | undefined;
-}
-
-export function deleteInMemoryDraft(key: string): void {
-  inMemoryDrafts.delete(key);
-}
-
-export function clearAllInMemoryDrafts(): void {
-  inMemoryDrafts.clear();
-}
+export const setInMemoryDraft = <T,>(key: string, value: T): void => { inMemoryDrafts.set(key, value); };
+export const getInMemoryDraft = <T,>(key: string): T | undefined => inMemoryDrafts.get(key) as T | undefined;
+export const deleteInMemoryDraft = (key: string): void => { inMemoryDrafts.delete(key); };
+export const clearAllInMemoryDrafts = (): void => { inMemoryDrafts.clear(); };
 
 export interface AdminAuthContextValue extends AdminSession {
   sessionExpired: boolean;
   logout: () => void;
   completeReAuth: (nextToken: string, nextAdmin: AdminSessionUser) => boolean;
+  can: (perm: Permission) => boolean;
+  canAny: (perms: readonly Permission[]) => boolean;
 }
 
 export const AdminAuthContext = createContext<AdminAuthContextValue>({
-  token: null,
-  admin: null,
-  sessionExpired: false,
-  logout: () => {},
-  completeReAuth: () => false,
+  token: null, admin: null, sessionExpired: false, logout: () => {}, completeReAuth: () => false, can: () => false, canAny: () => false,
 });
 
 /** Read normalized admin session from localStorage without throwing on corrupted data. */
@@ -75,16 +63,14 @@ export function clearStoredAdminSession(): void {
   localStorage.removeItem('adminUser');
 }
 
-/** Shared staff session guard for /admin and /desk authenticated layouts. */
+/** Shared staff session guard with live RBAC profile sync for /admin and /desk layouts. */
 export function useStaffSessionGuard(loginPath: string) {
   const router = useRouter();
   const pathname = usePathname() || '';
   const isLoginRoute = pathname.startsWith(loginPath);
   const [sessionExpired, setSessionExpired] = useState(false);
   const [session, setSession] = useState<{ checked: boolean; token: string | null; admin: AdminSessionUser | null }>({
-    checked: false,
-    token: null,
-    admin: null,
+    checked: false, token: null, admin: null,
   });
 
   useEffect(() => {
@@ -100,17 +86,26 @@ export function useStaffSessionGuard(loginPath: string) {
   }, [isLoginRoute, loginPath, pathname, router]);
 
   useEffect(() => {
+    if (isLoginRoute || !session.token) return undefined;
+    const controller = new AbortController();
+    adminGetProfile(session.token, controller.signal)
+      .then((res) => {
+        if (!res?.data) return;
+        localStorage.setItem('adminUser', JSON.stringify(res.data));
+        setSession((prev) => (prev.token ? { ...prev, admin: res.data } : prev));
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [isLoginRoute, pathname, session.token]);
+
+  useEffect(() => {
     if (isLoginRoute) return undefined;
-    return onStaffSessionExpired(() => {
-      setSessionExpired(true);
-    });
+    return onStaffSessionExpired(() => { setSessionExpired(true); });
   }, [isLoginRoute]);
 
   const logout = useCallback(() => {
     const activeToken = session.token || readStoredAdminSession().token;
-    if (activeToken) {
-      void adminLogout(activeToken).catch(() => {});
-    }
+    if (activeToken) void adminLogout(activeToken).catch(() => {});
     clearStoredAdminSession();
     setSessionExpired(false);
     setSession({ checked: true, token: null, admin: null });
@@ -121,9 +116,7 @@ export function useStaffSessionGuard(loginPath: string) {
     (nextToken: string, nextAdmin: AdminSessionUser): boolean => {
       const prevEmail = session.admin?.email?.toLowerCase();
       const sameUser = Boolean(prevEmail && nextAdmin.email.toLowerCase() === prevEmail);
-      if (!sameUser) {
-        clearAllInMemoryDrafts();
-      }
+      if (!sameUser) clearAllInMemoryDrafts();
       localStorage.setItem('adminToken', nextToken);
       localStorage.setItem('adminUser', JSON.stringify(nextAdmin));
       setSession({ checked: true, token: nextToken, admin: nextAdmin });
@@ -133,10 +126,14 @@ export function useStaffSessionGuard(loginPath: string) {
     [session.admin?.email],
   );
 
-  return { isLoginRoute, session, sessionExpired, logout, completeReAuth };
+  const can = useCallback((perm: Permission) => hasPermission(session.admin, perm), [session.admin]);
+  const canAny = useCallback((perms: readonly Permission[]) => hasAnyPermission(session.admin, perms), [session.admin]);
+  const authValue: AdminAuthContextValue = { token: session.token, admin: session.admin, sessionExpired, logout, completeReAuth, can, canAny };
+
+  return { isLoginRoute, session, sessionExpired, logout, completeReAuth, authValue };
 }
 
-/** Consume centralized admin authentication context. */
+/** Consume centralized admin authentication and permission context. */
 export function useAdminAuth(): AdminAuthContextValue {
   return useContext(AdminAuthContext);
 }

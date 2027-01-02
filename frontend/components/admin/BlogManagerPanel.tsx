@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { PERMISSIONS } from '@servicedunia/contracts';
 import {
   adminBulkUpdateBlogsStatus,
   adminCreateBlog,
@@ -19,6 +20,7 @@ import { useBulkSelection } from '@/hooks/useBulkSelection';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
+import { PermissionGate } from '@/components/auth/PermissionGate';
 import { Button } from '@/components/ui/Button';
 import { PageHeader } from '@/components/ui/Card';
 import { ConfirmDialog, ModalDialog } from '@/components/ui/ModalDialog';
@@ -33,8 +35,10 @@ import { GuideContentRenderer } from '@/components/public/GuideContentRenderer';
 import { PublicationToolbar } from './PublicationToolbar';
 
 export function BlogManagerPanel() {
-  const { token, admin } = useAdminAuth();
-  const isSuperAdmin = admin?.role === 'SUPER_ADMIN';
+  const { token, can } = useAdminAuth();
+  const canRead = can(PERMISSIONS.CMS_BLOGS_READ);
+  const canWrite = can(PERMISSIONS.CMS_BLOGS_WRITE);
+  const canPublish = can(PERMISSIONS.CMS_BLOGS_PUBLISH);
   const [form, setForm] = useState<BlogFormValues>(EMPTY_BLOG_FORM);
   const [editId, setEditId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -50,7 +54,7 @@ export function BlogManagerPanel() {
     (signal) => adminGetBlogs(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, status: pq.filters.status, sortBy: pq.sortBy, sortOrder: pq.sortOrder }, signal).then((res) => res.data),
     { items: [] as Blog[], pagination: EMPTY_PAGINATION },
     [token, pq.page, pq.limit, pq.debouncedQuery, pq.filters.status, pq.sortBy, pq.sortOrder],
-    Boolean(token),
+    Boolean(token) && canRead,
   );
   const blogs = data.items;
 
@@ -58,8 +62,8 @@ export function BlogManagerPanel() {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!token) return;
-    const payload = buildBlogSubmitPayload(form, isSuperAdmin);
+    if (!token || !canWrite) return;
+    const payload = buildBlogSubmitPayload(form, canPublish);
     const saved = await runMutation(() => (editId ? adminUpdateBlog(token, editId, payload) : adminCreateBlog(token, payload)), `Content ${editId ? 'updated' : 'saved as Draft'}.`);
     if (saved) { resetForm(); reload(); }
   };
@@ -78,27 +82,24 @@ export function BlogManagerPanel() {
   const pageIds = blogs.map((b) => b._id);
 
   return (
+    <PermissionGate anyOf={[PERMISSIONS.CMS_BLOGS_READ]}>
     <div className="space-y-3.5">
       <PageHeader
         title="Content & Knowledge Base"
-        action={
-          <Button size="sm" variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? guardAction(resetForm) : setShowForm(true))}>
-            {showForm ? 'Cancel' : '+ New Draft'}
-          </Button>
-        }
+        action={canWrite ? <Button size="sm" variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? guardAction(resetForm) : setShowForm(true))}>{showForm ? 'Cancel' : '+ New Draft'}</Button> : undefined}
       />
 
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
       {!showForm && token && (
         <PublicationToolbar
-          token={token} entityType="BLOG" isSuperAdmin={isSuperAdmin} pq={pq} sel={sel} statusKey="status"
+          token={token} entityType="BLOG" isSuperAdmin={canPublish} pq={pq} sel={sel} statusKey="status"
           searchPlaceholder="Search content..." searchLabel="Search CMS content" pageIds={pageIds} busy={busy} onBulkUpdate={handleBulk}
         />
       )}
-      {showForm && token && (
+      {showForm && canWrite && token && (
         <BlogFormPanel
-          token={token} isSuperAdmin={isSuperAdmin} editId={editId} form={form} fieldErrors={fieldErrors}
+          token={token} isSuperAdmin={canPublish} editId={editId} form={form} fieldErrors={fieldErrors}
           onClearError={clearFieldError} onChange={setForm} onSubmit={handleSubmit} onCancel={() => guardAction(resetForm)}
           saving={busy} onUploadError={(msg) => setNotice({ tone: 'error', message: msg })}
         />
@@ -110,7 +111,8 @@ export function BlogManagerPanel() {
             <BlogItemCard
               key={b._id}
               blog={b}
-              isSuperAdmin={isSuperAdmin}
+              isSuperAdmin={canPublish}
+              canWrite={canWrite}
               selected={sel.isSelected(b._id)}
               onToggleSelect={() => sel.toggleId(b._id)}
               onPreview={() => openPreview(b._id)}
@@ -142,5 +144,6 @@ export function BlogManagerPanel() {
       />
       <ConfirmDialog open={confirmOpen} title="Discard Unsaved Article" message="Discard unsaved blog or guide changes?" confirmLabel="Discard" loading={false} onConfirm={confirmDiscard} onCancel={cancelDiscard} />
     </div>
+    </PermissionGate>
   );
 }

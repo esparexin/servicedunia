@@ -1,11 +1,13 @@
 'use client';
 
 import { useState } from 'react';
+import { PERMISSIONS } from '@servicedunia/contracts';
 import { adminDeleteRequest, adminGetRequests, adminUpdateRequestStatus, EMPTY_PAGINATION, type ServiceRequest } from '@/lib/api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
+import { PermissionGate } from '@/components/auth/PermissionGate';
 import { Button } from '@/components/ui/Button';
 import { PageHeader } from '@/components/ui/Card';
 import { DataTable, type TableColumn } from '@/components/ui/DataTable';
@@ -26,7 +28,10 @@ const STATUS_FILTERS: FilterOption[] = [
 const STATUS_TONES: Record<string, BadgeTone> = { pending: 'accent', assigned: 'info', in_progress: 'warning', completed: 'success', cancelled: 'danger' };
 
 export function InquiriesManagerPanel() {
-  const { token } = useAdminAuth();
+  const { token, can } = useAdminAuth();
+  const canRead = can(PERMISSIONS.CMS_INQUIRIES_READ);
+  const canUpdate = can(PERMISSIONS.CMS_INQUIRIES_UPDATE);
+  const canDelete = can(PERMISSIONS.CMS_INQUIRIES_DELETE);
   const [pendingDelete, setPendingDelete] = useState<ServiceRequest | null>(null);
   const { busy, notice, clearNotice, runMutation } = useMutationFeedback();
   const pq = usePaginatedQuery({ initialFilters: { status: 'all' } });
@@ -43,7 +48,7 @@ export function InquiriesManagerPanel() {
       }, signal).then((res) => res.data),
     { bookings: [] as ServiceRequest[], pagination: EMPTY_PAGINATION },
     [token, pq.filters.status, pq.debouncedQuery, pq.page, pq.limit, pq.sortBy, pq.sortOrder],
-    Boolean(token),
+    Boolean(token) && canRead,
   );
 
   const columns: Array<TableColumn<ServiceRequest>> = [
@@ -73,19 +78,20 @@ export function InquiriesManagerPanel() {
           <select
             aria-label={`Change status for ${r.customerName}`}
             value={r.status}
-            disabled={busy}
+            disabled={busy || !canUpdate}
             onChange={(e) => runMutation(() => adminUpdateRequestStatus(token || '', r._id, e.target.value), 'Status updated.').then((ok) => ok && reload())}
             className="sd-compact sd-select h-9 bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-lg px-2.5 text-xs font-semibold text-[var(--brand-text)]"
           >
             {STATUS_FILTERS.filter((s) => s.value !== 'all').map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
           </select>
-          <Button variant="danger" size="sm" onClick={() => setPendingDelete(r)}>Delete</Button>
+          {canDelete && <Button variant="danger" size="sm" onClick={() => setPendingDelete(r)}>Delete</Button>}
         </div>
       ),
     },
   ];
 
   return (
+    <PermissionGate anyOf={[PERMISSIONS.CMS_INQUIRIES_READ]}>
     <div className="space-y-3.5">
       <PageHeader title="Historical Inquiries" />
 
@@ -133,5 +139,6 @@ export function InquiriesManagerPanel() {
         onCancel={() => setPendingDelete(null)}
       />
     </div>
+    </PermissionGate>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { ContentStatus } from '@servicedunia/contracts';
+import { PERMISSIONS, type ContentStatus } from '@servicedunia/contracts';
 import {
   adminBulkUpdateCategoriesStatus,
   adminCreateCategory,
@@ -17,6 +17,7 @@ import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useBulkSelection } from '@/hooks/useBulkSelection';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
+import { PermissionGate } from '@/components/auth/PermissionGate';
 import { Button } from '@/components/ui/Button';
 import { PageHeader } from '@/components/ui/Card';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
@@ -28,8 +29,10 @@ import { CategoryItemCard } from './CategoryItemCard';
 import { PublicationToolbar } from './PublicationToolbar';
 
 export function CategoryManagerPanel() {
-  const { token, admin } = useAdminAuth();
-  const isSuperAdmin = admin?.role === 'SUPER_ADMIN';
+  const { token, can } = useAdminAuth();
+  const canRead = can(PERMISSIONS.CMS_CATEGORIES_READ);
+  const canWrite = can(PERMISSIONS.CMS_CATEGORIES_WRITE);
+  const canPublish = can(PERMISSIONS.CMS_CATEGORIES_PUBLISH);
   const [form, setForm] = useState<CategoryFormState>({
     name: '', description: '', icon: '', sortOrder: 100, images: [], status: 'DRAFT', navVisible: true,
   });
@@ -44,7 +47,7 @@ export function CategoryManagerPanel() {
     (signal) => adminGetCategories(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, status: pq.filters.status, sortBy: pq.sortBy, sortOrder: pq.sortOrder }, signal).then((res) => res.data),
     { items: [] as Category[], pagination: EMPTY_PAGINATION },
     [token, pq.page, pq.limit, pq.debouncedQuery, pq.filters.status, pq.sortBy, pq.sortOrder],
-    Boolean(token),
+    Boolean(token) && canRead,
   );
   const categories = data.items;
 
@@ -56,8 +59,8 @@ export function CategoryManagerPanel() {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!token) return;
-    const payload = isSuperAdmin
+    if (!token || !canWrite) return;
+    const payload = canPublish
       ? form
       : { name: form.name, description: form.description, icon: form.icon, sortOrder: form.sortOrder, images: form.images };
     const saved = await runMutation(
@@ -85,37 +88,25 @@ export function CategoryManagerPanel() {
   const pageIds = categories.map((c) => c._id);
 
   return (
+    <PermissionGate anyOf={[PERMISSIONS.CMS_CATEGORIES_READ]}>
     <div className="space-y-3.5">
       <PageHeader
         title="Categories"
-        action={
-          <Button size="sm" variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? resetForm() : setShowForm(true))}>
-            {showForm ? 'Cancel' : '+ Add Category'}
-          </Button>
-        }
+        action={canWrite ? <Button size="sm" variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? resetForm() : setShowForm(true))}>{showForm ? 'Cancel' : '+ Add Category'}</Button> : undefined}
       />
 
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
       {!showForm && token && (
         <PublicationToolbar
-          token={token}
-          entityType="CATEGORY"
-          isSuperAdmin={isSuperAdmin}
-          pq={pq}
-          sel={sel}
-          statusKey="status"
-          searchPlaceholder="Search categories..."
-          searchLabel="Search categories"
-          pageIds={pageIds}
-          busy={busy}
-          onBulkUpdate={handleBulk}
+          token={token} entityType="CATEGORY" isSuperAdmin={canPublish} pq={pq} sel={sel} statusKey="status"
+          searchPlaceholder="Search categories..." searchLabel="Search categories" pageIds={pageIds} busy={busy} onBulkUpdate={handleBulk}
         />
       )}
 
-      {showForm && (
+      {showForm && canWrite && (
         <CategoryFormCard
-          token={token || ''} editId={editId} isSuperAdmin={isSuperAdmin} form={form}
+          token={token || ''} editId={editId} isSuperAdmin={canPublish} form={form}
           fieldErrors={fieldErrors} onClearError={clearFieldError} busy={busy} onChange={setForm}
           onUploadError={(msg) => setNotice({ tone: 'error', message: msg })}
           onSubmit={handleSubmit} onCancel={resetForm}
@@ -128,7 +119,8 @@ export function CategoryManagerPanel() {
             <CategoryItemCard
               key={cat._id}
               category={cat}
-              isSuperAdmin={isSuperAdmin}
+              isSuperAdmin={canPublish}
+              canWrite={canWrite}
               selected={sel.isSelected(cat._id)}
               onToggleSelect={() => sel.toggleId(cat._id)}
               onToggleStatus={(next) => runMutation(() => adminUpdateCategoryStatus(token || '', cat._id, next), 'Status updated.').then((ok) => ok && reload())}
@@ -146,5 +138,6 @@ export function CategoryManagerPanel() {
 
       <ConfirmDialog open={Boolean(pendingDelete)} title="Delete Category" message={`Delete category "${pendingDelete?.name || ''}"?`} confirmLabel="Delete" loading={busy} onConfirm={confirmDelete} onCancel={() => setPendingDelete(null)} />
     </div>
+    </PermissionGate>
   );
 }

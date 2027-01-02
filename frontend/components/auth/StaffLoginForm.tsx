@@ -2,9 +2,15 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { loginSchema, parseWithContractSchema, ROLES } from '@servicedunia/contracts';
+import {
+  APPS,
+  getAuthorizedAppSections,
+  loginSchema,
+  parseWithContractSchema,
+  resolveDefaultStaffLandingPath,
+} from '@servicedunia/contracts';
 import { adminLogin } from '@/lib/api';
-import { buildDeskUrl } from '@/lib/desk-url';
+import { buildDeskUrl, buildMainSiteUrl } from '@/lib/desk-url';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Button } from '@/components/ui/Button';
 import { FormInput } from '@/components/ui/FormField';
@@ -40,10 +46,25 @@ export function StaffLoginForm({
       const res = await adminLogin(parsed.data.email, parsed.data.password);
       localStorage.setItem('adminToken', res.token);
       localStorage.setItem('adminUser', JSON.stringify(res.data));
-      const target =
-        res.data.role !== ROLES.SUPER_ADMIN && redirectTo.startsWith('/admin')
-          ? buildDeskUrl('/job-sheets')
-          : redirectTo;
+      const authorizedApps = getAuthorizedAppSections(res.data);
+      const deskSection = authorizedApps.find((s) => s.id === APPS.DESK);
+      let target = redirectTo;
+      if (redirectTo.startsWith('/desk')) {
+        if (deskSection) {
+          target = redirectTo;
+        } else {
+          const fallback = resolveDefaultStaffLandingPath(res.data);
+          target = fallback ? buildMainSiteUrl(fallback) : redirectTo;
+        }
+      } else {
+        const defaultPath = resolveDefaultStaffLandingPath(res.data);
+        const firstDeskItem = deskSection?.items[0];
+        if (defaultPath?.startsWith('/desk') && firstDeskItem) {
+          target = buildDeskUrl(firstDeskItem.deskPath || firstDeskItem.href);
+        } else if (defaultPath) {
+          target = defaultPath;
+        }
+      }
       if (/^https?:\/\//i.test(target)) {
         window.location.assign(target);
       } else {

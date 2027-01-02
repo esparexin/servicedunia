@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
+  PERMISSIONS,
   QUOTE_STATUS,
   formatInrFromPaise,
   type AdminQuotationDetail,
@@ -11,6 +12,7 @@ import {
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { fetchAdminQuotations, fetchQuotationMetrics } from '@/lib/quote-admin-api';
+import { PermissionGate } from '@/components/auth/PermissionGate';
 import { PageHeader } from '@/components/ui/Card';
 import { DataTable, type TableColumn } from '@/components/ui/DataTable';
 import { EyeIcon } from '@/components/ui/Icons';
@@ -21,7 +23,9 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 const PAGE_SIZE = 20;
 
 export function AdminQuotationsPanel() {
-  const { token } = useAdminAuth();
+  const { token, can } = useAdminAuth();
+  const canRead = can(PERMISSIONS.QUOTE_QUOTATIONS_READ);
+  const canMetrics = can(PERMISSIONS.QUOTE_QUOTATIONS_METRICS);
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search);
   const [statusFilter, setStatusFilter] = useState('');
@@ -36,7 +40,7 @@ export function AdminQuotationsPanel() {
   const reqKey = `${token || ''}|${debouncedSearch}|${statusFilter}|${page}|${reloadNonce}`;
 
   useEffect(() => {
-    if (!token) return;
+    if (!token || !canRead) return;
     const controller = new AbortController();
     Promise.all([
       fetchAdminQuotations(
@@ -44,7 +48,7 @@ export function AdminQuotationsPanel() {
         { limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE, q: debouncedSearch || undefined, status: statusFilter || undefined },
         controller.signal,
       ),
-      fetchQuotationMetrics(token, controller.signal),
+      canMetrics ? fetchQuotationMetrics(token, controller.signal) : Promise.resolve(null),
     ])
       .then(([listRes, metricsRes]) => {
         if (controller.signal.aborted) return;
@@ -60,7 +64,7 @@ export function AdminQuotationsPanel() {
         setSettledKey(reqKey);
       });
     return () => controller.abort();
-  }, [token, debouncedSearch, statusFilter, page, reqKey]);
+  }, [token, canRead, canMetrics, debouncedSearch, statusFilter, page, reqKey]);
 
   const columns: Array<TableColumn<AdminQuotationDetail>> = [
     {
@@ -119,9 +123,10 @@ export function AdminQuotationsPanel() {
   ];
 
   return (
+    <PermissionGate anyOf={[PERMISSIONS.QUOTE_QUOTATIONS_READ]}>
     <div className="space-y-4">
       <PageHeader title="Quotations" />
-      {metrics && (
+      {canMetrics && metrics && (
         <dl className="grid grid-cols-3 gap-2 border-y border-[var(--brand-border)] py-2.5 text-xs">
           <div><dt className="text-[var(--brand-muted)]">Requests</dt><dd className="text-sm font-bold text-[var(--brand-text)] tabular-nums">{metrics.totalRequestsReceived}</dd></div>
           <div><dt className="text-[var(--brand-muted)]">Issued</dt><dd className="text-sm font-bold text-[var(--brand-primary)] tabular-nums">{metrics.totalQuotationsGenerated}</dd></div>
@@ -139,5 +144,6 @@ export function AdminQuotationsPanel() {
         pagination={{ page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)), limit: PAGE_SIZE, total, itemLabel: 'quotations', onPageChange: setPage }}
       />
     </div>
+    </PermissionGate>
   );
 }

@@ -3,13 +3,17 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { STAFF_NAVIGATION_CONFIG } from '@servicedunia/contracts';
+
 const FRONTEND_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const readFrontend = (relPath) => fs.readFileSync(path.join(FRONTEND_ROOT, relPath), 'utf-8');
 
-test('AdminShell exposes Quotations, Quote Catalogue, Quote Master Data, and Quote CSV Imports routes', () => {
+test('AdminShell & SSOT config expose Quotations, Quote Catalogue, Quote Master Data, and Quote CSV Imports routes', () => {
   const shell = readFrontend('components/admin/AdminShell.tsx');
+  assert.ok(shell.includes('getAuthorizedAppSections'));
+  const allHrefs = new Set(STAFF_NAVIGATION_CONFIG.flatMap((s) => s.items.map((i) => i.href)));
   for (const route of ['/admin/quotations', '/admin/quote-products', '/admin/quote-master-data', '/admin/quote-imports']) {
-    assert.ok(shell.includes(route), `AdminShell missing ${route}`);
+    assert.ok(allHrefs.has(route), `STAFF_NAVIGATION_CONFIG missing ${route}`);
     assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app', route.slice(1), 'page.tsx')));
   }
   assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/admin/quotations/[id]/page.tsx')));
@@ -18,10 +22,10 @@ test('AdminShell exposes Quotations, Quote Catalogue, Quote Master Data, and Quo
   assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/admin/quote-master-data/templates/[id]/page.tsx')));
 });
 
-test('Admin quote panels enforce SUPER_ADMIN gates, debounce, AbortController, ConfirmDialog, and no native popups', () => {
+test('Admin quote panels enforce RBAC gates, debounce, AbortController, ConfirmDialog, and no native popups', () => {
   const quotations = readFrontend('components/admin/AdminQuotationsPanel.tsx');
   const quotationDetail = readFrontend('components/admin/AdminQuotationDetailView.tsx');
-  const products = readFrontend('components/admin/AdminQuoteProductsPanel.tsx');
+  const products = `${readFrontend('components/admin/AdminQuoteProductsPanel.tsx')}\n${readFrontend('components/admin/AdminQuoteProductsTab.tsx')}`;
   const productEditor = readFrontend('components/admin/AdminQuoteProductEditor.tsx');
   const masterPanel = readFrontend('components/admin/AdminQuoteMasterDataPanel.tsx');
   const masterRowEditor = readFrontend('components/admin/AdminQuoteMasterRowEditor.tsx');
@@ -33,7 +37,7 @@ test('Admin quote panels enforce SUPER_ADMIN gates, debounce, AbortController, C
   assert.ok(quotations.includes('useDebouncedValue') && quotations.includes('AbortController'));
   assert.ok(quotations.includes('collapsibleSearch') && quotations.includes('filterVariant="select"'));
   assert.ok(quotationDetail.includes('ConfirmDialog') && quotationDetail.includes('QuotePriceResolveForm') && quotationDetail.includes('ArrowLeftIcon'));
-  assert.ok(products.includes('ROLES.SUPER_ADMIN') && products.includes('ConfirmDialog'));
+  assert.ok(products.includes('PERMISSIONS.QUOTE_PRODUCTS_PUBLISH') && products.includes('ConfirmDialog'));
   assert.ok(products.includes('PUBLICATION_STATUS_FILTERS') && products.includes('collapsibleSearch'));
   assert.ok(productEditor.includes('useUnsavedChangesGuard') && productEditor.includes('MobileActionBar'));
   assert.ok(masterPanel.includes('AdminQuoteMasterRowEditor') && masterPanel.includes('/admin/quote-master-data/templates/') && masterPanel.includes('PencilIcon'));
@@ -68,7 +72,7 @@ test('Phase 2 template editor and master options preserve overrides, rules, and 
   const tplOverrides = readFrontend('components/admin/AdminQuoteTemplateFieldOverrides.tsx');
   const attrRules = readFrontend('components/admin/QuoteAttributeRuleFields.tsx');
   const masterOpts = readFrontend('lib/quote-master-options.ts');
-  const productsPanel = readFrontend('components/admin/AdminQuoteProductsPanel.tsx');
+  const productsTab = readFrontend('components/admin/AdminQuoteProductsTab.tsx');
   const productEditor = readFrontend('components/admin/AdminQuoteProductEditor.tsx');
 
   for (const fieldKey of ['defaultValue', 'unitIdOverride', 'optionsOverride', 'conditionalRuleOverride']) {
@@ -77,16 +81,16 @@ test('Phase 2 template editor and master options preserve overrides, rules, and 
   assert.ok(tplOverrides.includes('unitIdOverride') && tplOverrides.includes('conditionalRuleOverride'));
   assert.ok(attrRules.includes('dependsOnSlug') && attrRules.includes('validationRegex'));
   assert.ok(masterOpts.includes('parseAttributeOptionsInput') && masterOpts.includes('existingMatch?.value'));
-  assert.ok(productsPanel.includes('Review Specs') && productEditor.includes('specReviewRequired'));
+  assert.ok(productsTab.includes('Review Specs') && productEditor.includes('specReviewRequired'));
 });
 
-test('Phase 3 nested category tree, grouped AdminShell nav, brands page, product metadata, and features are wired', async () => {
-  const shell = readFrontend('components/admin/AdminShell.tsx');
+test('Phase 3 nested category tree, SSOT grouped nav, brands page, product metadata, and features are wired', async () => {
+  const allHrefs = new Set(STAFF_NAVIGATION_CONFIG.flatMap((s) => s.items.map((i) => i.href)));
   for (const route of ['/admin/quote-categories', '/admin/brands']) {
-    assert.ok(shell.includes(route), `AdminShell missing ${route}`);
+    assert.ok(allHrefs.has(route), `STAFF_NAVIGATION_CONFIG missing ${route}`);
     assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app', route.slice(1), 'page.tsx')));
   }
-  assert.ok(shell.includes('Website Management') && shell.includes('Quote Management'));
+  assert.ok(STAFF_NAVIGATION_CONFIG.some((s) => s.label === 'ServiceDunia') && STAFF_NAVIGATION_CONFIG.some((s) => s.label === 'Smart Quote'));
 
   const { buildCategoryTreeNodes, getDescendantIdSet } = await import('../lib/quote-category-tree.ts');
   const sampleCats = [
@@ -100,7 +104,7 @@ test('Phase 3 nested category tree, grouped AdminShell nav, brands page, product
   const blocked = getDescendantIdSet('c1', sampleCats);
   assert.deepEqual([...blocked].sort(), ['c1', 'c2', 'c3']);
 
-  const productsPanel = readFrontend('components/admin/AdminQuoteProductsPanel.tsx');
+  const productsPanel = `${readFrontend('components/admin/AdminQuoteProductsPanel.tsx')}\n${readFrontend('components/admin/AdminQuoteProductsTab.tsx')}`;
   const productMeta = readFrontend('components/admin/QuoteProductMetadataFields.tsx');
   const productForm = readFrontend('lib/quote-product-form.ts');
   const specsSec = readFrontend('components/quote/QuoteProductSpecsSection.tsx');
@@ -111,8 +115,8 @@ test('Phase 3 nested category tree, grouped AdminShell nav, brands page, product
 });
 
 test('Phase 5 Smart Quote Rules builder and customer cart recommendation actions are wired', () => {
-  const shell = readFrontend('components/admin/AdminShell.tsx');
-  assert.ok(shell.includes('/admin/quote-rules'));
+  const allHrefs = new Set(STAFF_NAVIGATION_CONFIG.flatMap((s) => s.items.map((i) => i.href)));
+  assert.ok(allHrefs.has('/admin/quote-rules'));
   assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/admin/quote-rules/page.tsx')));
 
   const rulesPanel = readFrontend('components/admin/AdminQuoteRulesPanel.tsx');
@@ -123,7 +127,7 @@ test('Phase 5 Smart Quote Rules builder and customer cart recommendation actions
   const compatNotice = readFrontend('components/quote/QuoteCompatibilityNotice.tsx');
   const cctvLinks = readFrontend('components/quote/QuoteProductCctvLinks.tsx');
 
-  assert.ok(rulesPanel.includes('useDebouncedValue') && rulesPanel.includes('ConfirmDialog') && rulesPanel.includes('ROLES.SUPER_ADMIN'));
+  assert.ok(rulesPanel.includes('useDebouncedValue') && rulesPanel.includes('ConfirmDialog') && rulesPanel.includes('PERMISSIONS.QUOTE_RULES_PUBLISH'));
   assert.ok(ruleForm.includes('QuoteRuleConditionsEditor') && ruleForm.includes('quantityRatio'));
   assert.ok(condEditor.includes('QUOTE_RULE_OPERATORS'));
   assert.ok(rulesHook.includes('fetchPublicQuoteRules') && rulesHook.includes("status: 'error'"));

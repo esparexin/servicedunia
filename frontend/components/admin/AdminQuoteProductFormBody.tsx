@@ -30,6 +30,9 @@ interface AdminQuoteProductFormBodyProps {
   token: string;
   product: AdminQuoteProductDetailResponse | null;
   values: ProductEditorValues;
+  canPricingRead?: boolean;
+  canPricingWrite?: boolean;
+  canWrite?: boolean;
   categories: QuoteCategoryResponse[];
   brands: DeviceBrandDto[];
   templates: FormTemplateDto[];
@@ -42,7 +45,7 @@ interface AdminQuoteProductFormBodyProps {
 }
 
 export function AdminQuoteProductFormBody({
-  tab, token, product, values, categories, brands, templates, units, models, allProducts, onPatch, onNestedUpdated, onError,
+  tab, token, product, values, canPricingRead = true, canPricingWrite = true, canWrite = true, categories, brands, templates, units, models, allProducts, onPatch, onNestedUpdated, onError,
 }: AdminQuoteProductFormBodyProps) {
   return (
     <>
@@ -76,16 +79,20 @@ export function AdminQuoteProductFormBody({
           <FormInput label="Model" value={values.model} onChange={(e) => onPatch({ model: e.target.value })} />
           <FormInput label="MPN / Part No" value={values.mpn} onChange={(e) => onPatch({ mpn: e.target.value })} />
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-          <FormInput label="MRP (₹)" type="number" step="0.01" value={values.mrpRupees} onChange={(e) => onPatch({ mrpRupees: e.target.value })} />
-          <FormInput label="Offer Price (₹)" type="number" step="0.01" value={values.offerRupees} onChange={(e) => onPatch({ offerRupees: e.target.value })} />
-          <FormSelect label="Discount" value={values.discountType} onChange={(e) => onPatch({ discountType: e.target.value as PricingDiscountType })}>
-            <option value="none">None</option><option value="fixed">Fixed</option><option value="percentage">Percent</option>
-          </FormSelect>
-          <FormInput label="Disc. Value" type="number" min="0" disabled={values.discountType === 'none'} value={values.discountValue} onChange={(e) => onPatch({ discountValue: e.target.value })} />
-          <FormInput label="Unit" value={values.unit} onChange={(e) => onPatch({ unit: e.target.value })} />
-        </div>
-        {product && <p className="text-xs text-[var(--brand-muted)]">Effective unit price: {formatInrFromPaise(product.effectivePricing.finalUnitPricePaise)}</p>}
+        {canPricingRead && (
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <FormInput label="MRP (₹)" type="number" step="0.01" disabled={!canPricingWrite} value={values.mrpRupees} onChange={(e) => onPatch({ mrpRupees: e.target.value })} />
+            <FormInput label="Offer Price (₹)" type="number" step="0.01" disabled={!canPricingWrite} value={values.offerRupees} onChange={(e) => onPatch({ offerRupees: e.target.value })} />
+            <FormSelect label="Discount" disabled={!canPricingWrite} value={values.discountType} onChange={(e) => onPatch({ discountType: e.target.value as PricingDiscountType })}>
+              <option value="none">None</option><option value="fixed">Fixed</option><option value="percentage">Percent</option>
+            </FormSelect>
+            <FormInput label="Disc. Value" type="number" min="0" disabled={!canPricingWrite || values.discountType === 'none'} value={values.discountValue} onChange={(e) => onPatch({ discountValue: e.target.value })} />
+            <FormInput label="Unit" disabled={!canWrite} value={values.unit} onChange={(e) => onPatch({ unit: e.target.value })} />
+          </div>
+        )}
+        {canPricingRead && product?.effectivePricing && (
+          <p className="text-xs text-[var(--brand-muted)]">Effective unit price: {formatInrFromPaise(product.effectivePricing.finalUnitPricePaise)}</p>
+        )}
         <FormTextarea label="Description" rows={3} value={values.description} onChange={(e) => onPatch({ description: e.target.value })} />
         <QuoteProductMetadataFields values={values} units={units} models={models} onPatch={onPatch} />
         {categories.length > 1 && (
@@ -135,7 +142,7 @@ export function AdminQuoteProductFormBody({
         />
       </div>
 
-      {product && tab === 'nested' && <QuoteProductNestedPanel token={token} product={product} allProducts={allProducts} onUpdated={onNestedUpdated} onError={onError} />}
+      {product && tab === 'nested' && <QuoteProductNestedPanel token={token} product={product} allProducts={allProducts} canPricingRead={canPricingRead} canPricingWrite={canPricingWrite} canWrite={canWrite} onUpdated={onNestedUpdated} onError={onError} />}
     </>
   );
 }

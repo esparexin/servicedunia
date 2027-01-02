@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { CommonProblemPresetDto, ContentStatus, DeviceBrandDto } from '@servicedunia/contracts';
+import { PERMISSIONS, type CommonProblemPresetDto, type ContentStatus, type DeviceBrandDto } from '@servicedunia/contracts';
 import {
   adminBulkUpdateServicesStatus,
   adminCreateService,
@@ -16,13 +16,14 @@ import {
   type PaginationMeta,
   type Service,
 } from '@/lib/api';
-import { adminGetDeskBootstrap } from '@/lib/operations-api';
+import { adminGetSharedRepairOptions } from '@/lib/operations-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useBulkSelection } from '@/hooks/useBulkSelection';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
+import { PermissionGate } from '@/components/auth/PermissionGate';
 import { Button } from '@/components/ui/Button';
 import { PageHeader } from '@/components/ui/Card';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
@@ -39,8 +40,10 @@ import {
 } from './serviceFormHelpers';
 
 export function ServiceManagerPanel() {
-  const { token, admin } = useAdminAuth();
-  const isSuperAdmin = admin?.role === 'SUPER_ADMIN';
+  const { token, can } = useAdminAuth();
+  const canRead = can(PERMISSIONS.CMS_SERVICES_READ);
+  const canWrite = can(PERMISSIONS.CMS_SERVICES_WRITE);
+  const canPublish = can(PERMISSIONS.CMS_SERVICES_PUBLISH);
   const [form, setForm] = useState<ServiceFormValues>(EMPTY_SERVICE_FORM);
   const [editId, setEditId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -56,27 +59,27 @@ export function ServiceManagerPanel() {
       const [sRes, cRes, dRes] = await Promise.all([
         adminGetServices(token || '', { page: pq.page, limit: pq.limit, q: pq.debouncedQuery, status: pq.filters.status, sortBy: pq.sortBy, sortOrder: pq.sortOrder }, signal),
         adminGetCategories(token || '', { limit: 100 }, signal),
-        adminGetDeskBootstrap(token || '', signal),
+        adminGetSharedRepairOptions(token || '', signal),
       ]);
       return {
         services: sRes.data.items,
         pagination: sRes.data.pagination,
         categories: cRes.data.items,
         brands: dRes.data.brands,
-        symptomPresets: dRes.data.config.commonProblemPresets || [],
+        symptomPresets: dRes.data.commonProblemPresets || [],
       };
     },
     { services: [] as Service[], pagination: EMPTY_PAGINATION as PaginationMeta, categories: [] as Category[], brands: [] as DeviceBrandDto[], symptomPresets: [] as CommonProblemPresetDto[] },
     [token, pq.page, pq.limit, pq.debouncedQuery, pq.filters.status, pq.sortBy, pq.sortOrder],
-    Boolean(token),
+    Boolean(token) && canRead,
   );
 
   const resetForm = () => { setForm(EMPTY_SERVICE_FORM); setEditId(null); setShowForm(false); };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!token) return;
-    const payload = buildServicePayload(form, isSuperAdmin);
+    if (!token || !canWrite) return;
+    const payload = buildServicePayload(form, canPublish);
     const saved = await runMutation(() => (editId ? adminUpdateService(token, editId, payload) : adminCreateService(token, payload)), `Service ${editId ? 'updated' : 'saved as Draft'}.`);
     if (saved) { resetForm(); reload(); }
   };
@@ -93,23 +96,24 @@ export function ServiceManagerPanel() {
   const pageIds = data.services.map((s) => s._id);
 
   return (
+    <PermissionGate anyOf={[PERMISSIONS.CMS_SERVICES_READ]}>
     <div className="space-y-3.5">
       <PageHeader
         title="Services"
-        action={<Button size="sm" variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? guardAction(resetForm) : setShowForm(true))}>{showForm ? 'Cancel' : '+ Add Service'}</Button>}
+        action={canWrite ? <Button size="sm" variant={showForm ? 'ghost' : 'accent'} onClick={() => (showForm ? guardAction(resetForm) : setShowForm(true))}>{showForm ? 'Cancel' : '+ Add Service'}</Button> : undefined}
       />
 
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
       {!showForm && token && (
         <PublicationToolbar
-          token={token} entityType="SERVICE" isSuperAdmin={isSuperAdmin} pq={pq} sel={sel} statusKey="status"
+          token={token} entityType="SERVICE" isSuperAdmin={canPublish} pq={pq} sel={sel} statusKey="status"
           searchPlaceholder="Search services..." searchLabel="Search services" pageIds={pageIds} busy={busy} onBulkUpdate={handleBulk}
         />
       )}
-      {showForm && token && (
+      {showForm && canWrite && token && (
         <ServiceFormPanel
-          token={token} isSuperAdmin={isSuperAdmin} editId={editId} categories={data.categories} brands={data.brands}
+          token={token} isSuperAdmin={canPublish} editId={editId} categories={data.categories} brands={data.brands}
           symptomPresets={data.symptomPresets} form={form} fieldErrors={fieldErrors} onClearError={clearFieldError}
           onChange={setForm} onSubmit={handleSubmit} onCancel={() => guardAction(resetForm)} saving={busy}
           onUploadError={(msg) => setNotice({ tone: 'error', message: msg })}
@@ -120,7 +124,8 @@ export function ServiceManagerPanel() {
           services={data.services}
           pagination={data.pagination}
           loading={loading}
-          isSuperAdmin={isSuperAdmin}
+          isSuperAdmin={canPublish}
+          canWrite={canWrite}
           isSelected={sel.isSelected}
           onToggleSelect={sel.toggleId}
           onPageChange={(p) => { sel.clearSelection(); pq.setPage(p); }}
@@ -139,5 +144,6 @@ export function ServiceManagerPanel() {
       />
       <ConfirmDialog open={confirmOpen} title="Discard Unsaved Service" message="Discard unsaved service changes?" confirmLabel="Discard" loading={false} onConfirm={confirmDiscard} onCancel={cancelDiscard} />
     </div>
+    </PermissionGate>
   );
 }

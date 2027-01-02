@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { quoteSlugify, type MasterAttributeDto, type MasterUnitDto, type QuoteCategoryResponse } from '@servicedunia/contracts';
+import { PERMISSIONS, quoteSlugify, type MasterAttributeDto, type MasterUnitDto, type QuoteCategoryResponse } from '@servicedunia/contracts';
 import { fetchAllAdminQuoteCategories } from '@/lib/quote-admin-api';
 import { fetchTemplateEditorContext, updateFormTemplate } from '@/lib/quote-master-api';
 import {
@@ -12,6 +12,7 @@ import {
 import { useAbortableLoad } from '@/hooks/useAbortableLoad';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
+import { PermissionGate } from '@/components/auth/PermissionGate';
 import { Button } from '@/components/ui/Button';
 import { PageHeader } from '@/components/ui/Card';
 import { FormInput } from '@/components/ui/FormField';
@@ -24,7 +25,8 @@ import { AdminQuoteTemplateFieldsEditor, type TemplateFieldDraft } from './Admin
 
 export function AdminQuoteTemplateEditor({ templateId }: { templateId: string }) {
   const router = useRouter();
-  const { token } = useAdminAuth();
+  const { token, can } = useAdminAuth();
+  const canManage = can(PERMISSIONS.QUOTE_MASTER_DATA_MANAGE);
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
   const [description, setDescription] = useState('');
@@ -43,7 +45,7 @@ export function AdminQuoteTemplateEditor({ templateId }: { templateId: string })
   const { confirmOpen, guardAction, confirmDiscard, cancelDiscard } = useUnsavedChangesGuard(dirty);
 
   useAbortableLoad(
-    token ? `${token}:${templateId}` : '',
+    token && canManage ? `${token}:${templateId}` : '',
     (signal) => Promise.all([fetchTemplateEditorContext(token!, templateId, signal), fetchAllAdminQuoteCategories(token!, undefined, signal)]),
     ([[tpl, attrs, unitList], catList]) => {
       setName(tpl.name); setSlug(tpl.slug); setDescription(tpl.description || ''); setIsActive(tpl.isActive);
@@ -69,6 +71,7 @@ export function AdminQuoteTemplateEditor({ templateId }: { templateId: string })
     finally { setBusy(false); }
   };
 
+  if (!canManage) return <PermissionGate anyOf={[PERMISSIONS.QUOTE_MASTER_DATA_MANAGE]}>{null}</PermissionGate>;
   if (loadedId !== templateId) return <SkeletonPanel variant="detail" label="Loading template editor" />;
 
   return (

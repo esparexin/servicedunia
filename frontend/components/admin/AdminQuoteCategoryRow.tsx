@@ -9,6 +9,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 export function AdminQuoteCategoryRow({
   node,
   expanded,
+  canWrite = true,
   isSuper,
   busy,
   onToggleExpand,
@@ -19,6 +20,7 @@ export function AdminQuoteCategoryRow({
 }: {
   node: CategoryTreeNode;
   expanded: boolean;
+  canWrite?: boolean;
   isSuper: boolean;
   busy: boolean;
   onToggleExpand: () => void;
@@ -81,8 +83,10 @@ export function AdminQuoteCategoryRow({
       </div>
 
       <div className="flex items-center gap-1.5">
-        <Button size="sm" variant="ghost" iconOnly icon={<PlusIcon />} aria-label={`Add subcategory under ${category.name}`} disabled={busy} onClick={() => onAddChild(category.id)} />
-        {(isSuper || category.status === CONTENT_STATUS.DRAFT) && (
+        {canWrite && (
+          <Button size="sm" variant="ghost" iconOnly icon={<PlusIcon />} aria-label={`Add subcategory under ${category.name}`} disabled={busy} onClick={() => onAddChild(category.id)} />
+        )}
+        {canWrite && (isSuper || category.status === CONTENT_STATUS.DRAFT) && (
           <Button size="sm" variant="secondary" iconOnly icon={<PencilIcon />} aria-label={`Edit ${category.name}`} disabled={busy} onClick={() => onEdit(category)} />
         )}
         {isSuper && (category.status !== CONTENT_STATUS.PUBLISHED ? (

@@ -1,11 +1,12 @@
 'use client';
 
 import { useMemo } from 'react';
-import type {
-  CommonProblemPresetDto,
-  DeskBootstrapDto,
-  DeviceBrandDto,
-  DeviceType,
+import {
+  PERMISSIONS,
+  type CommonProblemPresetDto,
+  type DeskBootstrapDto,
+  type DeviceBrandDto,
+  type DeviceType,
 } from '@servicedunia/contracts';
 import { adminGetDeskBootstrap } from '@/lib/operations-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
@@ -16,13 +17,14 @@ import { useAsyncResource } from '@/hooks/useAsyncResource';
  * strictly from the backend API.
  */
 export function useDeskConfig() {
-  const { token } = useAdminAuth();
+  const { token, can } = useAdminAuth();
+  const canReadDeskConfig = can(PERMISSIONS.DESK_CONFIG_READ);
 
   const { data, loading, error, reload } = useAsyncResource<DeskBootstrapDto | null>(
     () => adminGetDeskBootstrap(token || '').then((res) => res.data),
     null,
     [token],
-    Boolean(token),
+    Boolean(token) && canReadDeskConfig,
   );
 
   const brandsByType = useMemo(() => {

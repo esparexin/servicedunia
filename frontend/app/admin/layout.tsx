@@ -8,7 +8,7 @@ import { ReAuthModal } from '@/components/auth/ReAuthModal';
 export { useAdminAuth as useAuth } from '@/hooks/useAdminAuth';
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  const { isLoginRoute, session, sessionExpired, logout, completeReAuth } = useStaffSessionGuard('/admin/login');
+  const { isLoginRoute, session, logout, authValue } = useStaffSessionGuard('/admin/login');
 
   if (isLoginRoute) return <>{children}</>;
 
@@ -23,7 +23,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AdminAuthContext.Provider value={{ token: session.token, admin: session.admin, sessionExpired, logout, completeReAuth }}>
+    <AdminAuthContext.Provider value={authValue}>
       <AdminShell admin={session.admin} onLogout={logout}>
         {children}
       </AdminShell>

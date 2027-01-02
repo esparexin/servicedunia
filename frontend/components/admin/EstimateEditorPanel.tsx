@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import type { AdminJobSheetDto, EstimateLineItemInput } from '@servicedunia/contracts';
+import { PERMISSIONS, type AdminJobSheetDto, type EstimateLineItemInput } from '@servicedunia/contracts';
 import { adminResendJobSheetApproval, adminSendJobSheetApproval, adminUpdateJobSheetEstimate } from '@/lib/operations-api';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { Button } from '@/components/ui/Button';
@@ -19,6 +20,8 @@ export function EstimateEditorPanel({
   jobSheet: AdminJobSheetDto;
   onUpdated: () => void;
 }) {
+  const { can } = useAdminAuth();
+  const canReadNotes = can(PERMISSIONS.DESK_JOBSHEETS_NOTES_READ);
   const latest = jobSheet.currentEstimate;
   const [diagnosis, setDiagnosis] = useState(latest?.diagnosis || '');
   const [proposedRepair, setProposedRepair] = useState(latest?.proposedRepair || '');
@@ -86,7 +89,9 @@ export function EstimateEditorPanel({
           <FormTextarea label="Customer-Visible Diagnosis" required rows={2} error={fieldErrors.diagnosis} value={diagnosis} onChange={(e) => { clearFieldError('diagnosis'); setDiagnosis(e.target.value); }} />
           <FormTextarea label="Proposed Repair Activities" required rows={2} error={fieldErrors.proposedRepair} value={proposedRepair} onChange={(e) => { clearFieldError('proposedRepair'); setProposedRepair(e.target.value); }} />
         </div>
-        <FormTextarea label="Internal Technician Notes (Private)" rows={2} error={fieldErrors.internalNotes} value={internalNotes} onChange={(e) => setInternalNotes(e.target.value)} />
+        {canReadNotes && (
+          <FormTextarea label="Internal Technician Notes (Private)" rows={2} error={fieldErrors.internalNotes} value={internalNotes} onChange={(e) => setInternalNotes(e.target.value)} />
+        )}
 
         <div className="pt-3 border-t border-[var(--brand-border)] space-y-2.5">
           <div className="flex items-center justify-between gap-2">

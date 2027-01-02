@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { createCustomerSchema, updateCustomerSchema, type CustomerDto } from '@servicedunia/contracts';
+import { createCustomerSchema, PERMISSIONS, updateCustomerSchema, type CustomerDto } from '@servicedunia/contracts';
 import { EMPTY_PAGINATION } from '@/lib/api';
 import { adminCreateCustomer, adminSearchCustomers, adminUpdateCustomer } from '@/lib/operations-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
@@ -9,6 +9,7 @@ import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
+import { PermissionGate } from '@/components/auth/PermissionGate';
 import { Button } from '@/components/ui/Button';
 import { PageHeader, SectionCard } from '@/components/ui/Card';
 import { DataTable, type TableColumn } from '@/components/ui/DataTable';
@@ -21,7 +22,9 @@ import { StateBanner } from '@/components/ui/StateBanner';
 const EMPTY_FORM = { name: '', phone: '', email: '', emailConfirmedWithCustomer: false, reason: '' };
 
 export function CustomerManagerPanel() {
-  const { token } = useAdminAuth();
+  const { token, can } = useAdminAuth();
+  const canRead = can(PERMISSIONS.DESK_CUSTOMERS_READ);
+  const canWrite = can(PERMISSIONS.DESK_CUSTOMERS_WRITE);
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -34,7 +37,7 @@ export function CustomerManagerPanel() {
     (signal) => adminSearchCustomers(token || '', { q: pq.debouncedQuery, page: pq.page, limit: pq.limit, sortBy: pq.sortBy, sortOrder: pq.sortOrder }, signal).then((res) => res.data),
     { items: [] as CustomerDto[], pagination: EMPTY_PAGINATION },
     [token, pq.debouncedQuery, pq.page, pq.limit, pq.sortBy, pq.sortOrder],
-    Boolean(token),
+    Boolean(token) && canRead,
   );
   const customers = data.items;
 
@@ -81,36 +84,32 @@ export function CustomerManagerPanel() {
     },
     {
       key: 'actions', header: 'Action', align: 'right',
-      render: (c) => (
+      render: (c) => canWrite ? (
         <Button variant="outline" size="sm" onClick={() => { setEditId(c._id); setForm({ name: c.name, phone: c.phone, email: c.email, emailConfirmedWithCustomer: false, reason: '' }); setShowForm(true); }}>Edit</Button>
-      ),
+      ) : null,
     },
   ];
 
   return (
+    <PermissionGate anyOf={[PERMISSIONS.DESK_CUSTOMERS_READ]}>
     <div className="space-y-3">
       <PageHeader
         title={showForm ? (editId ? 'Edit Customer' : 'Register Customer') : 'Customers'}
-        action={
-          showForm
-            ? <Button size="sm" variant="ghost" onClick={() => guardAction(resetForm)}>Back</Button>
-            : <Button size="sm" variant="accent" onClick={() => setShowForm(true)}>+ New Customer</Button>
-        }
+        action={canWrite ? (showForm
+          ? <Button size="sm" variant="ghost" onClick={() => guardAction(resetForm)}>Back</Button>
+          : <Button size="sm" variant="accent" onClick={() => setShowForm(true)}>+ New Customer</Button>) : undefined}
       />
 
       {error && <StateBanner tone="error" message={error} action={<Button size="sm" variant="ghost" onClick={reload}>Retry</Button>} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
-      {showForm ? (
+      {showForm && canWrite ? (
         <SectionCard>
           <form id="desk-customer-form" onSubmit={handleSubmit} noValidate className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
             {editId && <div className="col-span-full"><StateBanner tone="warning" message="Updating mobile or email revokes active Job Sheet links and pending approvals." /></div>}
-            <FormInput label="Full Name" required placeholder="e.g. Balaji" error={fieldErrors.name} value={form.name}
-              onBlur={() => validateField(editId ? updateCustomerSchema : createCustomerSchema, form, 'name')} onChange={(e) => { clearFieldError('name'); setForm((f) => ({ ...f, name: e.target.value })); }} />
-            <FormInput label="Mobile Number" type="tel" inputMode="tel" autoComplete="tel" required placeholder="10-digit mobile (+91 / 0)" error={fieldErrors.phone}
-              value={form.phone} onBlur={() => validateField(editId ? updateCustomerSchema : createCustomerSchema, form, 'phone')} onChange={(e) => { clearFieldError('phone'); setForm((f) => ({ ...f, phone: e.target.value })); }} />
-            <FormInput label="Email Address" type="email" autoComplete="email" required placeholder="customer@example.com" error={fieldErrors.email}
-              value={form.email} onBlur={() => validateField(editId ? updateCustomerSchema : createCustomerSchema, form, 'email')} onChange={(e) => { clearFieldError('email'); setForm((f) => ({ ...f, email: e.target.value })); }} />
+            <FormInput label="Full Name" required placeholder="e.g. Balaji" error={fieldErrors.name} value={form.name} onBlur={() => validateField(editId ? updateCustomerSchema : createCustomerSchema, form, 'name')} onChange={(e) => { clearFieldError('name'); setForm((f) => ({ ...f, name: e.target.value })); }} />
+            <FormInput label="Mobile Number" type="tel" inputMode="tel" autoComplete="tel" required placeholder="10-digit mobile (+91 / 0)" error={fieldErrors.phone} value={form.phone} onBlur={() => validateField(editId ? updateCustomerSchema : createCustomerSchema, form, 'phone')} onChange={(e) => { clearFieldError('phone'); setForm((f) => ({ ...f, phone: e.target.value })); }} />
+            <FormInput label="Email Address" type="email" autoComplete="email" required placeholder="customer@example.com" error={fieldErrors.email} value={form.email} onBlur={() => validateField(editId ? updateCustomerSchema : createCustomerSchema, form, 'email')} onChange={(e) => { clearFieldError('email'); setForm((f) => ({ ...f, email: e.target.value })); }} />
             {editId && (
               <FormInput label="Update Reason" error={fieldErrors.reason} placeholder="e.g. Customer requested email correction" value={form.reason} onChange={(e) => { clearFieldError('reason'); setForm((f) => ({ ...f, reason: e.target.value })); }} />
             )}
@@ -145,5 +144,6 @@ export function CustomerManagerPanel() {
 
       <ConfirmDialog open={confirmOpen} title="Discard Unsaved Changes" message="You have unsaved customer edits in memory. Discard them?" confirmLabel="Discard" danger loading={false} onConfirm={confirmDiscard} onCancel={cancelDiscard} />
     </div>
+    </PermissionGate>
   );
 }

@@ -10,6 +10,7 @@ export function ServiceTableSection({
   pagination,
   loading = false,
   isSuperAdmin,
+  canWrite = true,
   isSelected,
   onToggleSelect,
   onPageChange,
@@ -23,6 +24,7 @@ export function ServiceTableSection({
   pagination: PaginationMeta;
   loading?: boolean;
   isSuperAdmin: boolean;
+  canWrite?: boolean;
   isSelected: (id: string) => boolean;
   onToggleSelect: (id: string) => void;
   onPageChange: (page: number) => void;
@@ -81,11 +83,15 @@ export function ServiceTableSection({
       align: 'right',
       render: (s) => {
         const status: ContentStatus = s.status || (s.isArchived ? 'ARCHIVED' : s.isActive === false ? 'DRAFT' : 'PUBLISHED');
-        const canEdit = isSuperAdmin || status === 'DRAFT';
+        const canEdit = canWrite && (isSuperAdmin || status === 'DRAFT');
         return (
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" size="sm" disabled={!canEdit} onClick={() => onEdit(s, status)}>Edit</Button>
-            <Button variant="danger" size="sm" disabled={!canEdit} onClick={() => onDelete(s)}>Delete</Button>
+            {canWrite && (
+              <>
+                <Button variant="secondary" size="sm" disabled={!canEdit} onClick={() => onEdit(s, status)}>Edit</Button>
+                <Button variant="danger" size="sm" disabled={!canEdit} onClick={() => onDelete(s)}>Delete</Button>
+              </>
+            )}
           </div>
         );
       },

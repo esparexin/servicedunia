@@ -1,6 +1,7 @@
 'use client';
 
-import { ROLES, type QuoteCategoryResponse } from '@servicedunia/contracts';
+import { PERMISSIONS, ROLES, type QuoteCategoryResponse } from '@servicedunia/contracts';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useQuoteCategoryManager } from '@/hooks/useQuoteCategoryManager';
 import { Button } from '@/components/ui/Button';
 import { PlusIcon } from '@/components/ui/Icons';
@@ -21,7 +22,9 @@ export function AdminQuoteCategoriesTab({
   categories: QuoteCategoryResponse[];
   onChanged: () => void;
 }) {
-  const isSuper = userRole === ROLES.SUPER_ADMIN;
+  const { can } = useAdminAuth();
+  const canWrite = can(PERMISSIONS.QUOTE_CATEGORIES_WRITE);
+  const isSuper = can(PERMISSIONS.QUOTE_CATEGORIES_PUBLISH) || userRole === ROLES.SUPER_ADMIN;
   const mgr = useQuoteCategoryManager(token, categories, onChanged);
 
   return (
@@ -34,11 +37,11 @@ export function AdminQuoteCategoriesTab({
         <div className="flex items-center gap-1.5">
           <Button size="sm" variant="ghost" onClick={mgr.expandAll}>Expand All</Button>
           <Button size="sm" variant="ghost" onClick={mgr.collapseAll}>Collapse All</Button>
-          <Button size="sm" variant="accent" icon={<PlusIcon />} onClick={() => mgr.openCreate('')}>New Root Category</Button>
+          {canWrite && <Button size="sm" variant="accent" icon={<PlusIcon />} onClick={() => mgr.openCreate('')}>New Root Category</Button>}
         </div>
       </div>
 
-      {mgr.formOpen && (
+      {mgr.formOpen && canWrite && (
         <AdminQuoteCategoryForm
           key={`${mgr.editing?.id || 'new'}-${mgr.parentForCreate}`}
           token={token}
@@ -63,6 +66,7 @@ export function AdminQuoteCategoriesTab({
               key={node.category.id}
               node={node}
               expanded={mgr.expandedIds.has(node.category.id)}
+              canWrite={canWrite}
               isSuper={isSuper}
               busy={mgr.busy}
               onToggleExpand={() => mgr.toggleExpand(node.category.id)}

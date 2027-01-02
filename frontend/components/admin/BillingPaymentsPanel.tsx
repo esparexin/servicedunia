@@ -4,13 +4,14 @@ import { useState, type FormEvent } from 'react';
 import {
   PAYMENT_METHODS,
   PAYMENT_TYPES,
-  ROLES,
+  PERMISSIONS,
   type AdminJobSheetDto,
   type PaymentMethod,
   type PaymentType,
 } from '@servicedunia/contracts';
 import { adminFinalizeBill, adminRecordPayment } from '@/lib/billing-api';
 import { AppApiError } from '@/lib/http-client';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useDeskConfig } from '@/hooks/useDeskConfig';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { Button } from '@/components/ui/Button';
@@ -23,14 +24,16 @@ import { PaymentLedgerSection } from './PaymentLedgerSection';
 const nextKey = () => (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `pay-${Date.now()}`);
 
 export function BillingPaymentsPanel({
-  token, adminRole, jobSheet, onUpdated,
+  token, jobSheet, onUpdated,
 }: {
   token: string;
-  adminRole?: string;
   jobSheet: AdminJobSheetDto;
   onUpdated: () => void;
 }) {
+  const { can } = useAdminAuth();
   const { bootstrap } = useDeskConfig();
+  const canManage = can(PERMISSIONS.DESK_BILLING_MANAGE);
+  const canReverse = can(PERMISSIONS.DESK_BILLING_REVERSE);
   const { busy, notice, fieldErrors, setNotice, clearNotice, clearFieldError, runMutation } = useMutationFeedback();
   const enabledMethods = bootstrap?.config.enabledPaymentMethods || [PAYMENT_METHODS.CASH, PAYMENT_METHODS.UPI];
   const [discountAmount, setDiscountAmount] = useState(String(jobSheet.bill?.discountAmount || 0));
@@ -43,7 +46,6 @@ export function BillingPaymentsPanel({
   const [uncertainOutcome, setUncertainOutcome] = useState(false);
 
   const isClosed = Boolean(jobSheet.closedAt || jobSheet.lifecycleStatus === 'CLOSED');
-  const isSuperAdmin = adminRole === ROLES.SUPER_ADMIN;
   const summary = jobSheet.paymentSummary || { totalPaid: 0, totalAdvance: 0, totalRefunded: 0, balanceDue: 0, refundableCredit: 0 };
   const payments = jobSheet.payments || [];
 
@@ -110,7 +112,7 @@ export function BillingPaymentsPanel({
         <div><span className="text-[var(--brand-muted)] block">Customer Credit</span><strong className="text-sm text-[var(--brand-primary)]">₹{summary.refundableCredit.toFixed(2)}</strong></div>
       </div>
 
-      {!isClosed && (
+      {!isClosed && canManage && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end border-t border-[var(--brand-border-subtle)] pt-3">
           <FormInput id="billDiscount" label="Discount (₹)" type="number" min={0} step="0.01" error={fieldErrors.discountAmount} value={discountAmount} onChange={(e) => { clearFieldError('discountAmount'); setDiscountAmount(e.target.value); }} />
           <FormInput id="billNotes" label="Bill Note (Optional)" error={fieldErrors.notes} value={billNotes} onChange={(e) => { clearFieldError('notes'); setBillNotes(e.target.value); }} placeholder="Non-GST customer note" />
@@ -121,7 +123,7 @@ export function BillingPaymentsPanel({
         </div>
       )}
 
-      {!isClosed && (
+      {!isClosed && canManage && (
         <form onSubmit={handlePay} className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 items-end border-t border-[var(--brand-border-subtle)] pt-3">
           <FormSelect id="payMethod" label="Method" required value={method} onChange={(e) => { setMethod(e.target.value as PaymentMethod); resetAttempt(); }}>
             {enabledMethods.map((m) => <option key={m} value={m}>{m === PAYMENT_METHODS.UPI ? 'UPI' : 'Cash'}</option>)}
@@ -137,7 +139,7 @@ export function BillingPaymentsPanel({
         </form>
       )}
 
-      <PaymentLedgerSection token={token} jobSheetId={jobSheet._id} isSuperAdmin={isSuperAdmin} summary={summary} payments={payments} method={method} referenceNumber={referenceNumber} onUpdated={onUpdated} />
+      <PaymentLedgerSection token={token} jobSheetId={jobSheet._id} isSuperAdmin={canReverse} summary={summary} payments={payments} method={method} referenceNumber={referenceNumber} onUpdated={onUpdated} />
     </SectionCard>
   );
 }

@@ -17,6 +17,7 @@ import {
   type DeviceModelDto,
   type PaginatedList,
   type PublicJobSheetDto,
+  type SharedRepairOptionsDto,
   type UpdateCustomerInput,
   type UpdateDeskConfigInput,
   type UpdateDeviceBrandInput,
@@ -228,4 +229,10 @@ export const adminBulkUpdateModelsStatus = (token: string, ids: string[], status
     method: 'PATCH',
     headers: authHeader(token),
     body: JSON.stringify({ ids, status }),
+  });
+
+export const adminGetSharedRepairOptions = (token: string, signal?: AbortSignal) =>
+  opFetch<ApiSuccess<SharedRepairOptionsDto>>(API_ENDPOINTS.ADMIN.SHARED_REPAIR_OPTIONS, {
+    headers: authHeader(token),
+    signal,
   });
