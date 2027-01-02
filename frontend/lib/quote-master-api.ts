@@ -1,5 +1,6 @@
 import {
   API_ENDPOINTS,
+  type CategoryAttributeAssignInput,
   type CategoryAttributeDto,
   type FormTemplateDto,
   type MasterAttributeDto,
@@ -97,13 +98,13 @@ export const fetchCategoryAttributes = (token: string, categoryId: string, signa
 export const assignCategoryAttributes = (
   token: string,
   categoryId: string,
-  attributes: Array<{ attributeId: string; isRequired: boolean; sortOrder: number }>,
+  items: CategoryAttributeAssignInput['items'],
 ) =>
   masterCall<{ items: CategoryAttributeDto[] }>(
     'PUT',
     API_ENDPOINTS.ADMIN.QUOTE_CATEGORY_ATTRIBUTES(categoryId),
     token,
-    { attributes },
+    { items } satisfies CategoryAttributeAssignInput,
   ).then((d) => d.items);
 
 export const fetchFormTemplates = (token: string, signal?: AbortSignal) =>

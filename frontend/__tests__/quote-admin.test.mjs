@@ -130,4 +130,7 @@ test('Phase 5 Smart Quote Rules builder and customer cart recommendation actions
   assert.ok(compatHook.includes('resolveSmartQuoteFindings') && compatHook.includes('usePublicQuoteRules'));
   assert.ok(cctvLinks.includes('resolveSmartQuoteFindings') && cctvLinks.includes('usePublicQuoteRules'));
   assert.ok(compatNotice.includes("mode === 'error'") && compatNotice.includes('alreadyInCart') && compatNotice.includes('onAddProduct(prod, vid, recQty)'));
+
+  const masterApi = readFrontend('lib/quote-master-api.ts');
+  assert.ok(masterApi.includes('{ items } satisfies CategoryAttributeAssignInput'));
 });
