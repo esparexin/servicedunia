@@ -96,6 +96,14 @@ test('resolvePublicSearchContext + buildFacetAttributes unify search across bran
     const catCtx = await resolvePublicSearchContext('Dome', categoryCtx);
     assert.deepEqual(catCtx.categoryIds, [String(domeCatId)]);
 
+    const draftCatId = String(new mongoose.Types.ObjectId());
+    const pubCtx = {
+      ...categoryCtx,
+      categoryMap: new Map(categoryCtx.categories.map((c) => [c.id, c])),
+    };
+    assert.equal(buildPublicProductFilter({ categoryId: draftCatId }, pubCtx, null, 'PUBLISHED').impossible, true);
+    assert.equal(buildPublicProductFilter({ categoryId: String(rootCatId) }, pubCtx, null, 'PUBLISHED').impossible, false);
+
     const facets = buildFacetAttributes({
       products: [
         {

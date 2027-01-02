@@ -1,4 +1,8 @@
-const { quoteImportBatchResponseSchema, quoteImportPreviewResponseSchema } = require('@servicedunia/contracts');
+const {
+  quoteImportBatchResponseSchema,
+  quoteImportPreviewResponseSchema,
+  quoteImportRowDtoSchema,
+} = require('@servicedunia/contracts');
 const { CONTENT_STATUS } = require('../../constants');
 const QuoteImportBatch = require('../../models/quoteImportBatch.model');
 const QuoteImportRow = require('../../models/quoteImportRow.model');
@@ -141,13 +145,14 @@ const toBatchDto = (doc) =>
     updatedAt: new Date(doc.updatedAt).toISOString(),
   });
 
-const toRowDto = (doc) => ({
-  id: String(doc._id),
-  batchId: String(doc.batchId),
-  rowNumber: doc.rowNumber,
-  status: doc.status,
-  rawData: doc.rawData,
-  errors: doc.errors ?? null,
-});
+const toRowDto = (doc) =>
+  quoteImportRowDtoSchema.parse({
+    id: String(doc._id),
+    batchId: String(doc.batchId),
+    rowNumber: doc.rowNumber,
+    status: doc.status,
+    rawData: doc.rawData,
+    errors: doc.errors ?? null,
+  });
 
 module.exports = { previewProductImport, toBatchDto, toRowDto };

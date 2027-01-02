@@ -120,7 +120,9 @@ test('pricing calculation, CSV round-trip template, and PDF generation work dete
     productMap,
   );
   assert.equal(lines[0].finalUnitPricePaise, 450000);
+  assert.equal('requestedSpecs' in lines[0], false);
   assert.equal(lines[1].pricingStatus, 'price_awaited');
+  assert.equal('requestedSpecs' in lines[1], false);
   assert.equal(sumQuotedTotals(lines).grandTotalPaise, 900000);
 
   const tpl = getImportTemplateCsv();

@@ -107,7 +107,7 @@ async function submitGuestEnquiry(input, guestSession) {
       productSlug: item.productSlug,
       variantId: item.variantId ? String(item.variantId) : null,
       variantModel: item.variantModel ?? null,
-      requestedSpecs: item.requestedSpecs ?? null,
+      ...(item.requestedSpecs ? { requestedSpecs: item.requestedSpecs } : {}),
       sku: item.sku ?? null,
       unit: item.unit,
       quantity: item.quantity,

@@ -34,14 +34,12 @@ export function QuoteSearchView() {
   const [categories, setCategories] = useState<QuoteCategoryResponse[]>(() => initialSnap?.categories || []);
   const categoriesRef = useRef(categories);
   useEffect(() => { categoriesRef.current = categories; }, [categories]);
-  const [products, setProducts] = useState<PublicQuoteProductDto[]>(() =>
-    initialSnap?.url.startsWith('/quote/search') ? initialSnap.products : [],
-  );
-  const [total, setTotal] = useState(() => (initialSnap?.url.startsWith('/quote/search') ? initialSnap.total : 0));
-  const [settledKey, setSettledKey] = useState(() => (initialSnap?.url.startsWith('/quote/search') ? `${initialQ.trim()}|${initialPage}` : ''));
+  const isSearchSnap = Boolean(initialSnap?.url.startsWith('/quote/search'));
+  const [products, setProducts] = useState<PublicQuoteProductDto[]>(() => (isSearchSnap ? initialSnap!.products : []));
+  const [total, setTotal] = useState(() => (isSearchSnap ? initialSnap!.total : 0));
+  const [settledKey, setSettledKey] = useState(() => (isSearchSnap ? `${initialQ.trim()}|${initialPage}` : ''));
   const [error, setError] = useState<string | null>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
-
   useEffect(() => {
     inputRef.current?.focus({ preventScroll: true });
     const restoreY = consumePendingQuoteRestoreScroll();
@@ -50,7 +48,6 @@ export function QuoteSearchView() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-
   useEffect(() => {
     if (categories.length > 0) return undefined;
     const c = new AbortController();
@@ -59,7 +56,6 @@ export function QuoteSearchView() {
       .catch((err: unknown) => { if (!c.signal.aborted) setError(err instanceof Error ? err.message : 'Unable to load categories.'); });
     return () => c.abort();
   }, [categories.length, reloadNonce]);
-
   const requestKey = `${debouncedQ}|${page}`;
   useEffect(() => {
     const qs = new URLSearchParams();
@@ -81,10 +77,8 @@ export function QuoteSearchView() {
       });
     return () => c.abort();
   }, [debouncedQ, page, requestKey, reloadNonce, router]);
-
   const handleClose = useCallback(() => { router.push(consumeSearchReturnTarget()); }, [router]);
   usePullDownBack(containerRef, handleClose, true);
-
   const basketQtyForProduct = (productId: string) => basket.items.filter((i) => i.productId === productId).reduce((sum, i) => sum + i.quantity, 0);
   const loading = Boolean(debouncedQ) && settledKey !== requestKey;
 
@@ -102,7 +96,11 @@ export function QuoteSearchView() {
             className="min-h-[44px] min-w-0 flex-1 bg-transparent px-1 text-base sm:text-sm text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:outline-none"
           />
           {query && (
-            <button type="button" aria-label="Clear search" onClick={() => { setQuery(''); setPage(1); inputRef.current?.focus({ preventScroll: true }); }} className="sd-compact flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[var(--brand-muted)] hover:text-[var(--brand-text)]">
+            <button
+              type="button" aria-label="Clear search"
+              onClick={() => { setQuery(''); setPage(1); inputRef.current?.focus({ preventScroll: true }); }}
+              className="sd-compact flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[var(--brand-muted)] hover:text-[var(--brand-text)]"
+            >
               <CloseIcon className="w-4 h-4 shrink-0" />
             </button>
           )}
@@ -117,7 +115,10 @@ export function QuoteSearchView() {
               <p className="text-xs font-medium text-[var(--brand-muted)]">Browse Categories</p>
               <div className="flex flex-wrap gap-2">
                 {categories.map((cat) => (
-                  <button key={cat.id} type="button" onClick={() => router.push(`/quote?category=${encodeURIComponent(cat.slug)}`)} className="sd-compact inline-flex min-h-[44px] items-center rounded-lg border border-[var(--brand-border)] bg-white px-3.5 py-2 text-xs font-normal text-[var(--brand-text)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]">
+                  <button
+                    key={cat.id} type="button" onClick={() => router.push(`/quote?category=${encodeURIComponent(cat.slug)}`)}
+                    className="sd-compact inline-flex min-h-[44px] items-center rounded-lg border border-[var(--brand-border)] bg-white px-3.5 py-2 text-xs font-normal text-[var(--brand-text)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
+                  >
                     {cat.name}
                   </button>
                 ))}

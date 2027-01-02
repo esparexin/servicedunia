@@ -73,8 +73,10 @@ function buildPublicProductFilter(query, categoryCtx, brandIdFilter, publishedSt
   }));
   const publishedIds = branchNodes.map((n) => n.id);
   const rawCategorySlug = query.categorySlug || query.category;
-  const targetCatId =
-    query.categoryId || (rawCategorySlug ? categoryCtx.slugToId.get(rawCategorySlug.toLowerCase()) : null);
+  const requestedCatId = query.categoryId ? String(query.categoryId) : null;
+  const targetCatId = requestedCatId
+    ? (categoryCtx.categoryMap?.has(requestedCatId) ? requestedCatId : null)
+    : (rawCategorySlug ? categoryCtx.slugToId.get(rawCategorySlug.toLowerCase()) : null);
   if (query.categoryId || rawCategorySlug) {
     if (!targetCatId) return { impossible: true };
     filter.categoryIds = { $in: collectDescendantCategoryIds(String(targetCatId), branchNodes) };

@@ -114,9 +114,12 @@ async function validateImportCatalogRules({ rowNumber, norm, mode, match, target
 
   let cleanedSpecifications;
   if (norm.specifications !== undefined || targetStatus === CONTENT_STATUS.PUBLISHED) {
+    const existingCatIds = (match?.product?.categoryIds || []).map((cid) => String(cid));
     const categoryIds = cat
-      ? [String(cat._id)]
-      : (match?.product?.categoryIds || []).map((cid) => String(cid));
+      ? mode === 'update_existing'
+        ? [String(cat._id), ...existingCatIds.filter((id) => id !== String(cat._id))]
+        : [String(cat._id)]
+      : existingCatIds;
     const templateId = match?.product?.templateId ? String(match.product.templateId) : null;
     const rawSpecs = norm.specifications !== undefined ? norm.specifications : (match?.product?.specifications || {});
     const { fields } = await resolveProductForm({ categoryIds, templateId });

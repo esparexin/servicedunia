@@ -38,9 +38,14 @@ export function useQuoteCatalogue() {
   const specFilters = useMemo(() => parseSpecFilters(route.specs), [route.specs]);
 
   const [searchDraft, setSearchDraft] = useState<{ value: string; synced?: boolean } | null>(null);
+  const [prevRouteQ, setPrevRouteQ] = useState(route.q);
   const search = searchDraft ? searchDraft.value : route.q;
   const debouncedSearch = useDebouncedValue(search);
   const effectiveQ = debouncedSearch.trim();
+  if (prevRouteQ !== route.q) {
+    setPrevRouteQ(route.q);
+    if (searchDraft && !searchDraft.synced && searchDraft.value.trim() !== route.q && effectiveQ !== route.q) setSearchDraft(null);
+  }
   const isListing = Boolean(route.isListing || effectiveQ);
   const effectiveSort: QuoteProductSort = route.sort || (isListing ? 'name_asc' : 'newest');
   const activePage = searchDraft && !searchDraft.synced && effectiveQ !== route.q ? 1 : route.page;
@@ -77,9 +82,7 @@ export function useQuoteCatalogue() {
 
   useEffect(() => {
     const restoreY = consumePendingQuoteRestoreScroll();
-    if (restoreY !== null && restoreY > 0) {
-      window.requestAnimationFrame(() => window.scrollTo(0, restoreY));
-    }
+    if (restoreY !== null && restoreY > 0) window.requestAnimationFrame(() => window.scrollTo(0, restoreY));
     const onScroll = () => updateQuoteCatalogueScroll(window.scrollY);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -90,12 +93,9 @@ export function useQuoteCatalogue() {
     Promise.all([fetchQuoteCategories(c.signal), fetchQuoteBrands(c.signal)])
       .then(([cats, brs]) => {
         if (c.signal.aborted) return;
-        categoriesRef.current = cats; brandsRef.current = brs;
-        setCategories(cats); setBrands(brs); setMetaError(null);
+        categoriesRef.current = cats; brandsRef.current = brs; setCategories(cats); setBrands(brs); setMetaError(null);
       })
-      .catch((err: unknown) => {
-        if (!c.signal.aborted) setMetaError(err instanceof Error ? err.message : 'Unable to load catalogue filters.');
-      });
+      .catch((err: unknown) => { if (!c.signal.aborted) setMetaError(err instanceof Error ? err.message : 'Unable to load catalogue filters.'); });
     return () => c.abort();
   }, [reloadNonce]);
 
