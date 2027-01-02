@@ -49,9 +49,7 @@ interface QuoteProductRelationsSectionProps {
 export function QuoteProductRelationsSection({ headingId, title, products, basket }: QuoteProductRelationsSectionProps) {
   if (!products.length) return null;
   return (
-    <section aria-labelledby={headingId} className="min-w-0 space-y-3 border-t border-[var(--brand-border)] pt-5">
-      <h2 id={headingId} className="text-lg font-bold tracking-tight text-[var(--brand-text)]">{title}</h2>
-      <QuoteProductGrid products={products} basket={basket} template="rail" label={title} />
+
     </section>
   );
 }

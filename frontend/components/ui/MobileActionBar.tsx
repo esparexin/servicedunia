@@ -127,6 +127,7 @@ export function PullToBackIndicator({ phase }: { phase: PullDownBackPhase }) {
   return (
     <div
       aria-hidden="true"
+      style={{ transform: 'translateY(var(--sd-pull-y, 0px))' }}
       className="pointer-events-none fixed inset-x-0 top-[calc(4.35rem+env(safe-area-inset-top,0px))] z-30 flex justify-center md:hidden"
     >
       <div
