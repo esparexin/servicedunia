@@ -9,6 +9,7 @@ const blogController = require('../controllers/blog.controller');
 const settingController = require('../controllers/setting.controller');
 const approvalController = require('../controllers/approval.controller');
 const deskConfigController = require('../controllers/deskConfig.controller');
+const deviceModelController = require('../controllers/deviceModel.controller');
 const { approvalLimiter, publicReadLimiter } = require('../config/security');
 const validate = require('../middlewares/validate.middleware');
 const { confirmApprovalDecisionSchema } = require('../validations/operations.validation');
@@ -37,6 +38,7 @@ router.get('/blog/:slug', blogController.getBlogBySlug);
 router.get('/settings/logo', settingController.getPublicSettings);
 router.get('/brands', deskConfigController.listPublicBrands);
 router.get('/brands/:slug', deskConfigController.getPublicBrandBySlug);
+router.get('/models', deviceModelController.getPublicModels);
 
 // Secure Customer Job Sheet & Option A Email Link Confirmation
 router.get('/jobsheets/:token', approvalLimiter, approvalController.getPublicJobSheet);

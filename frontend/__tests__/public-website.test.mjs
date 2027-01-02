@@ -62,6 +62,9 @@ test('Public About Us and Contact Us routes exist without customer login/booking
   assert.ok(mapFrame.includes('isTrustedGoogleMapsEmbedUrl') && mapFrame.includes('Open location in Google Maps'));
   assert.ok(readFrontend('components/public/LocationDetailView.tsx').includes('CategoryCardGrid'));
   assert.ok(readFrontend('components/public/BrandDetailView.tsx').includes('ServiceProcessTimeline'));
+  assert.ok(readFrontend('components/public/BrandDetailView.tsx').includes('BrandModelsSection'));
+  assert.ok(readFrontend('app/brands/[slug]/page.tsx').includes('getPublicModels'));
+  assert.ok(readFrontend('components/public/BrandModelsSection.tsx').includes('UPGRADE_COMPATIBILITY_LABELS'));
   assert.ok(contactView.includes('PHONE_CALL_CLICK'));
   assert.ok(contactView.includes('GOOGLE_MAPS_CLICK'));
   assert.ok(!fs.existsSync(path.join(FRONTEND_ROOT, 'app/book/page.tsx')));
@@ -150,4 +153,16 @@ test('IndependentRepairSection uses single-source semantic comparison layout and
 
   const css = readFrontend('app/globals.css');
   assert.ok(css.includes('scroll-padding-top:'), 'Sticky header clearance must be configured via scroll-padding-top');
+
+  const blogPage = readFrontend('app/blog/page.tsx');
+  const archive = readFrontend('components/public/BlogArchiveView.tsx');
+  const archiveFilters = readFrontend('components/public/BlogArchiveFilters.tsx');
+  assert.ok(blogPage.includes('getBlogsPaginated') && blogPage.includes('searchParams') && blogPage.includes('getPublicBrands'));
+  assert.ok(archive.includes('getBlogsPaginated') && archive.includes('KNOWLEDGE_TOPIC_LABELS') && archive.includes('ANALYTICS_EVENTS.ARCHIVE_SEARCH'));
+  assert.ok(archiveFilters.includes('OS_PLATFORM_LABELS') && archiveFilters.includes('DEFAULT_SYMPTOM_CATALOG'));
+  assert.ok(readFrontend('lib/relatedServices.ts').includes('relatedBlogSlugs'));
+
+  const guideRenderer = readFrontend('components/public/GuideContentRenderer.tsx');
+  assert.ok(guideRenderer.includes('dataPreservationNotice') && guideRenderer.includes('verificationSources'));
+  assert.ok(readFrontend('components/public/BlogArticleHeader.tsx').includes('reviewedBy'));
 });

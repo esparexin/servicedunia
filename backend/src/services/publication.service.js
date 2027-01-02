@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const DeviceBrand = require('../models/deviceBrand.model');
 const PublicationAuditLog = require('../models/publicationAuditLog.model');
 const { PUBLICATION_ENTITY_TYPES } = require('../constants');
 const { assertCanTransitionStatus, assertPublishableContent } = require('./publication.guard');
@@ -52,6 +53,7 @@ async function bulkUpdatePublicationStatus({
   let updatedCount = 0;
   let unchangedCount = 0;
   const failed = [];
+  const extraPaths = [];
 
   for (const id of uniqueIds) {
     try {
@@ -69,6 +71,17 @@ async function bulkUpdatePublicationStatus({
       doc[statusField] = nextStatus;
       syncSlugLockOnStatus(doc, prevStatus, nextStatus);
       await doc.save();
+      if (entityType === PUBLICATION_ENTITY_TYPES.BRAND && doc.slug) {
+        extraPaths.push(`/brands/${doc.slug}`);
+      } else if (entityType === PUBLICATION_ENTITY_TYPES.BLOG && doc.slug) {
+        extraPaths.push(`/blog/${doc.slug}`);
+      } else if (entityType === PUBLICATION_ENTITY_TYPES.CATEGORY && doc.slug) {
+        extraPaths.push(`/services/${doc.slug}`);
+      } else if (entityType === PUBLICATION_ENTITY_TYPES.DEVICE_MODEL && doc.brand) {
+        const brandDoc = DeviceBrand.findById !== mongoose.Model.findById || mongoose.connection.readyState === 1
+          ? await DeviceBrand.findById(doc.brand).select('slug') : null;
+        if (brandDoc?.slug) extraPaths.push(`/brands/${brandDoc.slug}`);
+      }
       await recordPublicationAudit({
         entityType,
         entityId: doc._id,
@@ -87,7 +100,7 @@ async function bulkUpdatePublicationStatus({
   }
 
   if (updatedCount > 0) {
-    triggerFrontendRevalidation(['/', '/services', '/blog', '/sitemap.xml']);
+    triggerFrontendRevalidation(['/', '/services', '/blog', '/sitemap.xml', ...extraPaths]);
   }
   return { status: nextStatus, updatedCount, unchangedCount, failed };
 }

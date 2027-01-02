@@ -135,14 +135,17 @@ test('customer Job Sheet financials and printable documents never expose private
   assert.ok(!billPrint.includes('expenses'));
 
   const deskConfig = readFrontend('components/desk/DeskConfigPanel.tsx');
-  assert.ok(deskConfig.includes('role="tablist"') && deskConfig.includes('Brands & Models') && deskConfig.includes('Desk Settings'));
-  assert.ok(deskConfig.includes('PublicationAuditModal') && deskConfig.includes("activeTab === 'settings'"));
+  assert.ok(deskConfig.includes('role="tablist"') && deskConfig.includes('Brands & Models') && deskConfig.includes('Repair Models') && deskConfig.includes('Desk Settings'));
+  assert.ok(deskConfig.includes('DeviceModelManagerSection') && deskConfig.includes('PublicationAuditModal') && deskConfig.includes("activeTab === 'settings'"));
+  const modelMgr = readFrontend('components/desk/DeviceModelManagerSection.tsx');
+  const modelForm = readFrontend('components/desk/DeviceModelForm.tsx');
+  assert.ok(modelMgr.includes('DEVICE_MODEL') && modelMgr.includes('adminListModels') && modelForm.includes('AssociationPickerField'));
 
   const brandRow = readFrontend('components/desk/BrandRegistryRow.tsx');
   const brandMgr = readFrontend('components/desk/BrandManagerSection.tsx');
   const pubToolbar = readFrontend('components/admin/PublicationToolbar.tsx');
   const searchBar = readFrontend('components/ui/SearchFilterBar.tsx');
-  assert.ok(brandRow.includes('aria-expanded={expanded}') && brandRow.includes('Save Models') && brandRow.includes('Website: Live') && brandRow.includes('Desk: Shown'));
+  assert.ok(brandRow.includes('aria-expanded={expanded}') && brandRow.includes('Save Models') && brandRow.includes('Website: Live') && brandRow.includes('Desk: Shown') && brandRow.includes('BrandRepairProfileFields'));
   assert.ok(!brandRow.includes('Edit Models'), 'BrandRegistryRow must not introduce an intermediate Edit Models step');
   assert.ok(brandMgr.includes('expandedId') && brandMgr.includes('useUnsavedChangesGuard') && brandMgr.includes('ConfirmDialog'));
   assert.ok(brandMgr.includes('iconOnly') && brandMgr.includes('showAuditButton={false}') && !brandMgr.includes('registered brand(s)'));

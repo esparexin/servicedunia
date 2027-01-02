@@ -8,16 +8,19 @@ import {
   type CreateCustomerInput,
   type CreateDeviceBrandInput,
   type CreateDeviceInput,
+  type CreateDeviceModelInput,
   type CreateJobSheetInput,
   type CustomerDto,
   type DeskBootstrapDto,
   type DeviceBrandDto,
   type DeviceDto,
+  type DeviceModelDto,
   type PaginatedList,
   type PublicJobSheetDto,
   type UpdateCustomerInput,
   type UpdateDeskConfigInput,
   type UpdateDeviceBrandInput,
+  type UpdateDeviceModelInput,
   type UpdateEstimateInput,
 } from '@servicedunia/contracts';
 import { buildListQueryString, type AdminListParams } from './api';
@@ -188,6 +191,40 @@ export const adminUpdateBrandPublicStatus = (token: string, id: string, publicSt
 
 export const adminBulkUpdateBrandsStatus = (token: string, ids: string[], status: ContentStatus) =>
   opFetch<ApiSuccess<BulkPublicationResultDto>>(API_ENDPOINTS.ADMIN.BRANDS_BULK_STATUS, {
+    method: 'PATCH',
+    headers: authHeader(token),
+    body: JSON.stringify({ ids, status }),
+  });
+
+export const adminListModels = (token: string, params?: AdminListParams, signal?: AbortSignal) =>
+  opFetch<ApiSuccess<PaginatedList<DeviceModelDto>>>(
+    `${API_ENDPOINTS.ADMIN.MODELS}${buildListQueryString(params)}`,
+    { headers: authHeader(token), signal },
+  );
+
+export const adminCreateModel = (token: string, body: CreateDeviceModelInput) =>
+  opFetch<ApiSuccess<DeviceModelDto>>(API_ENDPOINTS.ADMIN.MODELS, {
+    method: 'POST',
+    headers: authHeader(token),
+    body: JSON.stringify(body),
+  });
+
+export const adminUpdateModel = (token: string, id: string, body: UpdateDeviceModelInput) =>
+  opFetch<ApiSuccess<DeviceModelDto>>(API_ENDPOINTS.ADMIN.MODEL_BY_ID(id), {
+    method: 'PUT',
+    headers: authHeader(token),
+    body: JSON.stringify(body),
+  });
+
+export const adminUpdateModelStatus = (token: string, id: string, status: ContentStatus) =>
+  opFetch<ApiSuccess<DeviceModelDto>>(API_ENDPOINTS.ADMIN.MODEL_STATUS(id), {
+    method: 'PATCH',
+    headers: authHeader(token),
+    body: JSON.stringify({ status }),
+  });
+
+export const adminBulkUpdateModelsStatus = (token: string, ids: string[], status: ContentStatus) =>
+  opFetch<ApiSuccess<BulkPublicationResultDto>>(API_ENDPOINTS.ADMIN.MODELS_BULK_STATUS, {
     method: 'PATCH',
     headers: authHeader(token),
     body: JSON.stringify({ ids, status }),

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { CONTENT_STATUS, DEVICE_TYPES, type ContentStatus, type DeviceBrandDto, type DeviceBrandModelFamilyDto, type DeviceType } from '@servicedunia/contracts';
+import { CONTENT_STATUS, DEVICE_TYPES, type ContentStatus, type DeviceBrandDto, type DeviceType, type UpdateDeviceBrandInput } from '@servicedunia/contracts';
 import { EMPTY_PAGINATION } from '@/lib/api';
 import { adminBulkUpdateBrandsStatus, adminCreateBrand, adminListBrands, adminUpdateBrand, adminUpdateBrandPublicStatus } from '@/lib/operations-api';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
@@ -63,8 +63,8 @@ export function BrandManagerSection({ token, isSuperAdmin, onChanged }: { token:
     if (await runMutation(() => adminUpdateBrandPublicStatus(token, b._id, nextStatus), 'Public website brand status updated.')) { reload(); onChanged(); }
   };
 
-  const saveFamilies = async (b: DeviceBrandDto, modelFamilies: DeviceBrandModelFamilyDto[]) => {
-    if (await runMutation(() => adminUpdateBrand(token, b._id, { modelFamilies }), 'Brand model families updated.')) { setHasDirtyModels(false); reload(); onChanged(); return true; }
+  const saveDetails = async (b: DeviceBrandDto, patch: UpdateDeviceBrandInput) => {
+    if (await runMutation(() => adminUpdateBrand(token, b._id, patch), 'Brand models and repair profile updated.')) { setHasDirtyModels(false); reload(); onChanged(); return true; }
     return false;
   };
 
@@ -125,7 +125,7 @@ export function BrandManagerSection({ token, isSuperAdmin, onChanged }: { token:
               key={b._id} brand={b} isSuperAdmin={isSuperAdmin} busy={busy} expanded={expandedId === b._id}
               selected={sel.isSelected(b._id)} onToggleExpand={() => toggleExpandedBrand(b._id)}
               onGuardAction={guardAction} onDirtyChange={setHasDirtyModels} onToggleSelect={() => sel.toggleId(b._id)}
-              onToggleDesk={toggleDesk} onChangePublic={changePublic} onSaveFamilies={saveFamilies}
+              onToggleDesk={toggleDesk} onChangePublic={changePublic} onSaveDetails={saveDetails}
             />
           ))}
         </div>

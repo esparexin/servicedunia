@@ -12,9 +12,9 @@ const NON_LAUNCH_SLUGS = new Set([
   'printer-paper-jam-streaks-wifi-troubleshooting',
 ]);
 
-test('54-guide archive covers all 27 symptoms, 37 launch services, and 13 CCTV guides without policy leaks', () => {
+test('62-guide archive covers all 27 symptoms, 37 launch services, and 13 CCTV guides without policy leaks', () => {
   const { services, blogs } = buildLaunchCatalogPayload();
-  assert.equal(blogs.length, 54, 'Expected consolidated 54-guide DRAFT inventory (41 non-CCTV + 13 CCTV)');
+  assert.equal(blogs.length, 62, 'Expected consolidated 62-guide DRAFT inventory (49 non-CCTV + 13 CCTV)');
 
   const serviceSlugs = new Set(services.map((s) => s.slug));
   const brandSlugs = new Set(DEFAULT_DEVICE_BRANDS.map((b) => buildBrandSlug(b.name)));
@@ -40,6 +40,9 @@ test('54-guide archive covers all 27 symptoms, 37 launch services, and 13 CCTV g
     if (isCctvGuide) cctvGuideCount += 1;
 
     if (!NON_LAUNCH_SLUGS.has(post.slug)) {
+      if (Array.isArray(post.verificationSources)) {
+        assert.ok(post.verificationSources.every((s) => s.label && /^https?:\/\//.test(s.url)), `Invalid verificationSources in ${post.slug}`);
+      }
       assert.ok(post.quickAnswer && post.quickAnswer.length <= 400, `Missing/long quickAnswer on ${post.slug}`);
       if (!isCctvGuide) {
         assert.ok(!/doorstep|pickup\s*&\s*delivery|pickup-delivery|\bAMC\b/i.test(`${post.title} ${post.content} ${(post.tags || []).join(' ')}`), `Removed policy claim leaked in ${post.slug}`);
