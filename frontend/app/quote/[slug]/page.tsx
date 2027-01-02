@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { QuoteProductDetailView } from '@/components/quote/QuoteProductDetailView';
+import { JsonLdScript } from '@/components/seo/JsonLdScript';
 import { getQuoteProductPageData } from '@/lib/quote-server';
-import { buildPageMetadata } from '@/lib/seo';
+import { buildBreadcrumbJsonLd, buildPageMetadata, buildQuoteProductJsonLd } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ slug: string }> };
@@ -31,5 +32,21 @@ export default async function QuoteProductDetailPage({ params }: Props) {
   const { slug } = await params;
   const pageData = await getQuoteProductPageData(slug);
   if (pageData.missing) notFound();
-  return <QuoteProductDetailView key={slug} slug={slug} initialData={pageData} />;
+  return (
+    <>
+      {pageData.product && (
+        <JsonLdScript
+          data={[
+            buildQuoteProductJsonLd(pageData.product),
+            buildBreadcrumbJsonLd([
+              { label: 'Home', href: '/' },
+              { label: 'Get Quote', href: '/quote' },
+              { label: pageData.product.name, href: `/quote/${pageData.product.slug}` },
+            ]),
+          ]}
+        />
+      )}
+      <QuoteProductDetailView key={slug} slug={slug} initialData={pageData} />
+    </>
+  );
 }
