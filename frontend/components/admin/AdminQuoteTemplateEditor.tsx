@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { quoteSlugify, type MasterAttributeDto, type MasterUnitDto, type QuoteCategoryResponse } from '@servicedunia/contracts';
 import { fetchAllAdminQuoteCategories } from '@/lib/quote-admin-api';
-import { fetchFormTemplateById, fetchMasterAttributes, fetchMasterUnits, updateFormTemplate } from '@/lib/quote-master-api';
+import { fetchTemplateEditorContext, updateFormTemplate } from '@/lib/quote-master-api';
 import {
   buildTemplateFieldsPayload,
   mapTemplateFieldsToDrafts,
@@ -45,12 +45,10 @@ export function AdminQuoteTemplateEditor({ templateId }: { templateId: string })
     if (!token) return;
     const c = new AbortController();
     Promise.all([
-      fetchFormTemplateById(token, templateId, c.signal),
+      fetchTemplateEditorContext(token, templateId, c.signal),
       fetchAllAdminQuoteCategories(token, undefined, c.signal),
-      fetchMasterAttributes(token, c.signal),
-      fetchMasterUnits(token, c.signal),
     ])
-      .then(([tpl, catList, attrs, unitList]) => {
+      .then(([[tpl, attrs, unitList], catList]) => {
         if (c.signal.aborted) return;
         setName(tpl.name); setSlug(tpl.slug); setDescription(tpl.description || ''); setIsActive(tpl.isActive);
         setCategoryIds(tpl.assignedCategoryIds || []);

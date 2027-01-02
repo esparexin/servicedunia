@@ -6,7 +6,6 @@ const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES } = require('../../constants');
 const QuoteCategory = require('../../models/quoteCategory.model');
 const QuoteProduct = require('../../models/quoteProduct.model');
 const mediaLifecycle = require('../mediaLifecycle.service');
-const { escapeRegex } = require('../../utils/pagination');
 const { assertCanTransitionStatus, assertCanUpdateContent, resolveCreateStatus } = require('../publication.guard');
 const { recordPublicationAudit } = require('../publication.service');
 const { triggerFrontendRevalidation } = require('../revalidation.service');
@@ -23,6 +22,7 @@ const {
   isQueryable,
 } = require('./quoteCategoryGuards.service');
 const {
+  listPagedNamedQuoteDocs,
   pickDefinedOptional,
   recordQuoteAuditAndRevalidate,
   toQuoteCategoryDto,
@@ -41,20 +41,15 @@ async function loadCategoryProductCounts(categoryIds) {
 }
 
 async function listAdminCategories(query = {}) {
-  const filter = {};
-  if (query.status && query.status !== 'all') filter.status = query.status;
-  if (query.parentId === null) filter.parentId = null;
-  else if (query.parentId) filter.parentId = query.parentId;
-  if (query.q) {
-    const safe = escapeRegex(query.q.trim());
-    filter.$or = [{ name: { $regex: safe, $options: 'i' } }, { slug: { $regex: safe, $options: 'i' } }];
-  }
-  const limit = Math.min(Number(query.limit) || 50, 100);
-  const offset = Math.max(Number(query.offset) || 0, 0);
-  const [rows, total] = await Promise.all([
-    QuoteCategory.find(filter).sort({ displayOrder: 1, name: 1 }).skip(offset).limit(limit).lean(),
-    QuoteCategory.countDocuments(filter),
-  ]);
+  const extraFilter = {};
+  if (query.parentId === null) extraFilter.parentId = null;
+  else if (query.parentId) extraFilter.parentId = query.parentId;
+  const { rows, total } = await listPagedNamedQuoteDocs({
+    Model: QuoteCategory,
+    extraFilter,
+    sort: { displayOrder: 1, name: 1 },
+    query,
+  });
   const counts = await loadCategoryProductCounts(rows.map((r) => r._id));
   return quoteCategoryListResponseSchema.parse({
     items: rows.map((r) => toQuoteCategoryDto({ ...r, productCount: counts.get(String(r._id)) ?? 0 })),

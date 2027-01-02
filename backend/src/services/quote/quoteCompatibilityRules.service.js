@@ -5,12 +5,11 @@ const {
 } = require('@servicedunia/contracts');
 const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES } = require('../../constants');
 const QuoteCompatibilityRule = require('../../models/quoteCompatibilityRule.model');
-const { escapeRegex } = require('../../utils/pagination');
 const { assertCanTransitionStatus, assertCanUpdateContent, resolveCreateStatus } = require('../publication.guard');
 const { recordPublicationAudit } = require('../publication.service');
 const { triggerFrontendRevalidation } = require('../revalidation.service');
 const { applySlugUpdateToPayload, resolveSlugForCreate, syncSlugLockOnStatus } = require('../slug.service');
-const { pickDefinedOptional, toIso, unsetNullishFields } = require('./quoteDtoHelpers');
+const { listPagedNamedQuoteDocs, pickDefinedOptional, toIso, unsetNullishFields } = require('./quoteDtoHelpers');
 
 const OPTIONAL_RULE_FIELDS = [
   'description',
@@ -54,18 +53,11 @@ function toRuleDto(doc) {
 }
 
 async function listAdminRules(query = {}) {
-  const filter = {};
-  if (query.status && query.status !== 'all') filter.status = query.status;
-  if (query.q) {
-    const safe = escapeRegex(query.q.trim());
-    filter.$or = [{ name: { $regex: safe, $options: 'i' } }, { slug: { $regex: safe, $options: 'i' } }];
-  }
-  const limit = Math.min(Number(query.limit) || 50, 100);
-  const offset = Math.max(Number(query.offset) || 0, 0);
-  const [rows, total] = await Promise.all([
-    QuoteCompatibilityRule.find(filter).sort({ priority: -1, name: 1 }).skip(offset).limit(limit).lean(),
-    QuoteCompatibilityRule.countDocuments(filter),
-  ]);
+  const { rows, total } = await listPagedNamedQuoteDocs({
+    Model: QuoteCompatibilityRule,
+    sort: { priority: -1, name: 1 },
+    query,
+  });
   return quoteCompatibilityRuleListResponseSchema.parse({ items: rows.map(toRuleDto), total });
 }
 

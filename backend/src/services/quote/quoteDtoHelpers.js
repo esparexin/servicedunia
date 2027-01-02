@@ -56,8 +56,25 @@ function buildQuoteProductSearchOr(rawQuery, context = {}) {
 
 const toIso = (val) => (val ? new Date(val).toISOString() : new Date().toISOString());
 
+async function listPagedNamedQuoteDocs({ Model, extraFilter = {}, sort, query = {} }) {
+  const filter = { ...extraFilter };
+  if (query.status && query.status !== 'all') filter.status = query.status;
+  if (query.q) {
+    const safe = escapeRegex(query.q.trim());
+    filter.$or = [{ name: { $regex: safe, $options: 'i' } }, { slug: { $regex: safe, $options: 'i' } }];
+  }
+  const limit = Math.min(Number(query.limit) || 50, 100);
+  const offset = Math.max(Number(query.offset) || 0, 0);
+  const [rows, total] = await Promise.all([
+    Model.find(filter).sort(sort).skip(offset).limit(limit).lean(),
+    Model.countDocuments(filter),
+  ]);
+  return { rows, total };
+}
+
 module.exports = {
   buildQuoteProductSearchOr,
+  listPagedNamedQuoteDocs,
   optStr,
   pickDefinedOptional,
   toIso,

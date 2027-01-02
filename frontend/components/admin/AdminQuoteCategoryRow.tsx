@@ -39,7 +39,7 @@ export function AdminQuoteCategoryRow({
             onClick={onToggleExpand}
             aria-expanded={expanded}
             aria-label={`${expanded ? 'Collapse' : 'Expand'} ${category.name}`}
-            className="sd-compact inline-flex h-7 w-7 shrink-0 items-center justify-center rounded border border-[var(--brand-border)] text-[var(--brand-muted)] hover:border-[var(--brand-primary)]"
+            className="sd-compact inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--brand-border)] text-[var(--brand-muted)] hover:border-[var(--brand-primary)]"
           >
             <span aria-hidden="true">{expanded ? '▾' : '▸'}</span>
           </button>

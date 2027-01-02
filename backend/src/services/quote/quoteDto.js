@@ -10,6 +10,7 @@ const { recordPublicationAudit } = require('../publication.service');
 const { triggerFrontendRevalidation } = require('../revalidation.service');
 const {
   buildQuoteProductSearchOr,
+  listPagedNamedQuoteDocs,
   optStr,
   pickDefinedOptional,
   toIso,
@@ -207,6 +208,7 @@ function toAdminQuoteProductDetail(doc, categoryMap, brandMap) {
 
 module.exports = {
   buildQuoteProductSearchOr,
+  listPagedNamedQuoteDocs,
   optStr,
   pickDefinedOptional,
   recordQuoteAuditAndRevalidate,

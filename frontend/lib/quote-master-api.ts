@@ -118,6 +118,13 @@ export const fetchFormTemplates = (token: string, signal?: AbortSignal) =>
 export const fetchFormTemplateById = (token: string, id: string, signal?: AbortSignal) =>
   masterCall<FormTemplateDto>('GET', API_ENDPOINTS.ADMIN.QUOTE_FORM_TEMPLATE_BY_ID(id), token, undefined, signal);
 
+export const fetchTemplateEditorContext = (token: string, templateId: string, signal?: AbortSignal) =>
+  Promise.all([
+    fetchFormTemplateById(token, templateId, signal),
+    fetchMasterAttributes(token, signal),
+    fetchMasterUnits(token, signal),
+  ]);
+
 export const createFormTemplate = (
   token: string,
   input: { name: string; slug: string; description?: string | null; isActive?: boolean; fields: Array<Record<string, unknown>> },
