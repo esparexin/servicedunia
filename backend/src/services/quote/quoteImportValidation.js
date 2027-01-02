@@ -11,44 +11,15 @@ const {
 const { CONTENT_STATUS, ROLES } = require('../../constants');
 const DeviceBrand = require('../../models/deviceBrand.model');
 const QuoteCategory = require('../../models/quoteCategory.model');
-const { parsePaiseField } = require('./quoteCsv.service');
+const QuoteMasterUnit = require('../../models/quoteMasterUnit.model');
+const { getRowParseErrors, normalizeImportRow, parseSpecJsonColumn } = require('./quoteCsvFields');
 const { resolveProductForm } = require('./quoteFormTemplates.service');
 
-function pick(raw, ...keys) {
-  for (const key of keys) {
-    if (raw[key]?.trim()) return raw[key].trim();
-  }
-  return undefined;
-}
-
-function normalizeStatusInput(rawStatus) {
-  if (!rawStatus) return undefined;
-  const upper = rawStatus.trim().toUpperCase();
-  if (upper === 'ACTIVE' || upper === 'PUBLISHED') return CONTENT_STATUS.PUBLISHED;
-  if (upper === 'ARCHIVED' || upper === 'INACTIVE') return CONTENT_STATUS.ARCHIVED;
-  if (upper === 'DRAFT') return CONTENT_STATUS.DRAFT;
-  return rawStatus.trim();
-}
-
-function parseSpecJsonColumn(rawValue) {
-  if (rawValue === undefined || rawValue === null) return { value: undefined };
-  const trimmed = String(rawValue).trim();
-  if (!trimmed) return { value: undefined };
-  try {
-    const parsed = JSON.parse(trimmed);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      return { error: 'specifications must be a JSON object' };
-    }
-    return { value: parsed };
-  } catch {
-    return { error: 'specifications must contain valid JSON' };
-  }
-}
-
 async function loadImportCatalogContext() {
-  const [categories, brands] = await Promise.all([
+  const [categories, brands, units] = await Promise.all([
     QuoteCategory.find().select('_id name slug parentId status').lean(),
     DeviceBrand.find().select('_id name slug aliases publicStatus isDeleted').lean(),
+    QuoteMasterUnit.find().select('_id name symbol slug').lean(),
   ]);
   const reachablePublishedIds = new Set(
     filterReachablePublishedCategories(
@@ -71,7 +42,8 @@ async function loadImportCatalogContext() {
       if (key && !brandByName.has(key)) brandByName.set(key, b);
     }
   }
-  return { catById, catBySlug, catByName, reachablePublishedIds, brandBySlug, brandByName };
+  const unitById = new Map((units || []).map((u) => [String(u._id), u]));
+  return { catById, catBySlug, catByName, reachablePublishedIds, brandBySlug, brandByName, unitById };
 }
 
 function resolveCategoryMatch(categoryName, ctx) {
@@ -90,47 +62,62 @@ function resolveBrandMatch(brandName, ctx) {
   return (slug ? ctx.brandBySlug.get(slug) : null) || ctx.brandByName.get(brandName.trim().toLowerCase()) || null;
 }
 
-async function validateImportCatalogRules({ rowNumber, norm, mode, match, targetStatus, catalogCtx }) {
+async function validateImportCatalogRules({ rowNumber, norm, mode, match, targetStatus, catalogCtx, relContext }) {
   const errors = [];
-  const cat = norm.categoryName ? resolveCategoryMatch(norm.categoryName, catalogCtx) : null;
-
-  if (targetStatus === CONTENT_STATUS.PUBLISHED) {
-    if (norm.categoryName) {
-      if (!cat) {
-        errors.push({ rowNumber, field: 'categoryName', reason: `Category "${norm.categoryName}" does not exist` });
-      } else if (!catalogCtx?.reachablePublishedIds?.has(String(cat._id))) {
-        errors.push({ rowNumber, field: 'categoryName', reason: `Category "${cat.name}" and its parent categories must be PUBLISHED before publishing products` });
-      }
-    } else if (mode === 'create_only') {
-      errors.push({ rowNumber, field: 'categoryName', reason: 'Published products require a PUBLISHED category_name' });
-    } else {
-      const hasPublishedCat = (match?.product?.categoryIds || []).some(
-        (cid) => catalogCtx?.reachablePublishedIds?.has(String(cid)),
-      );
-      if (!hasPublishedCat) {
-        errors.push({ rowNumber, field: 'categoryName', reason: 'Published product has no reachable PUBLISHED category assigned' });
+  const allCatNames = [norm.categoryName, ...(norm.additionalCategoryNames || [])].filter(Boolean);
+  const resolvedCats = [];
+  const seenCatIds = new Set();
+  for (const name of allCatNames) {
+    const cat = resolveCategoryMatch(name, catalogCtx);
+    if (cat) {
+      const id = String(cat._id);
+      if (!seenCatIds.has(id)) {
+        seenCatIds.add(id);
+        resolvedCats.push(cat);
       }
     }
-
-    if (norm.brandName) {
-      const resolved = resolveCanonicalQuoteBrand(norm.brandName);
-      if (resolved.status !== 'ambiguous' && !resolveBrandMatch(norm.brandName, catalogCtx)) {
-        errors.push({ rowNumber, field: 'brandName', reason: `Brand "${norm.brandName}" does not exist in catalogue for PUBLISHED import` });
+    if (targetStatus === CONTENT_STATUS.PUBLISHED) {
+      if (!cat) errors.push({ rowNumber, field: 'categoryName', reason: `Category "${name}" does not exist` });
+      else if (!catalogCtx?.reachablePublishedIds?.has(String(cat._id))) {
+        errors.push({ rowNumber, field: 'categoryName', reason: `Category "${cat.name}" and its parent categories must be PUBLISHED before publishing products` });
       }
+    }
+  }
+  if (targetStatus === CONTENT_STATUS.PUBLISHED && allCatNames.length === 0) {
+    if (mode === 'create_only') {
+      errors.push({ rowNumber, field: 'categoryName', reason: 'Published products require a PUBLISHED category_name' });
+    } else if (!(match?.product?.categoryIds || []).some((cid) => catalogCtx?.reachablePublishedIds?.has(String(cid)))) {
+      errors.push({ rowNumber, field: 'categoryName', reason: 'Published product has no reachable PUBLISHED category assigned' });
+    }
+  }
+  if (targetStatus === CONTENT_STATUS.PUBLISHED && norm.brandName) {
+    const resolved = resolveCanonicalQuoteBrand(norm.brandName);
+    if (resolved.status !== 'ambiguous' && !resolveBrandMatch(norm.brandName, catalogCtx)) {
+      errors.push({ rowNumber, field: 'brandName', reason: `Brand "${norm.brandName}" does not exist in catalogue for PUBLISHED import` });
+    }
+  }
+  if (norm.unitId && catalogCtx && !catalogCtx.unitById.has(norm.unitId)) {
+    errors.push({ rowNumber, field: 'unitId', reason: `Unit ID "${norm.unitId}" does not exist` });
+  }
+  if (mode === 'create_only' && norm.brandName && norm.mpn && catalogCtx && relContext?.byBrandMpn) {
+    const bDoc = resolveBrandMatch(norm.brandName, catalogCtx);
+    const key = bDoc ? `${String(bDoc._id)}::${norm.mpn.trim().toLowerCase()}` : null;
+    if (key && relContext.byBrandMpn.has(key)) {
+      errors.push({ rowNumber, field: 'mpn', reason: `Product with MPN "${norm.mpn}" already exists for brand "${norm.brandName}"` });
     }
   }
 
   let cleanedSpecifications;
   if (norm.specifications !== undefined || targetStatus === CONTENT_STATUS.PUBLISHED) {
     const existingCatIds = (match?.product?.categoryIds || []).map((cid) => String(cid));
-    const categoryIds = cat
-      ? mode === 'update_existing'
-        ? [String(cat._id), ...existingCatIds.filter((id) => id !== String(cat._id))]
-        : [String(cat._id)]
+    const catIds = resolvedCats.length > 0
+      ? (mode === 'update_existing'
+          ? [...resolvedCats.map((c) => String(c._id)), ...existingCatIds.filter((id) => !seenCatIds.has(id))]
+          : resolvedCats.map((c) => String(c._id)))
       : existingCatIds;
     const templateId = match?.product?.templateId ? String(match.product.templateId) : null;
     const rawSpecs = norm.specifications !== undefined ? norm.specifications : (match?.product?.specifications || {});
-    const { fields } = await resolveProductForm({ categoryIds, templateId });
+    const { fields } = await resolveProductForm({ categoryIds: catIds, templateId });
     cleanedSpecifications = cleanSpecificationsForSave(rawSpecs, fields);
     const specErr = validateSpecificationsAgainstFields(fields, cleanedSpecifications, {
       enforceRequired: targetStatus === CONTENT_STATUS.PUBLISHED,
@@ -139,41 +126,6 @@ async function validateImportCatalogRules({ rowNumber, norm, mode, match, target
   }
 
   return { errors, cleanedSpecifications };
-}
-
-function normalizeImportRow(raw) {
-  const imageRaw = pick(raw, 'image_urls', 'images', 'image_url');
-  const name = pick(raw, 'name', 'Name', 'product_name', 'Product Name');
-  const mrpPaise =
-    parsePaiseField(raw.mrp_paise, false) ?? parsePaiseField(raw.mrp_rupees ?? raw.mrp, true);
-  const sellingPricePaise =
-    parsePaiseField(raw.selling_price_paise ?? raw.offer_price_paise, false) ??
-    parsePaiseField(raw.selling_price_rupees ?? raw.selling_price, true);
-  const specRaw = pick(raw, 'specifications', 'Specifications');
-  const parsedSpec = specRaw ? parseSpecJsonColumn(specRaw) : undefined;
-
-  const normalized = {
-    rowType: pick(raw, 'row_type')?.toLowerCase(),
-    productId: pick(raw, 'product_id')?.toLowerCase(),
-    variantId: pick(raw, 'variant_id')?.toLowerCase(),
-    sku: pick(raw, 'sku', 'SKU'),
-    name,
-    slug: pick(raw, 'slug', 'Slug') || (name ? quoteSlugify(name) : undefined),
-    brandName: pick(raw, 'brand_name', 'brand', 'Brand'),
-    categoryName: pick(raw, 'category_name', 'category', 'Category'),
-    productRole: pick(raw, 'product_role', 'role')?.toLowerCase(),
-    model: pick(raw, 'model', 'Model'),
-    mpn: pick(raw, 'mpn', 'MPN'),
-    barcode: pick(raw, 'barcode', 'Barcode'),
-    gtin: pick(raw, 'gtin', 'GTIN'),
-    description: pick(raw, 'description', 'Description'),
-    specifications: parsedSpec ? (parsedSpec.error ? specRaw : parsedSpec.value) : undefined,
-    status: normalizeStatusInput(pick(raw, 'status', 'Status')),
-    mrpPaise,
-    sellingPricePaise,
-    imageUrls: imageRaw ? imageRaw.split('|').map((u) => u.trim()).filter(Boolean) : undefined,
-  };
-  return Object.fromEntries(Object.entries(normalized).filter(([, v]) => v !== undefined));
 }
 
 function findMatchingProduct(norm, byId, bySlug, bySku) {
@@ -189,8 +141,9 @@ function findMatchingProduct(norm, byId, bySlug, bySku) {
   return null;
 }
 
-function validateImportRow(rowNumber, norm, mode, match, actor) {
+function validateImportRow(rowNumber, norm, mode, match, actor, ctx = {}) {
   const errors = [];
+  for (const pe of getRowParseErrors(norm)) errors.push({ rowNumber, ...pe });
   const schema = mode === 'update_existing' ? quoteProductImportUpdateSchema : quoteProductImportRowInputSchema;
   const parsed = schema.safeParse(norm);
   if (!parsed.success) {
@@ -198,12 +151,11 @@ function validateImportRow(rowNumber, norm, mode, match, actor) {
       errors.push({ rowNumber, field: issue.path.join('.') || 'row', reason: issue.message });
     }
   }
-  if (mode === 'create_only' && match) {
-    errors.push({ rowNumber, field: 'slug', reason: `Product "${norm.slug || norm.sku}" already exists` });
-  }
-  if (mode === 'update_existing' && !match) {
-    errors.push({ rowNumber, field: 'productId', reason: 'Matching product/variant not found for update' });
-  }
+  if (mode === 'create_only' && match) errors.push({ rowNumber, field: 'slug', reason: `Product "${norm.slug || norm.sku}" already exists` });
+  if (mode === 'update_existing' && !match) errors.push({ rowNumber, field: 'productId', reason: 'Matching product/variant not found for update' });
+  if (ctx.duplicateSlugRow) errors.push({ rowNumber, field: 'slug', reason: `Duplicate slug "${norm.slug}" already appears in row #${ctx.duplicateSlugRow}` });
+  if (ctx.duplicateSkuRow) errors.push({ rowNumber, field: 'sku', reason: `Duplicate SKU "${norm.sku}" already appears in row #${ctx.duplicateSkuRow}` });
+  if (ctx.duplicateMpnRow) errors.push({ rowNumber, field: 'mpn', reason: `Duplicate MPN "${norm.mpn}" for brand already appears in row #${ctx.duplicateMpnRow}` });
   if (norm.brandName) {
     const resolved = resolveCanonicalQuoteBrand(norm.brandName);
     if (resolved.status === 'ambiguous') errors.push({ rowNumber, field: 'brandName', reason: resolved.reason });
@@ -213,16 +165,22 @@ function validateImportRow(rowNumber, norm, mode, match, actor) {
     errors.push({ rowNumber, field: 'status', reason: 'Only Super Admin may import or publish PUBLISHED products' });
   }
   const imgCount = norm.imageUrls?.length ?? match?.product?.images?.length ?? 0;
+  if (norm.imageAltTexts && norm.imageAltTexts.length > imgCount) {
+    errors.push({ rowNumber, field: 'imageAltTexts', reason: 'image_alt_texts has more entries than images' });
+  }
+  if (norm.imageRights && norm.imageRights.length > imgCount) {
+    errors.push({ rowNumber, field: 'imageRights', reason: 'image_rights has more entries than images' });
+  }
+  for (const rel of norm.relationships || []) {
+    const selfSlug = norm.slug || match?.product?.slug;
+    if (selfSlug && rel.targetSlug === selfSlug) errors.push({ rowNumber, field: 'relationships', reason: `Product "${selfSlug}" cannot reference itself` });
+    else if (ctx.knownTargetSlugs && !ctx.knownTargetSlugs.has(rel.targetSlug)) {
+      errors.push({ rowNumber, field: 'relationships', reason: `Relationship target "${rel.targetSlug}" not found in catalogue or batch` });
+    }
+  }
   const { MIN_FOR_PUBLISHED, MAX_PER_PRODUCT } = QUOTE_PRODUCT_IMAGE_LIMITS;
   if (targetStatus === CONTENT_STATUS.PUBLISHED && (imgCount < MIN_FOR_PUBLISHED || imgCount > MAX_PER_PRODUCT)) {
-    errors.push({
-      rowNumber,
-      field: 'status',
-      reason:
-        MIN_FOR_PUBLISHED > 0
-          ? `Published products require ${MIN_FOR_PUBLISHED}-${MAX_PER_PRODUCT} images`
-          : `Published products cannot exceed ${MAX_PER_PRODUCT} images`,
-    });
+    errors.push({ rowNumber, field: 'status', reason: `Published products require ${MIN_FOR_PUBLISHED}-${MAX_PER_PRODUCT} images` });
   }
   return errors;
 }

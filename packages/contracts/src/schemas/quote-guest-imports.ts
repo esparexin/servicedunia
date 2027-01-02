@@ -1,18 +1,20 @@
 import { z } from 'zod';
 import { CONTENT_STATUS } from '../enums.js';
 import {
+  QUOTE_IMAGE_RIGHTS_STATUS,
   QUOTE_IMPORT_BATCH_STATUSES,
   QUOTE_IMPORT_MODES,
   QUOTE_IMPORT_ROW_STATUSES,
   QUOTE_PRODUCT_IMAGE_LIMITS,
 } from '../quote-enums.js';
-import { objectIdSchema } from './common.js';
+import { objectIdSchema, verificationSourceSchema } from './common.js';
 import { indianMobileSchema } from './operations.js';
 import { quoteCustomerAddressSchema } from './quote-address.js';
 import {
   optionalBarcodeSchema,
   optionalGtinSchema,
   optionalMpnSchema,
+  quoteProductRelationshipTypeSchema,
   quoteProductRoleSchema,
   quoteProductStatusSchema,
 } from './quote-catalogue.js';
@@ -97,7 +99,11 @@ export const quoteProductImportRowInputSchema = z.object({
     .optional(),
   brandName: z.string().max(100).optional(),
   categoryName: z.string().max(100).optional(),
+  additionalCategoryNames: z.array(z.string().trim().min(1).max(100)).max(15).optional(),
+  unit: z.string().trim().min(1).max(50).optional(),
+  unitId: objectIdSchema.optional(),
   description: z.string().max(2000).optional(),
+  features: z.array(z.string().trim().min(1).max(200)).max(20).optional(),
   specifications: z.record(z.string(), z.unknown()).optional(),
   status: quoteProductStatusSchema.default(CONTENT_STATUS.DRAFT),
   mrpPaise: z.number().int().nonnegative().optional(),
@@ -108,6 +114,27 @@ export const quoteProductImportRowInputSchema = z.object({
       QUOTE_PRODUCT_IMAGE_LIMITS.MAX_PER_PRODUCT,
       `Product cannot have more than ${QUOTE_PRODUCT_IMAGE_LIMITS.MAX_PER_PRODUCT} images`,
     )
+    .optional(),
+  imageAltTexts: z.array(z.string().trim().max(255)).max(QUOTE_PRODUCT_IMAGE_LIMITS.MAX_PER_PRODUCT).optional(),
+  imageRights: z.array(z.enum(QUOTE_IMAGE_RIGHTS_STATUS)).max(QUOTE_PRODUCT_IMAGE_LIMITS.MAX_PER_PRODUCT).optional(),
+  relationships: z
+    .array(
+      z
+        .object({
+          targetSlug: z.string().trim().min(1).max(140),
+          relationshipType: quoteProductRelationshipTypeSchema,
+          notes: z.string().trim().max(1000).optional(),
+        })
+        .strict(),
+    )
+    .max(30)
+    .optional(),
+  verificationSources: z.array(verificationSourceSchema).max(6).optional(),
+  lastVerifiedAt: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}(?:T.*)?$/, 'last_verified_at must be an ISO date (YYYY-MM-DD)')
+    .max(40)
     .optional(),
 });
 

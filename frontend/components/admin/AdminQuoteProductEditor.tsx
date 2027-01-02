@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useCallback, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   CONTENT_STATUS, PERMISSIONS, type AdminQuoteProductDetailResponse, type DeviceBrandDto,
@@ -14,6 +14,7 @@ import {
 import { fetchFormTemplates, fetchMasterModels, fetchMasterUnits } from '@/lib/quote-master-api';
 import { useAbortableLoad } from '@/hooks/useAbortableLoad';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
+import { useSmartProductAutofill } from '@/hooks/useSmartProductAutofill';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { PermissionGate } from '@/components/auth/PermissionGate';
 import { Button } from '@/components/ui/Button';
@@ -25,6 +26,7 @@ import { SkeletonPanel } from '@/components/ui/SkeletonPanel';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { TabsNav } from '@/components/ui/Tabs';
 import { AdminQuoteProductFormBody } from './AdminQuoteProductFormBody';
+import { QuoteProductAutofillBar } from './QuoteProductAutofillBar';
 
 export function AdminQuoteProductEditor({ productId }: { productId?: string }) {
   const router = useRouter();
@@ -48,6 +50,8 @@ export function AdminQuoteProductEditor({ productId }: { productId?: string }) {
   const [error, setError] = useState('');
   const [savedNotice, setSavedNotice] = useState('');
   const { confirmOpen, guardAction, confirmDiscard, cancelDiscard } = useUnsavedChangesGuard(dirty);
+  const handlePatch = useCallback((p: Partial<QuoteProductEditorValues>) => { setValues((v) => ({ ...v, ...p })); setDirty(true); }, []);
+  const autofill = useSmartProductAutofill({ token, currentProductId: product?.id, values, brands, models, units, onApplyPatch: handlePatch });
 
   useAbortableLoad(
     token && canRead ? `${token}:${productId || 'new'}` : '',
@@ -118,12 +122,12 @@ export function AdminQuoteProductEditor({ productId }: { productId?: string }) {
           activeId={tab} onChange={setTab} ariaLabel="Product sections" idPrefix="quote-prod-tab"
           tabs={[{ id: 'details', label: canPricingRead ? 'Details & Pricing' : 'Product Details' }, { id: 'specs', label: 'Specs & Photos' }, ...(product ? [{ id: 'nested' as const, label: 'Variants & Relations' }] : [])]}
         />
+        <QuoteProductAutofillBar autofill={autofill} />
         <AdminQuoteProductFormBody
           tab={tab} token={token || ''} product={product} values={values}
           canPricingRead={canPricingRead} canPricingWrite={canPricingWrite} canWrite={canWrite}
           categories={categories} brands={brands} templates={templates} units={units} models={models} allProducts={allProducts}
-          onPatch={(patch) => { setValues((prev) => ({ ...prev, ...patch })); setDirty(true); }}
-          onNestedUpdated={setProduct} onError={setError}
+          resolvedFields={autofill.resolvedFields} onPatch={handlePatch} onNestedUpdated={setProduct} onError={setError}
         />
       </form>
 

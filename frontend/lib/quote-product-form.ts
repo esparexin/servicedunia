@@ -1,7 +1,9 @@
 import {
   PRICING_DISCOUNT_TYPES,
   QUOTE_PRODUCT_ROLE,
+  formatVerificationSources,
   paiseToRupeeInput,
+  parseVerificationSources,
   quoteSlugify,
   rupeesToPaise,
   type AdminQuoteProductDetailResponse,
@@ -27,6 +29,8 @@ export interface QuoteProductEditorValues {
   unit: string;
   description: string;
   featuresText: string;
+  verificationSourcesText: string;
+  lastVerifiedAt: string;
   mrpRupees: string;
   offerRupees: string;
   discountType: PricingDiscountType;
@@ -52,6 +56,8 @@ export const toInitialQuoteProductValues = (product: AdminQuoteProductDetailResp
   unit: product?.unit || 'piece',
   description: product?.description || '',
   featuresText: (product?.features || []).join('\n'),
+  verificationSourcesText: formatVerificationSources(product?.verificationSources),
+  lastVerifiedAt: product?.lastVerifiedAt ? product.lastVerifiedAt.slice(0, 10) : '',
   mrpRupees: paiseToRupeeInput(product?.mrpPaise || 0, true),
   offerRupees: paiseToRupeeInput(product?.offerPricePaise || 0, true),
   discountType: product?.discountType || PRICING_DISCOUNT_TYPES.NONE,
@@ -98,6 +104,8 @@ export const buildQuoteProductPayload = (values: QuoteProductEditorValues, inclu
     unit: values.unit.trim() || 'piece',
     description: values.description.trim() || null,
     features,
+    verificationSources: parseVerificationSources(values.verificationSourcesText),
+    lastVerifiedAt: values.lastVerifiedAt ? new Date(values.lastVerifiedAt).toISOString() : null,
     ...pricing,
     specifications: values.specifications,
     images: values.gallery.map((g, idx) => ({

@@ -1,20 +1,11 @@
 'use client';
 
 import {
-  CONTENT_STATUS,
-  MEDIA_TARGETS,
-  QUOTE_PRODUCT_IMAGE_LIMITS,
-  QUOTE_PRODUCT_ROLE,
-  formatInrFromPaise,
-  quoteSlugify,
-  type AdminQuoteProductDetailResponse,
-  type DeviceBrandDto,
-  type FormTemplateDto,
-  type MasterModelDto,
-  type MasterUnitDto,
-  type PricingDiscountType,
-  type QuoteCategoryResponse,
-  type QuoteProductRole,
+  CONTENT_STATUS, MEDIA_TARGETS, QUOTE_PRODUCT_IMAGE_LIMITS, QUOTE_PRODUCT_ROLE,
+  formatInrFromPaise, quoteSlugify,
+  type AdminQuoteProductDetailResponse, type DeviceBrandDto, type FormTemplateDto,
+  type MasterModelDto, type MasterUnitDto, type PricingDiscountType,
+  type QuoteCategoryResponse, type QuoteProductRole, type ResolvedProductFieldDto,
 } from '@servicedunia/contracts';
 import type { QuoteProductEditorValues } from '@/lib/quote-admin-api';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
@@ -38,6 +29,7 @@ interface AdminQuoteProductFormBodyProps {
   templates: FormTemplateDto[];
   units: MasterUnitDto[];
   models: MasterModelDto[];
+  resolvedFields?: ResolvedProductFieldDto[];
   allProducts: Array<{ id: string; name: string }>;
   onPatch: (patch: Partial<ProductEditorValues>) => void;
   onNestedUpdated: (next: AdminQuoteProductDetailResponse) => void;
@@ -45,7 +37,7 @@ interface AdminQuoteProductFormBodyProps {
 }
 
 export function AdminQuoteProductFormBody({
-  tab, token, product, values, canPricingRead = true, canPricingWrite = true, canWrite = true, categories, brands, templates, units, models, allProducts, onPatch, onNestedUpdated, onError,
+  tab, token, product, values, canPricingRead = true, canPricingWrite = true, canWrite = true, categories, brands, templates, units, models, resolvedFields, allProducts, onPatch, onNestedUpdated, onError,
 }: AdminQuoteProductFormBodyProps) {
   return (
     <>
@@ -128,7 +120,11 @@ export function AdminQuoteProductFormBody({
           <option value="">Auto-resolve from category</option>
           {templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
         </FormSelect>
-        <QuoteProductSpecFields token={token} categoryIds={values.categoryIds} templateId={values.templateId || null} specifications={values.specifications} onChange={(specifications) => onPatch({ specifications })} />
+        <QuoteProductSpecFields
+          token={token} categoryIds={values.categoryIds} templateId={values.templateId || null}
+          preloadedFields={resolvedFields} specifications={values.specifications}
+          onChange={(specifications) => onPatch({ specifications })}
+        />
         <GalleryManagerField
           label="Product Images"
           token={token}

@@ -1,7 +1,7 @@
-const { rupeesToPaise } = require('@servicedunia/contracts');
 const DeviceBrand = require('../../models/deviceBrand.model');
 const QuoteCategory = require('../../models/quoteCategory.model');
 const QuoteProduct = require('../../models/quoteProduct.model');
+const { formatRelationshipsCell, formatVerificationSourcesCell, parsePaiseField } = require('./quoteCsvFields');
 
 const FORMULA_PREFIX = /^[=+\-@\t\r]/;
 
@@ -92,16 +92,25 @@ const IMPORT_TEMPLATE_HEADERS = [
   'slug',
   'brand_name',
   'category_name',
+  'additional_categories',
   'product_role',
   'model',
   'mpn',
   'barcode',
   'gtin',
+  'unit',
+  'unit_id',
   'description',
+  'features',
   'status',
   'mrp_paise',
   'selling_price_paise',
   'image_urls',
+  'image_alt_texts',
+  'image_rights',
+  'relationships',
+  'verification_sources',
+  'last_verified_at',
   'specifications',
 ];
 
@@ -122,13 +131,6 @@ function getImportTemplateCsv(sample = {}) {
   ]);
 }
 
-function parsePaiseField(val, isRupees = false) {
-  if (val === null || val === undefined || val === '') return undefined;
-  const text = String(val).trim();
-  if (!(isRupees ? /^\d+(?:\.\d{1,2})?$/ : /^\d+$/).test(text)) return Number.NaN;
-  return isRupees ? rupeesToPaise(text) : Math.round(Number(text));
-}
-
 async function exportProductsToCsv(query = {}) {
   const filter = {};
   if (query.status) filter.status = query.status;
@@ -140,15 +142,25 @@ async function exportProductsToCsv(query = {}) {
     QuoteCategory.find().select('_id name').lean(),
     DeviceBrand.find().select('_id name').lean(),
   ]);
+  const relIds = Array.from(
+    new Set(products.flatMap((p) => (p.relationships || []).map((r) => String(r.targetProductId)).filter(Boolean))),
+  );
+  const relTargets = relIds.length > 0 ? await QuoteProduct.find({ _id: { $in: relIds } }).select('_id slug').lean() : [];
   const catMap = new Map(categories.map((c) => [String(c._id), c.name]));
   const brandMap = new Map(brands.map((b) => [String(b._id), b.name]));
+  const prodSlugMap = new Map(relTargets.map((item) => [String(item._id), item.slug]));
   const includePricing = query.includePricing !== false;
 
   const rows = [];
   for (const p of products) {
-    const firstCat = (p.categoryIds || []).map((id) => catMap.get(String(id))).find(Boolean) || '';
+    const catNames = (p.categoryIds || []).map((id) => catMap.get(String(id))).filter(Boolean);
+    const firstCat = catNames[0] || '';
+    const extraCats = catNames.slice(1).join('|');
     const brandName = p.brandId ? brandMap.get(String(p.brandId)) || '' : '';
-    const imageUrls = (p.images || []).map((img) => img.url).join('|');
+    const imgs = p.images || [];
+    const imageUrls = imgs.map((img) => img.url).join('|');
+    const imageAltTexts = imgs.map((img) => img.altText || '').join('|');
+    const imageRights = imgs.map((img) => img.rightsStatus || 'manual_upload').join('|');
     const baseRow = {
       row_type: 'product',
       product_id: String(p._id),
@@ -158,15 +170,24 @@ async function exportProductsToCsv(query = {}) {
       slug: p.slug,
       brand_name: brandName,
       category_name: firstCat,
+      additional_categories: extraCats,
       product_role: p.productRole || 'main_product',
       model: p.model || '',
       mpn: p.mpn || '',
       barcode: p.barcode || '',
       gtin: p.gtin || '',
+      unit: p.unit || 'piece',
+      unit_id: p.unitId ? String(p.unitId) : '',
       description: p.description || '',
+      features: (p.features || []).join('|'),
       status: p.status,
       ...(includePricing ? { mrp_paise: p.mrpPaise ?? 0, selling_price_paise: p.offerPricePaise ?? 0 } : {}),
       image_urls: imageUrls,
+      image_alt_texts: imageAltTexts,
+      image_rights: imageRights,
+      relationships: formatRelationshipsCell(p.relationships, prodSlugMap),
+      verification_sources: formatVerificationSourcesCell(p.verificationSources),
+      last_verified_at: p.lastVerifiedAt || '',
       specifications: p.specifications ? JSON.stringify(p.specifications) : '',
     };
     rows.push(baseRow);

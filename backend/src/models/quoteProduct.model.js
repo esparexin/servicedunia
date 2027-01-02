@@ -5,7 +5,13 @@ const {
   QUOTE_PRODUCT_RELATIONSHIP_TYPES,
   QUOTE_PRODUCT_ROLE,
 } = require('../constants');
-const { SLUG_LOCKED_FIELD, STATUS_FIELD, attachSlugLock, attachStatusVirtuals } = require('./shared/publication.schema');
+const {
+  SLUG_LOCKED_FIELD,
+  STATUS_FIELD,
+  VERIFICATION_SOURCE_SUBSCHEMA,
+  attachSlugLock,
+  attachStatusVirtuals,
+} = require('./shared/publication.schema');
 const { attachSoftDelete } = require('./shared/softDelete.schema');
 
 const DISCOUNT_VALUES = Object.values(PRICING_DISCOUNT_TYPES);
@@ -72,6 +78,8 @@ const quoteProductSchema = new mongoose.Schema(
     gtin: { type: String, trim: true },
     description: { type: String, trim: true },
     features: { type: [String], default: [] },
+    verificationSources: { type: [VERIFICATION_SOURCE_SUBSCHEMA], default: [] },
+    lastVerifiedAt: { type: String, trim: true, maxlength: 40 },
     unit: { type: String, default: 'piece', trim: true },
     specifications: { type: mongoose.Schema.Types.Mixed, default: {} },
     specReviewRequired: { type: Boolean, default: false },

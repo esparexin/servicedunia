@@ -12,6 +12,7 @@ const { recordPublicationAudit } = require('../publication.service');
 const { triggerFrontendRevalidation } = require('../revalidation.service');
 const {
   buildQuoteProductSearchOr,
+  cleanVerificationSourcesList,
   listPagedNamedQuoteDocs,
   optStr,
   pickDefinedOptional,
@@ -163,6 +164,8 @@ function toAdminQuoteProductDetail(doc, categoryMap, brandMap, actor = null) {
         ...(Array.isArray(brandDoc.aliases) ? { aliases: brandDoc.aliases } : {}),
       }
     : null;
+  const verificationSources = cleanVerificationSourcesList(doc.verificationSources);
+  const lastVerifiedAt = optStr(doc.lastVerifiedAt);
   return adminQuoteProductDetailResponseSchema.parse({
     ...buildAdminProductListRaw(doc, actor),
     ...(doc.modelId ? { modelId: String(doc.modelId) } : {}),
@@ -170,6 +173,8 @@ function toAdminQuoteProductDetail(doc, categoryMap, brandMap, actor = null) {
     description: doc.description ?? null,
     ...(cleanFeaturesList(doc.features).length > 0 ? { features: cleanFeaturesList(doc.features) } : {}),
     ...(doc.unitId ? { unitId: String(doc.unitId) } : {}),
+    ...(verificationSources.length > 0 ? { verificationSources } : {}),
+    ...(lastVerifiedAt !== undefined ? { lastVerifiedAt } : {}),
     specifications: doc.specifications && typeof doc.specifications === 'object' ? doc.specifications : {},
     brand,
     categories: (doc.categoryIds || []).map((id) => categoryMap.get(String(id))).filter(Boolean).map(toQuoteCategoryDto),
@@ -224,6 +229,7 @@ function toAdminQuoteProductDetail(doc, categoryMap, brandMap, actor = null) {
 
 module.exports = {
   buildQuoteProductSearchOr,
+  cleanVerificationSourcesList,
   listPagedNamedQuoteDocs,
   optStr,
   pickDefinedOptional,

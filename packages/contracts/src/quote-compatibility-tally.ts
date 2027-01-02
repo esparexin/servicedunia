@@ -131,7 +131,12 @@ export function tallyCctvItems(items: readonly CctvCompatibilityInputItem[]): Cc
       }
       const camMp = parseResolutionMp(specs['resolution']);
       if (camMp !== null) tally.maxCameraMp = tally.maxCameraMp === null ? camMp : Math.max(tally.maxCameraMp, camMp);
-    } else if (hasAnySlug(slugs, ['poe-switches', 'poe-injectors']) || (String(specs['network-device-type'] ?? '').toLowerCase() === 'switch' && (parsePositiveNumber(specs['poe-ports']) > 0 || parsePositiveNumber(specs['poe-budget-watts']) > 0))) {
+    } else if (
+      hasAnySlug(slugs, ['poe-switches', 'poe-injectors']) ||
+      ['poe-switch', 'poe-injector'].includes(String(specs['network-device-type'] ?? '').toLowerCase()) ||
+      (String(specs['network-device-type'] ?? '').toLowerCase() === 'switch' &&
+        (parsePositiveNumber(specs['poe-ports']) > 0 || parsePositiveNumber(specs['poe-budget-watts']) > 0))
+    ) {
       tally.hasCctvItems = true;
       tally.switchPoePorts += (parsePositiveNumber(specs['poe-ports']) || parsePositiveNumber(specs['port-count']) || (slugs.includes('poe-injectors') ? 1 : 0)) * qty;
     } else if (accType === 'smps' || slugs.includes('smps-power-supplies')) {
