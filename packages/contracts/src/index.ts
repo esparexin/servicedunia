@@ -31,6 +31,7 @@ export * from './quote-specs.js';
 export * from './quote-brands.js';
 export * from './quote-form-resolution.js';
 export * from './quote-form-validation.js';
+export * from './quote-autofill.js';
 export * from './quote-compatibility.js';
 export * from './quote-rule-evaluator.js';
 export * from './schemas/quote-compatibility-rules.js';
