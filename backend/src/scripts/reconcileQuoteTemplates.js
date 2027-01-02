@@ -24,7 +24,7 @@ const RECONCILE_TPL_SLUGS = new Set([
   'networking-equipment',
   'cctv-cameras',
   'dvr-nvr-xvr',
-  'cctv-accessories-power-connectors',
+  'cctv-accessories',
   'storage-memory',
 ]);
 

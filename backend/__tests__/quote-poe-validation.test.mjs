@@ -89,7 +89,7 @@ test('dvr-nvr-xvr retains exact recorder-type poe-ports isolation', () => {
 });
 
 test('SMPS and CCTV accessories expose wattage and size attributes and compatibility recognizes poe-switch', () => {
-  const accFields = resolveTemplateFieldsFromSeed('cctv-accessories-power-connectors');
+  const accFields = resolveTemplateFieldsFromSeed('cctv-accessories');
   const bySlug = new Map(accFields.map((f) => [f.slug, f]));
   assert.equal(isFieldVisiblySatisfied(bySlug.get('wattage'), bySlug, { 'cctv-accessory-type': 'smps' }), true);
   assert.equal(isFieldVisiblySatisfied(bySlug.get('dimensions-size'), bySlug, { 'cctv-accessory-type': 'rack' }), true);
@@ -110,5 +110,8 @@ test('reconcileQuoteTemplates refuses live apply without --confirm-apply and suc
     connect: async () => { throw new Error('dry-run should not connect'); },
   });
   assert.equal(dry.mode, 'dry-run');
+  assert.equal(dry.attributesTargeted.length, 10);
+  assert.equal(dry.templatesTargeted.length, 5);
+  assert.ok(dry.templatesTargeted.includes('cctv-accessories'));
   assert.ok(dry.templatesTargeted.includes('networking-equipment'));
 });
