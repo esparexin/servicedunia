@@ -1,15 +1,23 @@
-const { findConditionalRuleCycle } = require('@servicedunia/contracts');
+const {
+  categoryAttributeListResponseSchema,
+  findConditionalRuleCycle,
+  masterAttributeListResponseSchema,
+  masterModelListResponseSchema,
+  masterUnitListResponseSchema,
+  quoteDeleteResponseSchema,
+} = require('@servicedunia/contracts');
 const QuoteCategory = require('../../models/quoteCategory.model');
 const QuoteFormTemplate = require('../../models/quoteFormTemplate.model');
 const QuoteMasterAttribute = require('../../models/quoteMasterAttribute.model');
 const QuoteMasterModel = require('../../models/quoteMasterModel.model');
 const QuoteMasterUnit = require('../../models/quoteMasterUnit.model');
 const QuoteProduct = require('../../models/quoteProduct.model');
+const { pickDefinedOptional, unsetNullishFields } = require('./quoteDto');
 const { toMasterAttributeDto, toMasterModelDto, toMasterUnitDto } = require('./quoteMasterDto');
 
 async function listUnits() {
   const rows = await QuoteMasterUnit.find().sort({ name: 1 }).lean();
-  return rows.map(toMasterUnitDto);
+  return masterUnitListResponseSchema.parse({ items: rows.map(toMasterUnitDto) });
 }
 
 async function createUnit(body) {
@@ -32,25 +40,37 @@ async function deleteUnit(id) {
     throw Object.assign(new Error('Unit is referenced by attributes, templates, or products'), { status: 409 });
   }
   const deleted = await QuoteMasterUnit.findByIdAndDelete(id).lean();
-  return deleted ? { id: String(deleted._id) } : null;
+  return deleted ? quoteDeleteResponseSchema.parse({ id: String(deleted._id) }) : null;
 }
 
 async function listModels() {
   const rows = await QuoteMasterModel.find().sort({ name: 1 }).lean();
-  return rows.map(toMasterModelDto);
+  return masterModelListResponseSchema.parse({ items: rows.map(toMasterModelDto) });
 }
 
 async function createModel(body) {
-  const created = await QuoteMasterModel.create(body);
+  const payload = {
+    ...body,
+    ...pickDefinedOptional(body, ['mpn', 'barcode', 'gtin']),
+  };
+  for (const field of ['mpn', 'barcode', 'gtin']) {
+    if (payload[field] === null || payload[field] === '') delete payload[field];
+  }
+  const created = await QuoteMasterModel.create(payload);
   return toMasterModelDto(created.toObject());
 }
 
 async function updateModel(id, body) {
-  const updated = await QuoteMasterModel.findByIdAndUpdate(
-    id,
-    { $set: body },
-    { new: true, runValidators: true },
-  ).lean();
+  const setPatch = { ...body };
+  const unsetPatch = {};
+  for (const field of ['mpn', 'barcode', 'gtin']) {
+    if (setPatch[field] === null || setPatch[field] === '') {
+      unsetPatch[field] = 1;
+      delete setPatch[field];
+    }
+  }
+  const updateOp = Object.keys(unsetPatch).length > 0 ? { $set: setPatch, $unset: unsetPatch } : { $set: setPatch };
+  const updated = await QuoteMasterModel.findByIdAndUpdate(id, updateOp, { new: true, runValidators: true }).lean();
   return updated ? toMasterModelDto(updated) : null;
 }
 
@@ -63,7 +83,7 @@ async function deleteModel(id) {
     throw Object.assign(new Error('Master model is referenced by products and cannot be deleted'), { status: 409 });
   }
   const deleted = await QuoteMasterModel.findByIdAndDelete(id).lean();
-  return deleted ? { id: String(deleted._id) } : null;
+  return deleted ? quoteDeleteResponseSchema.parse({ id: String(deleted._id) }) : null;
 }
 
 async function assertNoAttributeCycle(slug, conditionalRule) {
@@ -79,12 +99,18 @@ async function assertNoAttributeCycle(slug, conditionalRule) {
 
 async function listAttributes() {
   const rows = await QuoteMasterAttribute.find().sort({ name: 1 }).lean();
-  return rows.map(toMasterAttributeDto);
+  return masterAttributeListResponseSchema.parse({ items: rows.map(toMasterAttributeDto) });
 }
+
+const ATTR_OPTIONAL_FIELDS = ['unitId', 'conditionalRule', 'minValue', 'maxValue', 'stepValue', 'validationRegex', 'displayGroup'];
 
 async function createAttribute(body) {
   await assertNoAttributeCycle(body.slug, body.conditionalRule);
-  const created = await QuoteMasterAttribute.create(body);
+  const payload = { ...body };
+  for (const field of ATTR_OPTIONAL_FIELDS) {
+    if (payload[field] === null || payload[field] === '') delete payload[field];
+  }
+  const created = await QuoteMasterAttribute.create(payload);
   return toMasterAttributeDto(created.toObject());
 }
 
@@ -92,7 +118,9 @@ async function updateAttribute(id, body) {
   const existing = await QuoteMasterAttribute.findById(id);
   if (!existing) return null;
   await assertNoAttributeCycle(body.slug || existing.slug, body.conditionalRule ?? existing.conditionalRule);
-  Object.assign(existing, body);
+  const patch = { ...body };
+  unsetNullishFields(existing, patch, ATTR_OPTIONAL_FIELDS);
+  Object.assign(existing, patch);
   await existing.save();
   return toMasterAttributeDto(existing.toObject());
 }
@@ -106,7 +134,7 @@ async function deleteAttribute(id) {
     throw Object.assign(new Error('Attribute is assigned to categories or form templates'), { status: 409 });
   }
   const deleted = await QuoteMasterAttribute.findByIdAndDelete(id).lean();
-  return deleted ? { id: String(deleted._id) } : null;
+  return deleted ? quoteDeleteResponseSchema.parse({ id: String(deleted._id) }) : null;
 }
 
 async function listCategoryAttributes(categoryId) {
@@ -115,7 +143,7 @@ async function listCategoryAttributes(categoryId) {
   const attrIds = (category.attributes || []).map((a) => a.attributeId);
   const attrs = attrIds.length ? await QuoteMasterAttribute.find({ _id: { $in: attrIds } }).lean() : [];
   const attrMap = new Map(attrs.map((a) => [String(a._id), a]));
-  return (category.attributes || [])
+  const items = (category.attributes || [])
     .map((entry) => {
       const attr = attrMap.get(String(entry.attributeId));
       return attr
@@ -128,6 +156,7 @@ async function listCategoryAttributes(categoryId) {
         : null;
     })
     .filter(Boolean);
+  return categoryAttributeListResponseSchema.parse({ items });
 }
 
 async function assignCategoryAttributes(categoryId, items) {

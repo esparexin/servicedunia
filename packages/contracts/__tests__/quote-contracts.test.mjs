@@ -185,4 +185,12 @@ test('spec filters, route state, regex safety, and form validation work determin
     ],
   });
   assert.equal(enquiryOk.success, true);
+
+  assert.equal(esmContracts.quoteDeleteResponseSchema.safeParse({ id: OID_1 }).success, true);
+  assert.equal(esmContracts.quoteDeleteResponseSchema.safeParse({ id: 'bad' }).success, false);
+  assert.equal(esmContracts.masterUnitListResponseSchema.safeParse({ items: [] }).success, true);
+  assert.equal(esmContracts.masterModelListResponseSchema.safeParse({ items: [] }).success, true);
+  assert.equal(esmContracts.masterAttributeListResponseSchema.safeParse({ items: [] }).success, true);
+  assert.equal(esmContracts.categoryAttributeListResponseSchema.safeParse({ items: [] }).success, true);
+  assert.equal(esmContracts.quoteImportBatchListResponseSchema.safeParse({ items: [], total: 0 }).success, true);
 });

@@ -143,6 +143,13 @@ export const quoteImportBatchDetailResponseSchema = quoteImportBatchResponseSche
   rows: z.array(quoteImportRowDtoSchema),
 });
 
+export const quoteImportBatchListResponseSchema = z
+  .object({
+    items: z.array(quoteImportBatchResponseSchema),
+    total: z.number().int().nonnegative(),
+  })
+  .strict();
+
 export const quoteImportPreviewRequestSchema = z.object({
   mode: quoteImportModeSchema,
   csvContent: z.string().min(1),

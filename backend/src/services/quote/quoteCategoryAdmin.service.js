@@ -1,4 +1,4 @@
-const { quoteCategoryListResponseSchema } = require('@servicedunia/contracts');
+const { quoteCategoryListResponseSchema, quoteDeleteResponseSchema } = require('@servicedunia/contracts');
 const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES } = require('../../constants');
 const QuoteCategory = require('../../models/quoteCategory.model');
 const QuoteProduct = require('../../models/quoteProduct.model');
@@ -11,7 +11,12 @@ const {
   resolveSlugForCreate,
   syncSlugLockOnStatus,
 } = require('../slug.service');
-const { recordQuoteAuditAndRevalidate, toQuoteCategoryDto } = require('./quoteDto');
+const {
+  pickDefinedOptional,
+  recordQuoteAuditAndRevalidate,
+  toQuoteCategoryDto,
+  unsetNullishFields,
+} = require('./quoteDto');
 
 async function listAdminCategories(query = {}) {
   const filter = {};
@@ -67,8 +72,7 @@ async function createCategory(body, actor) {
     name: body.name.trim(),
     slug,
     parentId: body.parentId ?? null,
-    ...(body.description !== undefined ? { description: body.description } : {}),
-    ...(body.imageUrl !== undefined ? { imageUrl: body.imageUrl } : {}),
+    ...pickDefinedOptional(body, ['description', 'imageUrl']),
     displayOrder: body.displayOrder ?? 0,
     status,
     slugLocked: status !== CONTENT_STATUS.DRAFT,
@@ -92,13 +96,15 @@ async function updateCategory(id, body, actor) {
   assertCanUpdateContent(existing, body, actor);
   if (body.parentId !== undefined) await assertNoParentCycle(id, body.parentId);
   const prevStatus = existing.status;
+  const patch = { ...body };
+  unsetNullishFields(existing, patch, ['description', 'imageUrl']);
   await applySlugUpdateToPayload({
     Model: QuoteCategory,
     doc: existing,
-    payload: body,
+    payload: patch,
     sourceField: 'name',
   });
-  Object.assign(existing, body);
+  Object.assign(existing, patch);
   syncSlugLockOnStatus(existing, prevStatus, existing.status);
   await existing.save();
   await recordQuoteAuditAndRevalidate({
@@ -141,7 +147,7 @@ async function deleteCategory(id) {
     throw Object.assign(new Error('Remove or reassign child categories before deleting'), { status: 409 });
   }
   await QuoteCategory.deleteOne({ _id: existing._id });
-  return { id: String(existing._id) };
+  return quoteDeleteResponseSchema.parse({ id: String(existing._id) });
 }
 
 module.exports = {

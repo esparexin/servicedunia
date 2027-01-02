@@ -12,8 +12,8 @@ const quoteImportBatchSchema = new mongoose.Schema(
     validRows: { type: Number, default: 0, min: 0 },
     invalidRows: { type: Number, default: 0, min: 0 },
     appliedRows: { type: Number, default: 0, min: 0 },
-    idempotencyKey: { type: String, default: null, trim: true },
-    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'Admin', default: null },
+    idempotencyKey: { type: String, trim: true },
+    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'Admin' },
   },
   { timestamps: true },
 );

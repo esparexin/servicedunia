@@ -123,3 +123,30 @@ test('quotation DTO normalizes legacy PG UUID revision snapshots and strips extr
   assert.equal('updatedAt' in migratedRevQ.companySnapshot, false);
   assert.doesNotThrow(() => adminQuotationDetailSchema.parse(migratedRevQ));
 });
+
+test('category DTO and optional helpers strip legacy nulls while preserving parentId nullability', () => {
+  const { quoteCategoryResponseSchema } = require('@servicedunia/contracts');
+  const { pickDefinedOptional, toQuoteCategoryDto, unsetNullishFields } = require('../src/services/quote/quoteDto');
+  const catDto = toQuoteCategoryDto({
+    _id: new mongoose.Types.ObjectId(),
+    name: 'Dome Cameras',
+    slug: 'dome-cameras',
+    parentId: null,
+    description: null,
+    imageUrl: '',
+    displayOrder: 0,
+    status: 'PUBLISHED',
+  });
+  assert.equal(catDto.parentId, null);
+  assert.equal('description' in catDto, false);
+  assert.equal('imageUrl' in catDto, false);
+  assert.doesNotThrow(() => quoteCategoryResponseSchema.parse(catDto));
+
+  assert.deepEqual(pickDefinedOptional({ a: null, b: '', c: 'ok' }, ['a', 'b', 'c']), { c: 'ok' });
+  const unsetCalls = [];
+  const fakeDoc = { set: (k, v) => unsetCalls.push([k, v]) };
+  const patch = { mpn: null, model: '', name: 'Cam' };
+  unsetNullishFields(fakeDoc, patch, ['mpn', 'model']);
+  assert.deepEqual(unsetCalls, [['mpn', undefined], ['model', undefined]]);
+  assert.deepEqual(patch, { name: 'Cam' });
+});

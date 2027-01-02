@@ -118,7 +118,7 @@ async function previewProductImport({ csvContent, mode, fileName, actor, idempot
     const existing = await QuoteImportBatch.findOne({ idempotencyKey }).lean();
     if (existing) {
       const existingRows = await QuoteImportRow.find({ batchId: existing._id }).sort({ rowNumber: 1 }).lean();
-      return {
+      return quoteImportPreviewResponseSchema.parse({
         batchId: String(existing._id),
         mode: existing.mode,
         totalRows: existing.totalRows,
@@ -126,7 +126,7 @@ async function previewProductImport({ csvContent, mode, fileName, actor, idempot
         invalidRows: existing.invalidRows,
         errors: existingRows.flatMap((r) => r.errors || []),
         previewRows: existingRows.map((r) => r.rawData || {}),
-      };
+      });
     }
   }
   const records = parseCsvRecords(csvContent);
@@ -166,8 +166,8 @@ async function previewProductImport({ csvContent, mode, fileName, actor, idempot
     validRows: 0,
     invalidRows: 0,
     appliedRows: 0,
-    idempotencyKey: idempotencyKey || null,
-    createdBy: actor?._id || null,
+    ...(idempotencyKey ? { idempotencyKey } : {}),
+    ...(actor?._id ? { createdBy: actor._id } : {}),
   });
 
   let validRows = 0;
@@ -180,13 +180,14 @@ async function previewProductImport({ csvContent, mode, fileName, actor, idempot
     const status = errors.length > 0 ? 'invalid' : 'valid';
     if (status === 'valid') validRows += 1;
     else invalidRows += 1;
+    const resolvedVariantId = match?.variant?._id ? String(match.variant._id) : norm.variantId || undefined;
     rowDocs.push({
       batchId: batch._id,
       rowNumber,
-      productId: match?.product?._id || null,
-      rawData: { ...norm, _variantId: match?.variant?._id ? String(match.variant._id) : norm.variantId || null },
+      ...(match?.product?._id ? { productId: match.product._id } : {}),
+      rawData: { ...norm, ...(resolvedVariantId ? { _variantId: resolvedVariantId } : {}) },
       status,
-      errors: errors.length > 0 ? errors : null,
+      ...(errors.length > 0 ? { errors } : {}),
     });
   });
 

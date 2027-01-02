@@ -15,6 +15,24 @@ function optStr(val) {
   return val === null || val === undefined || val === '' ? undefined : val;
 }
 
+function unsetNullishFields(doc, patch, fields) {
+  for (const field of fields) {
+    if (patch[field] === null || patch[field] === '') {
+      doc.set(field, undefined);
+      delete patch[field];
+    }
+  }
+}
+
+function pickDefinedOptional(source, fields) {
+  const out = {};
+  for (const field of fields) {
+    const val = optStr(source[field]);
+    if (val !== undefined) out[field] = val;
+  }
+  return out;
+}
+
 function mapVariantIdentifiers(v) {
   const mpn = optStr(v.mpn);
   const barcode = optStr(v.barcode);
@@ -59,13 +77,15 @@ async function recordQuoteAuditAndRevalidate({ entityType, existing, prevStatus,
 const toIso = (val) => (val ? new Date(val).toISOString() : new Date().toISOString());
 
 function toQuoteCategoryDto(doc) {
+  const description = optStr(doc.description);
+  const imageUrl = optStr(doc.imageUrl);
   return quoteCategoryResponseSchema.parse({
     id: String(doc._id),
     name: doc.name,
     slug: doc.slug,
     parentId: doc.parentId ? String(doc.parentId) : null,
-    description: doc.description ?? null,
-    imageUrl: doc.imageUrl ?? null,
+    ...(description !== undefined ? { description } : {}),
+    ...(imageUrl !== undefined ? { imageUrl } : {}),
     displayOrder: doc.displayOrder ?? 0,
     status: doc.status,
     createdAt: toIso(doc.createdAt),
@@ -202,11 +222,14 @@ function toAdminQuoteProductDetail(doc, categoryMap, brandMap) {
 
 module.exports = {
   buildQuoteProductSearchOr,
+  optStr,
+  pickDefinedOptional,
   recordQuoteAuditAndRevalidate,
   toAdminQuoteProductDetail,
   toAdminQuoteProductListItem,
   toPublicQuoteProductDto,
   toPublicQuoteRef,
   toQuoteCategoryDto,
+  unsetNullishFields,
   ...quotationDto,
 };

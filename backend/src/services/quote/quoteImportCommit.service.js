@@ -1,5 +1,6 @@
 const {
   quoteImportBatchDetailResponseSchema,
+  quoteImportBatchListResponseSchema,
   quoteImportConfirmResponseSchema,
   quoteSlugify,
   resolveCanonicalQuoteBrand,
@@ -171,7 +172,7 @@ async function listImportBatches(query = {}) {
     QuoteImportBatch.find().sort({ createdAt: -1 }).skip(offset).limit(limit).lean(),
     QuoteImportBatch.countDocuments(),
   ]);
-  return { items: rows.map(toBatchDto), total };
+  return quoteImportBatchListResponseSchema.parse({ items: rows.map(toBatchDto), total });
 }
 
 async function getImportBatchDetail(batchId) {
