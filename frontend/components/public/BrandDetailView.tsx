@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ANALYTICS_EVENTS, resolveBusinessSettings, type FaqItemDto } from '@servicedunia/contracts';
-import { resolveAssetUrl, type Blog, type Brand, type Service, type SiteSettings } from '@/lib/api';
+import { resolveAssetUrl, type Blog, type Brand, type DeviceModel, type Service, type SiteSettings } from '@/lib/api';
 import { resolveGalleryImages } from '@/lib/media';
 import { getBrandOfficialSupport } from '@/lib/brandMetadata';
 import { getBrandRepairProfile } from '@/lib/brandKnowledge';
@@ -8,6 +8,7 @@ import { TrackedActionLink } from '@/components/analytics/TrackedActionLink';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { ImageGallery } from '@/components/public/ImageGallery';
 import { ServiceCardGrid } from '@/components/public/ServiceCardGrid';
+import { BrandModelsSection } from '@/components/public/BrandModelsSection';
 import { BrandRepairGuidanceSection } from '@/components/public/BrandRepairGuidanceSection';
 import { ServiceProcessTimeline } from '@/components/public/ServiceProcessTimeline';
 import { RelatedGuidesSection } from '@/components/public/RelatedGuidesSection';
@@ -30,6 +31,7 @@ const TYPE_LABELS: Record<string, string> = {
 
 export function BrandDetailView({
   brand,
+  models = [],
   services,
   relatedBrands = [],
   guides,
@@ -38,6 +40,7 @@ export function BrandDetailView({
   breadcrumbs,
 }: {
   brand: Brand;
+  models?: DeviceModel[];
   services: Service[];
   relatedBrands?: Brand[];
   guides: Blog[];
@@ -134,6 +137,8 @@ export function BrandDetailView({
       </section>
 
       <BrandRepairGuidanceSection brand={brand} settings={settings} />
+
+      <BrandModelsSection brandName={brand.name} models={models} />
 
       <ServiceProcessTimeline />
 

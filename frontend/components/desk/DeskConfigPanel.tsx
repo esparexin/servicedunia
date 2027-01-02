@@ -13,6 +13,7 @@ import { HistoryIcon } from '@/components/ui/Icons';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { PublicationAuditModal } from '@/components/admin/PublicationAuditModal';
 import { BrandManagerSection } from './BrandManagerSection';
+import { DeviceModelManagerSection } from './DeviceModelManagerSection';
 
 function ConfigFormInner({
   token,
@@ -89,7 +90,7 @@ function ConfigFormInner({
 export function DeskConfigPanel() {
   const { token, admin } = useAdminAuth();
   const { bootstrap, loading, error, reload } = useDeskConfig();
-  const [activeTab, setActiveTab] = useState<'brands' | 'settings'>('brands');
+  const [activeTab, setActiveTab] = useState<'brands' | 'models' | 'settings'>('brands');
   const [auditOpen, setAuditOpen] = useState(false);
   const isSuperAdmin = admin?.role === ROLES.SUPER_ADMIN;
 
@@ -104,6 +105,7 @@ export function DeskConfigPanel() {
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Desk configuration sections">
           {([
             ['brands', 'Brands & Models'],
+            ['models', 'Repair Models'],
             ['settings', 'Desk Settings'],
           ] as const).map(([key, label]) => (
             <button
@@ -129,6 +131,8 @@ export function DeskConfigPanel() {
       <div role="tabpanel">
         {activeTab === 'brands' ? (
           <BrandManagerSection token={token || ''} isSuperAdmin={isSuperAdmin} onChanged={reload} />
+        ) : activeTab === 'models' ? (
+          <DeviceModelManagerSection token={token || ''} isSuperAdmin={isSuperAdmin} />
         ) : (
           <ConfigFormInner key={bootstrap.config.updatedAt || 'init'} token={token || ''} isSuperAdmin={isSuperAdmin} bootstrap={bootstrap} onSaved={reload} />
         )}

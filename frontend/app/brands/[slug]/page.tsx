@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { BUSINESS_SETTINGS, CONTENT_STATUS } from '@servicedunia/contracts';
-import { getBlogs, getPublicBrandBySlug, getPublicBrands, getPublicSettings, getServices } from '@/lib/api';
+import { EMPTY_PAGINATION, getBlogs, getPublicBrandBySlug, getPublicBrands, getPublicModels, getPublicSettings, getServices } from '@/lib/api';
 import { buildBrandFaqs } from '@/lib/brandKnowledge';
 import { buildBrandSeoMetadata } from '@/lib/brandMetadata';
 import { filterServicesByBrand } from '@/lib/laptopCatalogue';
@@ -51,6 +51,7 @@ export default async function BrandDetailPage({ params }: Props) {
     getServices().catch(() => ({ data: [] })),
     getBlogs().catch(() => ({ data: [] })),
     getPublicBrands().catch(() => ({ data: [] })),
+    getPublicModels({ brandSlug: slug.trim().toLowerCase(), limit: 24 }).catch(() => ({ data: { items: [], pagination: EMPTY_PAGINATION } })),
     getPublicSettings(),
   ]);
   let brand: Awaited<ReturnType<typeof getPublicBrandBySlug>>['data'] | null = null;
@@ -63,7 +64,7 @@ export default async function BrandDetailPage({ params }: Props) {
   if (!brand || brand.publicStatus !== CONTENT_STATUS.PUBLISHED) notFound();
   if (brand.slug !== slug.trim().toLowerCase()) permanentRedirect(`/brands/${brand.slug}`);
 
-  const [servicesRes, blogsRes, allBrandsRes, settings] = await relatedPromise;
+  const [servicesRes, blogsRes, allBrandsRes, modelsRes, settings] = await relatedPromise;
 
   const matchingServices = filterServicesByBrand(servicesRes.data || [], brand.slug);
   const needle = brand.name.toLowerCase();
@@ -91,7 +92,7 @@ export default async function BrandDetailPage({ params }: Props) {
   return (
     <>
       <JsonLdScript data={[brandPageLd, buildBreadcrumbJsonLd(breadcrumbs), buildFaqJsonLd(faqs)]} />
-      <BrandDetailView brand={brand} services={matchingServices} relatedBrands={relatedBrands} guides={guides} faqs={faqs} settings={settings} breadcrumbs={breadcrumbs} />
+      <BrandDetailView brand={brand} models={modelsRes.data.items} services={matchingServices} relatedBrands={relatedBrands} guides={guides} faqs={faqs} settings={settings} breadcrumbs={breadcrumbs} />
     </>
   );
 }

@@ -13,6 +13,7 @@ import {
   type CreateAdminInput,
   type DashboardStatsDto,
   type DeviceBrandDto,
+  type DeviceModelDto,
   type HistoricalBookingDto,
   type HistoricalBookingsListDto,
   type GalleryImageDto,
@@ -33,22 +34,12 @@ import { API_BASE, requestJson, resolveAssetUrl } from './http-client';
 
 export { resolveAssetUrl };
 export type { AboutStatus, ContentStatus, ContentType, GalleryImageDto, MediaTarget, PaginatedList, PaginationMeta, Role };
-export type AdminListParams = {
-  page?: number;
-  limit?: number;
-  q?: string;
-  status?: string;
-  sortBy?: string;
-  sortOrder?: 'asc' | 'desc';
-  [key: string]: string | number | boolean | undefined;
-};
+export type AdminListParams = { page?: number; limit?: number; q?: string; status?: string; sortBy?: string; sortOrder?: 'asc' | 'desc'; [key: string]: string | number | boolean | undefined };
 
-export const EMPTY_PAGINATION: PaginationMeta = {
-  page: 1,
-  limit: PAGINATION_DEFAULTS.DEFAULT_LIMIT,
-  total: 0,
-  pages: 1,
-};
+const isRecord = (v: unknown): v is Record<string, unknown> => Boolean(v && typeof v === 'object' && !Array.isArray(v));
+const isPaginatedData = (d: unknown) => isRecord(d) && Array.isArray(d.items);
+
+export const EMPTY_PAGINATION: PaginationMeta = { page: 1, limit: PAGINATION_DEFAULTS.DEFAULT_LIMIT, total: 0, pages: 1 };
 
 export function buildListQueryString(params?: AdminListParams): string {
   if (!params) return '';
@@ -68,6 +59,7 @@ export type AdminUser = AdminUserDto;
 export type SiteSettings = SiteSettingsDto;
 export type AboutData = AboutDto;
 export type Brand = DeviceBrandDto;
+export type DeviceModel = DeviceModelDto;
 export type DashboardStats = DashboardStatsDto;
 
 const adminHeaders = (token: string): HeadersInit => ({ Authorization: `Bearer ${token}` });
@@ -85,8 +77,6 @@ const adminJson = <T>(
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
     ...(signal ? { signal } : {}),
   });
-
-const isRecord = (v: unknown): v is Record<string, unknown> => Boolean(v && typeof v === 'object' && !Array.isArray(v));
 
 async function publicGet<T>(path: string, tags: string[] = [], validateData?: (data: unknown) => boolean): Promise<T> {
   const { payload } = await fetchPublicResource<T>(`${API_BASE}${path}`, {
@@ -110,6 +100,8 @@ export const getPublicBrands = (deviceType?: string) =>
   );
 export const getPublicBrandBySlug = (slug: string) =>
   publicGet<ApiSuccess<Brand>>(API_ENDPOINTS.PUBLIC.BRAND_BY_SLUG(slug), ['brands'], isRecord);
+export const getPublicModels = (params?: AdminListParams) =>
+  publicGet<ApiSuccess<PaginatedList<DeviceModel>>>(`${API_ENDPOINTS.PUBLIC.MODELS}${buildListQueryString(params)}`, ['models'], isPaginatedData);
 export const getServices = (params?: string) =>
   publicGet<ApiSuccess<Service[]>>(`${API_ENDPOINTS.PUBLIC.SERVICES}${params ? `?${params}` : ''}`, ['services'], Array.isArray);
 export const getServiceBySlug = (slug: string) =>

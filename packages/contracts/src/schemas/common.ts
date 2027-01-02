@@ -113,6 +113,18 @@ export const faqItemSchema = z.object({
   answer: z.string().trim().min(1, 'FAQ answer is required'),
 });
 
+export const verificationSourceSchema = z.object({
+  label: z.string().trim().min(1, 'Source label is required').max(120),
+  url: z
+    .string()
+    .trim()
+    .url('Source URL must be a valid HTTP(S) URL')
+    .max(400)
+    .refine((value) => /^https?:\/\//i.test(value), 'Source URL must use http or https'),
+});
+
+export type VerificationSourceDto = z.infer<typeof verificationSourceSchema>;
+
 export const reviewSummarySchema = z
   .object({
     ratingValue: z.number().min(0).max(5).optional(),

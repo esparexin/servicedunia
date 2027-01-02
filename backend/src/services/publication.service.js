@@ -52,6 +52,7 @@ async function bulkUpdatePublicationStatus({
   let updatedCount = 0;
   let unchangedCount = 0;
   const failed = [];
+  const extraPaths = [];
 
   for (const id of uniqueIds) {
     try {
@@ -69,6 +70,13 @@ async function bulkUpdatePublicationStatus({
       doc[statusField] = nextStatus;
       syncSlugLockOnStatus(doc, prevStatus, nextStatus);
       await doc.save();
+      if (entityType === PUBLICATION_ENTITY_TYPES.BRAND && doc.slug) {
+        extraPaths.push(`/brands/${doc.slug}`);
+      } else if (entityType === PUBLICATION_ENTITY_TYPES.BLOG && doc.slug) {
+        extraPaths.push(`/blog/${doc.slug}`);
+      } else if (entityType === PUBLICATION_ENTITY_TYPES.CATEGORY && doc.slug) {
+        extraPaths.push(`/services/${doc.slug}`);
+      }
       await recordPublicationAudit({
         entityType,
         entityId: doc._id,
@@ -87,7 +95,7 @@ async function bulkUpdatePublicationStatus({
   }
 
   if (updatedCount > 0) {
-    triggerFrontendRevalidation(['/', '/services', '/blog', '/sitemap.xml']);
+    triggerFrontendRevalidation(['/', '/services', '/blog', '/sitemap.xml', ...extraPaths]);
   }
   return { status: nextStatus, updatedCount, unchangedCount, failed };
 }

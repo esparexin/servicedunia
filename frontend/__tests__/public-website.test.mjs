@@ -62,6 +62,9 @@ test('Public About Us and Contact Us routes exist without customer login/booking
   assert.ok(mapFrame.includes('isTrustedGoogleMapsEmbedUrl') && mapFrame.includes('Open location in Google Maps'));
   assert.ok(readFrontend('components/public/LocationDetailView.tsx').includes('CategoryCardGrid'));
   assert.ok(readFrontend('components/public/BrandDetailView.tsx').includes('ServiceProcessTimeline'));
+  assert.ok(readFrontend('components/public/BrandDetailView.tsx').includes('BrandModelsSection'));
+  assert.ok(readFrontend('app/brands/[slug]/page.tsx').includes('getPublicModels'));
+  assert.ok(readFrontend('components/public/BrandModelsSection.tsx').includes('UPGRADE_COMPATIBILITY_LABELS'));
   assert.ok(contactView.includes('PHONE_CALL_CLICK'));
   assert.ok(contactView.includes('GOOGLE_MAPS_CLICK'));
   assert.ok(!fs.existsSync(path.join(FRONTEND_ROOT, 'app/book/page.tsx')));
