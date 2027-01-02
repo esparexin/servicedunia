@@ -53,6 +53,7 @@ export const MEDIA_TARGETS = {
   ABOUT: 'about',
   BLOGS: 'blogs',
   LOCATIONS: 'locations',
+  QUOTE_PRODUCTS: 'quote-products',
 } as const;
 
 export type MediaTarget = (typeof MEDIA_TARGETS)[keyof typeof MEDIA_TARGETS];
@@ -227,6 +228,8 @@ export const PUBLICATION_ENTITY_TYPES = {
   BLOG: 'BLOG',
   BRAND: 'BRAND',
   ABOUT: 'ABOUT',
+  QUOTE_CATEGORY: 'QUOTE_CATEGORY',
+  QUOTE_PRODUCT: 'QUOTE_PRODUCT',
 } as const;
 
 export type PublicationEntityType =

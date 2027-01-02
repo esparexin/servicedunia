@@ -9,6 +9,7 @@ import {
 } from '@servicedunia/contracts';
 import type { FilterOption } from '@/components/ui/SearchFilterBar';
 import { Button } from '@/components/ui/Button';
+import { HistoryIcon } from '@/components/ui/Icons';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { PublicationAuditModal } from './PublicationAuditModal';
 
@@ -72,7 +73,7 @@ export function BulkPublicationBar({
         <div className="flex items-center gap-2.5">
           {summaryLabel && <span className="font-semibold text-[var(--brand-muted)]">{summaryLabel}</span>}
           {isSuperAdmin && showAuditButton && (
-            <Button size="sm" variant="ghost" onClick={() => setAuditOpen(true)}>Audit History</Button>
+            <Button size="sm" variant="ghost" icon={<HistoryIcon />} onClick={() => setAuditOpen(true)}>Audit History</Button>
           )}
         </div>
       </div>

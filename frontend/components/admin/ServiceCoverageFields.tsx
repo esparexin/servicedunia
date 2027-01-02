@@ -40,6 +40,10 @@ export function buildSettingsFormState(initial: SiteSettingsDto): UpdateSiteSett
     ga4MeasurementId: initial.ga4MeasurementId || '',
     gscVerification: initial.gscVerification || '',
     bingVerification: initial.bingVerification || '',
+    quoteAutoIssue: Boolean(initial.quoteAutoIssue),
+    quoteResponseTimeframe: initial.quoteResponseTimeframe || '',
+    quoteTerms: initial.quoteTerms || '',
+    quoteGstin: initial.quoteGstin || '',
   };
 }
 

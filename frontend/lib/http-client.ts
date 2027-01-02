@@ -82,10 +82,12 @@ export interface RequestJsonOptions extends RequestInit {
 export async function requestJson<T>(path: string, options?: RequestJsonOptions): Promise<T> {
   const audience = options?.audience ?? 'staff';
   const isFormData = typeof FormData !== 'undefined' && options?.body instanceof FormData;
+  const hasBody = options?.body !== undefined && options?.body !== null;
   const timeoutMs = options?.timeoutMs ?? (isFormData ? UPLOAD_REQUEST_TIMEOUT_MS : DEFAULT_REQUEST_TIMEOUT_MS);
-  const headers: HeadersInit = isFormData
-    ? { ...options?.headers }
-    : { 'Content-Type': 'application/json', ...options?.headers };
+  const headers: HeadersInit =
+    isFormData || !hasBody
+      ? { ...options?.headers }
+      : { 'Content-Type': 'application/json', ...options?.headers };
 
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     const desc = resolveErrorDescriptor(ERROR_CODES.NETWORK_ERROR, audience, undefined, 0);

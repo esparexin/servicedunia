@@ -51,6 +51,16 @@ export function HeroBanner({ settings }: { settings?: SiteSettings }) {
             >
               Browse Services
             </Link>
+            <Link
+              href="/quote"
+              className={[
+                'touch-manipulation min-h-[44px] px-5 py-2.5 rounded-lg font-semibold text-sm sm:text-base',
+                'text-[var(--brand-text)] border border-[var(--brand-border-strong)] bg-white',
+                'hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)] inline-flex items-center justify-center transition-colors',
+              ].join(' ')}
+            >
+              Get Product Quote
+            </Link>
           </div>
         </div>
 

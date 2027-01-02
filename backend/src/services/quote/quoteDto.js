@@ -1,0 +1,212 @@
+const {
+  adminQuoteProductDetailResponseSchema,
+  adminQuoteProductListItemSchema,
+  calculateQuotePricing,
+  publicQuoteProductSchema,
+  quoteCategoryResponseSchema,
+} = require('@servicedunia/contracts');
+const { CONTENT_STATUS } = require('../../constants');
+const { escapeRegex } = require('../../utils/pagination');
+const { recordPublicationAudit } = require('../publication.service');
+const { triggerFrontendRevalidation } = require('../revalidation.service');
+const quotationDto = require('./quoteQuotationDto');
+
+function optStr(val) {
+  return val === null || val === undefined || val === '' ? undefined : val;
+}
+
+function mapVariantIdentifiers(v) {
+  const mpn = optStr(v.mpn);
+  const barcode = optStr(v.barcode);
+  const gtin = optStr(v.gtin);
+  return {
+    id: String(v._id),
+    sku: v.sku ?? null,
+    model: v.model ?? null,
+    ...(mpn ? { mpn } : {}),
+    ...(barcode ? { barcode } : {}),
+    ...(gtin ? { gtin } : {}),
+    options: v.options && typeof v.options === 'object' ? v.options : {},
+  };
+}
+
+function buildQuoteProductSearchOr(rawQuery) {
+  const safe = escapeRegex(String(rawQuery || '').trim());
+  if (!safe) return null;
+  return [
+    { name: { $regex: safe, $options: 'i' } },
+    { model: { $regex: safe, $options: 'i' } },
+    { mpn: { $regex: safe, $options: 'i' } },
+    { 'variants.sku': { $regex: safe, $options: 'i' } },
+  ];
+}
+
+async function recordQuoteAuditAndRevalidate({ entityType, existing, prevStatus, actor }) {
+  await recordPublicationAudit({
+    entityType,
+    entityId: existing._id,
+    entitySlug: existing.slug,
+    entityTitle: existing.name,
+    previousStatus: prevStatus,
+    nextStatus: existing.status,
+    actor,
+  });
+  if (existing.status === CONTENT_STATUS.PUBLISHED || prevStatus === CONTENT_STATUS.PUBLISHED) {
+    triggerFrontendRevalidation(['/quote']);
+  }
+}
+
+const toIso = (val) => (val ? new Date(val).toISOString() : new Date().toISOString());
+
+function toQuoteCategoryDto(doc) {
+  return quoteCategoryResponseSchema.parse({
+    id: String(doc._id),
+    name: doc.name,
+    slug: doc.slug,
+    parentId: doc.parentId ? String(doc.parentId) : null,
+    description: doc.description ?? null,
+    imageUrl: doc.imageUrl ?? null,
+    displayOrder: doc.displayOrder ?? 0,
+    status: doc.status,
+    createdAt: toIso(doc.createdAt),
+    updatedAt: toIso(doc.updatedAt),
+  });
+}
+
+function toPublicQuoteRef(doc) {
+  if (!doc) return null;
+  return { id: String(doc._id), name: doc.name, slug: doc.slug };
+}
+
+function toPublicQuoteProductDto(doc, categoryMap, brandMap) {
+  const brand = doc.brandId ? toPublicQuoteRef(brandMap.get(String(doc.brandId))) : null;
+  const categories = (doc.categoryIds || [])
+    .map((id) => categoryMap.get(String(id)))
+    .filter(Boolean)
+    .map(toPublicQuoteRef);
+  const mpn = optStr(doc.mpn);
+  const barcode = optStr(doc.barcode);
+  const gtin = optStr(doc.gtin);
+  return publicQuoteProductSchema.parse({
+    id: String(doc._id),
+    slug: doc.slug,
+    name: doc.name,
+    ...(doc.productRole ? { productRole: doc.productRole } : {}),
+    model: doc.model ?? null,
+    ...(mpn ? { mpn } : {}),
+    ...(barcode ? { barcode } : {}),
+    ...(gtin ? { gtin } : {}),
+    description: doc.description ?? null,
+    unit: doc.unit || 'piece',
+    specifications: doc.specifications && typeof doc.specifications === 'object' ? doc.specifications : {},
+    brand,
+    categories,
+    variants: (doc.variants || []).map(mapVariantIdentifiers),
+    images: (doc.images || []).map((img) => ({
+      url: img.url,
+      altText: img.altText || '',
+      isPrimary: Boolean(img.isPrimary),
+    })),
+  });
+}
+
+function buildAdminProductListRaw(doc) {
+  const mpn = optStr(doc.mpn);
+  const barcode = optStr(doc.barcode);
+  const gtin = optStr(doc.gtin);
+  return {
+    id: String(doc._id),
+    brandId: doc.brandId ? String(doc.brandId) : null,
+    ...(doc.templateId ? { templateId: String(doc.templateId) } : {}),
+    name: doc.name,
+    slug: doc.slug,
+    ...(doc.productRole ? { productRole: doc.productRole } : {}),
+    model: doc.model ?? null,
+    ...(mpn ? { mpn } : {}),
+    ...(barcode ? { barcode } : {}),
+    ...(gtin ? { gtin } : {}),
+    unit: doc.unit || 'piece',
+    specReviewRequired: Boolean(doc.specReviewRequired),
+    status: doc.status,
+    mrpPaise: doc.mrpPaise ?? 0,
+    offerPricePaise: doc.offerPricePaise ?? 0,
+    discountType: doc.discountType,
+    discountValue: doc.discountValue ?? 0,
+    createdAt: toIso(doc.createdAt),
+    updatedAt: toIso(doc.updatedAt),
+  };
+}
+
+function toAdminQuoteProductListItem(doc) {
+  return adminQuoteProductListItemSchema.parse(buildAdminProductListRaw(doc));
+}
+
+function toAdminQuoteProductDetail(doc, categoryMap, brandMap) {
+  const brandDoc = doc.brandId ? brandMap.get(String(doc.brandId)) : null;
+  const brand = brandDoc
+    ? {
+        id: String(brandDoc._id),
+        name: brandDoc.name,
+        slug: brandDoc.slug,
+        ...(Array.isArray(brandDoc.aliases) ? { aliases: brandDoc.aliases } : {}),
+      }
+    : null;
+  return adminQuoteProductDetailResponseSchema.parse({
+    ...buildAdminProductListRaw(doc),
+    ...(doc.modelId ? { modelId: String(doc.modelId) } : {}),
+    compatibleModelIds: (doc.compatibleModelIds || []).map((id) => String(id)),
+    description: doc.description ?? null,
+    ...(doc.unitId ? { unitId: String(doc.unitId) } : {}),
+    specifications: doc.specifications && typeof doc.specifications === 'object' ? doc.specifications : {},
+    brand,
+    categories: (doc.categoryIds || []).map((id) => categoryMap.get(String(id))).filter(Boolean).map(toQuoteCategoryDto),
+    variants: (doc.variants || []).map((v) => ({
+      ...mapVariantIdentifiers(v),
+      productId: String(doc._id),
+      mrpPaise: v.mrpPaise ?? null,
+      offerPricePaise: v.offerPricePaise ?? null,
+      discountType: v.discountType ?? null,
+      discountValue: v.discountValue ?? null,
+      createdAt: toIso(v.createdAt),
+      updatedAt: toIso(v.updatedAt),
+    })),
+    images: (doc.images || []).map((img) => ({
+      id: String(img._id),
+      productId: String(doc._id),
+      variantId: img.variantId ? String(img.variantId) : null,
+      url: img.url,
+      altText: img.altText || '',
+      sortOrder: img.sortOrder ?? 0,
+      isPrimary: Boolean(img.isPrimary),
+      rightsStatus: img.rightsStatus || 'manual_upload',
+      createdAt: toIso(img.createdAt),
+    })),
+    relationships: (doc.relationships || []).map((rel) => ({
+      id: String(rel._id),
+      sourceProductId: String(doc._id),
+      targetProductId: String(rel.targetProductId),
+      relationshipType: rel.relationshipType,
+      confirmedByAdmin: Boolean(rel.confirmedByAdmin),
+      notes: rel.notes ?? null,
+      createdAt: toIso(rel.createdAt),
+    })),
+    effectivePricing: calculateQuotePricing({
+      mrpPaise: doc.mrpPaise ?? 0,
+      offerPricePaise: doc.offerPricePaise ?? 0,
+      discountType: doc.discountType,
+      discountValue: doc.discountValue ?? 0,
+      quantity: 1,
+    }),
+  });
+}
+
+module.exports = {
+  buildQuoteProductSearchOr,
+  recordQuoteAuditAndRevalidate,
+  toAdminQuoteProductDetail,
+  toAdminQuoteProductListItem,
+  toPublicQuoteProductDto,
+  toPublicQuoteRef,
+  toQuoteCategoryDto,
+  ...quotationDto,
+};

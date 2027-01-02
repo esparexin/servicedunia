@@ -185,14 +185,8 @@ router.post('/job-sheets/:id/repeat', validate(createRepeatJobSheetSchema), life
 // Settings - Admin read, SUPER_ADMIN mutate
 router.get('/settings', settingController.getSettings);
 router.put('/settings', authorize(ROLES.SUPER_ADMIN), sensitiveOpLimiter, validate(updateSiteSettingsSchema), settingController.updateSettings);
-router.post(
-  '/settings/upload/:type',
-  authorize(ROLES.SUPER_ADMIN),
-  uploadLimiter,
-  sensitiveOpLimiter,
-  upload.single('image'),
-  upload.verifyImageUpload,
-  settingController.uploadLogo,
-);
+router.post('/settings/upload/:type', authorize(ROLES.SUPER_ADMIN), uploadLimiter, sensitiveOpLimiter, upload.single('image'), upload.verifyImageUpload, settingController.uploadLogo);
+router.use('/quote', require('./quoteAdmin.routes'));
+router.use('/quotations', require('./quotationAdmin.routes'));
 
 module.exports = router;

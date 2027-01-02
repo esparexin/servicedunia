@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 const DESK_HOSTS = new Set(['desk.servicedunia.com', 'desk.localhost']);
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1']);
-const BLOCKED_ON_DESK_PREFIXES = ['/admin', '/services', '/about', '/contact', '/blog', '/jobsheet'];
+const BLOCKED_ON_DESK_PREFIXES = ['/admin', '/services', '/about', '/contact', '/blog', '/jobsheet', '/quote'];
 
 function getHostname(request: NextRequest): string {
   const raw = request.headers.get('x-forwarded-host') || request.headers.get('host') || '';

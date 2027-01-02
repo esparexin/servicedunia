@@ -55,6 +55,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(4.75rem + env(safe-area-inset-top, 0px));
   scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
   overflow-x: clip;
 }
@@ -187,18 +188,20 @@ dialog.sd-lightbox::backdrop { background: rgba(15, 23, 42, 0.88); overflow: hid
 }
 
 .section-pad { padding-block: var(--space-section); }
-.sd-floating-clearance { padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)); }
+.sd-floating-clearance { padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px)); }
+.sd-quote-shell { scroll-padding-top: calc(4.25rem + env(safe-area-inset-top, 0px)); scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 767px) { .sd-quote-shell :is(input, select, textarea) { font-size: 1rem; } }
 .section-heading { margin-bottom: 1.25rem; }
-@media (min-width: 640px) { .section-heading { margin-bottom: 1.75rem; } }
+@media (min-width: 640px) {
+  .sd-floating-clearance { padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)); }
+  .section-heading { margin-bottom: 1.75rem; }
+}
 
 /* Native Modal Dialogs */
-dialog.sd-dialog {
-  margin: auto; padding: 0; border: 1px solid var(--brand-border); border-radius: 1rem;
-  background: var(--brand-surface); color: var(--brand-text);
-  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.28);
-  max-width: min(92vw, 34rem); max-height: 90dvh; overflow-y: auto;
+@layer components {
+  dialog.sd-dialog { margin: auto; padding: 0; border: 1px solid var(--brand-border); border-radius: 1rem; background: var(--brand-surface); color: var(--brand-text); box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.28); max-width: min(92vw, 34rem); max-height: 90dvh; overflow-y: auto; }
+  dialog.sd-dialog::backdrop { background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(4px); overflow: hidden; overscroll-behavior: contain; }
 }
-dialog.sd-dialog::backdrop { background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(4px); overscroll-behavior: contain; }
 .sd-table-container { container: sd-table / inline-size; }
 .sd-pill-track {
   display: flex;

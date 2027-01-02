@@ -1,0 +1,142 @@
+'use client';
+
+import { useEffect, useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import {
+  CONTENT_STATUS, type AdminQuoteProductDetailResponse, type DeviceBrandDto,
+  type FormTemplateDto, type QuoteCategoryResponse,
+} from '@servicedunia/contracts';
+import {
+  buildQuoteProductPayload, createAdminQuoteProduct, fetchAdminQuoteBrands, fetchAdminQuoteCategories,
+  fetchAdminQuoteProductById, fetchAdminQuoteProducts, toInitialQuoteProductValues, updateAdminQuoteProduct,
+  type QuoteProductEditorValues,
+} from '@/lib/quote-admin-api';
+import { fetchFormTemplates } from '@/lib/quote-master-api';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
+import { Button } from '@/components/ui/Button';
+import { PageHeader } from '@/components/ui/Card';
+import { ArrowLeftIcon } from '@/components/ui/Icons';
+import { MobileActionBar } from '@/components/ui/MobileActionBar';
+import { ConfirmDialog } from '@/components/ui/ModalDialog';
+import { SkeletonPanel } from '@/components/ui/SkeletonPanel';
+import { StateBanner } from '@/components/ui/StateBanner';
+import { TabsNav } from '@/components/ui/Tabs';
+import { AdminQuoteProductFormBody } from './AdminQuoteProductFormBody';
+
+export function AdminQuoteProductEditor({ productId }: { productId?: string }) {
+  const router = useRouter();
+  const { token } = useAdminAuth();
+  const [tab, setTab] = useState<'details' | 'specs' | 'nested'>('details');
+  const [product, setProduct] = useState<AdminQuoteProductDetailResponse | null>(null);
+  const [values, setValues] = useState<QuoteProductEditorValues>(() => toInitialQuoteProductValues(null));
+  const [categories, setCategories] = useState<QuoteCategoryResponse[]>([]);
+  const [brands, setBrands] = useState<DeviceBrandDto[]>([]);
+  const [templates, setTemplates] = useState<FormTemplateDto[]>([]);
+  const [allProducts, setAllProducts] = useState<Array<{ id: string; name: string }>>([]);
+  const [loadedKey, setLoadedKey] = useState('');
+  const [dirty, setDirty] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [savedNotice, setSavedNotice] = useState('');
+  const { confirmOpen, guardAction, confirmDiscard, cancelDiscard } = useUnsavedChangesGuard(dirty);
+
+  useEffect(() => {
+    if (!token) return;
+    const c = new AbortController();
+    Promise.all([
+      fetchAdminQuoteCategories(token, { limit: 100 }, c.signal),
+      fetchAdminQuoteBrands(token, c.signal),
+      fetchFormTemplates(token, c.signal),
+      fetchAdminQuoteProducts(token, { limit: 100 }, c.signal),
+      productId ? fetchAdminQuoteProductById(token, productId, c.signal) : Promise.resolve(null),
+    ])
+      .then(([catRes, brandList, tplList, listRes, prodDoc]) => {
+        if (c.signal.aborted) return;
+        setCategories(Array.isArray(catRes?.items) ? catRes.items : []);
+        setBrands(Array.isArray(brandList) ? brandList : []);
+        setTemplates(Array.isArray(tplList) ? tplList : []);
+        setAllProducts(Array.isArray(listRes?.items) ? listRes.items.map((p) => ({ id: p.id, name: p.name })) : []);
+        setProduct(prodDoc);
+        setValues(toInitialQuoteProductValues(prodDoc));
+        setDirty(false);
+        setError('');
+        setLoadedKey(productId || 'new');
+      })
+      .catch((err: unknown) => {
+        if (c.signal.aborted) return;
+        setError(err instanceof Error ? err.message : 'Unable to load product editor.');
+        setLoadedKey(productId || 'new');
+      });
+    return () => c.abort();
+  }, [token, productId]);
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!token) return;
+    setError('');
+    setSavedNotice('');
+    setBusy(true);
+    try {
+      const payload = buildQuoteProductPayload(values);
+      if (product) {
+        const updated = await updateAdminQuoteProduct(token, product.id, payload);
+        setProduct(updated);
+        setDirty(false);
+        setSavedNotice('Product changes saved.');
+      } else {
+        const created = await createAdminQuoteProduct(token, { ...payload, status: CONTENT_STATUS.DRAFT, variants: [] });
+        setDirty(false);
+        router.replace(`/admin/quote-products/${created.id}`);
+      }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unable to save product.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (loadedKey !== (productId || 'new')) return <SkeletonPanel variant="detail" label="Loading quote product editor" />;
+
+  return (
+    <div className="max-w-4xl pb-24 md:pb-6 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => guardAction(() => router.push('/admin/quote-products'))}
+          className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--brand-border)] bg-white px-3 text-xs font-semibold text-[var(--brand-text)] hover:border-[var(--brand-primary)]"
+        >
+          <ArrowLeftIcon /> Quote Catalogue
+        </button>
+        <div className="hidden md:flex items-center gap-2">
+          <Button type="button" size="sm" variant="ghost" onClick={() => guardAction(() => router.push('/admin/quote-products'))}>Cancel</Button>
+          <Button type="submit" form="admin-quote-product-form" size="sm" variant="primary" loading={busy}>{product ? 'Save Changes' : 'Create Draft Product'}</Button>
+        </div>
+      </div>
+
+      <PageHeader title={product ? `Edit: ${product.name}` : 'New Quote Product'} />
+      {error && <StateBanner tone="error" message={error} onDismiss={() => setError('')} />}
+      {savedNotice && <StateBanner tone="success" message={savedNotice} onDismiss={() => setSavedNotice('')} />}
+
+      <form id="admin-quote-product-form" onSubmit={handleSubmit} className="space-y-4">
+        <TabsNav
+          activeId={tab} onChange={setTab} ariaLabel="Product sections" idPrefix="quote-prod-tab"
+          tabs={[{ id: 'details', label: 'Details & Pricing' }, { id: 'specs', label: 'Specs & Photos' }, ...(product ? [{ id: 'nested' as const, label: 'Variants & Relations' }] : [])]}
+        />
+        <AdminQuoteProductFormBody
+          tab={tab} token={token || ''} product={product} values={values}
+          categories={categories} brands={brands} templates={templates} allProducts={allProducts}
+          onPatch={(patch) => { setValues((prev) => ({ ...prev, ...patch })); setDirty(true); }}
+          onNestedUpdated={setProduct} onError={setError}
+        />
+      </form>
+
+      <MobileActionBar ariaLabel="Save product">
+        <Button type="button" size="sm" variant="ghost" onClick={() => guardAction(() => router.push('/admin/quote-products'))}>Cancel</Button>
+        <Button type="submit" form="admin-quote-product-form" variant="primary" className="flex-1" loading={busy}>{product ? 'Save Product' : 'Create Draft'}</Button>
+      </MobileActionBar>
+
+      <ConfirmDialog open={confirmOpen} title="Discard Unsaved Changes?" message="You have unsaved edits on this product. Discard and return to catalogue?" confirmLabel="Discard" danger onConfirm={confirmDiscard} onCancel={cancelDiscard} />
+    </div>
+  );
+}

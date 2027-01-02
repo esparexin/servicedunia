@@ -1,4 +1,4 @@
-const { ERROR_CODES } = require('@servicedunia/contracts');
+const { BUSINESS_SETTINGS, ERROR_CODES } = require('@servicedunia/contracts');
 const Setting = require('../models/setting.model');
 const { CONTENT_STATUS, LOGO_TYPES, MEDIA_LIMITS } = require('../constants');
 const { DEFAULT_SERVICE_AREAS } = require('./defaultServiceAreasData');
@@ -129,12 +129,18 @@ const updateSettings = async (payload = {}) => {
     'ga4MeasurementId',
     'gscVerification',
     'bingVerification',
+    'quoteResponseTimeframe',
+    'quoteTerms',
+    'quoteGstin',
   ];
 
   for (const key of editableKeys) {
     if (typeof payload[key] === 'string') {
       settings[key] = payload[key].trim();
     }
+  }
+  if (typeof payload.quoteAutoIssue === 'boolean') {
+    settings.quoteAutoIssue = payload.quoteAutoIssue;
   }
   if (Array.isArray(payload.serviceAreas)) {
     const existingAreas =
@@ -185,8 +191,31 @@ const uploadLogo = async (type, fileBuffer) => {
   return settings;
 };
 
+const getQuoteCompanySnapshot = async () => {
+  const settings = await getSettings();
+  const addressParts = [
+    settings.streetAddress || BUSINESS_SETTINGS.address.street,
+    settings.city || BUSINESS_SETTINGS.address.city,
+    settings.state || BUSINESS_SETTINGS.address.state,
+    settings.postalCode || BUSINESS_SETTINGS.address.postalCode,
+  ].filter(Boolean);
+  return {
+    companyName: settings.brandName || BUSINESS_SETTINGS.brandName,
+    tradingName: BUSINESS_SETTINGS.legalName || null,
+    registeredAddress: addressParts.join(', ') || null,
+    contactEmail: settings.email || BUSINESS_SETTINGS.email || null,
+    contactPhone: settings.phoneDisplay || BUSINESS_SETTINGS.phoneDisplay || null,
+    websiteUrl: BUSINESS_SETTINGS.domain || null,
+    gstin: settings.quoteGstin || null,
+    logoUrl: settings.headerLogo || null,
+    quotationTerms: settings.quoteTerms || null,
+    bankDetails: null,
+  };
+};
+
 module.exports = {
   DEFAULT_SERVICE_AREAS,
+  getQuoteCompanySnapshot,
   getSettings,
   getPublicSettings,
   updateSettings,

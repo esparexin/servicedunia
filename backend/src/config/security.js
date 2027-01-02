@@ -17,6 +17,9 @@ const CMS_BODY_LIMIT_PATHS = [
   '/api/admin/about',
   '/api/admin/settings',
   '/api/admin/desk',
+  '/api/admin/quote',
+  '/api/admin/quotations',
+  '/api/public/quote/enquiries',
 ];
 
 const WINDOW_15M_MS = 15 * 60 * 1000;
@@ -66,9 +69,34 @@ function getAllowedOrigins() {
   return origins;
 }
 
+function buildExpandedAllowedOriginSet() {
+  const allowedSet = new Set(getAllowedOrigins());
+  if (process.env.NODE_ENV !== 'production') {
+    for (const origin of [...allowedSet]) {
+      try {
+        const parsed = new URL(origin);
+        if (parsed.hostname === 'localhost') {
+          allowedSet.add(`${parsed.protocol}//127.0.0.1${parsed.port ? `:${parsed.port}` : ''}`);
+        } else if (parsed.hostname === '127.0.0.1') {
+          allowedSet.add(`${parsed.protocol}//localhost${parsed.port ? `:${parsed.port}` : ''}`);
+        }
+      } catch {
+        // Already validated in getAllowedOrigins
+      }
+    }
+  }
+  return allowedSet;
+}
+
+function isOriginAllowed(origin, extraAllowed = []) {
+  if (!origin) return true;
+  const allowedSet = buildExpandedAllowedOriginSet();
+  for (const extra of extraAllowed) allowedSet.add(extra);
+  return allowedSet.has(origin);
+}
+
 function buildCorsOptions() {
-  const allowedOrigins = getAllowedOrigins();
-  const allowedSet = new Set(allowedOrigins);
+  const allowedSet = buildExpandedAllowedOriginSet();
 
   return {
     origin(origin, callback) {
@@ -168,6 +196,7 @@ module.exports = {
   CMS_BODY_LIMIT_PATHS,
   RATE_LIMIT_CONFIG,
   getAllowedOrigins,
+  isOriginAllowed,
   buildCorsOptions,
   normalizeClientIp,
   createRateLimiter,

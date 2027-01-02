@@ -13,6 +13,7 @@ import { formatBulkPublicationNotice } from '@/components/admin/BulkPublicationB
 import { PublicationToolbar } from '@/components/admin/PublicationToolbar';
 import { Button, ChoiceChip } from '@/components/ui/Button';
 import { FormInput } from '@/components/ui/FormField';
+import { CloseIcon, PlusIcon } from '@/components/ui/Icons';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
 import { PaginationBar } from '@/components/ui/PaginationBar';
 import { StateBanner } from '@/components/ui/StateBanner';
@@ -81,13 +82,7 @@ export function BrandManagerSection({ token, isSuperAdmin, onChanged }: { token:
       size="sm" variant={showAdd ? 'ghost' : 'accent'} iconOnly
       aria-label={showAdd ? 'Close add brand form' : 'Add brand'} aria-expanded={showAdd}
       onClick={() => setShowAdd((v) => !v)}
-      icon={
-        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-          {showAdd
-            ? <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            : <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v14M5 12h14" />}
-        </svg>
-      }
+      icon={showAdd ? <CloseIcon /> : <PlusIcon />}
     />
   ) : null;
 

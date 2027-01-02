@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const FRONTEND_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const readFrontend = (relPath) => fs.readFileSync(path.join(FRONTEND_ROOT, relPath), 'utf-8');
+
+test('AdminShell exposes Quotations, Quote Catalogue, Quote Master Data, and Quote CSV Imports routes', () => {
+  const shell = readFrontend('components/admin/AdminShell.tsx');
+  for (const route of ['/admin/quotations', '/admin/quote-products', '/admin/quote-master-data', '/admin/quote-imports']) {
+    assert.ok(shell.includes(route), `AdminShell missing ${route}`);
+    assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app', route.slice(1), 'page.tsx')));
+  }
+  assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/admin/quotations/[id]/page.tsx')));
+  assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/admin/quote-products/new/page.tsx')));
+  assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/admin/quote-products/[id]/page.tsx')));
+  assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app/admin/quote-master-data/templates/[id]/page.tsx')));
+});
+
+test('Admin quote panels enforce SUPER_ADMIN gates, debounce, AbortController, ConfirmDialog, and no native popups', () => {
+  const quotations = readFrontend('components/admin/AdminQuotationsPanel.tsx');
+  const quotationDetail = readFrontend('components/admin/AdminQuotationDetailView.tsx');
+  const products = readFrontend('components/admin/AdminQuoteProductsPanel.tsx');
+  const productEditor = readFrontend('components/admin/AdminQuoteProductEditor.tsx');
+  const masterPanel = readFrontend('components/admin/AdminQuoteMasterDataPanel.tsx');
+  const masterRowEditor = readFrontend('components/admin/AdminQuoteMasterRowEditor.tsx');
+  const templateEditor = readFrontend('components/admin/AdminQuoteTemplateEditor.tsx');
+  const imports = readFrontend('components/admin/AdminQuoteImportsPanel.tsx');
+
+  const iconLib = readFrontend('components/ui/Icons.tsx');
+  assert.ok(iconLib.includes('PencilIcon') && iconLib.includes('EyeIcon') && iconLib.includes('HistoryIcon') && iconLib.includes('GearIcon') && iconLib.includes('ArrowLeftIcon'));
+  assert.ok(quotations.includes('useDebouncedValue') && quotations.includes('AbortController'));
+  assert.ok(quotations.includes('collapsibleSearch') && quotations.includes('filterVariant="select"'));
+  assert.ok(quotationDetail.includes('ConfirmDialog') && quotationDetail.includes('QuotePriceResolveForm') && quotationDetail.includes('ArrowLeftIcon'));
+  assert.ok(products.includes('ROLES.SUPER_ADMIN') && products.includes('ConfirmDialog'));
+  assert.ok(products.includes('PUBLICATION_STATUS_FILTERS') && products.includes('collapsibleSearch'));
+  assert.ok(productEditor.includes('useUnsavedChangesGuard') && productEditor.includes('MobileActionBar'));
+  assert.ok(masterPanel.includes('AdminQuoteMasterRowEditor') && masterPanel.includes('/admin/quote-master-data/templates/') && masterPanel.includes('PencilIcon'));
+  assert.ok(masterRowEditor.includes('updateMasterUnit') && masterRowEditor.includes('updateMasterModel') && masterRowEditor.includes('updateMasterAttribute'));
+  assert.ok(templateEditor.includes('updateFormTemplate') && templateEditor.includes('useUnsavedChangesGuard') && templateEditor.includes('MobileActionBar'));
+  assert.ok(imports.includes('ConfirmDialog') && !imports.includes('alert(') && !imports.includes('confirm('));
+});

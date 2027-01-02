@@ -1,0 +1,147 @@
+'use client';
+
+import { useEffect, useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import { quoteSlugify, type MasterAttributeDto, type QuoteCategoryResponse } from '@servicedunia/contracts';
+import { fetchAdminQuoteCategories } from '@/lib/quote-admin-api';
+import { fetchFormTemplateById, fetchMasterAttributes, updateFormTemplate } from '@/lib/quote-master-api';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
+import { Button } from '@/components/ui/Button';
+import { PageHeader } from '@/components/ui/Card';
+import { FormInput } from '@/components/ui/FormField';
+import { ArrowLeftIcon } from '@/components/ui/Icons';
+import { MobileActionBar } from '@/components/ui/MobileActionBar';
+import { ConfirmDialog } from '@/components/ui/ModalDialog';
+import { SkeletonPanel } from '@/components/ui/SkeletonPanel';
+import { StateBanner } from '@/components/ui/StateBanner';
+import { AdminQuoteTemplateFieldsEditor, type TemplateFieldDraft } from './AdminQuoteTemplateFieldsEditor';
+
+export function AdminQuoteTemplateEditor({ templateId }: { templateId: string }) {
+  const router = useRouter();
+  const { token } = useAdminAuth();
+  const [name, setName] = useState('');
+  const [slug, setSlug] = useState('');
+  const [description, setDescription] = useState('');
+  const [isActive, setIsActive] = useState(true);
+  const [categoryIds, setCategoryIds] = useState<string[]>([]);
+  const [fields, setFields] = useState<TemplateFieldDraft[]>([]);
+  const [categories, setCategories] = useState<QuoteCategoryResponse[]>([]);
+  const [attributes, setAttributes] = useState<MasterAttributeDto[]>([]);
+  const [addAttrId, setAddAttrId] = useState('');
+  const [loadedId, setLoadedId] = useState('');
+  const [dirty, setDirty] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [savedNotice, setSavedNotice] = useState('');
+  const { confirmOpen, guardAction, confirmDiscard, cancelDiscard } = useUnsavedChangesGuard(dirty);
+
+  useEffect(() => {
+    if (!token) return;
+    const c = new AbortController();
+    Promise.all([
+      fetchFormTemplateById(token, templateId, c.signal),
+      fetchAdminQuoteCategories(token, { limit: 100 }, c.signal),
+      fetchMasterAttributes(token, c.signal),
+    ])
+      .then(([tpl, catRes, attrs]) => {
+        if (c.signal.aborted) return;
+        setName(tpl.name); setSlug(tpl.slug); setDescription(tpl.description || ''); setIsActive(tpl.isActive);
+        setCategoryIds(tpl.assignedCategoryIds || []);
+        setFields(tpl.fields.map((f) => ({
+          attributeId: f.attributeId, section: f.section, isRequired: f.isRequired,
+          isVariantOption: f.isVariantOption, labelOverride: f.labelOverride || '', sortOrder: f.sortOrder,
+        })));
+        setCategories(catRes.items || []); setAttributes(attrs || []);
+        setDirty(false); setError(''); setLoadedId(templateId);
+      })
+      .catch((err: unknown) => { if (!c.signal.aborted) { setError(err instanceof Error ? err.message : 'Unable to load template.'); setLoadedId(templateId); } });
+    return () => c.abort();
+  }, [token, templateId]);
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!token || !name.trim()) return;
+    setBusy(true); setError(''); setSavedNotice('');
+    try {
+      await updateFormTemplate(token, templateId, {
+        name: name.trim(), slug: slug.trim() || quoteSlugify(name), description: description.trim() || null, isActive, categoryIds,
+        fields: fields.map((f, idx) => ({
+          attributeId: f.attributeId, section: f.section, isRequired: f.isRequired,
+          isVariantOption: f.isVariantOption, sortOrder: f.sortOrder ?? idx,
+          labelOverride: f.labelOverride.trim() || null,
+        })),
+      });
+      setDirty(false); setSavedNotice('Template saved.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unable to save template.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (loadedId !== templateId) return <SkeletonPanel variant="detail" label="Loading template editor" />;
+
+  return (
+    <div className="max-w-4xl pb-24 md:pb-6 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => guardAction(() => router.push('/admin/quote-master-data'))}
+          className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--brand-border)] bg-white px-3 text-xs font-semibold text-[var(--brand-text)] hover:border-[var(--brand-primary)]"
+        >
+          <ArrowLeftIcon /> Quote Master Data
+        </button>
+        <div className="hidden md:flex items-center gap-2">
+          <Button type="button" size="sm" variant="ghost" onClick={() => guardAction(() => router.push('/admin/quote-master-data'))}>Cancel</Button>
+          <Button type="submit" form="admin-quote-template-form" size="sm" variant="primary" loading={busy}>Save Changes</Button>
+        </div>
+      </div>
+
+      <PageHeader title={`Edit Template: ${name}`} />
+      {error && <StateBanner tone="error" message={error} onDismiss={() => setError('')} />}
+      {savedNotice && <StateBanner tone="success" message={savedNotice} onDismiss={() => setSavedNotice('')} />}
+
+      <form id="admin-quote-template-form" onSubmit={handleSubmit} className="space-y-4">
+        <section className="bg-white border border-[var(--brand-border)] rounded-xl p-4 space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <FormInput label="Template Name" required value={name} onChange={(e) => { setName(e.target.value); setDirty(true); }} />
+            <FormInput label="Slug" required value={slug} onChange={(e) => { setSlug(e.target.value); setDirty(true); }} />
+          </div>
+          <FormInput label="Description" value={description} onChange={(e) => { setDescription(e.target.value); setDirty(true); }} />
+          <label className="sd-compact inline-flex items-center gap-2 text-xs font-medium text-[var(--brand-text)]">
+            <input type="checkbox" checked={isActive} onChange={(e) => { setIsActive(e.target.checked); setDirty(true); }} /> Active template
+          </label>
+          <div className="space-y-1.5 border-t border-[var(--brand-border-subtle)] pt-3">
+            <span className="block text-xs font-semibold text-[var(--brand-text)]">Assigned Categories</span>
+            <div className="flex flex-wrap gap-3 text-xs">
+              {categories.map((cat) => (
+                <label key={cat.id} className="sd-compact inline-flex items-center gap-1.5">
+                  <input type="checkbox" checked={categoryIds.includes(cat.id)} onChange={() => { setCategoryIds((prev) => prev.includes(cat.id) ? prev.filter((id) => id !== cat.id) : [...prev, cat.id]); setDirty(true); }} />
+                  <span>{cat.name}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <AdminQuoteTemplateFieldsEditor
+          fields={fields} attributes={attributes} addAttrId={addAttrId} onAddAttrIdChange={setAddAttrId}
+          onAddField={() => {
+            if (!addAttrId) return;
+            setFields((prev) => [...prev, { attributeId: addAttrId, section: 'essential', isRequired: false, isVariantOption: false, labelOverride: '', sortOrder: prev.length }]);
+            setAddAttrId(''); setDirty(true);
+          }}
+          onUpdateField={(idx, patch) => { setFields((prev) => prev.map((f, i) => (i === idx ? { ...f, ...patch } : f))); setDirty(true); }}
+          onRemoveField={(idx) => { setFields((prev) => prev.filter((_, i) => i !== idx)); setDirty(true); }}
+        />
+      </form>
+
+      <MobileActionBar ariaLabel="Save template">
+        <Button type="button" size="sm" variant="ghost" onClick={() => guardAction(() => router.push('/admin/quote-master-data'))}>Cancel</Button>
+        <Button type="submit" form="admin-quote-template-form" variant="primary" className="flex-1" loading={busy}>Save Template</Button>
+      </MobileActionBar>
+      <ConfirmDialog open={confirmOpen} title="Discard Unsaved Changes?" message="Discard edits and return to Quote Master Data?" confirmLabel="Discard" danger onConfirm={confirmDiscard} onCancel={cancelDiscard} />
+    </div>
+  );
+}

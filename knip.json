@@ -1,0 +1,27 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreExportsUsedInFile": true,
+  "include": ["files", "dependencies", "unlisted", "binaries", "unresolved"],
+  "ignoreDependencies": ["prettier"],
+  "workspaces": {
+    ".": {
+      "entry": [
+        "scripts/*.{mjs,cjs}",
+        "scripts/__tests__/*.test.mjs"
+      ]
+    },
+    "packages/contracts": {
+      "entry": ["src/index.ts", "scripts/*.mjs", "__tests__/**/*.test.mjs"]
+    },
+    "backend": {
+      "entry": ["src/scripts/*.js", "__tests__/**/*.test.mjs"]
+    },
+    "frontend": {
+      "entry": [
+        "app/**/{page,layout,loading,error,global-error,not-found,robots,sitemap}.ts{,x}",
+        "app/api/**/route.ts",
+        "__tests__/**/*.test.mjs"
+      ]
+    }
+  }
+}

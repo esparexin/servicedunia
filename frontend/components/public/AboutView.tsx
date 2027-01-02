@@ -50,8 +50,8 @@ export function AboutView({
             About <span className="text-gradient">{biz.brandName}</span>
           </h1>
           <p className="text-[var(--brand-muted)] text-sm sm:text-base leading-relaxed">{storyText}</p>
-          <p className="text-xs sm:text-sm pt-1">
-            <Link href="/locations/macherla" className="font-semibold text-[var(--brand-primary)] hover:underline">
+          <p className="text-xs sm:text-sm">
+            <Link href="/locations/macherla" className="min-h-[44px] inline-flex items-center font-semibold text-[var(--brand-primary)] hover:underline">
               {biz.address.city} service centre coverage →
             </Link>
           </p>
@@ -89,11 +89,11 @@ export function AboutView({
 
       {categories.length > 0 && (
         <section aria-labelledby="about-services-heading" className="space-y-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="about-services-heading" className="font-bold text-[var(--brand-text)]">
               Services We Provide in {biz.address.city}
             </h2>
-            <Link href="/services" className="text-xs sm:text-sm font-semibold text-[var(--brand-primary)] hover:underline">
+            <Link href="/services" className="min-h-[44px] inline-flex items-center text-xs sm:text-sm font-semibold text-[var(--brand-primary)] hover:underline">
               Browse all services →
             </Link>
           </div>

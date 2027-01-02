@@ -19,6 +19,7 @@ test('Header and footer navigation hide Blog menu while preserving /blog routes 
     [
       { label: 'Home', href: '/' },
       { label: 'Services', href: '/services' },
+      { label: 'Get Quote', href: '/quote' },
       { label: 'About Us', href: '/about' },
       { label: 'Contact Us', href: '/contact' },
     ],
@@ -128,4 +129,16 @@ test('LaptopCatalogueView and ServiceDetailView support mobile-first service and
   assert.ok(specsView.includes('/services/data-recovery'));
   assert.ok(readFrontend('components/public/BlogArchiveView.tsx').includes('FILTER_OPTIONS'), 'BlogArchiveView must support compact guide type filtering');
   assert.ok(readFrontend('app/services/[category]/page.tsx').includes('RelatedGuidesSection'), 'CategoryPage must link division repair guides');
+});
+
+test('IndependentRepairSection uses single-source semantic comparison layout and anchor scroll clearance', () => {
+  const independent = readFrontend('components/public/IndependentRepairSection.tsx');
+  assert.ok(independent.includes('id="independent-vs-authorised"'), 'Anchor ID must be preserved');
+  assert.ok(!independent.includes('sd-responsive-table'), 'Must not use 2-column action-right DataTable grid');
+  assert.ok(!independent.includes('overflow-x-auto'), 'Must not introduce nested horizontal table scrolling');
+  assert.ok(independent.includes('<caption') && independent.includes('scope="row"'), 'Must preserve accessible table semantics');
+  assert.ok(independent.includes('block md:table') && independent.includes('md:hidden'), 'Must stack vertically on mobile without duplicating rows');
+
+  const css = readFrontend('app/globals.css');
+  assert.ok(css.includes('scroll-padding-top:'), 'Sticky header clearance must be configured via scroll-padding-top');
 });

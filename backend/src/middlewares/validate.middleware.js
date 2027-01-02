@@ -4,8 +4,8 @@ const { sendError } = require('../utils/response');
 /**
  * Zod Validation Middleware using centralized contract parser emitting structured fieldErrors.
  */
-const validate = (schema) => (req, res, next) => {
-  const result = parseWithContractSchema(schema, req.body);
+const validate = (schema, source = 'body') => (req, res, next) => {
+  const result = parseWithContractSchema(schema, req[source]);
   if (!result.ok) {
     return sendError(res, result.message, 400, req.originalUrl, {
       code: ERROR_CODES.VALIDATION_ERROR,
@@ -13,7 +13,8 @@ const validate = (schema) => (req, res, next) => {
       retryable: false,
     });
   }
-  req.body = result.data;
+  if (source === 'query') req.validatedQuery = result.data;
+  else req[source] = result.data;
   return next();
 };
 

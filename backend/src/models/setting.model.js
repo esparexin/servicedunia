@@ -48,6 +48,10 @@ const settingSchema = new mongoose.Schema({
   ga4MeasurementId: { type: String, default: '', trim: true },
   gscVerification: { type: String, default: '', trim: true },
   bingVerification: { type: String, default: '', trim: true },
+  quoteAutoIssue: { type: Boolean, default: false },
+  quoteResponseTimeframe: { type: String, default: '', trim: true },
+  quoteTerms: { type: String, default: '', trim: true },
+  quoteGstin: { type: String, default: '', trim: true },
   updatedAt: { type: Date, default: Date.now },
 });
 

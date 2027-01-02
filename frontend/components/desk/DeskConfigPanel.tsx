@@ -9,6 +9,7 @@ import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { Button } from '@/components/ui/Button';
 import { PageHeader } from '@/components/ui/Card';
 import { FormInput, FormTextarea } from '@/components/ui/FormField';
+import { HistoryIcon } from '@/components/ui/Icons';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { PublicationAuditModal } from '@/components/admin/PublicationAuditModal';
 import { BrandManagerSection } from './BrandManagerSection';
@@ -122,7 +123,7 @@ export function DeskConfigPanel() {
           ))}
         </div>
         {isSuperAdmin && activeTab === 'settings' && (
-          <Button size="sm" variant="ghost" onClick={() => setAuditOpen(true)}>Audit History</Button>
+          <Button size="sm" variant="ghost" icon={<HistoryIcon />} onClick={() => setAuditOpen(true)}>Audit History</Button>
         )}
       </div>
       <div role="tabpanel">

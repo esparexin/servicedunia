@@ -47,4 +47,7 @@ router.post(
   approvalController.confirmPublicApprovalDecision,
 );
 
+// SmartQuote Public Catalogue & Guest Quotations
+router.use('/quote', require('./quotePublic.routes'));
+
 module.exports = router;
