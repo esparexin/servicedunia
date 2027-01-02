@@ -21,20 +21,12 @@ const {
   toAdminQuoteProductListItem,
   unsetNullishFields,
 } = require('./quoteDto');
-const { assertCanMutateProductPricing } = require('./quoteDtoHelpers');
+const { assertCanMutateProductPricing, cleanVerificationSourcesList } = require('./quoteDtoHelpers');
 const { resolveProductForm } = require('./quoteFormTemplates.service');
 const { resolveSpecsForProductUpdate } = require('./quoteSpecReview.service');
 
 const OPTIONAL_PRODUCT_FIELDS = [
-  'brandId',
-  'templateId',
-  'modelId',
-  'unitId',
-  'model',
-  'mpn',
-  'barcode',
-  'gtin',
-  'description',
+  'brandId', 'templateId', 'modelId', 'unitId', 'model', 'mpn', 'barcode', 'gtin', 'description', 'lastVerifiedAt',
 ];
 
 async function validateAndCleanSpecs(categoryIds, templateId, specs, status) {
@@ -121,6 +113,7 @@ async function createProduct(body, actor) {
     categoryIds: body.categoryIds || [],
     compatibleModelIds: body.compatibleModelIds || [],
     features: Array.isArray(body.features) ? body.features.map((s) => s.trim()).filter(Boolean) : [],
+    verificationSources: cleanVerificationSourcesList(body.verificationSources),
     name: body.name.trim(),
     slug,
     productRole: body.productRole,
@@ -165,6 +158,7 @@ async function updateProduct(id, body, actor) {
   const previousImages = Array.isArray(body.images) ? [...(existing.images || [])] : [];
   const patch = { ...body };
   unsetNullishFields(existing, patch, OPTIONAL_PRODUCT_FIELDS);
+  if (patch.verificationSources !== undefined) patch.verificationSources = cleanVerificationSourcesList(patch.verificationSources);
   const specsOrContextChanged =
     patch.specifications !== undefined ||
     patch.categoryIds !== undefined ||

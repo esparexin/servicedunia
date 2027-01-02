@@ -19,6 +19,14 @@ const SLUG_LOCKED_FIELD = {
   default: false,
 };
 
+const VERIFICATION_SOURCE_SUBSCHEMA = new mongoose.Schema(
+  {
+    label: { type: String, required: true, trim: true, maxlength: 120 },
+    url: { type: String, required: true, trim: true, maxlength: 400 },
+  },
+  { _id: false },
+);
+
 function createLockedConflictError(message, fieldErrors) {
   return Object.assign(new Error(message), {
     status: 409,
@@ -153,6 +161,7 @@ module.exports = {
   STATUS_FIELD,
   NAV_VISIBLE_FIELD,
   SLUG_LOCKED_FIELD,
+  VERIFICATION_SOURCE_SUBSCHEMA,
   attachStatusVirtuals,
   attachSlugLock,
 };

@@ -9,7 +9,7 @@ import {
   type QuoteProductRole,
 } from '../quote-enums.js';
 import { pricingDiscountTypeSchema } from '../quote-pricing.js';
-import { objectIdSchema } from './common.js';
+import { objectIdSchema, verificationSourceSchema } from './common.js';
 
 const PRODUCT_ROLE_VALUES = Object.values(QUOTE_PRODUCT_ROLE) as [
   QuoteProductRole,
@@ -102,6 +102,8 @@ export const quoteProductSharedMetadataShape = {
   features: z.array(z.string().trim().min(1).max(200)).max(20).optional(),
   unitId: objectIdSchema.nullable().optional(),
   specReviewRequired: z.boolean().optional(),
+  verificationSources: z.array(verificationSourceSchema).max(6).optional(),
+  lastVerifiedAt: z.string().trim().max(40).nullable().optional(),
 };
 
 export const adminQuoteProductCreateSchema = z
@@ -137,10 +139,7 @@ export const adminQuoteProductCreateSchema = z
       (data.images.length >= QUOTE_PRODUCT_IMAGE_LIMITS.MIN_FOR_PUBLISHED &&
         data.images.length <= QUOTE_PRODUCT_IMAGE_LIMITS.MAX_PER_PRODUCT),
     {
-      message:
-        QUOTE_PRODUCT_IMAGE_LIMITS.MIN_FOR_PUBLISHED > 0
-          ? `Published products must have between ${QUOTE_PRODUCT_IMAGE_LIMITS.MIN_FOR_PUBLISHED} and ${QUOTE_PRODUCT_IMAGE_LIMITS.MAX_PER_PRODUCT} images`
-          : `Product cannot have more than ${QUOTE_PRODUCT_IMAGE_LIMITS.MAX_PER_PRODUCT} images`,
+      message: `Published products cannot exceed ${QUOTE_PRODUCT_IMAGE_LIMITS.MAX_PER_PRODUCT} images (minimum ${QUOTE_PRODUCT_IMAGE_LIMITS.MIN_FOR_PUBLISHED})`,
       path: ['images'],
     },
   );

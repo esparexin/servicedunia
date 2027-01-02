@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { QUOTE_IMAGE_RIGHTS_STATUS } from '../quote-enums.js';
 import { pricingDiscountTypeSchema, pricingResultSchema, quoteOptionalPricingShape } from '../quote-pricing.js';
-import { objectIdSchema } from './common.js';
+import { objectIdSchema, verificationSourceSchema } from './common.js';
 import {
   optionalBarcodeSchema,
   optionalGtinSchema,
@@ -158,6 +158,8 @@ export const adminQuoteProductDetailResponseSchema = adminQuoteProductListItemSc
     description: z.string().nullable(),
     features: z.array(z.string()).optional(),
     unitId: objectIdSchema.nullable().optional(),
+    verificationSources: z.array(verificationSourceSchema).optional(),
+    lastVerifiedAt: z.string().optional(),
     specifications: z.record(z.string(), z.unknown()),
     brand: adminBrandRefSchema.nullable(),
     categories: z.array(quoteCategoryResponseSchema),

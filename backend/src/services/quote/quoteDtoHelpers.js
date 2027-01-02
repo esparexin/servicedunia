@@ -102,10 +102,18 @@ async function auditQuoteAction(actor, action, resourceType, resourceId, summary
   );
 }
 
+function cleanVerificationSourcesList(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((s) => ({ label: String(s?.label || '').trim(), url: String(s?.url || '').trim() }))
+    .filter((s) => s.label && s.url);
+}
+
 module.exports = {
   assertCanMutateProductPricing,
   auditQuoteAction,
   buildQuoteProductSearchOr,
+  cleanVerificationSourcesList,
   listPagedNamedQuoteDocs,
   optStr,
   pickDefinedOptional,

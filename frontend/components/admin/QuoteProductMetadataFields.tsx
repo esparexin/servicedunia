@@ -3,6 +3,7 @@
 import type { MasterModelDto, MasterUnitDto } from '@servicedunia/contracts';
 import type { QuoteProductEditorValues } from '@/lib/quote-admin-api';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
+import { VerificationSourcesField } from '@/components/ui/VerificationSourcesField';
 
 interface QuoteProductMetadataFieldsProps {
   values: QuoteProductEditorValues;
@@ -77,6 +78,23 @@ export function QuoteProductMetadataFields({
         onChange={(e) => onPatch({ featuresText: e.target.value })}
         placeholder="24x7 Color Night Vision&#10;Built-in Two-Way Audio Mic & Speaker&#10;IP67 Weatherproof Housing"
       />
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <FormInput
+          label="Last Verified Date"
+          type="date"
+          value={values.lastVerifiedAt}
+          onChange={(e) => onPatch({ lastVerifiedAt: e.target.value })}
+        />
+        <div className="sm:col-span-2">
+          <VerificationSourcesField
+            label="Admin Verification Sources (Label | https://url per line)"
+            placeholder="Manufacturer Datasheet | https://www.cpplusworld.com/...&#10;Distributor Page | https://..."
+            value={values.verificationSourcesText}
+            onChange={(verificationSourcesText) => onPatch({ verificationSourcesText })}
+          />
+        </div>
+      </div>
 
       {models.length > 0 && (
         <fieldset className="rounded-lg border border-[var(--brand-border)] p-2.5 space-y-1.5">
