@@ -193,4 +193,12 @@ test('spec filters, route state, regex safety, and form validation work determin
   assert.equal(esmContracts.masterAttributeListResponseSchema.safeParse({ items: [] }).success, true);
   assert.equal(esmContracts.categoryAttributeListResponseSchema.safeParse({ items: [] }).success, true);
   assert.equal(esmContracts.quoteImportBatchListResponseSchema.safeParse({ items: [], total: 0 }).success, true);
+
+  const reachable = esmContracts.filterReachablePublishedCategories([
+    { id: OID_1, parentId: null },
+    { id: OID_2, parentId: OID_1 },
+    { id: OID_3, parentId: '507f1f77bcf86cd799439099' },
+  ]);
+  assert.deepEqual(reachable.map((c) => c.id), [OID_1, OID_2]);
+  assert.deepEqual(esmContracts.collectDescendantCategoryIds(OID_1, reachable), [OID_1, OID_2]);
 });

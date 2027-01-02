@@ -45,7 +45,9 @@ test('buildSpecAndClauses + listPublicQuoteProducts push spec filters and pagina
   const origBrandFind = DeviceBrand.find;
   const seen = { filters: [], skips: [], limits: [] };
 
-  QuoteCategory.find = () => chainCursor([]);
+  QuoteCategory.find = () => chainCursor([
+    { _id: '507f1f77bcf86cd799439011', name: 'Cameras', slug: 'cameras', parentId: null, status: 'PUBLISHED' },
+  ]);
   DeviceBrand.find = () => chainCursor([]);
   QuoteProduct.find = (filter) => {
     seen.filters.push(filter);

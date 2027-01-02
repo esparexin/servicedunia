@@ -43,6 +43,7 @@ export const quoteCategoryResponseSchema = z
     imageUrl: z.string().nullable().optional(),
     displayOrder: z.number().int().nonnegative().optional(),
     status: QUOTE_CATEGORY_STATUS_ENUM,
+    productCount: z.number().int().nonnegative().optional(),
     createdAt: z.string().datetime(),
     updatedAt: z.string().datetime(),
   })

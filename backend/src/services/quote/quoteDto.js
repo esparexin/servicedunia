@@ -88,6 +88,7 @@ function toQuoteCategoryDto(doc) {
     ...(imageUrl !== undefined ? { imageUrl } : {}),
     displayOrder: doc.displayOrder ?? 0,
     status: doc.status,
+    ...(typeof doc.productCount === 'number' ? { productCount: doc.productCount } : {}),
     createdAt: toIso(doc.createdAt),
     updatedAt: toIso(doc.updatedAt),
   });

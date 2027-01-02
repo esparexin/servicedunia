@@ -83,4 +83,15 @@ test('public quote storefront strictly omits pricing while keeping guest enquiry
   assert.equal(parseQuoteCatalogueRouteState(new URLSearchParams('')).isListing, false);
   assert.equal(parseQuoteCatalogueRouteState(new URLSearchParams('view=all')).isListing, true);
   assert.equal(parseQuoteCatalogueRouteState(new URLSearchParams('category=dome-cameras')).category, 'dome-cameras');
+
+  // Regression guards for catalogue state, duplicate-fetch prevention, and UI accessibility
+  assert.ok(catHook.includes('categoriesRef') && catHook.includes('metaError'), 'useQuoteCatalogue must prevent duplicate fetches on metadata load and surface metadata errors');
+  assert.ok(catHook.includes('goHome') && catHook.includes('resetFilters'), 'useQuoteCatalogue must keep Clear Filters in listing mode while Home returns to /quote');
+  assert.ok(catHook.includes('synced: true'), 'useQuoteCatalogue must prevent stale debounced query snap-back on clear');
+  assert.ok(!facetPanel.includes('<fieldset className="space-y-1 border-t'), 'Brands fieldset must not place border-t directly through legend text');
+  assert.ok(readFrontend('components/quote/QuoteProductThumb.tsx').includes('width={400}'), 'Lazy-loaded QuoteProductThumb images must include explicit dimensions');
+  assert.ok(readFrontend('app/sitemap.ts').includes('API_ENDPOINTS.PUBLIC.QUOTE_PRODUCTS'), 'Sitemap must include published SmartQuote product URLs');
+  assert.ok(!readFrontend('components/admin/AdminQuotationsPanel.tsx').includes('useDebouncedValue(search, 350)'), 'AdminQuotationsPanel must use centralized SEARCH_DEBOUNCE_MS');
+  assert.ok(discovery.includes('rootCategories') && !discovery.includes('!parentIds.has(c.id)'), 'Discovery home must display meaningful parent categories rather than hiding them');
+  assert.ok(storefront.includes('QuoteSubcategoryBar') && readFrontend('components/quote/QuoteSubcategoryBar.tsx').includes('All {branchParent.name}'));
 });

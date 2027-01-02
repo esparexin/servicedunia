@@ -140,3 +140,96 @@ test('pricing calculation, CSV round-trip template, and PDF generation work dete
   });
   assert.equal(pdf.subarray(0, 8).toString('utf8'), '%PDF-1.4');
 });
+
+test('listPublicQuoteBrands enforces isDeleted=false on distinct and validates via contract schema', async () => {
+  const { publicQuoteBrandListResponseSchema } = require('@servicedunia/contracts');
+  const QuoteProduct = require('../src/models/quoteProduct.model');
+  const DeviceBrand = require('../src/models/deviceBrand.model');
+  const { listPublicQuoteBrands } = require('../src/services/quote/quoteCataloguePublic.service');
+  const origDistinct = QuoteProduct.distinct;
+  const origFind = DeviceBrand.find;
+  const bid = new mongoose.Types.ObjectId();
+  let seenQuery = null;
+
+  QuoteProduct.distinct = async (_field, query) => {
+    seenQuery = query;
+    return [bid];
+  };
+  DeviceBrand.find = () => ({
+    sort: () => ({
+      lean: async () => [{ _id: bid, name: 'CP Plus', slug: 'cp-plus' }],
+    }),
+  });
+
+  const QuoteCategory = require('../src/models/quoteCategory.model');
+  const origCatFind = QuoteCategory.find;
+  const parentCatId = new mongoose.Types.ObjectId();
+  QuoteCategory.find = () => ({
+    sort: () => ({
+      lean: async () => [{ _id: parentCatId, name: 'CCTV Cameras', slug: 'cctv-cameras', parentId: null, status: 'PUBLISHED' }],
+    }),
+  });
+  try {
+    const res = await listPublicQuoteBrands();
+    assert.equal(seenQuery.status, 'PUBLISHED');
+    assert.equal(seenQuery.isDeleted, false);
+    assert.ok(seenQuery.categoryIds?.$in?.length > 0);
+    assert.doesNotThrow(() => publicQuoteBrandListResponseSchema.parse(res));
+    assert.equal(res.total, 1);
+    assert.equal(res.items[0].slug, 'cp-plus');
+  } finally {
+    QuoteProduct.distinct = origDistinct;
+    DeviceBrand.find = origFind;
+    QuoteCategory.find = origCatFind;
+  }
+});
+
+test('listPublicQuoteCategories excludes empty categories, computes unique subtree counts, and includes parent direct products', async () => {
+  const QuoteCategory = require('../src/models/quoteCategory.model');
+  const QuoteProduct = require('../src/models/quoteProduct.model');
+  const { listPublicQuoteCategories } = require('../src/services/quote/quoteCataloguePublic.service');
+  const origCatFind = QuoteCategory.find;
+  const origProdFind = QuoteProduct.find;
+
+  const rootAcc = new mongoose.Types.ObjectId();
+  const childBnc = new mongoose.Types.ObjectId();
+  const emptyRoot = new mongoose.Types.ObjectId();
+  const draftChildParent = new mongoose.Types.ObjectId();
+  const orphanChild = new mongoose.Types.ObjectId();
+  const pDirect = new mongoose.Types.ObjectId();
+  const pChild = new mongoose.Types.ObjectId();
+
+  QuoteCategory.find = () => ({
+    sort: () => ({
+      lean: async () => [
+        { _id: rootAcc, name: 'CCTV Accessories', slug: 'cctv-accessories', parentId: null, status: 'PUBLISHED' },
+        { _id: childBnc, name: 'BNC Connectors', slug: 'bnc-connectors', parentId: rootAcc, status: 'PUBLISHED' },
+        { _id: emptyRoot, name: 'Empty Root', slug: 'empty-root', parentId: null, status: 'PUBLISHED' },
+        { _id: orphanChild, name: 'Orphan Child', slug: 'orphan-child', parentId: draftChildParent, status: 'PUBLISHED' },
+      ],
+    }),
+  });
+  QuoteProduct.find = () => ({
+    select: () => ({
+      lean: async () => [
+        { _id: pDirect, categoryIds: [rootAcc] },
+        { _id: pChild, categoryIds: [rootAcc, childBnc] },
+      ],
+    }),
+  });
+
+  try {
+    const res = await listPublicQuoteCategories();
+    assert.equal(res.total, 2);
+    assert.deepEqual(
+      res.items.map((c) => ({ slug: c.slug, productCount: c.productCount })),
+      [
+        { slug: 'cctv-accessories', productCount: 2 },
+        { slug: 'bnc-connectors', productCount: 1 },
+      ],
+    );
+  } finally {
+    QuoteCategory.find = origCatFind;
+    QuoteProduct.find = origProdFind;
+  }
+});

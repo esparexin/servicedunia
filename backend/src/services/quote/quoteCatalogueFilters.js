@@ -1,26 +1,5 @@
+const { collectDescendantCategoryIds } = require('@servicedunia/contracts');
 const { buildQuoteProductSearchOr } = require('./quoteDto');
-
-function collectDescendantCategoryIds(rootId, nodes) {
-  const childrenByParent = new Map();
-  for (const node of nodes) {
-    if (!node.parentId) continue;
-    const list = childrenByParent.get(node.parentId) || [];
-    list.push(node.id);
-    childrenByParent.set(node.parentId, list);
-  }
-  const visited = new Set([String(rootId)]);
-  const queue = [String(rootId)];
-  while (queue.length > 0) {
-    const curr = queue.shift();
-    for (const childId of childrenByParent.get(curr) || []) {
-      if (!visited.has(childId)) {
-        visited.add(childId);
-        queue.push(childId);
-      }
-    }
-  }
-  return Array.from(visited);
-}
 
 function buildPublicProductFilter(query, categoryCtx, brandIdFilter, publishedStatus) {
   const filter = { status: publishedStatus };
@@ -28,12 +7,16 @@ function buildPublicProductFilter(query, categoryCtx, brandIdFilter, publishedSt
     id: String(c._id),
     parentId: c.parentId ? String(c.parentId) : null,
   }));
+  const publishedIds = branchNodes.map((n) => n.id);
   const rawCategorySlug = query.categorySlug || query.category;
   const targetCatId =
     query.categoryId || (rawCategorySlug ? categoryCtx.slugToId.get(rawCategorySlug.toLowerCase()) : null);
   if (query.categoryId || rawCategorySlug) {
     if (!targetCatId) return { impossible: true };
-    filter.categoryIds = { $in: collectDescendantCategoryIds(targetCatId, branchNodes) };
+    filter.categoryIds = { $in: collectDescendantCategoryIds(String(targetCatId), branchNodes) };
+  } else {
+    if (publishedIds.length === 0) return { impossible: true };
+    filter.categoryIds = { $in: publishedIds };
   }
   if (brandIdFilter) filter.brandId = brandIdFilter;
   if (query.productRole) filter.productRole = query.productRole;
