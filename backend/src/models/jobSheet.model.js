@@ -130,7 +130,7 @@ const jobSheetSchema = new mongoose.Schema(
     closedAt: { type: Date, default: null },
     contactRevisionSnapshot: { type: Number, default: 1 },
     access: {
-      tokenHash: { type: String, required: true, unique: true },
+      tokenHash: { type: String, required: true, unique: true, select: false },
       tokenVersion: { type: Number, default: 1 },
       issuedAt: { type: Date, default: Date.now },
       expiresAt: { type: Date, default: null },

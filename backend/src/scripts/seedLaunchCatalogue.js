@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('dotenv').config({ path: require('node:path').resolve(__dirname, '../../.env') });
 const { connectDB, disconnectDB } = require('../config/db');
 const { CONTENT_STATUS, ROLES } = require('../constants');
 const Admin = require('../models/admin.model');
