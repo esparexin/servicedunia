@@ -43,8 +43,8 @@ export function AdminQuoteCategoriesPanel() {
     <PermissionGate anyOf={[PERMISSIONS.QUOTE_CATEGORIES_READ]}>
     <div className="space-y-4">
       <PageHeader
-        title="Quote Categories & Subcategories"
-        subtitle="Manage multi-level product hierarchies, parent-child links, images, and category attributes."
+        title="Categories"
+        subtitle="Organize multi-level Smart Quote category hierarchies, parent-child links, images, and assigned attributes."
       />
       {error && <StateBanner tone="error" message={error} onDismiss={() => setError('')} />}
       {loading ? (

@@ -14,6 +14,7 @@ import {
 } from '@/lib/quote-admin-api';
 import { buildCategoryTreeNodes } from '@/lib/quote-category-tree';
 import { assignCategoryAttributes, fetchCategoryAttributes, fetchMasterAttributes } from '@/lib/quote-master-api';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import type { CategoryFormPayload } from '@/components/admin/AdminQuoteCategoryForm';
 
 /** State and mutation orchestrator for the hierarchical Admin Quote Category manager. */
@@ -23,6 +24,7 @@ export function useQuoteCategoryManager(
   onChanged: () => void,
 ) {
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search);
   const [collapsedIds, setCollapsedIds] = useState<Set<string>>(() => new Set());
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<QuoteCategoryResponse | null>(null);
@@ -45,7 +47,7 @@ export function useQuoteCategoryManager(
     [categories, collapsedIds],
   );
   const editAttrIds = useMemo(() => editAttrs.map((a) => a.attributeId), [editAttrs]);
-  const nodes = useMemo(() => buildCategoryTreeNodes(categories, expandedIds, search), [categories, expandedIds, search]);
+  const nodes = useMemo(() => buildCategoryTreeNodes(categories, expandedIds, debouncedSearch), [categories, expandedIds, debouncedSearch]);
 
   const runMutation = async (work: () => Promise<void>, fallbackMsg: string) => {
     setBusy(true);

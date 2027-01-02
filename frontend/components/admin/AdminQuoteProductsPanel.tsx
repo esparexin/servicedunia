@@ -9,19 +9,16 @@ import { PermissionGate } from '@/components/auth/PermissionGate';
 import { PageHeader } from '@/components/ui/Card';
 import { PlusIcon } from '@/components/ui/Icons';
 import { StateBanner } from '@/components/ui/StateBanner';
-import { TabsNav } from '@/components/ui/Tabs';
-import { AdminQuoteCategoriesTab } from './AdminQuoteCategoriesTab';
 import { AdminQuoteProductsTab } from './AdminQuoteProductsTab';
 
 export function AdminQuoteProductsPanel() {
-  const { token, admin, can } = useAdminAuth();
+  const { token, can } = useAdminAuth();
   const canRead = can(PERMISSIONS.QUOTE_PRODUCTS_READ);
   const canWrite = can(PERMISSIONS.QUOTE_PRODUCTS_WRITE);
   const canPricingRead = can(PERMISSIONS.QUOTE_PRODUCTS_PRICING_READ);
   const canPublish = can(PERMISSIONS.QUOTE_PRODUCTS_PUBLISH);
   const canCategoriesRead = can(PERMISSIONS.QUOTE_CATEGORIES_READ);
   const canBrandsRead = can(PERMISSIONS.SHARED_BRANDS_READ);
-  const [tab, setTab] = useState<'products' | 'categories'>('products');
   const [categories, setCategories] = useState<QuoteCategoryResponse[]>([]);
   const [brands, setBrands] = useState<DeviceBrandDto[]>([]);
   const [error, setError] = useState('');
@@ -43,30 +40,24 @@ export function AdminQuoteProductsPanel() {
     <PermissionGate anyOf={[PERMISSIONS.QUOTE_PRODUCTS_READ]}>
       <div className="space-y-4">
         <PageHeader
-          title="Quote Catalogue"
+          title="Products"
+          subtitle="Manage Smart Quote catalogue items, specifications, pricing, and publication state."
           action={canWrite ? (
             <Link
               href="/admin/quote-products/new"
-              aria-label="Add product"
-              className="sd-compact inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg bg-[var(--brand-accent)] text-white hover:bg-[var(--brand-accent-hover)]"
+              className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--brand-accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[var(--brand-accent-hover)] transition-colors"
             >
               <PlusIcon className="w-4 h-4 shrink-0" />
+              <span>New Product</span>
             </Link>
           ) : undefined}
         />
-        {canCategoriesRead && (
-          <TabsNav activeId={tab} onChange={setTab} ariaLabel="Catalogue sections" idPrefix="quote-cat-tab" tabs={[{ id: 'products', label: 'Products' }, { id: 'categories', label: 'Categories' }]} />
-        )}
         {error && <StateBanner tone="error" message={error} onDismiss={() => setError('')} />}
-        {tab === 'products' ? (
-          <AdminQuoteProductsTab
-            token={token || ''} canWrite={canWrite} canPricingRead={canPricingRead} canPublish={canPublish}
-            categories={categories} brands={brands} reloadNonce={reloadNonce}
-            onReload={() => setReloadNonce((n) => n + 1)} onError={setError}
-          />
-        ) : canCategoriesRead ? (
-          <AdminQuoteCategoriesTab token={token || ''} userRole={admin?.role} categories={categories} onChanged={() => setReloadNonce((n) => n + 1)} />
-        ) : null}
+        <AdminQuoteProductsTab
+          token={token || ''} canWrite={canWrite} canPricingRead={canPricingRead} canPublish={canPublish}
+          categories={categories} brands={brands} reloadNonce={reloadNonce}
+          onReload={() => setReloadNonce((n) => n + 1)} onError={setError}
+        />
       </div>
     </PermissionGate>
   );

@@ -102,4 +102,7 @@ test('AppSwitcher, shells, PermissionGate, Administration panels, and bookmark r
   assert.ok(settings.includes("about: '/admin/about'") && settings.includes("users: '/admin/users'"));
   assert.ok(nextConfig.includes('PHASE_DEVELOPMENT_SERVER') && nextConfig.includes("'.next-dev'"), 'next.config.ts must isolate dev build directory');
   assert.ok(tsconfig.includes('.next-dev/types/**/*.ts') && eslintConfig.includes('.next-dev/**'));
+  assert.ok(readFrontend('hooks/useQuoteCategoryManager.ts').includes('useDebouncedValue'));
+  assert.ok(readFrontend('components/ui/AssociationPickerField.tsx').includes('useDebouncedValue'));
+  assert.ok(!readFrontend('components/admin/AdminQuoteProductsPanel.tsx').includes('AdminQuoteCategoriesTab'), 'Products panel must not duplicate Categories tab');
 });

@@ -93,7 +93,7 @@ export function AppSwitcher({
           id={menuId}
           role="menu"
           aria-label="Authorized applications"
-          className={`absolute z-50 mt-1.5 w-60 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-1.5 shadow-sm ${
+          className={`absolute z-50 mt-1.5 w-60 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-1.5 shadow-[var(--shadow-elevated)] ${
             variant === 'topbar' ? 'left-0' : 'left-0 right-0 w-full'
           }`}
         >

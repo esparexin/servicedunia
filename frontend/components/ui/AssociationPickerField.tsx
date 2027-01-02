@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 
 export interface AssociationOption {
   value: string;
@@ -23,8 +24,9 @@ export function AssociationPickerField({
   onChange: (next: string[]) => void;
 }) {
   const [filter, setFilter] = useState('');
+  const debouncedFilter = useDebouncedValue(filter);
   const filterId = useId();
-  const needle = filter.trim().toLowerCase();
+  const needle = debouncedFilter.trim().toLowerCase();
   const visible = needle
     ? options.filter((o) => o.label.toLowerCase().includes(needle) || (o.hint && o.hint.toLowerCase().includes(needle)))
     : options;
