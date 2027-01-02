@@ -22,6 +22,7 @@ export const API_ENDPOINTS = {
     MODELS: '/public/models',
     JOB_SHEET_BY_TOKEN: (token: string) => `/public/jobsheets/${token}`,
     JOB_SHEET_APPROVAL_CONFIRM: (token: string) => `/public/jobsheets/${token}/approval/confirm`,
+    STOREFRONT: '/public/quote/storefront',
     QUOTE_PRODUCTS: '/public/quote/products',
     QUOTE_PRODUCT_BY_SLUG: (slug: string) => `/public/quote/products/${slug}`,
     QUOTE_PRODUCT_RECOMMENDATIONS: (productIdOrSlug: string) =>
@@ -107,6 +108,7 @@ export const API_ENDPOINTS = {
     QUOTE_CATEGORIES: '/admin/quote/categories',
     QUOTE_CATEGORY_BY_ID: (id: string) => `/admin/quote/categories/${id}`,
     QUOTE_CATEGORY_STATUS: (id: string) => `/admin/quote/categories/${id}/status`,
+    STOREFRONT: '/admin/quote/storefront',
     QUOTE_PRODUCTS: '/admin/quote/products',
     QUOTE_PRODUCT_BY_ID: (id: string) => `/admin/quote/products/${id}`,
     QUOTE_PRODUCT_STATUS: (id: string) => `/admin/quote/products/${id}/status`,

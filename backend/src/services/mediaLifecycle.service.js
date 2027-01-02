@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const About = require('../models/about.model');
 const Blog = require('../models/blog.model');
 const Category = require('../models/category.model');
+const Storefront = require('../models/storefront.model');
 const PendingMedia = require('../models/pendingMedia.model');
 const QuoteCategory = require('../models/quoteCategory.model');
 const QuoteProduct = require('../models/quoteProduct.model');
@@ -69,6 +70,10 @@ async function isPublicIdReferenced(publicId) {
   if (isModelQueryable(QuoteCategory)) {
     checks.push(QuoteCategory.exists({ imageUrl: urlPattern }));
   }
+  if (isModelQueryable(Storefront)) {
+    checks.push(Storefront.exists({ $or: ['live', 'draft'].flatMap(key =>
+      ['desktop', 'mobile'].map(slot => ({ [key + '.tiles.' + slot + '.public_id']: publicId }))) }));
+  }
   const hits = await Promise.all(checks);
   return hits.some(Boolean);
 }
@@ -80,7 +85,7 @@ async function filterUnreferencedPublicIds(publicIds = []) {
   return unique.filter((_, idx) => !flags[idx]);
 }
 
-async function registerPendingUpload({ public_id, target, actor } = {}) {
+async function registerPendingUpload({ public_id, target, actor, asset } = {}) {
   const cleanId = String(public_id || '').trim();
   if (!cleanId || !canQueryPendingStore('updateOne')) return;
   const uploadedBy = actor?._id ? String(actor._id) : undefined;
@@ -90,6 +95,7 @@ async function registerPendingUpload({ public_id, target, actor } = {}) {
       $setOnInsert: {
         public_id: cleanId,
         target: String(target || 'services'),
+        ...(asset && { secure_url: asset.url, width: asset.width, height: asset.height }),
         uploadedBy,
         uploadedByRole: actor?.role || undefined,
         createdAt: new Date(),

@@ -112,7 +112,7 @@ async function resolveBrandFilter(query) {
   return brand ? brand._id : 'MISSING';
 }
 
-async function listPublicQuoteProducts(query) {
+async function listPublicQuoteProducts(query, selectedIds) {
   const categoryCtx = await getPublishedCategoryContext();
   const [brandFilter, searchContext] = await Promise.all([
     resolveBrandFilter(query),
@@ -130,12 +130,13 @@ async function listPublicQuoteProducts(query) {
         : { name: 1, _id: 1 };
   const specClauses = buildSpecAndClauses(parseSpecFilters(query.specs));
   const filter = specClauses.length > 0 ? { ...built.filter, $and: specClauses } : built.filter;
+  if (selectedIds) filter._id = { $in: selectedIds };
   const limit = Math.min(Number(query.limit) || 24, 100);
   const offset = Math.max(Number(query.offset) || 0, 0);
 
   const [paged, total] = await Promise.all([
     QuoteProduct.find(filter).sort(sortOrder).skip(offset).limit(limit).lean(),
-    QuoteProduct.countDocuments(filter),
+    selectedIds ? null : QuoteProduct.countDocuments(filter),
   ]);
   const brandIds = Array.from(new Set(paged.map((p) => p.brandId).filter(Boolean)));
   const brands = brandIds.length > 0 ? await DeviceBrand.find({ _id: { $in: brandIds } }).lean() : [];
@@ -143,7 +144,7 @@ async function listPublicQuoteProducts(query) {
 
   return publicQuoteProductListResponseSchema.parse({
     items: paged.map((doc) => toPublicQuoteProductDto(doc, categoryCtx.categoryMap, brandMap)),
-    total,
+    total: total ?? paged.length,
   });
 }
 

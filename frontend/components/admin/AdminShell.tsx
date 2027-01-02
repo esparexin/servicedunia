@@ -64,7 +64,10 @@ export function AdminShell({ admin, onLogout, children }: { admin: AdminSessionU
                 {activeSection.label}
               </p>
             )}
-            {visibleItems.map((item) => {
+            {visibleItems.map((item, index) => {
+              if (item.group && visibleItems[index - 1]?.group === item.group) return null;
+              const links = item.group ? visibleItems.filter(link => link.group === item.group) : [item];
+              const content = links.map(item => {
               const active = item.matchPrefixes.some((prefix) => pathname.startsWith(prefix));
               return (
                 <Link
@@ -81,6 +84,13 @@ export function AdminShell({ admin, onLogout, children }: { admin: AdminSessionU
                   <span className="truncate">{item.label}</span>
                 </Link>
               );
+              });
+              return item.group ? (
+                <details key={item.group} open={links.some(link => pathname.startsWith(link.href))}>
+                  <summary className="cursor-pointer px-3 py-3 text-sm font-semibold">{item.group}</summary>
+                  <div className="ml-3 border-l border-[var(--brand-border)]">{content}</div>
+                </details>
+              ) : content;
             })}
             {visibleItems.length === 0 && (
               <p className="px-3 py-2 text-xs text-[var(--brand-muted)]">

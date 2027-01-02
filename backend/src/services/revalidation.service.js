@@ -42,7 +42,7 @@ function triggerFrontendRevalidation(paths = [], options = {}) {
         'Content-Type': 'application/json',
         'x-revalidate-secret': secret,
       },
-      body: JSON.stringify({ paths: cleanPaths }),
+      body: JSON.stringify({ paths: cleanPaths, storefront: options.storefront }),
       signal: AbortSignal.timeout(DEFAULT_REVALIDATE_TIMEOUT_MS),
     }),
   )

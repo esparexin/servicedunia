@@ -54,6 +54,7 @@ export const MEDIA_TARGETS = {
   BLOGS: 'blogs',
   LOCATIONS: 'locations',
   QUOTE_CATEGORIES: 'quote-categories',
+  STOREFRONT: 'quote-storefront',
   QUOTE_PRODUCTS: 'quote-products',
 } as const;
 
@@ -231,6 +232,7 @@ export const PUBLICATION_ENTITY_TYPES = {
   DEVICE_MODEL: 'DEVICE_MODEL',
   ABOUT: 'ABOUT',
   QUOTE_CATEGORY: 'QUOTE_CATEGORY',
+  STOREFRONT: 'STOREFRONT',
   QUOTE_PRODUCT: 'QUOTE_PRODUCT',
   QUOTE_COMPATIBILITY_RULE: 'QUOTE_COMPATIBILITY_RULE',
 } as const;
