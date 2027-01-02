@@ -185,3 +185,10 @@ export const deskBootstrapDtoSchema = z.object({
       .optional(),
   }),
 });
+
+export const sharedRepairOptionsDtoSchema = z.object({
+  brands: z.array(deviceBrandDtoSchema),
+  commonProblemPresets: z.array(commonProblemPresetSchema),
+});
+
+export type SharedRepairOptionsDto = z.infer<typeof sharedRepairOptionsDtoSchema>;

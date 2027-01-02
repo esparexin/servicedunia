@@ -16,7 +16,7 @@ export function QuoteProductThumb({
   src,
   alt,
   className = 'w-full h-full object-contain p-2.5',
-  iconClassName = 'h-8 w-8 text-slate-300',
+  iconClassName = 'h-8 w-8 text-[var(--brand-border-strong)]',
   loading = 'lazy',
 }: QuoteProductThumbProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);

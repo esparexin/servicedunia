@@ -105,7 +105,7 @@ function toPublicPaymentDto(tx) {
   };
 }
 
-function buildJobSheetBaseFields(obj) {
+function buildJobSheetBaseFields(obj, { includeFinancials = true } = {}) {
   const currentEstRaw =
     Array.isArray(obj.estimates) && obj.currentEstimateVersion > 0
       ? obj.estimates.find((e) => e.version === obj.currentEstimateVersion) || null
@@ -125,14 +125,18 @@ function buildJobSheetBaseFields(obj) {
     ...(optIso(obj.deliveredAt) ? { deliveredAt: optIso(obj.deliveredAt) } : {}),
     ...(optIso(obj.returnedWithoutRepairAt) ? { returnedWithoutRepairAt: optIso(obj.returnedWithoutRepairAt) } : {}),
     ...(optIso(obj.closedAt) ? { closedAt: optIso(obj.closedAt) } : {}),
-    bill: mapBillDto(obj.bill),
-    paymentSummary: obj.paymentSummary || {
-      totalPaid: 0,
-      totalAdvance: 0,
-      totalRefunded: 0,
-      balanceDue: 0,
-      refundableCredit: 0,
-    },
+    ...(includeFinancials
+      ? {
+          bill: mapBillDto(obj.bill),
+          paymentSummary: obj.paymentSummary || {
+            totalPaid: 0,
+            totalAdvance: 0,
+            totalRefunded: 0,
+            balanceDue: 0,
+            refundableCredit: 0,
+          },
+        }
+      : {}),
     warranty: mapWarrantyDto(obj.warranty),
   };
 }

@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
+const { resolveEffectivePermissions } = require('@servicedunia/contracts');
 const Admin = require('../models/admin.model');
 const { getJwtConfig } = require('../config/security');
 
@@ -36,6 +37,14 @@ const login = async (email, password) => {
   }
 
   const token = generateToken(admin);
+  const appRoles = Array.isArray(admin.appRoles)
+    ? admin.appRoles.map((r) => ({ app: r.app, role: r.role }))
+    : [];
+  const effectivePermissions = resolveEffectivePermissions({
+    role: admin.role,
+    isActive: admin.isActive !== false,
+    appRoles,
+  });
   console.info(`[Auth] event=login outcome=success adminId=${admin._id} role=${admin.role}`);
 
   return {
@@ -43,6 +52,8 @@ const login = async (email, password) => {
       id: String(admin._id),
       email: admin.email,
       role: admin.role,
+      appRoles,
+      effectivePermissions,
     },
     token,
   };

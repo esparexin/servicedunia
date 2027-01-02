@@ -1,4 +1,4 @@
-const { adminUserDtoSchema, loginResultDtoSchema } = require('@servicedunia/contracts');
+const { adminUserDtoSchema, loginResultDtoSchema, messageResponseDtoSchema } = require('@servicedunia/contracts');
 const authService = require('../services/auth.service');
 const adminService = require('../services/admin.service');
 const asyncHandler = require('../utils/asyncHandler');
@@ -16,7 +16,7 @@ const login = asyncHandler(async (req, res) => {
 
 const logout = asyncHandler(async (req, res) => {
   const result = await authService.logout(req.admin._id);
-  return sendSuccess(res, result);
+  return sendSuccess(res, messageResponseDtoSchema.parse(result));
 });
 
 /**
@@ -36,18 +36,18 @@ const listAdmins = asyncHandler(async (req, res) => {
 });
 
 const createAdmin = asyncHandler(async (req, res) => {
-  const admin = await adminService.createAdmin(req.body, req.admin?._id);
+  const admin = await adminService.createAdmin(req.body, req.admin);
   return sendSuccess(res, mapAdminUserDto(admin), 201);
 });
 
 const updateAdmin = asyncHandler(async (req, res) => {
-  const admin = await adminService.updateAdmin(req.params.id, req.body, req.admin?._id);
+  const admin = await adminService.updateAdmin(req.params.id, req.body, req.admin);
   return sendSuccess(res, mapAdminUserDto(admin));
 });
 
 const deleteAdmin = asyncHandler(async (req, res) => {
-  await adminService.deleteAdmin(req.params.id, req.admin?._id);
-  return sendSuccess(res, { message: 'Admin deleted' });
+  await adminService.deleteAdmin(req.params.id, req.admin);
+  return sendSuccess(res, messageResponseDtoSchema.parse({ message: 'Admin deleted' }));
 });
 
 module.exports = {

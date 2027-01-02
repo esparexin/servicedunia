@@ -3,14 +3,10 @@ const PaymentTransaction = require('../models/paymentTransaction.model');
 const { createInSession, runInTransaction, withSession } = require('../config/db');
 const { getOperationsConfig } = require('../config/operations');
 const {
-  APPROVAL_STATUS,
-  BILL_STATUS,
-  JOB_SHEET_STATUS,
-  PAYMENT_METHODS,
-  PAYMENT_RECORD_STATUS,
-  PAYMENT_TYPES,
-  ROLES,
+  APPROVAL_STATUS, APPS, AUDIT_ACTION_TYPES, BILL_STATUS, JOB_SHEET_STATUS,
+  PAYMENT_METHODS, PAYMENT_RECORD_STATUS, PAYMENT_TYPES, ROLES,
 } = require('../constants');
+const { recordAuditEvent } = require('./audit.service');
 const { nextDocumentNumber } = require('./sequence.service');
 const { getAdminJobSheetById } = require('./jobSheet.service');
 const { NON_GST_NOTICE, round2, computePaymentSummary, syncJobSheetFinancials } = require('./ledger.service');
@@ -168,6 +164,12 @@ async function reversePayment(jobSheetId, paymentId, input, admin) {
       },
       session,
     );
+    await recordAuditEvent({
+      actor: admin, app: APPS.DESK, action: AUDIT_ACTION_TYPES.BILLING_REVERSE,
+      resourceType: 'PaymentTransaction', resourceId: String(original._id),
+      summary: `Reversed payment ${original.receiptNumber} (${reversal.receiptNumber})`,
+      metadata: { jobSheetId: String(jobSheet._id), amount: original.amount, reason: input.reason },
+    }, { strict: true, session });
     return { transaction: reversal, payments: await syncJobSheetFinancials(jobSheet, session) };
   });
   return { jobSheet: await getAdminJobSheetById(jobSheetId), transaction, payments };
@@ -221,6 +223,12 @@ async function refundCustomerCredit(jobSheetId, input, admin) {
       },
       session,
     );
+    await recordAuditEvent({
+      actor: admin, app: APPS.DESK, action: AUDIT_ACTION_TYPES.BILLING_CREDIT_REFUND,
+      resourceType: 'PaymentTransaction', resourceId: String(refundTx._id),
+      summary: `Refunded customer credit (${refundTx.receiptNumber})`,
+      metadata: { jobSheetId: String(jobSheet._id), amount, method: input.method, reason: input.reason },
+    }, { strict: true, session });
     return { transaction: refundTx, payments: await syncJobSheetFinancials(jobSheet, session) };
   });
   return { jobSheet: await getAdminJobSheetById(jobSheetId), transaction, payments };

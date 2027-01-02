@@ -1,3 +1,7 @@
+const {
+  bulkPublicationResultDtoSchema,
+  publicationAuditLogDtoSchema,
+} = require('@servicedunia/contracts');
 const Service = require('../models/service.model');
 const Category = require('../models/category.model');
 const Blog = require('../models/blog.model');
@@ -7,6 +11,7 @@ const { PUBLICATION_ENTITY_TYPES } = require('../constants');
 const publicationService = require('../services/publication.service');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
+const { mapPaginatedDto, mapPublicationAuditLogDto } = require('../mappers/content.mapper');
 
 function createBulkHandler(Model, entityType, extra = {}) {
   return asyncHandler(async (req, res) => {
@@ -18,7 +23,7 @@ function createBulkHandler(Model, entityType, extra = {}) {
       actor: req.admin,
       ...extra,
     });
-    return sendSuccess(res, result);
+    return sendSuccess(res, bulkPublicationResultDtoSchema.parse(result));
   });
 }
 
@@ -35,5 +40,5 @@ exports.bulkUpdateModels = createBulkHandler(DeviceModel, PUBLICATION_ENTITY_TYP
 
 exports.listPublicationAudit = asyncHandler(async (req, res) => {
   const result = await publicationService.listPublicationAudit(req.query);
-  return sendSuccess(res, result);
+  return sendSuccess(res, mapPaginatedDto(result, publicationAuditLogDtoSchema, mapPublicationAuditLogDto));
 });

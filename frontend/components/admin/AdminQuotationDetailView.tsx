@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { API_ENDPOINTS, QUOTE_STATUS, canTransitionQuotation, type AdminQuotationDetail, type QuoteStatus } from '@servicedunia/contracts';
+import { API_ENDPOINTS, PERMISSIONS, QUOTE_STATUS, canTransitionQuotation, type AdminQuotationDetail, type QuoteStatus } from '@servicedunia/contracts';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { downloadAdminAuthorizedBlob, fetchAdminQuotationById, resolveAdminQuotationItems, updateAdminQuotationStatus } from '@/lib/quote-admin-api';
+import { PermissionGate } from '@/components/auth/PermissionGate';
 import { Button } from '@/components/ui/Button';
 import { PageHeader } from '@/components/ui/Card';
 import { ErrorView } from '@/components/ui/ErrorView';
@@ -18,7 +19,11 @@ import { QuotePriceResolveForm } from './QuotePriceResolveForm';
 const STATUS_TRANSITIONS: QuoteStatus[] = [QUOTE_STATUS.DRAFT, QUOTE_STATUS.ISSUED, QUOTE_STATUS.DELIVERED, QUOTE_STATUS.REJECTED];
 
 export function AdminQuotationDetailView({ id }: { id: string }) {
-  const { token } = useAdminAuth();
+  const { token, can } = useAdminAuth();
+  const canRead = can(PERMISSIONS.QUOTE_QUOTATIONS_READ);
+  const canPrice = can(PERMISSIONS.QUOTE_QUOTATIONS_PRICE);
+  const canStatus = can(PERMISSIONS.QUOTE_QUOTATIONS_STATUS);
+  const canExport = can(PERMISSIONS.QUOTE_QUOTATIONS_EXPORT);
   const [quotation, setQuotation] = useState<AdminQuotationDetail | null>(null);
   const [loadedId, setLoadedId] = useState('');
   const [reloadNonce, setReloadNonce] = useState(0);
@@ -27,7 +32,7 @@ export function AdminQuotationDetailView({ id }: { id: string }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!token) return;
+    if (!token || !canRead) return;
     const c = new AbortController();
     fetchAdminQuotationById(token, id, c.signal)
       .then((doc) => {
@@ -42,10 +47,10 @@ export function AdminQuotationDetailView({ id }: { id: string }) {
         setLoadedId(id);
       });
     return () => c.abort();
-  }, [token, id, reloadNonce]);
+  }, [token, canRead, id, reloadNonce]);
 
   const runTransition = async (status: QuoteStatus) => {
-    if (!token || !quotation) return;
+    if (!token || !quotation || !canStatus) return;
     setBusy(true);
     setError('');
     try {
@@ -58,6 +63,7 @@ export function AdminQuotationDetailView({ id }: { id: string }) {
     }
   };
 
+  if (!canRead) return <PermissionGate anyOf={[PERMISSIONS.QUOTE_QUOTATIONS_READ]}>{null}</PermissionGate>;
   if (loadedId !== id) return <SkeletonPanel variant="detail" label="Loading quotation details" />;
   if (!quotation) {
     return (
@@ -71,6 +77,11 @@ export function AdminQuotationDetailView({ id }: { id: string }) {
   }
 
   const availableNext = STATUS_TRANSITIONS.filter((s) => s !== quotation.status && canTransitionQuotation(quotation.status, s));
+  const handleDownloadPdf = () => {
+    if (!token) return;
+    downloadAdminAuthorizedBlob(token, API_ENDPOINTS.ADMIN.QUOTATION_PDF(quotation.id), `${quotation.referenceNumber}.pdf`)
+      .catch((err) => setError(err instanceof Error ? err.message : 'PDF download failed'));
+  };
 
   return (
     <div className="max-w-5xl space-y-4">
@@ -79,27 +90,14 @@ export function AdminQuotationDetailView({ id }: { id: string }) {
           <ArrowLeftIcon /> Quotations
         </Link>
         <div className="flex items-center gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() =>
-              token &&
-              downloadAdminAuthorizedBlob(
-                token,
-                API_ENDPOINTS.ADMIN.QUOTATION_PDF(quotation.id),
-                `${quotation.referenceNumber}.pdf`,
-              ).catch((err) => setError(err instanceof Error ? err.message : 'PDF download failed'))
-            }
-          >
-            Download PDF
-          </Button>
+          {canExport && <Button size="sm" variant="outline" onClick={handleDownloadPdf}>Download PDF</Button>}
           <Button size="sm" variant="ghost" onClick={() => window.print()}>Print</Button>
         </div>
       </div>
 
       <PageHeader
         title={`Quotation ${quotation.referenceNumber}`}
-        action={
+        action={canStatus ? (
           <div className="flex flex-wrap items-center gap-2 print:hidden">
             {availableNext.map((nextStatus) => (
               <Button key={nextStatus} size="sm" variant={nextStatus === QUOTE_STATUS.REJECTED ? 'danger' : nextStatus === QUOTE_STATUS.ISSUED ? 'accent' : 'secondary'} disabled={busy} onClick={() => setConfirmNext(nextStatus)}>
@@ -107,12 +105,14 @@ export function AdminQuotationDetailView({ id }: { id: string }) {
               </Button>
             ))}
           </div>
-        }
+        ) : undefined}
       />
 
       {error && <StateBanner tone="error" message={error} onDismiss={() => setError('')} />}
 
-      <QuotePriceResolveForm quotation={quotation} onSubmit={async (payload) => { if (token) setQuotation(await resolveAdminQuotationItems(token, quotation.id, payload)); }} />
+      {canPrice && (
+        <QuotePriceResolveForm quotation={quotation} onSubmit={async (payload) => { if (token) setQuotation(await resolveAdminQuotationItems(token, quotation.id, payload)); }} />
+      )}
 
       <QuoteDocumentView quotation={quotation} />
 

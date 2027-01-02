@@ -23,19 +23,19 @@ async function dispatchApprovalEmail(result) {
 
 exports.saveDiagnosisAndEstimate = asyncHandler(async (req, res) => {
   const jobSheet = await approvalService.saveDiagnosisAndEstimate(req.params.id, req.body, req.admin?._id);
-  return sendSuccess(res, mapAdminJobSheetDto(jobSheet));
+  return sendSuccess(res, mapAdminJobSheetDto(jobSheet, {}, req.admin));
 });
 
 exports.sendApprovalRequest = asyncHandler(async (req, res) => {
   const result = await approvalService.createApprovalRequest(req.params.id, req.admin?._id, { isResend: false });
   await dispatchApprovalEmail(result);
-  return sendSuccess(res, mapAdminJobSheetDto(result.jobSheet));
+  return sendSuccess(res, mapAdminJobSheetDto(result.jobSheet, {}, req.admin));
 });
 
 exports.resendApprovalRequest = asyncHandler(async (req, res) => {
   const result = await approvalService.createApprovalRequest(req.params.id, req.admin?._id, { isResend: true });
   await dispatchApprovalEmail(result);
-  return sendSuccess(res, mapAdminJobSheetDto(result.jobSheet));
+  return sendSuccess(res, mapAdminJobSheetDto(result.jobSheet, {}, req.admin));
 });
 
 exports.getPublicJobSheet = asyncHandler(async (req, res) => {

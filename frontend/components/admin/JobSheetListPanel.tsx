@@ -2,12 +2,13 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { JOB_SHEET_STATUS, type AdminJobSheetDto } from '@servicedunia/contracts';
+import { JOB_SHEET_STATUS, PERMISSIONS, type AdminJobSheetDto } from '@servicedunia/contracts';
 import { EMPTY_PAGINATION } from '@/lib/api';
 import { adminListJobSheets } from '@/lib/operations-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { usePaginatedQuery } from '@/hooks/usePaginatedQuery';
+import { PermissionGate } from '@/components/auth/PermissionGate';
 import { Button } from '@/components/ui/Button';
 import { PageHeader } from '@/components/ui/Card';
 import { DataTable, type TableColumn } from '@/components/ui/DataTable';
@@ -29,7 +30,9 @@ const STATUS_FILTERS: FilterOption[] = [
 ];
 
 export function JobSheetListPanel() {
-  const { token } = useAdminAuth();
+  const { token, can } = useAdminAuth();
+  const canRead = can(PERMISSIONS.DESK_JOBSHEETS_READ);
+  const canCreate = can(PERMISSIONS.DESK_JOBSHEETS_CREATE);
   const [showIntake, setShowIntake] = useState(false);
   const [createdInfo, setCreatedInfo] = useState<AdminJobSheetDto | null>(null);
   const pq = usePaginatedQuery({ initialFilters: { status: 'all' } });
@@ -38,7 +41,7 @@ export function JobSheetListPanel() {
     (signal) => adminListJobSheets(token || '', { q: pq.debouncedQuery, status: pq.filters.status, page: pq.page, limit: pq.limit, sortBy: pq.sortBy, sortOrder: pq.sortOrder }, '', signal).then((res) => res.data),
     { items: [] as AdminJobSheetDto[], pagination: EMPTY_PAGINATION },
     [token, pq.debouncedQuery, pq.filters.status, pq.page, pq.limit, pq.sortBy, pq.sortOrder],
-    Boolean(token),
+    Boolean(token) && canRead,
   );
   const rows = data.items;
 
@@ -88,16 +91,17 @@ export function JobSheetListPanel() {
   ];
 
   const hasFilters = Boolean(pq.query || pq.filters.status !== 'all');
-  const toggleButton = showIntake ? (
-    <Button size="sm" variant="ghost" onClick={() => setShowIntake(false)}>Back</Button>
-  ) : (
-    <Button size="sm" variant="accent" onClick={() => setShowIntake(true)}>+ New Job Sheet</Button>
-  );
+  const toggleButton = canCreate
+    ? showIntake
+      ? <Button size="sm" variant="ghost" onClick={() => setShowIntake(false)}>Back</Button>
+      : <Button size="sm" variant="accent" onClick={() => setShowIntake(true)}>+ New Job Sheet</Button>
+    : undefined;
   const emptyAction = hasFilters ? (
     <Button variant="secondary" size="sm" onClick={pq.resetAll}>Clear Filters</Button>
   ) : null;
 
   return (
+    <PermissionGate anyOf={[PERMISSIONS.DESK_JOBSHEETS_READ]}>
     <div className="space-y-3">
       <PageHeader
         title={showIntake ? 'New Job Sheet' : 'Job Sheets'}
@@ -113,7 +117,7 @@ export function JobSheetListPanel() {
         />
       )}
 
-      {showIntake ? (
+      {showIntake && canCreate ? (
         <JobSheetIntakePanel onCreated={(created) => { setCreatedInfo(created); setShowIntake(false); reload(); }} />
       ) : (
         <>
@@ -136,5 +140,6 @@ export function JobSheetListPanel() {
         </>
       )}
     </div>
+    </PermissionGate>
   );
 }

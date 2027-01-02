@@ -9,6 +9,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 export function BlogItemCard({
   blog,
   isSuperAdmin,
+  canWrite = true,
   selected,
   onToggleSelect,
   onPreview,
@@ -18,6 +19,7 @@ export function BlogItemCard({
 }: {
   blog: Blog;
   isSuperAdmin: boolean;
+  canWrite?: boolean;
   selected: boolean;
   onToggleSelect: () => void;
   onPreview: () => void;
@@ -26,7 +28,7 @@ export function BlogItemCard({
   onDelete: () => void;
 }) {
   const status: ContentStatus = blog.status || (blog.isPublished ? 'PUBLISHED' : 'DRAFT');
-  const canEdit = isSuperAdmin || status === 'DRAFT';
+  const canEdit = canWrite && (isSuperAdmin || status === 'DRAFT');
 
   return (
     <SectionCard className="flex flex-col sm:flex-row gap-3">

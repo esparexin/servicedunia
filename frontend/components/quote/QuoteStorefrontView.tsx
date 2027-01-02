@@ -39,11 +39,11 @@ export function QuoteStorefrontView({ initialData }: { initialData?: QuoteStoref
   const listingHeading = catLabel || (brandLabel ? `${brandLabel} Products` : cat.search.trim() ? `Results for "${cat.search.trim()}"` : 'All Products');
 
   return (
-    <div className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-5 lg:px-8">
+    <div className="mx-auto max-w-7xl min-w-0 px-3 py-4 sm:px-6 sm:py-5 lg:px-8">
       <h1 className="sr-only">ServiceDunia Hardware Catalogue</h1>
-        <div className={mobileFilterOpen ? 'hidden md:block space-y-4' : 'space-y-4'}>
+        <div className={mobileFilterOpen ? 'hidden md:block min-w-0 space-y-4' : 'min-w-0 space-y-4'}>
           {cat.isListing && (
-            <div className="space-y-2.5">
+            <div className="min-w-0 space-y-2.5">
               <div className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[var(--brand-muted)]">
                 <button type="button" onClick={cat.goHome} className="sd-compact font-normal hover:text-[var(--brand-primary)] hover:underline">Home</button>
                 {parentCat && (
@@ -53,7 +53,7 @@ export function QuoteStorefrontView({ initialData }: { initialData?: QuoteStoref
                   </>
                 )}
                 <span aria-hidden="true">/</span>
-                <span className="font-medium text-[var(--brand-text)] truncate">{listingHeading}</span>
+                <span className="font-semibold text-[var(--brand-text)] truncate">{listingHeading}</span>
               </div>
               <QuoteSubcategoryBar categories={cat.categories} selectedCategorySlug={cat.categorySlug} onSelectCategory={cat.setCategorySlug} />
               <QuoteListingToolbar
@@ -104,7 +104,7 @@ export function QuoteStorefrontView({ initialData }: { initialData?: QuoteStoref
                     <button type="button" onClick={resetAll} className="mt-4 inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--brand-primary-hover)]">Clear Filters</button>
                   </div>
                 ) : (
-                  <div className={`grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-3 ${showDesktopSidebar ? 'lg:grid-cols-3 xl:grid-cols-4' : 'lg:grid-cols-4 xl:grid-cols-5'}`}>
+                  <div className={`grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-3.5 ${showDesktopSidebar ? 'lg:grid-cols-3 xl:grid-cols-4' : 'lg:grid-cols-4 xl:grid-cols-5'}`}>
                     {cat.products.map((product) => (
                       <QuoteProductCard
                         key={product.id} product={product} inBasketQty={basketQtyForProduct(product.id)}

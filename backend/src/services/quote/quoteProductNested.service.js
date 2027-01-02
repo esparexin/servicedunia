@@ -4,17 +4,17 @@ const QuoteProduct = require('../../models/quoteProduct.model');
 const mediaLifecycle = require('../mediaLifecycle.service');
 const { assertCanUpdateContent } = require('../publication.guard');
 const { triggerFrontendRevalidation } = require('../revalidation.service');
-const { pickDefinedOptional, unsetNullishFields } = require('./quoteDto');
+const { assertCanMutateProductPricing, pickDefinedOptional, unsetNullishFields } = require('./quoteDtoHelpers');
 const { hydrateProductDetail } = require('./quoteProductAdmin.service');
 
 const VARIANT_OPTIONAL_IDENTIFIERS = ['mpn', 'barcode', 'gtin'];
 
-async function saveAndRevalidateProduct(product) {
+async function saveAndRevalidateProduct(product, actor = null) {
   await product.save();
   if (product.status === CONTENT_STATUS.PUBLISHED) {
     triggerFrontendRevalidation(['/quote', '/sitemap.xml', `/quote/${product.slug}`]);
   }
-  return hydrateProductDetail(product.toObject());
+  return hydrateProductDetail(product.toObject(), actor);
 }
 
 async function loadEditableProduct(productId, actor) {
@@ -27,12 +27,13 @@ async function loadEditableProduct(productId, actor) {
 async function createVariant(productId, body, actor) {
   const product = await loadEditableProduct(productId, actor);
   if (!product) return null;
+  assertCanMutateProductPricing(body, null, actor);
   const payload = { ...body, ...pickDefinedOptional(body, VARIANT_OPTIONAL_IDENTIFIERS) };
   for (const field of VARIANT_OPTIONAL_IDENTIFIERS) {
     if (payload[field] === null || payload[field] === '') delete payload[field];
   }
   product.variants.push(payload);
-  return saveAndRevalidateProduct(product);
+  return saveAndRevalidateProduct(product, actor);
 }
 
 async function updateVariant(productId, variantId, body, actor) {
@@ -40,10 +41,11 @@ async function updateVariant(productId, variantId, body, actor) {
   if (!product) return null;
   const variant = product.variants.id(variantId);
   if (!variant) return null;
+  assertCanMutateProductPricing(body, variant, actor);
   const patch = { ...body };
   unsetNullishFields(variant, patch, VARIANT_OPTIONAL_IDENTIFIERS);
   Object.assign(variant, patch);
-  return saveAndRevalidateProduct(product);
+  return saveAndRevalidateProduct(product, actor);
 }
 
 async function deleteVariant(productId, variantId, actor) {
@@ -52,7 +54,7 @@ async function deleteVariant(productId, variantId, actor) {
   const variant = product.variants.id(variantId);
   if (!variant) return null;
   variant.deleteOne();
-  return saveAndRevalidateProduct(product);
+  return saveAndRevalidateProduct(product, actor);
 }
 
 async function addProductImage(productId, body, actor) {
@@ -74,7 +76,7 @@ async function addProductImage(productId, body, actor) {
   await product.save();
   await mediaLifecycle.markMediaSaved(product.images);
   if (product.status === CONTENT_STATUS.PUBLISHED) triggerFrontendRevalidation(['/quote', '/sitemap.xml', `/quote/${product.slug}`]);
-  return hydrateProductDetail(product.toObject());
+  return hydrateProductDetail(product.toObject(), actor);
 }
 
 async function updateProductImage(productId, imageId, body, actor) {
@@ -89,7 +91,7 @@ async function updateProductImage(productId, imageId, body, actor) {
     });
   }
   Object.assign(img, body);
-  const result = await saveAndRevalidateProduct(product);
+  const result = await saveAndRevalidateProduct(product, actor);
   await mediaLifecycle.cleanupStaleGalleryAssets([previous], product.images || []);
   return result;
 }
@@ -116,7 +118,7 @@ async function deleteProductImage(productId, imageId, actor) {
   await product.save();
   await mediaLifecycle.cleanupStaleGalleryAssets(removed, product.images);
   if (product.status === CONTENT_STATUS.PUBLISHED) triggerFrontendRevalidation(['/quote', '/sitemap.xml', `/quote/${product.slug}`]);
-  return hydrateProductDetail(product.toObject());
+  return hydrateProductDetail(product.toObject(), actor);
 }
 
 async function createRelationship(productId, body, actor) {
@@ -128,7 +130,7 @@ async function createRelationship(productId, body, actor) {
   const targetExists = await QuoteProduct.exists({ _id: body.targetProductId });
   if (!targetExists) throw Object.assign(new Error('Target product not found'), { status: 404 });
   product.relationships.push(body);
-  return saveAndRevalidateProduct(product);
+  return saveAndRevalidateProduct(product, actor);
 }
 
 async function updateRelationship(productId, relationshipId, body, actor) {
@@ -137,7 +139,7 @@ async function updateRelationship(productId, relationshipId, body, actor) {
   const rel = product.relationships.id(relationshipId);
   if (!rel) return null;
   Object.assign(rel, body);
-  return saveAndRevalidateProduct(product);
+  return saveAndRevalidateProduct(product, actor);
 }
 
 async function deleteRelationship(productId, relationshipId, actor) {
@@ -146,7 +148,7 @@ async function deleteRelationship(productId, relationshipId, actor) {
   const rel = product.relationships.id(relationshipId);
   if (!rel) return null;
   rel.deleteOne();
-  return saveAndRevalidateProduct(product);
+  return saveAndRevalidateProduct(product, actor);
 }
 
 module.exports = {

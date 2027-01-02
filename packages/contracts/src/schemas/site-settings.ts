@@ -131,3 +131,17 @@ export interface DashboardStatsDto {
   pendingApprovals?: number;
   activeRepairs?: number;
 }
+
+export const dashboardStatsDtoSchema = z.object({
+  totalServices: z.number().int().nonnegative(),
+  totalBlogs: z.number().int().nonnegative(),
+  totalInquiries: z.number().int().nonnegative(),
+  pendingInquiries: z.number().int().nonnegative(),
+  completedBookings: z.number().int().nonnegative().optional(),
+  monthlyBookingsChart: z.array(z.object({ month: z.string(), count: z.number().int().nonnegative() })).optional(),
+  systemStatus: z.string(),
+  totalCustomers: z.number().int().nonnegative().optional(),
+  totalJobSheets: z.number().int().nonnegative().optional(),
+  pendingApprovals: z.number().int().nonnegative().optional(),
+  activeRepairs: z.number().int().nonnegative().optional(),
+});

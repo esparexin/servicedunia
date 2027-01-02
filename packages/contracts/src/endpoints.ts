@@ -42,6 +42,9 @@ export const API_ENDPOINTS = {
     LOGOUT: '/admin/logout',
     PROFILE: '/admin/profile',
     DASHBOARD_STATS: '/admin/dashboard/stats',
+    ROLES_MATRIX: '/admin/roles',
+    AUDIT_LOGS: '/admin/audit-logs',
+    SHARED_REPAIR_OPTIONS: '/admin/shared/repair-options',
     ABOUT: '/admin/about',
     ABOUT_STATUS: '/admin/about/status',
     USERS: '/admin/users',
@@ -110,6 +113,9 @@ export const API_ENDPOINTS = {
     QUOTE_PRODUCT_VARIANTS: (productId: string) => `/admin/quote/products/${productId}/variants`,
     QUOTE_PRODUCT_VARIANT_BY_ID: (productId: string, id: string) =>
       `/admin/quote/products/${productId}/variants/${id}`,
+    QUOTE_PRODUCT_IMAGES: (productId: string) => `/admin/quote/products/${productId}/images`,
+    QUOTE_PRODUCT_IMAGE_BY_ID: (productId: string, id: string) =>
+      `/admin/quote/products/${productId}/images/${id}`,
     QUOTE_PRODUCT_RELATIONSHIPS: (productId: string) =>
       `/admin/quote/products/${productId}/relationships`,
     QUOTE_PRODUCT_RELATIONSHIP_BY_ID: (productId: string, id: string) =>

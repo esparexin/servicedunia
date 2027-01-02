@@ -180,15 +180,41 @@ const publicReadLimiter = createRateLimiter({
   extraSkip: (req) => req.path === '/health',
 });
 
-function getJwtConfig() {
-  const secret = (process.env.JWT_SECRET || '').trim();
+function getJwtConfig(env = process.env) {
+  const secret = (env.JWT_SECRET || '').trim();
   if (!secret) {
     throw new Error('JWT_SECRET is not configured');
   }
   return {
     secret,
-    expiresIn: (process.env.JWT_EXPIRES_IN || '1h').trim(),
+    expiresIn: (env.JWT_EXPIRES_IN || '1h').trim(),
   };
+}
+
+function getGuestCookieSigningConfig(env = process.env) {
+  const guestSecret = (env.GUEST_COOKIE_SECRET || '').trim();
+  const jwtSecret = (env.JWT_SECRET || '').trim();
+  const isProd = env.NODE_ENV === 'production';
+
+  if (isProd) {
+    if (!guestSecret) {
+      throw new Error('GUEST_COOKIE_SECRET must be configured in production');
+    }
+    if (jwtSecret && guestSecret === jwtSecret) {
+      throw new Error('GUEST_COOKIE_SECRET must differ from JWT_SECRET in production');
+    }
+  }
+  return {
+    secret: guestSecret || getJwtConfig(env).secret,
+    dedicated: Boolean(guestSecret && guestSecret !== jwtSecret),
+  };
+}
+
+function verifyProductionSecurityConfig(env = process.env) {
+  if (env.NODE_ENV === 'production') {
+    getJwtConfig(env);
+    getGuestCookieSigningConfig(env);
+  }
 }
 
 module.exports = {
@@ -208,4 +234,6 @@ module.exports = {
   approvalLimiter,
   publicReadLimiter,
   getJwtConfig,
+  getGuestCookieSigningConfig,
+  verifyProductionSecurityConfig,
 };

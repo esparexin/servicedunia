@@ -9,7 +9,7 @@ export function SectionCard({
   className?: string;
 }) {
   return (
-    <div className={`min-w-0 bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-[var(--radius-card)] p-3.5 sm:p-4 ${className}`}>
+    <div className={`min-w-0 bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-[var(--radius-card)] shadow-[var(--shadow-card)] p-4 sm:p-5 ${className}`}>
       {children}
     </div>
   );
@@ -33,13 +33,13 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div className={`flex flex-wrap items-center justify-between gap-2 ${className}`}>
-      <div className="min-w-[140px] flex-1">
-        <h1 className="text-lg sm:text-[1.375rem] font-extrabold tracking-tight leading-tight text-[var(--brand-primary)]">
+    <div className={`flex flex-wrap items-center justify-between gap-3 ${className}`}>
+      <div className="min-w-[160px] flex-1">
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight leading-tight text-[var(--brand-text)]">
           {title}
         </h1>
         {subtitle && (
-          <p className="text-xs sm:text-sm text-[var(--brand-muted)] mt-0.5 leading-snug">{subtitle}</p>
+          <p className="text-xs sm:text-sm text-[var(--brand-muted)] mt-1 leading-relaxed">{subtitle}</p>
         )}
       </div>
       {action && <div className="shrink-0">{action}</div>}

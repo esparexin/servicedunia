@@ -65,11 +65,22 @@ export const toInitialQuoteProductValues = (product: AdminQuoteProductDetailResp
   })),
 });
 
-export const buildQuoteProductPayload = (values: QuoteProductEditorValues) => {
+export const buildQuoteProductPayload = (values: QuoteProductEditorValues, includePricing = true) => {
   const features = values.featuresText
     .split('\n')
     .map((line) => line.trim())
     .filter(Boolean);
+  const pricing = includePricing
+    ? {
+        mrpPaise: values.mrpRupees ? rupeesToPaise(values.mrpRupees) : 0,
+        offerPricePaise: values.offerRupees ? rupeesToPaise(values.offerRupees) : 0,
+        discountType: values.discountType,
+        discountValue:
+          values.discountType === 'fixed'
+            ? rupeesToPaise(values.discountValue || '0')
+            : Math.round(Number(values.discountValue || '0')),
+      }
+    : {};
   return {
     name: values.name.trim(),
     slug: values.slug.trim() || quoteSlugify(values.name),
@@ -87,13 +98,7 @@ export const buildQuoteProductPayload = (values: QuoteProductEditorValues) => {
     unit: values.unit.trim() || 'piece',
     description: values.description.trim() || null,
     features,
-    mrpPaise: values.mrpRupees ? rupeesToPaise(values.mrpRupees) : 0,
-    offerPricePaise: values.offerRupees ? rupeesToPaise(values.offerRupees) : 0,
-    discountType: values.discountType,
-    discountValue:
-      values.discountType === 'fixed'
-        ? rupeesToPaise(values.discountValue || '0')
-        : Math.round(Number(values.discountValue || '0')),
+    ...pricing,
     specifications: values.specifications,
     images: values.gallery.map((g, idx) => ({
       ...(g.public_id?.trim() ? { public_id: g.public_id.trim() } : {}),

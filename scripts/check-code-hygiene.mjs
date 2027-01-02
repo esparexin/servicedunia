@@ -6,7 +6,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DEFAULT_ROOT = path.resolve(__dirname, '..');
 
-const IGNORED_DIRS = new Set(['node_modules', '.next', 'dist', 'build', 'coverage', '.git', '.turbo']);
+const IGNORED_DIRS = new Set(['node_modules', '.next', '.next-dev', 'dist', 'build', 'coverage', '.git', '.turbo']);
 const SOURCE_EXTS = new Set(['.js', '.mjs', '.cjs', '.ts', '.tsx', '.jsx']);
 const PEER_RUNTIME_DEPS = new Set(['react-dom']);
 

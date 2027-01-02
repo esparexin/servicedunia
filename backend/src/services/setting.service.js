@@ -1,6 +1,7 @@
 const { BUSINESS_SETTINGS, ERROR_CODES } = require('@servicedunia/contracts');
 const Setting = require('../models/setting.model');
-const { CONTENT_STATUS, LOGO_TYPES, MEDIA_LIMITS } = require('../constants');
+const { APPS, AUDIT_ACTION_TYPES, CONTENT_STATUS, LOGO_TYPES, MEDIA_LIMITS } = require('../constants');
+const { recordAuditEvent } = require('./audit.service');
 const { DEFAULT_SERVICE_AREAS } = require('./defaultServiceAreasData');
 const imageService = require('./image.service');
 const mediaLifecycle = require('./mediaLifecycle.service');
@@ -105,7 +106,7 @@ const getPublicSettings = async () => {
   };
 };
 
-const updateSettings = async (payload = {}) => {
+const updateSettings = async (payload = {}, actor = null) => {
   let settings = await Setting.findOne();
   if (!settings) settings = new Setting();
 
@@ -166,11 +167,23 @@ const updateSettings = async (payload = {}) => {
     await mediaLifecycle.cleanupStaleGalleryAssets(prevCenter, settings.centerGallery);
   }
   await mediaLifecycle.markMediaSaved([...(settings.heroGallery || []), ...(settings.centerGallery || [])]);
+  await recordAuditEvent(
+    {
+      actor,
+      app: APPS.ADMIN,
+      action: AUDIT_ACTION_TYPES.SETTINGS_UPDATE,
+      resourceType: 'Setting',
+      resourceId: settings._id ? String(settings._id) : null,
+      summary: `Updated site settings (${Object.keys(payload || {}).join(', ') || 'none'})`,
+      metadata: { updatedKeys: Object.keys(payload || {}) },
+    },
+    { strict: true },
+  );
   triggerFrontendRevalidation(['/', '/contact', '/about', '/services', '/locations/macherla', '/sitemap.xml']);
   return withDefaultAreas(settings);
 };
 
-const uploadLogo = async (type, fileBuffer) => {
+const uploadLogo = async (type, fileBuffer, actor = null) => {
   if (!LOGO_TYPES.includes(type)) {
     throw Object.assign(new Error('Invalid logo type'), { status: 400 });
   }
@@ -186,6 +199,18 @@ const uploadLogo = async (type, fileBuffer) => {
   settings[type] = result.secure_url;
   settings.updatedAt = new Date();
   await settings.save();
+  await recordAuditEvent(
+    {
+      actor,
+      app: APPS.ADMIN,
+      action: AUDIT_ACTION_TYPES.BRAND_LOGO_UPLOAD,
+      resourceType: 'Setting',
+      resourceId: settings._id ? String(settings._id) : null,
+      summary: `Uploaded brand asset (${type})`,
+      metadata: { logoType: type },
+    },
+    { strict: true },
+  );
   triggerFrontendRevalidation(['/', '/contact', '/about']);
 
   return settings;

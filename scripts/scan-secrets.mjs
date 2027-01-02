@@ -19,7 +19,7 @@ const SECRET_PATTERNS = [
   { name: 'MongoDB URI with Credentials', regex: /mongodb(?:\+srv)?:\/\/[^/\s:@]+:[^/\s@]+@/ },
 ];
 
-const IGNORED_DIRS = new Set(['node_modules', '.git', '.next', 'dist', 'build', 'coverage']);
+const IGNORED_DIRS = new Set(['node_modules', '.git', '.next', '.next-dev', 'dist', 'build', 'coverage']);
 const IGNORED_FILES = new Set([
   'package-lock.json',
   'backend/package-lock.json',

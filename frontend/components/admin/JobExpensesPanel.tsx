@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import type { AdminJobSheetDto } from '@servicedunia/contracts';
+import { PERMISSIONS, type AdminJobSheetDto } from '@servicedunia/contracts';
 import { adminAddJobExpense, adminRemoveJobExpense } from '@/lib/billing-api';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
@@ -19,6 +20,8 @@ export function JobExpensesPanel({
   jobSheet: AdminJobSheetDto;
   onUpdated: () => void;
 }) {
+  const { can } = useAdminAuth();
+  const canManage = can(PERMISSIONS.DESK_EXPENSES_MANAGE);
   const { busy, notice, fieldErrors, clearFieldError, clearNotice, runMutation } = useMutationFeedback();
   const [partDescription, setPartDescription] = useState('');
   const [quantity, setQuantity] = useState('1');
@@ -77,7 +80,7 @@ export function JobExpensesPanel({
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <span className="font-bold text-[var(--brand-text)]">₹{Number(item.actualPurchaseCost).toFixed(2)}</span>
-                {!isClosed && (
+                {!isClosed && canManage && (
                   <Button type="button" size="sm" variant="danger" onClick={() => setPendingDelete({ id: item._id, label: item.partDescription })} disabled={busy}>
                     Remove
                   </Button>
@@ -88,7 +91,7 @@ export function JobExpensesPanel({
         </div>
       )}
 
-      {!isClosed && (
+      {!isClosed && canManage && (
         <form onSubmit={handleAdd} className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
           <div className="col-span-2">
             <FormInput

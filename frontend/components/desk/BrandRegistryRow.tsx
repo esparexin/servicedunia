@@ -15,6 +15,7 @@ const STATUS_META: Record<ContentStatus, { label: string; cls: string }> = {
 
 interface BrandRegistryRowProps {
   brand: DeviceBrandDto;
+  canWrite?: boolean;
   isSuperAdmin: boolean;
   busy: boolean;
   expanded: boolean;
@@ -28,7 +29,8 @@ interface BrandRegistryRowProps {
   onSaveDetails: (b: DeviceBrandDto, patch: UpdateDeviceBrandInput) => Promise<boolean>;
 }
 
-export function BrandRegistryRow({ brand, isSuperAdmin, busy, expanded, selected, onToggleExpand, onGuardAction, onDirtyChange, onToggleSelect, onToggleDesk, onChangePublic, onSaveDetails }: BrandRegistryRowProps) {
+export function BrandRegistryRow({ brand, canWrite, isSuperAdmin, busy, expanded, selected, onToggleExpand, onGuardAction, onDirtyChange, onToggleSelect, onToggleDesk, onChangePublic, onSaveDetails }: BrandRegistryRowProps) {
+  const allowWrite = canWrite ?? isSuperAdmin;
   const initialDt = brand.deviceTypes[0] || DEVICE_TYPES.LAPTOP;
   const formatFamilies = (dt: DeviceType) => (brand.modelFamilies || []).filter((f) => f.deviceType === dt).map((f) => f.name).join(', ');
   const [deviceType, setDeviceType] = useState<DeviceType>(initialDt);
@@ -96,7 +98,7 @@ export function BrandRegistryRow({ brand, isSuperAdmin, busy, expanded, selected
             </select>
             <select
               aria-label={`Desk visibility for ${brand.name}`}
-              disabled={!isSuperAdmin || busy}
+              disabled={!allowWrite || busy}
               value={brand.deskEnabled ? 'shown' : 'hidden'}
               onChange={(e) => { if ((e.target.value === 'shown') !== brand.deskEnabled) onToggleDesk(brand); }}
               className="sd-compact sd-select w-full sm:w-auto h-9 bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-lg px-2.5 text-xs font-semibold text-[var(--brand-text)]"
@@ -106,7 +108,7 @@ export function BrandRegistryRow({ brand, isSuperAdmin, busy, expanded, selected
             </select>
           </div>
 
-          {isSuperAdmin && (
+          {allowWrite && (
             <div className="space-y-2">
               <div className="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-2 items-end">
                 <select

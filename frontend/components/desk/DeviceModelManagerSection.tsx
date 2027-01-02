@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { CONTENT_STATUS, UPGRADE_COMPATIBILITY_LABELS, type ContentStatus, type DeviceBrandDto, type DeviceModelDto, type ServiceDto } from '@servicedunia/contracts';
+import { CONTENT_STATUS, PERMISSIONS, UPGRADE_COMPATIBILITY_LABELS, type ContentStatus, type DeviceBrandDto, type DeviceModelDto, type ServiceDto } from '@servicedunia/contracts';
 import { adminGetServices, EMPTY_PAGINATION } from '@/lib/api';
 import { adminBulkUpdateModelsStatus, adminCreateModel, adminListBrands, adminListModels, adminUpdateModel, adminUpdateModelStatus } from '@/lib/operations-api';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useBulkSelection } from '@/hooks/useBulkSelection';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
@@ -18,7 +19,9 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { DeviceModelForm } from './DeviceModelForm';
 import { buildModelSubmitPayload, EMPTY_MODEL_FORM, toModelFormValues, type ModelFormValues } from './deviceModelFormHelpers';
 
-export function DeviceModelManagerSection({ token, isSuperAdmin }: { token: string; isSuperAdmin: boolean }) {
+export function DeviceModelManagerSection({ token, canWrite = true, isSuperAdmin }: { token: string; canWrite?: boolean; isSuperAdmin: boolean }) {
+  const { can } = useAdminAuth();
+  const canReadServices = can(PERMISSIONS.CMS_SERVICES_READ);
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [form, setForm] = useState<ModelFormValues>(EMPTY_MODEL_FORM);
@@ -30,7 +33,7 @@ export function DeviceModelManagerSection({ token, isSuperAdmin }: { token: stri
     async (signal) => {
       const [bRes, sRes] = await Promise.all([
         adminListBrands(token, { page: 1, limit: 100 }, signal),
-        adminGetServices(token, { page: 1, limit: 100 }, signal),
+        canReadServices ? adminGetServices(token, { page: 1, limit: 100 }, signal) : Promise.resolve({ data: { items: [] as ServiceDto[] } }),
       ]);
       return { brands: bRes.data.items || [], services: sRes.data.items || [] };
     },
@@ -73,20 +76,20 @@ export function DeviceModelManagerSection({ token, isSuperAdmin }: { token: stri
     }
   };
 
-  const addModelBtn = (
+  const addModelBtn = canWrite ? (
     <Button
       size="sm" variant={showForm ? 'ghost' : 'accent'} iconOnly
       aria-label={showForm ? 'Close add repair model form' : 'Add draft repair model'} aria-expanded={showForm}
       onClick={() => (showForm ? resetForm() : setShowForm(true))}
       icon={showForm ? <CloseIcon /> : <PlusIcon />}
     />
-  );
+  ) : null;
 
   return (
     <section className="space-y-2.5">
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}
-      {showForm && (
+      {showForm && canWrite && (
         <DeviceModelForm
           brands={refsRes.data.brands} services={refsRes.data.services} editId={editId} isSuperAdmin={isSuperAdmin}
           form={form} fieldErrors={fieldErrors} saving={busy} onChange={setForm} onSubmit={handleSubmit} onCancel={resetForm}
@@ -101,7 +104,7 @@ export function DeviceModelManagerSection({ token, isSuperAdmin }: { token: stri
         <ul className={`divide-y divide-[var(--brand-border)] bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-xl ${loading ? 'opacity-60 transition-opacity' : ''}`}>
           {models.map((m) => {
             const brandName = typeof m.brand === 'string' ? m.brand : m.brand?.name || '';
-            const canEdit = isSuperAdmin || m.status === CONTENT_STATUS.DRAFT;
+            const canEdit = canWrite && (isSuperAdmin || m.status === CONTENT_STATUS.DRAFT);
             return (
               <li key={m._id} className="px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                 <div className="flex items-start gap-2 min-w-0">
@@ -117,7 +120,9 @@ export function DeviceModelManagerSection({ token, isSuperAdmin }: { token: stri
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                   <StatusBadge tone={m.status === 'PUBLISHED' ? 'success' : m.status === 'ARCHIVED' ? 'warning' : 'neutral'}>{m.status}</StatusBadge>
-                  <Button size="sm" variant="secondary" disabled={!canEdit} onClick={() => { setEditId(m._id); setForm(toModelFormValues(m)); setShowForm(true); }}>Edit</Button>
+                  {canWrite && (
+                    <Button size="sm" variant="secondary" disabled={!canEdit} onClick={() => { setEditId(m._id); setForm(toModelFormValues(m)); setShowForm(true); }}>Edit</Button>
+                  )}
                   {isSuperAdmin && (
                     <>
                       <Button size="sm" variant="ghost" onClick={() => handleStatus(m._id, m.status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED')}>

@@ -1,3 +1,5 @@
+const { APPS, PERMISSIONS, hasPermission } = require('@servicedunia/contracts');
+const { recordAuditEvent } = require('../audit.service');
 const { escapeRegex } = require('../../utils/pagination');
 
 function optStr(val) {
@@ -72,7 +74,37 @@ async function listPagedNamedQuoteDocs({ Model, extraFilter = {}, sort, query = 
   return { rows, total };
 }
 
+function assertCanMutateProductPricing(body = {}, existing = null, actor = null) {
+  if (!actor || hasPermission(actor, PERMISSIONS.QUOTE_PRODUCTS_PRICING_WRITE)) return;
+  const checks = [
+    ['mrpPaise', 0],
+    ['offerPricePaise', 0],
+    ['discountValue', 0],
+  ];
+  const touchesNumeric = checks.some(([k, def]) => {
+    if (body[k] === undefined || body[k] === null) return false;
+    const base = existing ? existing[k] ?? def : def;
+    return Number(body[k]) !== Number(base);
+  });
+  const touchesDiscountType =
+    body.discountType !== undefined &&
+    body.discountType !== null &&
+    body.discountType !== (existing ? existing.discountType ?? 'none' : 'none');
+  if (touchesNumeric || touchesDiscountType) {
+    throw Object.assign(new Error('Not authorized to modify product pricing'), { status: 403 });
+  }
+}
+
+async function auditQuoteAction(actor, action, resourceType, resourceId, summary, metadata, strict = false) {
+  return recordAuditEvent(
+    { actor, app: APPS.QUOTE, action, resourceType, resourceId, summary, metadata },
+    { strict },
+  );
+}
+
 module.exports = {
+  assertCanMutateProductPricing,
+  auditQuoteAction,
   buildQuoteProductSearchOr,
   listPagedNamedQuoteDocs,
   optStr,

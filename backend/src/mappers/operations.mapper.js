@@ -1,9 +1,12 @@
 const {
+  PERMISSIONS,
   adminJobSheetDtoSchema,
   customerDtoSchema,
   deskBootstrapDtoSchema,
   deviceBrandDtoSchema,
   deviceDtoSchema,
+  hasAnyPermission,
+  hasPermission,
   historicalBookingDtoSchema,
   historicalBookingsListDtoSchema,
   paginatedListSchema,
@@ -86,8 +89,13 @@ function mapExpenseDto(exp) {
   };
 }
 
-function mapAdminJobSheetDto(doc, extras = {}) {
+function mapAdminJobSheetDto(doc, extras = {}, actor = null) {
   const obj = toPlainDoc(doc) || {};
+  const canNotes = !actor || hasPermission(actor, PERMISSIONS.DESK_JOBSHEETS_NOTES_READ);
+  const canExpenses = !actor || hasPermission(actor, PERMISSIONS.DESK_EXPENSES_READ);
+  const canBilling =
+    !actor || hasAnyPermission(actor, [PERMISSIONS.DESK_BILLING_READ, PERMISSIONS.DESK_DELIVERY_MANAGE]);
+
   const parent =
     obj.parentJobSheet && typeof obj.parentJobSheet === 'object' && obj.parentJobSheet.jobNumber
       ? { _id: String(obj.parentJobSheet._id), jobNumber: obj.parentJobSheet.jobNumber }
@@ -96,12 +104,12 @@ function mapAdminJobSheetDto(doc, extras = {}) {
         : undefined;
 
   return adminJobSheetDtoSchema.parse({
-    ...buildJobSheetBaseFields(obj),
+    ...buildJobSheetBaseFields(obj, { includeFinancials: canBilling }),
     _id: String(obj._id),
     customer: mapCustomerDto(obj.customer),
     device: mapDeviceDto(obj.device),
-    ...(obj.staffNotes ? { staffNotes: obj.staffNotes } : {}),
-    ...(obj.internalNotes ? { internalNotes: obj.internalNotes } : {}),
+    ...(canNotes && obj.staffNotes ? { staffNotes: obj.staffNotes } : {}),
+    ...(canNotes && obj.internalNotes ? { internalNotes: obj.internalNotes } : {}),
     currentEstimateVersion: obj.currentEstimateVersion ?? 0,
     estimates: (obj.estimates || []).map(mapEstimateDto),
     ...(Array.isArray(extras.approvalHistory)
@@ -110,9 +118,11 @@ function mapAdminJobSheetDto(doc, extras = {}) {
     ...(Array.isArray(extras.notifications)
       ? { notifications: extras.notifications.map(mapNotificationLogDto) }
       : {}),
-    ...(Array.isArray(obj.expenses) ? { expenses: obj.expenses.map(mapExpenseDto) } : {}),
-    ...(Array.isArray(extras.payments) ? { payments: extras.payments.map(toPublicPaymentDto) } : {}),
-    ...(extras.latestTransaction ? { latestTransaction: toPublicPaymentDto(extras.latestTransaction) } : {}),
+    ...(canExpenses && Array.isArray(obj.expenses) ? { expenses: obj.expenses.map(mapExpenseDto) } : {}),
+    ...(canBilling && Array.isArray(extras.payments) ? { payments: extras.payments.map(toPublicPaymentDto) } : {}),
+    ...(canBilling && extras.latestTransaction
+      ? { latestTransaction: toPublicPaymentDto(extras.latestTransaction) }
+      : {}),
     ...(parent ? { parentJobSheet: parent } : {}),
     ...(extras.customerAccessUrl ? { customerAccessUrl: extras.customerAccessUrl } : {}),
     ...(optIso(obj.access?.issuedAt) ? { accessIssuedAt: optIso(obj.access.issuedAt) } : {}),

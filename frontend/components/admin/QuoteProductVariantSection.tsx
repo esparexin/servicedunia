@@ -16,6 +16,9 @@ export function QuoteProductVariantSection({
   product,
   busy,
   setBusy,
+  canPricingRead = true,
+  canPricingWrite = true,
+  canWrite = true,
   onUpdated,
   onError,
 }: {
@@ -23,6 +26,9 @@ export function QuoteProductVariantSection({
   product: AdminQuoteProductDetailResponse;
   busy: boolean;
   setBusy: (v: boolean) => void;
+  canPricingRead?: boolean;
+  canPricingWrite?: boolean;
+  canWrite?: boolean;
   onUpdated: (next: AdminQuoteProductDetailResponse) => void;
   onError: (msg: string) => void;
 }) {
@@ -49,7 +55,7 @@ export function QuoteProductVariantSection({
   const handleAddVariant = async () => {
     setBusy(true);
     try {
-      const offer = offerRupees ? rupeesToPaise(offerRupees) : null;
+      const offer = canPricingWrite && offerRupees ? rupeesToPaise(offerRupees) : null;
       const cleanedOptions = Object.fromEntries(
         Object.entries(options).filter(([, v]) => v.trim().length > 0),
       );
@@ -57,8 +63,7 @@ export function QuoteProductVariantSection({
         sku: sku.trim() || null,
         model: model.trim() || null,
         options: cleanedOptions,
-        offerPricePaise: offer,
-        mrpPaise: offer,
+        ...(canPricingWrite ? { offerPricePaise: offer, mrpPaise: offer } : {}),
       });
       onUpdated(updated);
       setSku('');
@@ -85,22 +90,27 @@ export function QuoteProductVariantSection({
             return (
               <li key={v.id} className="py-1.5 flex items-center justify-between gap-2">
                 <span>
-                  {[v.model, v.sku, optSummary || null, v.offerPricePaise ? `₹${(v.offerPricePaise / 100).toFixed(2)}` : null]
+                  {[v.model, v.sku, optSummary || null, canPricingRead && v.offerPricePaise ? `₹${(v.offerPricePaise / 100).toFixed(2)}` : null]
                     .filter(Boolean)
                     .join(' · ') || v.id}
                 </span>
-                <Button size="sm" variant="ghost" disabled={busy} onClick={() => deleteAdminQuoteVariant(token, product.id, v.id).then(onUpdated).catch((e) => onError(e.message))}>
-                  Remove
-                </Button>
+                {canWrite && (
+                  <Button size="sm" variant="ghost" disabled={busy} onClick={() => deleteAdminQuoteVariant(token, product.id, v.id).then(onUpdated).catch((e) => onError(e.message))}>
+                    Remove
+                  </Button>
+                )}
               </li>
             );
           })}
         </ul>
       )}
+      {canWrite && (
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
         <FormInput label="SKU" value={sku} onChange={(e) => setSku(e.target.value)} />
         <FormInput label="Model" value={model} onChange={(e) => setModel(e.target.value)} />
-        <FormInput label="Offer (₹)" type="number" step="0.01" value={offerRupees} onChange={(e) => setOfferRupees(e.target.value)} />
+        {canPricingRead && (
+          <FormInput label="Offer (₹)" type="number" step="0.01" disabled={!canPricingWrite} value={offerRupees} onChange={(e) => setOfferRupees(e.target.value)} />
+        )}
         {variantFields.map((field) =>
           field.options.length > 0 ? (
             <FormSelect key={field.slug} label={field.name} value={options[field.slug] || ''} onChange={(e) => setOptions((prev) => ({ ...prev, [field.slug]: e.target.value }))}>
@@ -113,6 +123,7 @@ export function QuoteProductVariantSection({
         )}
         <Button size="sm" variant="secondary" disabled={busy} onClick={handleAddVariant}>+ Variant</Button>
       </div>
+      )}
     </div>
   );
 }

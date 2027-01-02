@@ -3,8 +3,9 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ROLES } from '@servicedunia/contracts';
+import { APPS, getAuthorizedAppSections } from '@servicedunia/contracts';
 import type { AdminSessionUser } from '@/hooks/useAdminAuth';
+import { AppSwitcher } from '@/components/admin/AppSwitcher';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Button } from '@/components/ui/Button';
 
@@ -24,11 +25,8 @@ export function DeskShell({
   const drawerRef = useRef<HTMLElement>(null);
   const isOpen = menuOpenPath === pathname;
 
-  const navItems = [
-    { href: '/desk/job-sheets', label: 'Job Sheets' },
-    { href: '/desk/customers', label: 'Customers' },
-    ...(admin?.role === ROLES.SUPER_ADMIN ? [{ href: '/desk/config', label: 'Brands & Config' }] : []),
-  ];
+  const deskSection = getAuthorizedAppSections(admin).find((s) => s.id === APPS.DESK);
+  const navItems = deskSection?.items || [];
 
   useEffect(() => {
     if (!isOpen) return;
@@ -47,28 +45,33 @@ export function DeskShell({
     };
   }, [isOpen]);
 
+  const isItemActive = (id: string, href: string) => {
+    if (id === 'desk-settings') return false;
+    return pathname.startsWith(href.split('?')[0]);
+  };
+
   return (
     <div className="min-h-screen bg-[var(--brand-bg)] text-[var(--brand-text)] flex flex-col">
       <a href="#desk-main" className="skip-link">Skip to Service Desk workspace</a>
 
       <header className={`${isOpen ? 'sticky top-0' : 'md:sticky md:top-0'} z-40 bg-[var(--brand-surface)] border-b border-[var(--brand-border)] no-print`}>
         <div ref={barRef} className="relative z-40 bg-[var(--brand-surface)] max-w-5xl mx-auto px-3 sm:px-6 flex items-center justify-between min-h-14 gap-2 sm:gap-3">
-          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-            <Link href="/desk/job-sheets" onClick={() => setMenuOpenPath(null)} className="inline-flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <Link href={navItems[0]?.href || '/desk/job-sheets'} onClick={() => setMenuOpenPath(null)} className="inline-flex items-center gap-2 shrink-0">
               <BrandLogo size="sm" />
-              <span className="hidden min-[360px]:inline text-xs font-bold uppercase tracking-wider text-[var(--brand-primary)] border-l border-[var(--brand-border)] pl-2.5">
-                Desk
-              </span>
             </Link>
+            <div className="hidden min-[360px]:block">
+              <AppSwitcher admin={admin} variant="topbar" onNavigate={() => setMenuOpenPath(null)} />
+            </div>
             <nav aria-label="Service Desk sections" className="hidden md:flex items-center gap-1">
               {navItems.map((item) => {
-                const active = pathname.startsWith(item.href);
+                const active = isItemActive(item.id, item.href);
                 return (
                   <Link
-                    key={item.href}
+                    key={item.id}
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
-                    className={`sd-compact min-h-[36px] inline-flex items-center px-3 py-1 text-sm rounded-lg transition-colors ${
+                    className={`sd-compact min-h-[36px] inline-flex items-center px-3 py-1 text-sm rounded-lg transition-colors whitespace-nowrap ${
                       active ? 'text-[var(--brand-primary)] font-semibold bg-[var(--brand-primary-light)]' : 'text-[var(--brand-text)] hover:bg-[var(--brand-surface-subtle)] font-medium'
                     }`}
                   >
@@ -102,12 +105,15 @@ export function DeskShell({
         {isOpen && (
           <>
             <div aria-hidden="true" onClick={() => setMenuOpenPath(null)} className="fixed inset-0 top-14 z-30 bg-slate-900/25 md:hidden" />
-            <nav ref={drawerRef} id={menuId} aria-label="Mobile desk navigation" className="relative z-40 md:hidden bg-white border-t border-[var(--brand-border)] px-4 py-2 space-y-1">
+            <nav ref={drawerRef} id={menuId} aria-label="Mobile desk navigation" className="relative z-40 md:hidden bg-white border-t border-[var(--brand-border)] px-4 py-2 space-y-1.5">
+              <div className="pt-1 pb-2 border-b border-[var(--brand-border-subtle)] min-[360px]:hidden">
+                <AppSwitcher admin={admin} variant="sidebar" onNavigate={() => setMenuOpenPath(null)} />
+              </div>
               {navItems.map((item) => {
-                const active = pathname.startsWith(item.href);
+                const active = isItemActive(item.id, item.href);
                 return (
                   <Link
-                    key={item.href}
+                    key={item.id}
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
                     onClick={() => setMenuOpenPath(null)}

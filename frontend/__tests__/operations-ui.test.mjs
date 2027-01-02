@@ -9,10 +9,11 @@ function readFrontend(relPath) {
   return fs.readFileSync(path.join(FRONTEND_ROOT, relPath), 'utf-8');
 }
 
-test('AdminShell links to canonical Service Desk without duplicating /admin operational UIs', () => {
+test('AdminShell links to canonical Service Desk via AppSwitcher and SSOT config without duplicating /admin operational UIs', () => {
   const shell = readFrontend('components/admin/AdminShell.tsx');
-  assert.ok(shell.includes("buildDeskUrl('/job-sheets')"));
-  assert.ok(!shell.includes("buildDeskUrl('/customers')"));
+  const switcher = readFrontend('components/admin/AppSwitcher.tsx');
+  assert.ok(shell.includes('getAuthorizedAppSections') && shell.includes('AppSwitcher'));
+  assert.ok(switcher.includes('buildDeskUrl') && switcher.includes('resolveAppEntryHref'));
   assert.ok(shell.includes('whitespace-nowrap shrink-0'));
   assert.ok(!shell.includes("href: '/admin/job-sheets'"));
   assert.ok(!shell.includes("href: '/admin/customers'"));
@@ -25,10 +26,8 @@ test('AdminShell links to canonical Service Desk without duplicating /admin oper
 
 test('Service Desk routes, DeskShell, host proxy, sticky action bar, and backend-driven config are wired cleanly', () => {
   const deskShell = readFrontend('components/desk/DeskShell.tsx');
-  assert.ok(deskShell.includes("href: '/desk/job-sheets'"));
-  assert.ok(deskShell.includes("href: '/desk/customers'"));
-  assert.ok(deskShell.includes("href: '/desk/config'"));
-  assert.ok(deskShell.includes('ROLES.SUPER_ADMIN'));
+  assert.ok(deskShell.includes('getAuthorizedAppSections') && deskShell.includes('APPS.DESK'));
+  assert.ok(deskShell.includes('AppSwitcher'));
   assert.ok(!deskShell.includes('/admin/blogs'));
 
   const proxy = readFrontend('proxy.ts');
@@ -104,15 +103,13 @@ test('/jobsheet/[token] is isolated from analytics, indexing, caching, and navig
 
 test('customer Job Sheet financials and printable documents never expose private purchase expenses', () => {
   const adminShell = readFrontend('components/admin/AdminShell.tsx');
-  assert.ok(adminShell.includes('superAdminOnly'), 'AdminShell must preserve superAdminOnly nav support');
+  assert.ok(adminShell.includes('getAuthorizedAppSections'), 'AdminShell must use RBAC SSOT nav config');
   assert.ok(!adminShell.includes("href: '/admin/about'") && !adminShell.includes("href: '/admin/users'"));
-  assert.ok(adminShell.includes("href: '/admin/settings'"));
 
   const settingsWorkspace = readFrontend('components/admin/AdminSettingsWorkspace.tsx');
-  assert.ok(settingsWorkspace.includes('TabsNav') && settingsWorkspace.includes("id: 'about'") && settingsWorkspace.includes("id: 'users'"));
-  assert.ok(settingsWorkspace.includes('superAdminOnly: true') && settingsWorkspace.includes('hidden={!isFormTab}'));
-  assert.ok(readFrontend('app/admin/about/page.tsx').includes("redirect('/admin/settings?tab=about')"));
-  assert.ok(readFrontend('app/admin/users/page.tsx').includes("redirect('/admin/settings?tab=users')"));
+  assert.ok(settingsWorkspace.includes('TabsNav') && settingsWorkspace.includes("about: '/admin/about'") && settingsWorkspace.includes("users: '/admin/users'"));
+  assert.ok(readFrontend('app/admin/about/page.tsx').includes('AboutEditorPanel'));
+  assert.ok(readFrontend('app/admin/users/page.tsx').includes('AdminUserManagerPanel'));
   assert.ok(readFrontend('components/ui/Tabs.tsx').includes('ArrowRight'));
   assert.ok(readFrontend('components/ui/CollapsibleSection.tsx').includes('<details'));
 
@@ -126,7 +123,7 @@ test('customer Job Sheet financials and printable documents never expose private
   assert.ok(pwdField.includes('aria-pressed') && pwdField.includes('Show password'));
   assert.ok(pwdField.includes('FieldChrome') && formField.includes('export function FieldChrome'));
   assert.ok(symptomSel.includes('ChoiceChip') && deviceStep.includes('ChoiceChip'));
-  assert.ok(loginForm.includes('PasswordInputField') && loginForm.includes('ROLES.SUPER_ADMIN'));
+  assert.ok(loginForm.includes('PasswordInputField') && loginForm.includes('resolveDefaultStaffLandingPath'));
   assert.ok(authHook.includes('adminLogout'), 'Logout must revoke server tokenVersion via API');
   assert.ok(userPanel.includes('Deactivate') && userPanel.includes('PASSWORD_POLICY.MIN_LENGTH'));
 
@@ -135,7 +132,7 @@ test('customer Job Sheet financials and printable documents never expose private
   assert.ok(!billPrint.includes('expenses'));
 
   const deskConfig = readFrontend('components/desk/DeskConfigPanel.tsx');
-  assert.ok(deskConfig.includes('role="tablist"') && deskConfig.includes('Brands & Models') && deskConfig.includes('Repair Models') && deskConfig.includes('Desk Settings'));
+  assert.ok(deskConfig.includes('role="tablist"') && deskConfig.includes('Brands Registry') && deskConfig.includes('Repair Models') && deskConfig.includes('Desk Settings'));
   assert.ok(deskConfig.includes('DeviceModelManagerSection') && deskConfig.includes('PublicationAuditModal') && deskConfig.includes("activeTab === 'settings'"));
   const modelMgr = readFrontend('components/desk/DeviceModelManagerSection.tsx');
   const modelForm = readFrontend('components/desk/DeviceModelForm.tsx');

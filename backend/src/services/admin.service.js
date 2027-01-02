@@ -1,6 +1,7 @@
 const Admin = require('../models/admin.model');
-const { ROLES } = require('../constants');
+const { APPS, AUDIT_ACTION_TYPES, ROLES } = require('../constants');
 const { escapeRegex, paginateModel } = require('../utils/pagination');
+const { recordAuditEvent } = require('./audit.service');
 
 let superAdminQueue = Promise.resolve();
 
@@ -59,18 +60,33 @@ const listAdmins = async (query = {}) => {
   return await paginateModel(Admin, { filter, query, allowedSortFields: ['createdAt', 'email', 'role'] });
 };
 
-const createAdmin = async (data, actorId = undefined) => {
+const createAdmin = async (data, actor = undefined) => {
+  const actorObj = actor && typeof actor === 'object' ? actor : actor ? { _id: actor } : null;
   const normalizedEmail = String(data.email || '').trim().toLowerCase();
   const existing = await Admin.findOne({ email: normalizedEmail });
   if (existing) throw Object.assign(new Error('Admin with this email already exists'), { status: 409 });
   const created = await Admin.create({ ...data, email: normalizedEmail });
-  console.info(`[AdminUsers] event=create actorId=${actorId || '-'} targetId=${created._id} role=${created.role}`);
+  await recordAuditEvent(
+    {
+      actor: actorObj,
+      app: APPS.ADMIN,
+      action: AUDIT_ACTION_TYPES.USER_CREATE,
+      resourceType: 'Admin',
+      resourceId: String(created._id),
+      summary: `Created staff account (${created.role})`,
+      metadata: { email: created.email, role: created.role, appRoles: created.appRoles || [] },
+    },
+    { strict: true },
+  );
+  console.info(`[AdminUsers] event=create actorId=${actorObj?._id || '-'} targetId=${created._id} role=${created.role}`);
   return created;
 };
 
-const updateAdmin = async (id, data, actorId = undefined) =>
+const updateAdmin = async (id, data, actor = undefined) =>
   withSuperAdminLock(() =>
     runWithOptionalTransaction(async (session) => {
+      const actorObj = actor && typeof actor === 'object' ? actor : actor ? { _id: actor } : null;
+      const actorId = actorObj?._id;
       const findQuery = Admin.findById(id);
       const admin = session && typeof findQuery?.session === 'function' ? await findQuery.session(session) : await findQuery;
       if (!admin) throw Object.assign(new Error('Admin not found'), { status: 404 });
@@ -90,12 +106,35 @@ const updateAdmin = async (id, data, actorId = undefined) =>
         await lockWitnessSuperAdmin(admin._id, session);
       }
 
+      const prevRole = admin.role;
+      const prevActive = admin.isActive !== false;
       if (data.email) admin.email = String(data.email).trim().toLowerCase();
       if (data.password) admin.password = data.password;
       if (data.role) admin.role = data.role;
+      if (data.appRoles !== undefined) admin.appRoles = data.appRoles;
       if (data.isActive !== undefined) admin.isActive = data.isActive;
 
       const saved = await admin.save(session ? { session } : undefined);
+      await recordAuditEvent(
+        {
+          actor: actorObj,
+          app: APPS.ADMIN,
+          action: AUDIT_ACTION_TYPES.USER_UPDATE,
+          resourceType: 'Admin',
+          resourceId: String(saved._id),
+          summary: `Updated staff account (${prevRole} -> ${saved.role}, active=${saved.isActive !== false})`,
+          metadata: {
+            email: saved.email,
+            previousRole: prevRole,
+            nextRole: saved.role,
+            previousActive: prevActive,
+            nextActive: saved.isActive !== false,
+            appRoles: saved.appRoles || [],
+            passwordChanged: Boolean(data.password),
+          },
+        },
+        { strict: true, session },
+      );
       console.info(
         `[AdminUsers] event=update actorId=${actorId || '-'} targetId=${admin._id} role=${saved.role} active=${saved.isActive !== false}`,
       );
@@ -103,9 +142,11 @@ const updateAdmin = async (id, data, actorId = undefined) =>
     }),
   );
 
-const deleteAdmin = async (id, actorId = undefined) =>
+const deleteAdmin = async (id, actor = undefined) =>
   withSuperAdminLock(() =>
     runWithOptionalTransaction(async (session) => {
+      const actorObj = actor && typeof actor === 'object' ? actor : actor ? { _id: actor } : null;
+      const actorId = actorObj?._id;
       if (actorId && String(id) === String(actorId)) {
         throw Object.assign(new Error('You cannot delete your own active account'), { status: 409 });
       }
@@ -121,6 +162,18 @@ const deleteAdmin = async (id, actorId = undefined) =>
       if (session && typeof delQuery?.session === 'function') await delQuery.session(session);
       else await delQuery;
 
+      await recordAuditEvent(
+        {
+          actor: actorObj,
+          app: APPS.ADMIN,
+          action: AUDIT_ACTION_TYPES.USER_DELETE,
+          resourceType: 'Admin',
+          resourceId: String(id),
+          summary: `Removed staff account (${admin.role})`,
+          metadata: { email: admin.email, role: admin.role },
+        },
+        { strict: true, session },
+      );
       console.info(`[AdminUsers] event=delete actorId=${actorId || '-'} targetId=${id}`);
       return admin;
     }),

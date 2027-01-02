@@ -92,7 +92,7 @@ export function QuoteCategoryLandingView({ data }: { data: QuoteCategoryPageData
             <p className="text-xs text-[var(--brand-muted)]">
               Showing {data.products.length} of {data.total} {data.total === 1 ? 'product' : 'products'} in {category.name}
             </p>
-            <div className="grid grid-cols-1 gap-3 min-[340px]:grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
               {data.products.map((product) => (
                 <QuoteProductCard
                   key={product.id}

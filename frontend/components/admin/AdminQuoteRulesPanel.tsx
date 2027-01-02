@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import {
-  CONTENT_STATUS, ROLES,
+  CONTENT_STATUS, PERMISSIONS,
   type ContentStatus, type MasterAttributeDto, type QuoteCategoryResponse,
   type QuoteCompatibilityRuleCreate, type QuoteCompatibilityRuleDto,
 } from '@servicedunia/contracts';
@@ -14,6 +14,7 @@ import {
 } from '@/lib/quote-rules-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { PermissionGate } from '@/components/auth/PermissionGate';
 import { Button } from '@/components/ui/Button';
 import { PageHeader } from '@/components/ui/Card';
 import { CheckCircleIcon, DocumentIcon, PencilIcon, PlusIcon, StatusIcon, TrashIcon } from '@/components/ui/Icons';
@@ -25,8 +26,10 @@ import { AdminQuoteRuleForm } from './AdminQuoteRuleForm';
 import { PUBLICATION_STATUS_FILTERS } from './BulkPublicationBar';
 
 export function AdminQuoteRulesPanel() {
-  const { token, admin } = useAdminAuth();
-  const isSuper = admin?.role === ROLES.SUPER_ADMIN;
+  const { token, can } = useAdminAuth();
+  const canRead = can(PERMISSIONS.QUOTE_RULES_READ);
+  const canWrite = can(PERMISSIONS.QUOTE_RULES_WRITE);
+  const isSuper = can(PERMISSIONS.QUOTE_RULES_PUBLISH);
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search);
   const [statusFilter, setStatusFilter] = useState('');
@@ -41,7 +44,7 @@ export function AdminQuoteRulesPanel() {
   const [reloadNonce, setReloadNonce] = useState(0);
 
   useEffect(() => {
-    if (!token) return;
+    if (!token || !canRead) return;
     const c = new AbortController();
     Promise.all([
       fetchAdminQuoteRules(token, { limit: 100, q: debouncedSearch || undefined, status: statusFilter || undefined }, c.signal),
@@ -57,7 +60,7 @@ export function AdminQuoteRulesPanel() {
       })
       .catch((err: unknown) => { if (!c.signal.aborted) setError(err instanceof Error ? err.message : 'Unable to load Smart Quote rules.'); });
     return () => c.abort();
-  }, [token, debouncedSearch, statusFilter, reloadNonce]);
+  }, [token, canRead, debouncedSearch, statusFilter, reloadNonce]);
 
   const handleSave = async (payload: QuoteCompatibilityRuleCreate) => {
     if (!token) return;
@@ -80,11 +83,12 @@ export function AdminQuoteRulesPanel() {
   };
 
   return (
+    <PermissionGate anyOf={[PERMISSIONS.QUOTE_RULES_READ]}>
     <div className="space-y-4">
       <PageHeader
         title="Smart Quote Rules"
         subtitle="Configure declarative compatibility checks and accessory recommendations without code edits."
-        action={<Button size="sm" variant="accent" icon={<PlusIcon />} onClick={() => { setEditing(null); setFormOpen(true); }}>New Rule</Button>}
+        action={canWrite ? <Button size="sm" variant="accent" icon={<PlusIcon />} onClick={() => { setEditing(null); setFormOpen(true); }}>New Rule</Button> : undefined}
       />
       {error && <StateBanner tone="error" message={error} onDismiss={() => setError('')} />}
       <SearchFilterBar
@@ -98,7 +102,7 @@ export function AdminQuoteRulesPanel() {
         onFilterChange={(v) => setStatusFilter(v === 'all' ? '' : v)}
       />
 
-      {formOpen && (
+      {formOpen && canWrite && (
         <AdminQuoteRuleForm key={editing?.id || 'new'} editing={editing} categories={categories} attributes={attributes} busy={busy} onSave={handleSave} onCancel={() => { setFormOpen(false); setEditing(null); }} />
       )}
 
@@ -118,7 +122,7 @@ export function AdminQuoteRulesPanel() {
                 <p className="text-[11px] text-[var(--brand-muted)]">{rule.customerTitle} — {rule.customerMessage}</p>
               </div>
               <div className="flex items-center gap-1.5">
-                {(isSuper || rule.status === CONTENT_STATUS.DRAFT) && <Button size="sm" variant="secondary" iconOnly icon={<PencilIcon />} aria-label={`Edit ${rule.name}`} onClick={() => { setEditing(rule); setFormOpen(true); }} />}
+                {canWrite && (isSuper || rule.status === CONTENT_STATUS.DRAFT) && <Button size="sm" variant="secondary" iconOnly icon={<PencilIcon />} aria-label={`Edit ${rule.name}`} onClick={() => { setEditing(rule); setFormOpen(true); }} />}
                 {isSuper && (rule.status !== CONTENT_STATUS.PUBLISHED
                   ? <Button size="sm" variant="success" iconOnly icon={<CheckCircleIcon />} aria-label={`Publish ${rule.name}`} disabled={busy} onClick={() => handleStatus(rule, CONTENT_STATUS.PUBLISHED)} />
                   : <Button size="sm" variant="ghost" iconOnly icon={<DocumentIcon />} aria-label={`Draft ${rule.name}`} disabled={busy} onClick={() => handleStatus(rule, CONTENT_STATUS.DRAFT)} />)}
@@ -135,5 +139,6 @@ export function AdminQuoteRulesPanel() {
         onCancel={() => setDeleteTarget(null)}
       />
     </div>
+    </PermissionGate>
   );
 }

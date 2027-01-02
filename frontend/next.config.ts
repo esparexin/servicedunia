@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { PHASE_DEVELOPMENT_SERVER } from 'next/constants';
 
 function resolveApiOrigin(): string {
   try {
@@ -24,57 +25,59 @@ const CSP_HEADER = [
   "frame-ancestors 'none'",
 ].join('; ');
 
-const nextConfig: NextConfig = {
-  transpilePackages: ['@servicedunia/contracts'],
-  images: {
-    remotePatterns: [{ protocol: 'https', hostname: 'res.cloudinary.com' }],
-  },
-  async redirects() {
-    return [
-      {
-        source: '/book',
-        destination: '/contact',
-        permanent: true,
-      },
-      {
-        source: '/services/laptop-repair/laptop-keyboard-trackpad-hinge-repair',
-        destination: '/services/laptop-repair/laptop-keyboard-trackpad-repair-macherla',
-        permanent: true,
-      },
-      {
-        source: '/services/laptop-repair/laptop-overheating-fan-liquid-spill-service',
-        destination: '/services/laptop-repair/laptop-overheating-fan-cooling-service-macherla',
-        permanent: true,
-      },
-    ];
-  },
-  async headers() {
-    const privateNoStoreHeaders = [
-      { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
-      { key: 'Cache-Control', value: 'no-store, no-cache, must-revalidate, private' },
-      { key: 'Referrer-Policy', value: 'no-referrer' },
-    ];
-    return [
-      {
-        source: '/:path*',
-        headers: [
-          { key: 'Content-Security-Policy', value: CSP_HEADER },
-          { key: 'X-Frame-Options', value: 'DENY' },
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-        ],
-      },
-      { source: '/admin/:path*', headers: privateNoStoreHeaders },
-      { source: '/desk/:path*', headers: privateNoStoreHeaders },
-      { source: '/jobsheet/:path*', headers: privateNoStoreHeaders },
-      { source: '/quote/basket', headers: privateNoStoreHeaders },
-      { source: '/quote/search', headers: privateNoStoreHeaders },
-      { source: '/quote/history', headers: privateNoStoreHeaders },
-      { source: '/quote/history/:path*', headers: privateNoStoreHeaders },
-      { source: '/api/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
-    ];
-  },
-};
-
-export default nextConfig;
+export default function createNextConfig(phase: string): NextConfig {
+  return {
+    // Isolate dev artifacts so running `next build` (.next) never corrupts an active `next dev` session.
+    distDir: phase === PHASE_DEVELOPMENT_SERVER ? '.next-dev' : '.next',
+    transpilePackages: ['@servicedunia/contracts'],
+    images: {
+      remotePatterns: [{ protocol: 'https', hostname: 'res.cloudinary.com' }],
+    },
+    async redirects() {
+      return [
+        {
+          source: '/book',
+          destination: '/contact',
+          permanent: true,
+        },
+        {
+          source: '/services/laptop-repair/laptop-keyboard-trackpad-hinge-repair',
+          destination: '/services/laptop-repair/laptop-keyboard-trackpad-repair-macherla',
+          permanent: true,
+        },
+        {
+          source: '/services/laptop-repair/laptop-overheating-fan-liquid-spill-service',
+          destination: '/services/laptop-repair/laptop-overheating-fan-cooling-service-macherla',
+          permanent: true,
+        },
+      ];
+    },
+    async headers() {
+      const privateNoStoreHeaders = [
+        { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+        { key: 'Cache-Control', value: 'no-store, no-cache, must-revalidate, private' },
+        { key: 'Referrer-Policy', value: 'no-referrer' },
+      ];
+      return [
+        {
+          source: '/:path*',
+          headers: [
+            { key: 'Content-Security-Policy', value: CSP_HEADER },
+            { key: 'X-Frame-Options', value: 'DENY' },
+            { key: 'X-Content-Type-Options', value: 'nosniff' },
+            { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+            { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+          ],
+        },
+        { source: '/admin/:path*', headers: privateNoStoreHeaders },
+        { source: '/desk/:path*', headers: privateNoStoreHeaders },
+        { source: '/jobsheet/:path*', headers: privateNoStoreHeaders },
+        { source: '/quote/basket', headers: privateNoStoreHeaders },
+        { source: '/quote/search', headers: privateNoStoreHeaders },
+        { source: '/quote/history', headers: privateNoStoreHeaders },
+        { source: '/quote/history/:path*', headers: privateNoStoreHeaders },
+        { source: '/api/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      ];
+    },
+  };
+}

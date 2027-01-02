@@ -52,20 +52,38 @@ test('full Express API integration across auth, RBAC, settings, CMS, Desk, billi
   try {
     await Admin.create([
       { name: 'Super Boss', email: 'super@servicedunia.com', password: 'Password123!', role: 'SUPER_ADMIN', isActive: true },
-      { name: 'Staff Admin', email: 'staff@servicedunia.com', password: 'Password123!', role: 'ADMIN', isActive: true },
+      {
+        name: 'Staff Admin',
+        email: 'staff@servicedunia.com',
+        password: 'Password123!',
+        role: 'ADMIN',
+        appRoles: [
+          { app: 'servicedunia', role: 'CMS_MANAGER' },
+          { app: 'desk', role: 'DESK_MANAGER' },
+        ],
+        isActive: true,
+      },
+      { name: 'Bare Admin', email: 'bare@servicedunia.com', password: 'Password123!', role: 'ADMIN', appRoles: [], isActive: true },
     ]);
     await Setting.create({ brandName: 'ServiceDunia', email: 'support@servicedunia.com', phoneDisplay: '+91 79015 46167', whatsappNumber: '917901546167', whatsappDiagnosisMessage: 'Hi', openingHoursLabel: 'Mon-Sat', streetAddress: 'Main Road', city: 'Macherla', district: 'Palnadu', state: 'AP', postalCode: '522426', serviceAreas: [] });
 
     const saLogin = await reqJson(baseUrl, '/admin/login', { method: 'POST', body: { email: 'super@servicedunia.com', password: 'Password123!' } });
     const staffLogin = await reqJson(baseUrl, '/admin/login', { method: 'POST', body: { email: 'staff@servicedunia.com', password: 'Password123!' } });
+    const bareLogin = await reqJson(baseUrl, '/admin/login', { method: 'POST', body: { email: 'bare@servicedunia.com', password: 'Password123!' } });
     assert.equal(saLogin.status, 200);
     assert.equal(staffLogin.status, 200);
+    assert.equal(bareLogin.status, 200);
     const saToken = saLogin.json.data.token;
     const staffToken = staffLogin.json.data.token;
+    const bareToken = bareLogin.json.data.token;
 
-    // RBAC checks
-    const forbiddenUsers = await reqJson(baseUrl, '/admin/users', { token: staffToken });
-    assert.equal(forbiddenUsers.status, 403);
+    // RBAC checks (deny-by-default for bare ADMIN + cross-app isolation)
+    assert.equal((await reqJson(baseUrl, '/admin/users', { token: staffToken })).status, 403);
+    assert.equal((await reqJson(baseUrl, '/admin/settings', { token: staffToken })).status, 403);
+    assert.equal((await reqJson(baseUrl, '/admin/quotations', { token: staffToken })).status, 403);
+    assert.equal((await reqJson(baseUrl, '/admin/categories', { token: bareToken })).status, 403);
+    assert.equal((await reqJson(baseUrl, '/admin/job-sheets', { token: bareToken })).status, 403);
+    assert.equal((await reqJson(baseUrl, '/admin/profile', { token: bareToken })).status, 200);
     assert.equal((await reqJson(baseUrl, '/admin/profile', { token: saToken })).status, 200);
 
     // Settings & Desk Config

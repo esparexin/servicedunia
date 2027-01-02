@@ -1,5 +1,21 @@
 const mongoose = require('mongoose');
-const { ROLES } = require('../constants');
+const { APPS, APP_ROLES, ROLES } = require('../constants');
+
+const appRoleSchema = new mongoose.Schema(
+    {
+        app: {
+            type: String,
+            enum: [APPS.SERVICEDUNIA, APPS.DESK, APPS.QUOTE],
+            required: true,
+        },
+        role: {
+            type: String,
+            enum: Object.values(APP_ROLES),
+            required: true,
+        },
+    },
+    { _id: false }
+);
 
 const adminSchema = new mongoose.Schema(
     {
@@ -20,6 +36,10 @@ const adminSchema = new mongoose.Schema(
             enum: Object.values(ROLES),
             default: ROLES.ADMIN
         },
+        appRoles: {
+            type: [appRoleSchema],
+            default: []
+        },
         isActive: {
             type: Boolean,
             default: true
@@ -36,7 +56,13 @@ const adminSchema = new mongoose.Schema(
 
 // Revoke existing sessions on sensitive changes & enforce bcrypt 72-byte safety
 adminSchema.pre('save', async function (next) {
-    if (!this.isNew && (this.isModified('password') || this.isModified('role') || (this.isModified('isActive') && this.isActive === false))) {
+    if (
+        !this.isNew &&
+        (this.isModified('password') ||
+            this.isModified('role') ||
+            this.isModified('appRoles') ||
+            (this.isModified('isActive') && this.isActive === false))
+    ) {
         this.tokenVersion = (Number(this.tokenVersion) || 0) + 1;
     }
     if (!this.isModified('password')) return next();

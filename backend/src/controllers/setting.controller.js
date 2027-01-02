@@ -23,7 +23,7 @@ const getSettings = asyncHandler(async (_req, res) => {
  * Update Site & Business Settings (Admin)
  */
 const updateSettings = asyncHandler(async (req, res) => {
-  const settings = await settingService.updateSettings(req.body);
+  const settings = await settingService.updateSettings(req.body, req.admin);
   return sendSuccess(res, mapSiteSettingsDto(settings));
 });
 
@@ -31,7 +31,7 @@ const updateSettings = asyncHandler(async (req, res) => {
  * Upload Logo (Admin)
  */
 const uploadLogo = asyncHandler(async (req, res) => {
-  const settings = await settingService.uploadLogo(req.params.type, req.file?.buffer);
+  const settings = await settingService.uploadLogo(req.params.type, req.file?.buffer, req.admin);
   return sendSuccess(res, mapSiteSettingsDto(settings));
 });
 

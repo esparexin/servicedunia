@@ -18,13 +18,13 @@ exports.getQuotationById = asyncHandler(async (req, res) => {
 });
 
 exports.updateQuotationStatus = asyncHandler(async (req, res) => {
-  const item = await quoteAdminService.updateQuotationStatus(req.params.id, req.body.status);
+  const item = await quoteAdminService.updateQuotationStatus(req.params.id, req.body.status, req.admin);
   if (!item) return sendError(res, 'Quotation not found', 404, req.originalUrl);
   return sendSuccess(res, item);
 });
 
 exports.resolveQuotationItems = asyncHandler(async (req, res) => {
-  const item = await quoteAdminService.resolveQuotationItems(req.params.id, req.body);
+  const item = await quoteAdminService.resolveQuotationItems(req.params.id, req.body, req.admin);
   if (!item) return sendError(res, 'Quotation not found', 404, req.originalUrl);
   return sendSuccess(res, item);
 });

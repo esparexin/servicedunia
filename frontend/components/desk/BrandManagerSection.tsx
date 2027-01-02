@@ -21,7 +21,8 @@ import { BrandRegistryRow } from './BrandRegistryRow';
 
 const ALL_TYPES = Object.values(DEVICE_TYPES);
 
-export function BrandManagerSection({ token, isSuperAdmin, onChanged }: { token: string; isSuperAdmin: boolean; onChanged: () => void }) {
+export function BrandManagerSection({ token, canWrite, isSuperAdmin, onChanged }: { token: string; canWrite?: boolean; isSuperAdmin: boolean; onChanged: () => void }) {
+  const allowWrite = canWrite ?? isSuperAdmin;
   const [showAdd, setShowAdd] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [hasDirtyModels, setHasDirtyModels] = useState(false);
@@ -77,7 +78,7 @@ export function BrandManagerSection({ token, isSuperAdmin, onChanged }: { token:
 
   const resetForPage = (fn: () => void) => guardAction(() => { setHasDirtyModels(false); setExpandedId(null); sel.clearSelection(); fn(); });
   const brandCountLabel = `${data.pagination.total} ${data.pagination.total === 1 ? 'brand' : 'brands'}`;
-  const addBrandBtn = isSuperAdmin ? (
+  const addBrandBtn = allowWrite ? (
     <Button
       size="sm" variant={showAdd ? 'ghost' : 'accent'} iconOnly
       aria-label={showAdd ? 'Close add brand form' : 'Add brand'} aria-expanded={showAdd}
@@ -91,7 +92,7 @@ export function BrandManagerSection({ token, isSuperAdmin, onChanged }: { token:
       {error && <StateBanner tone="error" message={error} onRetry={reload} />}
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
-      {showAdd && isSuperAdmin && (
+      {showAdd && allowWrite && (
         <form onSubmit={handleAdd} className="bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-xl p-3.5 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <FormInput label="Brand Name" required placeholder="e.g. Framework" value={name} onChange={(e) => setName(e.target.value)} />
@@ -122,7 +123,7 @@ export function BrandManagerSection({ token, isSuperAdmin, onChanged }: { token:
         <div aria-busy={loading} className={`divide-y divide-[var(--brand-border)] bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-xl transition-opacity ${loading ? 'opacity-70' : ''}`}>
           {brands.map((b) => (
             <BrandRegistryRow
-              key={b._id} brand={b} isSuperAdmin={isSuperAdmin} busy={busy} expanded={expandedId === b._id}
+              key={b._id} brand={b} canWrite={allowWrite} isSuperAdmin={isSuperAdmin} busy={busy} expanded={expandedId === b._id}
               selected={sel.isSelected(b._id)} onToggleExpand={() => toggleExpandedBrand(b._id)}
               onGuardAction={guardAction} onDirtyChange={setHasDirtyModels} onToggleSelect={() => sel.toggleId(b._id)}
               onToggleDesk={toggleDesk} onChangePublic={changePublic} onSaveDetails={saveDetails}

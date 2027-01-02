@@ -1,20 +1,42 @@
 const mongoose = require('mongoose');
-const { MEDIA_TARGETS, ROLES, mediaUploadResultSchema } = require('@servicedunia/contracts');
+const { MEDIA_TARGETS, PERMISSIONS, ROLES, hasPermission, mediaUploadResultSchema } = require('@servicedunia/contracts');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
 const imageService = require('../services/image.service');
 const mediaLifecycle = require('../services/mediaLifecycle.service');
 
 const SUPER_ADMIN_ONLY_TARGETS = new Set([MEDIA_TARGETS.HERO, MEDIA_TARGETS.LOCATIONS]);
+const CMS_MEDIA_TARGETS = new Set([MEDIA_TARGETS.SERVICES, MEDIA_TARGETS.CATEGORIES, MEDIA_TARGETS.ABOUT, MEDIA_TARGETS.BLOGS]);
+const QUOTE_MEDIA_TARGETS = new Set([MEDIA_TARGETS.QUOTE_CATEGORIES, MEDIA_TARGETS.QUOTE_PRODUCTS]);
 const SWEEP_INTERVAL_MS = 15 * 60 * 1000;
 let lastSweepAt = 0;
+
+function assertCanUploadTarget(target, actor) {
+  if (SUPER_ADMIN_ONLY_TARGETS.has(target)) {
+    if (actor?.role !== ROLES.SUPER_ADMIN) {
+      throw Object.assign(new Error('Only Super Admin may upload hero or center gallery images'), { status: 403 });
+    }
+    return;
+  }
+  if (CMS_MEDIA_TARGETS.has(target)) {
+    if (!hasPermission(actor, PERMISSIONS.CMS_MEDIA_WRITE)) {
+      throw Object.assign(new Error('Not authorized to upload website CMS media'), { status: 403 });
+    }
+    return;
+  }
+  if (QUOTE_MEDIA_TARGETS.has(target)) {
+    if (!hasPermission(actor, PERMISSIONS.QUOTE_MEDIA_WRITE)) {
+      throw Object.assign(new Error('Not authorized to upload Smart Quote media'), { status: 403 });
+    }
+    return;
+  }
+  throw Object.assign(new Error('Unsupported media upload target'), { status: 400 });
+}
 
 exports.uploadImage = asyncHandler(async (req, res) => {
   if (!req.file) throw Object.assign(new Error('No image file uploaded'), { status: 400 });
   const target = String(req.body?.target || req.query?.target || MEDIA_TARGETS.SERVICES).trim().toLowerCase();
-  if (SUPER_ADMIN_ONLY_TARGETS.has(target) && req.admin?.role !== ROLES.SUPER_ADMIN) {
-    throw Object.assign(new Error('Only Super Admin may upload hero or center gallery images'), { status: 403 });
-  }
+  assertCanUploadTarget(target, req.admin);
   const filenameHint = String(req.body?.filename || req.query?.filename || req.file.originalname || '').trim();
   const folder = imageService.resolveMediaFolder(target);
   const result = await imageService.uploadFromBuffer(req.file.buffer, folder, { filenameHint });

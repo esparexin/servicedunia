@@ -2,8 +2,9 @@
 
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import type { AdminJobSheetDto } from '@servicedunia/contracts';
+import { PERMISSIONS, type AdminJobSheetDto } from '@servicedunia/contracts';
 import { adminCreateRepeatJobSheet, adminDeliverJobSheet, adminSaveWarranty } from '@/lib/billing-api';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useDeskConfig } from '@/hooks/useDeskConfig';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { Button } from '@/components/ui/Button';
@@ -19,6 +20,9 @@ export function WarrantyDeliveryPanel({
   jobSheet: AdminJobSheetDto;
   onUpdated: () => void;
 }) {
+  const { can } = useAdminAuth();
+  const canDeliver = can(PERMISSIONS.DESK_DELIVERY_MANAGE);
+  const canRepeat = can(PERMISSIONS.DESK_REPAIRS_UPDATE);
   const { bootstrap } = useDeskConfig();
   const { busy, notice, fieldErrors, clearFieldError, clearNotice, runMutation } = useMutationFeedback();
   const [applicable, setApplicable] = useState(Boolean(jobSheet.warranty?.applicable));
@@ -78,6 +82,7 @@ export function WarrantyDeliveryPanel({
     <div className="space-y-4 no-print">
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
+      {canDeliver && (
       <SectionCard className="space-y-3.5">
         <h2 className="text-base font-bold text-[var(--brand-primary)]">Warranty &amp; Delivery</h2>
         <form onSubmit={handleSaveWarranty} className="space-y-2.5 border-b border-[var(--brand-border-subtle)] pb-3.5">
@@ -116,32 +121,29 @@ export function WarrantyDeliveryPanel({
           </p>
         )}
       </SectionCard>
+      )}
 
+      {canRepeat && (
       <details open={isClosed || Boolean(createdRepeat)} className="bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-[var(--radius-card)] p-4 sm:p-5">
         <summary className="cursor-pointer text-sm font-bold text-[var(--brand-primary)] select-none">Warranty Repeat Repair (Linked Job Sheet)</summary>
-        {createdRepeat && (
-          <p className="mt-3 text-xs font-semibold text-[var(--brand-green)]">
-            Created <Link href={`/desk/job-sheets/${createdRepeat.id}`} className="underline font-bold">{createdRepeat.jobNumber}</Link> linked to {jobSheet.jobNumber}.
-          </p>
-        )}
+        {createdRepeat && <p className="mt-3 text-xs font-semibold text-[var(--brand-green)]">Created <Link href={`/desk/job-sheets/${createdRepeat.id}`} className="underline font-bold">{createdRepeat.jobNumber}</Link> linked to {jobSheet.jobNumber}.</p>}
         <form onSubmit={handleRepeat} className="mt-3 flex flex-wrap gap-3 items-end">
           <div className="w-full sm:flex-1 sm:min-w-[240px]">
-            <FormInput id="repeatProb" label="Repeat Issue Reported" required error={fieldErrors.reportedProblem} value={repeatProblem}
-              onChange={(e) => { clearFieldError('reportedProblem'); setRepeatProblem(e.target.value); }} placeholder="Describe recurring fault under warranty" />
+            <FormInput
+              id="repeatProb" label="Repeat Issue Reported" required error={fieldErrors.reportedProblem}
+              value={repeatProblem} placeholder="Describe recurring fault under warranty"
+              onChange={(e) => { clearFieldError('reportedProblem'); setRepeatProblem(e.target.value); }}
+            />
           </div>
           <Button type="submit" variant="secondary" loading={busy}>Create Linked Job Sheet</Button>
         </form>
       </details>
+      )}
 
       <ConfirmDialog
-        open={confirmDeliver}
-        title="Confirm Device Delivery & Closure"
+        open={confirmDeliver} title="Confirm Device Delivery & Closure" confirmLabel="Deliver & Close" danger={false} loading={busy}
         message={`Mark ${jobSheet.jobNumber} delivered to "${receivedByName || jobSheet.customer?.name || 'customer'}" and close this Job Sheet? This sends the delivery email and starts the 90-day customer link expiry.`}
-        confirmLabel="Deliver & Close"
-        danger={false}
-        loading={busy}
-        onConfirm={executeDeliver}
-        onCancel={() => setConfirmDeliver(false)}
+        onConfirm={executeDeliver} onCancel={() => setConfirmDeliver(false)}
       />
     </div>
   );

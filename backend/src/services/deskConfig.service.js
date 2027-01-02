@@ -1,9 +1,10 @@
 const { resolveBusinessSettings } = require('@servicedunia/contracts');
 const DeviceBrand = require('../models/deviceBrand.model');
 const { getOperationsConfig } = require('../config/operations');
-const { CONTENT_STATUS, DEVICE_TYPES, PUBLICATION_ENTITY_TYPES } = require('../constants');
+const { APPS, AUDIT_ACTION_TYPES, CONTENT_STATUS, DEVICE_TYPES, PUBLICATION_ENTITY_TYPES } = require('../constants');
 const settingService = require('./setting.service');
 const { escapeRegex, paginateModel } = require('../utils/pagination');
+const { recordAuditEvent } = require('./audit.service');
 const { recordPublicationAudit } = require('./publication.service');
 const { triggerFrontendRevalidation } = require('./revalidation.service');
 const { assertCanTransitionStatus, resolveCreateStatus } = require('./publication.guard');
@@ -118,29 +119,33 @@ async function getDeskBootstrap() {
   };
 }
 
-async function updateDeskConfig(payload = {}, adminId) {
+async function getSharedRepairOptions() {
+  const [configDoc, brands] = await Promise.all([ensureDeskDefaults(), listBrands({ scope: 'desk' })]);
+  const commonProblemPresets = configDoc.commonProblemPresets?.length ? configDoc.commonProblemPresets : DEFAULT_COMMON_PROBLEM_PRESETS;
+  return { brands, commonProblemPresets };
+}
+
+async function updateDeskConfig(payload = {}, actorOrId) {
+  const actor = actorOrId && typeof actorOrId === 'object' ? actorOrId : actorOrId ? { _id: actorOrId } : null;
   const config = await ensureDeskDefaults();
   const fields = [
-    'enabledDeviceTypes',
-    'enabledFulfillmentModes',
-    'enabledPaymentMethods',
-    'physicalConditionPresets',
-    'receivedAccessoriesPresets',
-    'commonProblemPresets',
-    'warrantyDurationPresets',
-    'defaultWarrantyDays',
-    'nonGstNotice',
+    'enabledDeviceTypes', 'enabledFulfillmentModes', 'enabledPaymentMethods', 'physicalConditionPresets',
+    'receivedAccessoriesPresets', 'commonProblemPresets', 'warrantyDurationPresets', 'defaultWarrantyDays', 'nonGstNotice',
   ];
+  const changedFields = [];
   for (const field of fields) {
     if (payload[field] !== undefined) {
-      config[field] =
-        field === 'commonProblemPresets'
-          ? normalizeCommonProblemPresets(payload[field])
-          : payload[field];
+      changedFields.push(field);
+      config[field] = field === 'commonProblemPresets' ? normalizeCommonProblemPresets(payload[field]) : payload[field];
     }
   }
-  config.updatedBy = adminId || null;
+  config.updatedBy = actor?._id || null;
   await config.save();
+  await recordAuditEvent({
+    actor, app: APPS.DESK, action: AUDIT_ACTION_TYPES.DESK_CONFIG_UPDATE, resourceType: 'DeskConfig',
+    resourceId: String(config._id || 'default'), summary: `Updated Desk configuration (${changedFields.join(', ') || 'no-op'})`,
+    metadata: { changedFields },
+  }, { strict: true });
   return await getDeskBootstrap();
 }
 
@@ -221,6 +226,7 @@ module.exports = {
   getPublicBrandBySlug,
   listAdminBrandsPaginated,
   getDeskBootstrap,
+  getSharedRepairOptions,
   updateDeskConfig,
   createBrand,
   updateBrand,

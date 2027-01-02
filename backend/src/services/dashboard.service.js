@@ -1,3 +1,4 @@
+const { PERMISSIONS, hasPermission } = require('@servicedunia/contracts');
 const Service = require('../models/service.model');
 const Booking = require('../models/booking.model');
 const Blog = require('../models/blog.model');
@@ -17,34 +18,35 @@ const ACTIVE_REPAIR_STATES = [
   JOB_SHEET_STATUS.READY_FOR_DELIVERY,
 ];
 
-const getStats = async () => {
-  const [
-    totalServices,
-    totalBookings,
-    pendingBookings,
-    completedBookings,
-    totalBlogs,
-    monthlyStats,
-    totalCustomers,
-    totalJobSheets,
-    pendingApprovals,
-    activeRepairs,
-  ] = await Promise.all([
-    Service.countDocuments(),
-    Booking.countDocuments(),
-    Booking.countDocuments({ status: BOOKING_STATUS.PENDING }),
-    Booking.countDocuments({ status: BOOKING_STATUS.COMPLETED }),
-    Blog.countDocuments(),
-    Booking.aggregate([
-      { $group: { _id: { $month: '$createdAt' }, count: { $sum: 1 } } },
-      { $sort: { _id: 1 } },
-    ]),
-    Customer.countDocuments(),
-    JobSheet.countDocuments(),
-    RepairApprovalRequest.countDocuments({ status: APPROVAL_STATUS.PENDING, actionable: true }),
-    JobSheet.countDocuments({ lifecycleStatus: { $in: ACTIVE_REPAIR_STATES } }),
+const getStats = async (actor = null) => {
+  const canCms = !actor || hasPermission(actor, PERMISSIONS.CMS_OVERVIEW_READ);
+  const canDesk = !actor || hasPermission(actor, PERMISSIONS.DESK_OVERVIEW_READ);
+
+  const [cmsCounts, deskCounts] = await Promise.all([
+    canCms
+      ? Promise.all([
+          Service.countDocuments(),
+          Booking.countDocuments(),
+          Booking.countDocuments({ status: BOOKING_STATUS.PENDING }),
+          Booking.countDocuments({ status: BOOKING_STATUS.COMPLETED }),
+          Blog.countDocuments(),
+          Booking.aggregate([
+            { $group: { _id: { $month: '$createdAt' }, count: { $sum: 1 } } },
+            { $sort: { _id: 1 } },
+          ]),
+        ])
+      : Promise.resolve([0, 0, 0, 0, 0, []]),
+    canDesk
+      ? Promise.all([
+          Customer.countDocuments(),
+          JobSheet.countDocuments(),
+          RepairApprovalRequest.countDocuments({ status: APPROVAL_STATUS.PENDING, actionable: true }),
+          JobSheet.countDocuments({ lifecycleStatus: { $in: ACTIVE_REPAIR_STATES } }),
+        ])
+      : Promise.resolve(null),
   ]);
 
+  const [totalServices, totalBookings, pendingBookings, completedBookings, totalBlogs, monthlyStats] = cmsCounts;
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const monthlyBookingsChart = monthlyStats.map((item) => ({
     month: months[item._id - 1],
@@ -58,10 +60,14 @@ const getStats = async () => {
     completedBookings,
     monthlyBookingsChart,
     totalBlogs,
-    totalCustomers,
-    totalJobSheets,
-    pendingApprovals,
-    activeRepairs,
+    ...(deskCounts
+      ? {
+          totalCustomers: deskCounts[0],
+          totalJobSheets: deskCounts[1],
+          pendingApprovals: deskCounts[2],
+          activeRepairs: deskCounts[3],
+        }
+      : {}),
     systemStatus: 'healthy',
   };
 };

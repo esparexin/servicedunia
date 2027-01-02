@@ -7,7 +7,10 @@ const errorHandler = require('./middlewares/error.middleware');
 const { BODY_LIMITS, CMS_BODY_LIMIT_PATHS, buildCorsOptions } = require('./config/security');
 const publicRoutes = require('./routes/public.routes');
 const adminRoutes = require('./routes/admin.routes');
+const { assertRouterRbacCoverage } = require('./middlewares/auth.middleware');
 const { sendError } = require('./utils/response');
+
+assertRouterRbacCoverage(adminRoutes, '/api/admin');
 
 const app = express();
 app.set('trust proxy', 1);

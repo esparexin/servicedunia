@@ -1,13 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { MEDIA_TARGETS, ROLES, updateAboutSchema, type GalleryImageDto } from '@servicedunia/contracts';
+import { MEDIA_TARGETS, PERMISSIONS, updateAboutSchema, type GalleryImageDto } from '@servicedunia/contracts';
 import { adminGetAbout, adminUpdateAbout, resolveAssetUrl, type AboutStatus } from '@/lib/api';
 import { resolveGalleryImages } from '@/lib/media';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
+import { PermissionGate } from '@/components/auth/PermissionGate';
 import { Button } from '@/components/ui/Button';
 import { CollapsibleSection } from '@/components/ui/CollapsibleSection';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
@@ -28,8 +29,10 @@ type AboutFormState = {
 const EMPTY_FORM: AboutFormState = { description: '', mission: '', vision: '', serviceArea: '', image: '', images: [], status: 'DRAFT' };
 
 export function AboutEditorPanel({ embedded = false }: { embedded?: boolean }) {
-  const { token, admin } = useAdminAuth();
-  const isSuperAdmin = admin?.role === ROLES.SUPER_ADMIN;
+  const { token, can } = useAdminAuth();
+  const canRead = can(PERMISSIONS.CMS_ABOUT_READ);
+  const canWrite = can(PERMISSIONS.CMS_ABOUT_WRITE);
+  const canPublish = can(PERMISSIONS.CMS_ABOUT_PUBLISH);
   const [form, setForm] = useState<AboutFormState>(EMPTY_FORM);
   const { busy, notice, fieldErrors, setNotice, clearFieldError, clearNotice, validateField, runValidatedMutation } = useMutationFeedback();
 
@@ -37,7 +40,7 @@ export function AboutEditorPanel({ embedded = false }: { embedded?: boolean }) {
     (signal) => adminGetAbout(token || '', signal).then((res) => res.data),
     null,
     [token],
-    Boolean(token),
+    Boolean(token) && canRead,
   );
   const isDirty = Boolean(
     data &&
@@ -51,30 +54,23 @@ export function AboutEditorPanel({ embedded = false }: { embedded?: boolean }) {
 
   useEffect(() => {
     if (!data) return;
-    Promise.resolve().then(() => {
-      setForm({
-        description: data.description || '',
-        mission: data.mission || '',
-        vision: data.vision || '',
-        serviceArea: data.serviceArea || '',
-        image: data.image || '',
-        images: resolveGalleryImages({
-          images: data.images,
-          legacyUrl: data.image,
-          fallbackAlt: 'ServiceDunia repair center in Macherla, Palnadu',
-          resolveUrl: resolveAssetUrl,
-        }),
-        status: data.status || 'DRAFT',
-      });
-    });
+    Promise.resolve().then(() => setForm({
+      description: data.description || '',
+      mission: data.mission || '',
+      vision: data.vision || '',
+      serviceArea: data.serviceArea || '',
+      image: data.image || '',
+      images: resolveGalleryImages({ images: data.images, legacyUrl: data.image, fallbackAlt: 'ServiceDunia repair center in Macherla, Palnadu', resolveUrl: resolveAssetUrl }),
+      status: data.status || 'DRAFT',
+    }));
   }, [data]);
 
-  const isLockedForAdmin = !isSuperAdmin && data?.status === 'PUBLISHED';
+  const isLockedForAdmin = !canWrite || (!canPublish && data?.status === 'PUBLISHED');
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!token || isLockedForAdmin) return;
-    const payload = isSuperAdmin ? form : { ...form, status: 'DRAFT' as AboutStatus };
+    const payload = canPublish ? form : { ...form, status: 'DRAFT' as AboutStatus };
     const saved = await runValidatedMutation(updateAboutSchema, payload, (valid) => adminUpdateAbout(token, valid), 'About Us content saved successfully.');
     if (saved) reload();
   };
@@ -102,7 +98,7 @@ export function AboutEditorPanel({ embedded = false }: { embedded?: boolean }) {
                 placeholder="e.g. Macherla, Palnadu, Andhra Pradesh" value={form.serviceArea}
                 onChange={(e) => { clearFieldError('serviceArea'); setForm((f) => ({ ...f, serviceArea: e.target.value })); }}
               />
-              {isSuperAdmin ? (
+              {canPublish ? (
                 <FormSelect label="Publish Status" value={form.status} onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as AboutStatus }))}>
                   <option value="DRAFT">DRAFT — Hidden from public</option>
                   <option value="PUBLISHED">PUBLISHED — Visible to public</option>
@@ -138,12 +134,14 @@ export function AboutEditorPanel({ embedded = false }: { embedded?: boolean }) {
     </form>
   );
 
-  if (embedded) return content;
-
   return (
-    <div className="space-y-4">
-      <PageHeader title="About Us" />
-      <SectionCard>{content}</SectionCard>
-    </div>
+    <PermissionGate anyOf={[PERMISSIONS.CMS_ABOUT_READ]}>
+      {embedded ? content : (
+        <div className="space-y-4">
+          <PageHeader title="About Us" />
+          <SectionCard>{content}</SectionCard>
+        </div>
+      )}
+    </PermissionGate>
   );
 }

@@ -8,6 +8,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 export function CategoryItemCard({
   category,
   isSuperAdmin,
+  canWrite = true,
   selected,
   onToggleSelect,
   onEdit,
@@ -16,6 +17,7 @@ export function CategoryItemCard({
 }: {
   category: Category;
   isSuperAdmin: boolean;
+  canWrite?: boolean;
   selected: boolean;
   onToggleSelect: () => void;
   onEdit: (status: ContentStatus) => void;
@@ -23,7 +25,7 @@ export function CategoryItemCard({
   onDelete: () => void;
 }) {
   const status: ContentStatus = category.status || (category.isArchived ? 'ARCHIVED' : category.isActive === false ? 'DRAFT' : 'PUBLISHED');
-  const canEdit = isSuperAdmin || status === 'DRAFT';
+  const canEdit = canWrite && (isSuperAdmin || status === 'DRAFT');
 
   return (
     <SectionCard className="flex flex-col gap-2.5">
