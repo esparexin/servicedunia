@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/Button';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { ArrowLeftIcon } from '@/components/ui/Icons';
-import { MobileActionBar } from '@/components/ui/MobileActionBar';
+import { MobileActionBar, PullToBackIndicator } from '@/components/ui/MobileActionBar';
 import { SkeletonPanel } from '@/components/ui/SkeletonPanel';
 import { QuoteProductCctvLinks } from './QuoteProductCctvLinks';
 import { QuoteProductGallery } from './QuoteProductGallery';
@@ -61,7 +61,7 @@ export function QuoteProductDetailView({ slug, initialData }: { slug: string; in
   }, [hasInitial, slug]);
 
   const handleBackToListing = useCallback(() => { router.push(markQuoteRestoreScroll()); }, [router]);
-  usePullDownBack(containerRef, handleBackToListing, loadedSlug === slug && !error && Boolean(product));
+  const { pullPhase } = usePullDownBack(containerRef, handleBackToListing, loadedSlug === slug && !error && Boolean(product));
 
   const { recommendedProducts, relatedProducts } = useMemo(() => partitionQuoteRecommendations(product, recs, categoryPeers), [product, recs, categoryPeers]);
   const getBasketQty = (productId: string) => basket.items.filter((i) => i.productId === productId).reduce((sum, i) => sum + i.quantity, 0);
@@ -94,6 +94,7 @@ export function QuoteProductDetailView({ slug, initialData }: { slug: string; in
 
   return (
     <div ref={containerRef} className="mx-auto max-w-7xl overscroll-y-contain px-3 pt-2.5 pb-4 sm:px-6 sm:py-6 lg:px-8 space-y-4 sm:space-y-5">
+      <PullToBackIndicator phase={pullPhase} />
       <div className="hidden md:block"><BreadcrumbNav items={[{ label: 'Catalogue', href: '/quote' }, ...(product.categories[0] ? [{ label: product.categories[0].name, href: `/quote/category/${product.categories[0].slug}` }] : []), { label: product.name }]} /></div>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10 items-start">
         <div className="lg:col-span-6 lg:sticky lg:top-20"><QuoteProductGallery productName={product.name} images={product.images} onBack={handleBackToListing} /></div>

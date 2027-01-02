@@ -1,9 +1,15 @@
 'use client';
 
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { BUSINESS_SETTINGS } from '@servicedunia/contracts';
 import { useQuoteBasket } from '@/hooks/useQuoteBasket';
-import type { QuoteCategoryPageData } from '@/lib/quote-catalogue-state';
+import {
+  consumePendingQuoteRestoreScroll,
+  saveQuoteCatalogueSnapshot,
+  updateQuoteCatalogueScroll,
+  type QuoteCategoryPageData,
+} from '@/lib/quote-catalogue-state';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { StateBanner } from '@/components/ui/StateBanner';
@@ -13,6 +19,25 @@ import { QuoteProductCard } from './QuoteProductCard';
 export function QuoteCategoryLandingView({ data }: { data: QuoteCategoryPageData }) {
   const basket = useQuoteBasket();
   const category = data.category;
+
+  useEffect(() => {
+    if (!category) return undefined;
+    const restoreY = consumePendingQuoteRestoreScroll();
+    if (restoreY !== null && restoreY > 0) window.requestAnimationFrame(() => window.scrollTo(0, restoreY));
+    saveQuoteCatalogueSnapshot({
+      url: `${window.location.pathname}${window.location.search}`,
+      requestKey: `category:${category.slug}`,
+      categories: [],
+      brands: [],
+      products: data.products,
+      facets: [],
+      total: data.total,
+      scrollY: window.scrollY,
+    });
+    const onScroll = () => updateQuoteCatalogueScroll(window.scrollY);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [category, data.products, data.total]);
 
   if (data.error || !category) {
     return (
