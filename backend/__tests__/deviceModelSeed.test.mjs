@@ -67,6 +67,8 @@ test('VERIFIED_DEVICE_MODELS_SEED uses valid SSOT references and seedLaunchCatal
   assert.equal(firstRun.modelsCreated, VERIFIED_DEVICE_MODELS_SEED.length);
   assert.equal(firstRun.modelsSkipped, 0);
   assert.ok(createdModels.every((m) => m.status === 'DRAFT'));
+  assert.ok(brands.some((b) => b.slug === 'apple' && b.repairProfile?.commonIssues?.length > 0));
+  assert.ok(svcs.some((s) => s.slug === 'laptop-ram-ssd-storage-upgrade-macherla' && s.technicalGuide?.possibleCauses?.length > 0));
 
   const secondRun = await seedLaunchCatalogue({ models: mockModels, connect: async () => {}, disconnect: async () => {} });
   assert.equal(secondRun.modelsCreated, 0);

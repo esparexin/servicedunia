@@ -1,4 +1,8 @@
 import { DEVICE_TYPES, type DeviceType } from './enums.js';
+import type { BrandRepairProfileDto, DeviceBrandDto } from './schemas/desk.js';
+import type { ServiceDto, ServiceTechnicalGuideDto } from './schemas/catalog.js';
+import { DEFAULT_BRAND_PROFILES } from './brand-profiles.js';
+import { DEFAULT_SERVICE_TECHNICAL_GUIDES } from './service-guides.js';
 
 export const KNOWLEDGE_TOPICS = {
   LAPTOPS: 'laptops',
@@ -121,4 +125,79 @@ export const SYMPTOM_CAUSES: Record<string, string> = Object.fromEntries(DEFAULT
 
 export function formatSymptomLabel(key: string): string {
   return SYMPTOM_LABELS[key] || key.replace(/_/g, ' ');
+}
+
+/** Deterministic DB-first brand repair profile with safe transitional fallback until migration runs. */
+export function resolveBrandRepairProfile(
+  brand: Pick<DeviceBrandDto, 'name' | 'slug' | 'parentBrandSlug' | 'repairProfile'>,
+  city: string = 'Macherla',
+  isCctvBrand: boolean = false,
+): BrandRepairProfileDto {
+  if (brand.repairProfile?.commonIssues?.length && brand.repairProfile?.modelGuidance) {
+    return brand.repairProfile;
+  }
+  const slug = brand.slug.toLowerCase();
+  if (DEFAULT_BRAND_PROFILES[slug]) return DEFAULT_BRAND_PROFILES[slug];
+  if (brand.parentBrandSlug && DEFAULT_BRAND_PROFILES[brand.parentBrandSlug]) {
+    return DEFAULT_BRAND_PROFILES[brand.parentBrandSlug];
+  }
+  if (isCctvBrand) {
+    return {
+      commonIssues: [
+        `${brand.name} CCTV camera no-video, IR night-vision blackout & BNC/PoE link drops`,
+        `${brand.name} DVR/NVR beeping, surveillance HDD errors & 12V SMPS power faults`,
+        `${brand.name} mobile P2P remote viewing offline fixes & multi-camera expansion`,
+      ],
+      modelGuidance: `${brand.name} camera resolution, DVR/NVR channel capacity, PoE budget, and cabling compatibility are verified prior to installation or repair at our ${city} centre.`,
+    };
+  }
+  return {
+    commonIssues: [
+      `${brand.name} dead / no-power, DC or USB-C charging & battery swelling checks`,
+      `${brand.name} LCD/LED screen, hinge mount, keyboard & touchpad service`,
+      `${brand.name} overheating, cooling fan cleaning, SSD/RAM upgrade & OS recovery`,
+    ],
+    modelGuidance: `${brand.name} component compatibility, memory slots, and display connector pins are verified by exact model and serial number at our ${city} bench.`,
+  };
+}
+
+/** Deterministic DB-first service technical guide with safe transitional fallback until migration runs. */
+export function resolveServiceTechnicalGuide(
+  service: Pick<ServiceDto, 'slug' | 'symptomKeys' | 'technicalGuide'>,
+  categorySlug: string,
+): ServiceTechnicalGuideDto {
+  const dbGuide = service.technicalGuide;
+  const fallback = DEFAULT_SERVICE_TECHNICAL_GUIDES[service.slug] || {};
+  const symptomCauses = (service.symptomKeys || []).map((k) => SYMPTOM_CAUSES[k]).filter(Boolean);
+  const possibleCauses = dbGuide?.possibleCauses?.length
+    ? dbGuide.possibleCauses
+    : fallback.possibleCauses?.length
+      ? fallback.possibleCauses
+      : symptomCauses.length > 0
+        ? symptomCauses.slice(0, 3)
+        : ['Component wear, connector looseness, or firmware/OS fault checked at intake'];
+  const diagnosisOptions = dbGuide?.diagnosisOptions?.length
+    ? dbGuide.diagnosisOptions
+    : fallback.diagnosisOptions?.length
+      ? fallback.diagnosisOptions
+      : ['Free physical, port, and power inspection before disassembly', 'Model serial and part compatibility verification', 'Written quote and feasibility disclosure prior to repair'];
+  const repairVsReplace =
+    dbGuide?.repairVsReplace ||
+    fallback.repairVsReplace ||
+    'Modular parts (batteries, fans, SSDs, screens, keyboards) are replaced cleanly; repairs are recommended only when safe and cost-effective.';
+  const costAndWarranty =
+    dbGuide?.costAndWarranty ||
+    fallback.costAndWarranty ||
+    'Cost and turnaround depend on exact model part availability and fault scope. Written estimates, timelines, and applicable repair warranty terms are shared on your Job Sheet before paid work.';
+  const customLimitations = dbGuide?.limitations?.length ? dbGuide.limitations : fallback.limitations || [];
+  const limitations = [...customLimitations];
+  if (categorySlug === 'macbook-repair') {
+    limitations.push('Apple Silicon (M-series) and T2 MacBooks use soldered/encrypted storage; data access requires a working logic board and user password.');
+  } else if (categorySlug === 'data-recovery') {
+    limitations.push('No data recovery outcome is guaranteed before inspection; SSD TRIM erasure and severe mechanical damage limit recoverability.');
+  } else if (categorySlug === 'cctv-service') {
+    limitations.push('ServiceDunia is an independent CCTV sales, installation, and repair provider—not an authorised manufacturer depot. Final pricing, availability, and warranty terms are confirmed before work.');
+  }
+  limitations.push('Exact model compatibility and genuine-spec part availability are confirmed after intake inspection and before customer approval.');
+  return { possibleCauses, diagnosisOptions, repairVsReplace, costAndWarranty, limitations };
 }

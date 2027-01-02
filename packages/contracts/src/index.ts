@@ -4,6 +4,8 @@ export * from './canonical-url.js';
 export * from './maps.js';
 export * from './settings.js';
 export * from './knowledge.js';
+export * from './brand-profiles.js';
+export * from './service-guides.js';
 export * from './responses.js';
 export * from './errors.js';
 export * from './phone.js';

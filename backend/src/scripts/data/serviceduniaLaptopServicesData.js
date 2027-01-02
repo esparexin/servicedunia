@@ -1,3 +1,4 @@
+const { DEFAULT_SERVICE_TECHNICAL_GUIDES } = require('@servicedunia/contracts');
 const { CONTENT_STATUS, DEVICE_TYPES } = require('../../constants');
 const { LOCATION } = require('./serviceduniaCategoriesData');
 const { LAPTOP_FAQS } = require('./serviceduniaLaptopFaqsData');
@@ -52,6 +53,7 @@ const svc = ({ metaTitle, metaDescription, keywords, ...cfg }) => ({
   location: LOCATION,
   seo: { metaTitle, metaDescription, keywords },
   ...cfg,
+  technicalGuide: cfg.technicalGuide || DEFAULT_SERVICE_TECHNICAL_GUIDES[cfg.slug],
   faqItems: ALL_FAQS[cfg.slug] || cfg.faqItems || [],
 });
 

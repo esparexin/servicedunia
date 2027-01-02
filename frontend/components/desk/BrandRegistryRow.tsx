@@ -1,9 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { CONTENT_STATUS, DEVICE_TYPES, type ContentStatus, type DeviceBrandDto, type DeviceBrandModelFamilyDto, type DeviceType } from '@servicedunia/contracts';
+import { CONTENT_STATUS, DEVICE_TYPES, type ContentStatus, type DeviceBrandDto, type DeviceType, type UpdateDeviceBrandInput } from '@servicedunia/contracts';
 import { Button } from '@/components/ui/Button';
 import { FormInput } from '@/components/ui/FormField';
+import { BrandRepairProfileFields } from './BrandRepairProfileFields';
+import { buildBrandDetailsPatch } from './deviceModelFormHelpers';
 
 const STATUS_META: Record<ContentStatus, { label: string; cls: string }> = {
   [CONTENT_STATUS.PUBLISHED]: { label: 'Live', cls: 'bg-[var(--brand-success-bg)] text-[var(--brand-success)]' },
@@ -23,36 +25,31 @@ interface BrandRegistryRowProps {
   onToggleSelect?: () => void;
   onToggleDesk: (b: DeviceBrandDto) => void;
   onChangePublic: (b: DeviceBrandDto, status: ContentStatus) => void;
-  onSaveFamilies: (b: DeviceBrandDto, modelFamilies: DeviceBrandModelFamilyDto[]) => Promise<boolean>;
+  onSaveDetails: (b: DeviceBrandDto, patch: UpdateDeviceBrandInput) => Promise<boolean>;
 }
 
-export function BrandRegistryRow({ brand, isSuperAdmin, busy, expanded, selected, onToggleExpand, onGuardAction, onDirtyChange, onToggleSelect, onToggleDesk, onChangePublic, onSaveFamilies }: BrandRegistryRowProps) {
+export function BrandRegistryRow({ brand, isSuperAdmin, busy, expanded, selected, onToggleExpand, onGuardAction, onDirtyChange, onToggleSelect, onToggleDesk, onChangePublic, onSaveDetails }: BrandRegistryRowProps) {
   const initialDt = brand.deviceTypes[0] || DEVICE_TYPES.LAPTOP;
   const formatFamilies = (dt: DeviceType) => (brand.modelFamilies || []).filter((f) => f.deviceType === dt).map((f) => f.name).join(', ');
   const [deviceType, setDeviceType] = useState<DeviceType>(initialDt);
   const [familiesText, setFamiliesText] = useState(() => formatFamilies(initialDt));
+  const [modelGuidance, setModelGuidance] = useState(() => brand.repairProfile?.modelGuidance || '');
+  const [issuesText, setIssuesText] = useState(() => (brand.repairProfile?.commonIssues || []).join('\n'));
 
   const syncFromBrand = (nextDt = brand.deviceTypes[0] || DEVICE_TYPES.LAPTOP) => {
     setDeviceType(nextDt);
     setFamiliesText(formatFamilies(nextDt));
+    setModelGuidance(brand.repairProfile?.modelGuidance || '');
+    setIssuesText((brand.repairProfile?.commonIssues || []).join('\n'));
     onDirtyChange(false);
   };
 
-  const handleHeaderToggle = () => {
-    if (!expanded) syncFromBrand();
-    onToggleExpand();
-  };
-
-  const handleClose = () => {
-    onToggleExpand();
-  };
-
+  const handleHeaderToggle = () => { if (!expanded) syncFromBrand(); onToggleExpand(); };
   const handleDeviceTypeChange = (nextDt: DeviceType) => onGuardAction(() => syncFromBrand(nextDt));
 
   const handleSave = async () => {
-    const kept = (brand.modelFamilies || []).filter((mf) => mf.deviceType !== deviceType);
-    const added = familiesText.split(',').map((s) => s.trim()).filter(Boolean).map((name) => ({ name, deviceType }));
-    if (await onSaveFamilies(brand, [...kept, ...added])) onDirtyChange(false);
+    const patch = buildBrandDetailsPatch(brand.modelFamilies, deviceType, familiesText, modelGuidance, issuesText);
+    if (await onSaveDetails(brand, patch)) onDirtyChange(false);
   };
 
   const meta = STATUS_META[brand.publicStatus] || STATUS_META[CONTENT_STATUS.DRAFT];
@@ -125,9 +122,15 @@ export function BrandRegistryRow({ brand, isSuperAdmin, busy, expanded, selected
                   onChange={(e) => { const v = e.target.value; setFamiliesText(v); onDirtyChange(v.trim() !== formatFamilies(deviceType).trim()); }}
                 />
               </div>
+              <BrandRepairProfileFields
+                modelGuidance={modelGuidance}
+                issuesText={issuesText}
+                onChangeGuidance={(v) => { setModelGuidance(v); onDirtyChange(true); }}
+                onChangeIssues={(v) => { setIssuesText(v); onDirtyChange(true); }}
+              />
               <div className="flex items-center gap-2">
                 <Button size="sm" variant="primary" loading={busy} onClick={handleSave}>Save Models</Button>
-                <Button size="sm" variant="ghost" disabled={busy} onClick={handleClose}>Close</Button>
+                <Button size="sm" variant="ghost" disabled={busy} onClick={onToggleExpand}>Close</Button>
               </div>
             </div>
           )}

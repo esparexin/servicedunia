@@ -9,6 +9,7 @@ import {
   type DeviceType,
   type HardwareArchitecture,
   type UpgradeCompatibility,
+  type UpdateDeviceBrandInput,
   type VerificationSourceDto,
 } from '@servicedunia/contracts';
 
@@ -111,5 +112,22 @@ export function buildModelSubmitPayload(form: ModelFormValues, isSuperAdmin: boo
     verificationSources: parseVerificationSources(form.verificationSourcesText),
     ...(form.lastVerifiedAt ? { lastVerifiedAt: new Date(form.lastVerifiedAt).toISOString() } : {}),
     status: isSuperAdmin && isEdit ? form.status : CONTENT_STATUS.DRAFT,
+  };
+}
+
+export function buildBrandDetailsPatch(
+  existingFamilies: Array<{ name: string; deviceType: DeviceType }> | undefined,
+  deviceType: DeviceType,
+  familiesText: string,
+  modelGuidance: string,
+  issuesText: string,
+): UpdateDeviceBrandInput {
+  const kept = (existingFamilies || []).filter((mf) => mf.deviceType !== deviceType);
+  const added = familiesText.split(',').map((s) => s.trim()).filter(Boolean).map((name) => ({ name, deviceType }));
+  const commonIssues = issuesText.split('\n').map((s) => s.trim()).filter(Boolean).slice(0, 8);
+  const hasProfile = Boolean(modelGuidance.trim() || commonIssues.length > 0);
+  return {
+    modelFamilies: [...kept, ...added],
+    ...(hasProfile ? { repairProfile: { modelGuidance: modelGuidance.trim(), commonIssues } } : {}),
   };
 }
