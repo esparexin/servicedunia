@@ -61,6 +61,7 @@ export function buildBrandFaqs(brand: DeviceBrandDto): FaqItemDto[] {
     ];
   }
 
+  const issueSummary = (profile.commonIssues || []).slice(0, 2).map((item) => item.toLowerCase()).join(', ') || 'hardware diagnostics, component replacement';
   return [
     {
       question: `Is ServiceDunia an authorised ${brand.name} service centre in ${city}?`,
@@ -70,7 +71,7 @@ export function buildBrandFaqs(brand: DeviceBrandDto): FaqItemDto[] {
     },
     {
       question: `Which ${brand.name} issues does ServiceDunia inspect in ${city}?`,
-      answer: `ServiceDunia services ${brand.name}${series ? ` (${series})` : ''} for ${profile.commonIssues[0].toLowerCase()}, ${profile.commonIssues[1].toLowerCase()}, and data preservation.`,
+      answer: `ServiceDunia services ${brand.name}${series ? ` (${series})` : ''} for ${issueSummary}, and data preservation.`,
     },
     {
       question: `What if my ${brand.name} warranty expired or full board replacement was recommended?`,

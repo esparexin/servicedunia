@@ -3,6 +3,9 @@ import {
   DEVICE_TYPES,
   HARDWARE_ARCHITECTURES,
   UPGRADE_COMPATIBILITY,
+  formatVerificationSources,
+  parseCsvTokens,
+  parseVerificationSources,
   type ContentStatus,
   type CreateDeviceModelInput,
   type DeviceModelDto,
@@ -10,8 +13,9 @@ import {
   type HardwareArchitecture,
   type UpgradeCompatibility,
   type UpdateDeviceBrandInput,
-  type VerificationSourceDto,
 } from '@servicedunia/contracts';
+
+export { parseCsvTokens };
 
 export interface ModelFormValues {
   brand: string;
@@ -52,23 +56,6 @@ export const EMPTY_MODEL_FORM: ModelFormValues = {
   verificationSourcesText: '',
   status: CONTENT_STATUS.DRAFT,
 };
-
-export function formatVerificationSources(list?: VerificationSourceDto[]): string {
-  return (list || []).map((s) => `${s.label} | ${s.url}`).join('\n');
-}
-
-export function parseVerificationSources(raw: string): VerificationSourceDto[] {
-  return raw
-    .split('\n')
-    .map((line) => line.split('|').map((p) => p.trim()))
-    .filter(([label, url]) => Boolean(label && url && /^https?:\/\//i.test(url)))
-    .slice(0, 6)
-    .map(([label, url]) => ({ label, url }));
-}
-
-export function parseCsvTokens(raw: string, max: number): string[] {
-  return Array.from(new Set(raw.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean))).slice(0, max);
-}
 
 export function toModelFormValues(m: DeviceModelDto): ModelFormValues {
   return {
@@ -121,6 +108,7 @@ export function buildBrandDetailsPatch(
   familiesText: string,
   modelGuidance: string,
   issuesText: string,
+  hadExistingProfile: boolean = false,
 ): UpdateDeviceBrandInput {
   const kept = (existingFamilies || []).filter((mf) => mf.deviceType !== deviceType);
   const added = familiesText.split(',').map((s) => s.trim()).filter(Boolean).map((name) => ({ name, deviceType }));
@@ -128,6 +116,6 @@ export function buildBrandDetailsPatch(
   const hasProfile = Boolean(modelGuidance.trim() || commonIssues.length > 0);
   return {
     modelFamilies: [...kept, ...added],
-    ...(hasProfile ? { repairProfile: { modelGuidance: modelGuidance.trim(), commonIssues } } : {}),
+    ...(hasProfile || hadExistingProfile ? { repairProfile: { modelGuidance: modelGuidance.trim(), commonIssues } } : {}),
   };
 }

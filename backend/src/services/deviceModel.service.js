@@ -1,3 +1,5 @@
+const mongoose = require('mongoose');
+const Blog = require('../models/blog.model');
 const DeviceBrand = require('../models/deviceBrand.model');
 const DeviceModel = require('../models/deviceModel.model');
 const DeskConfig = require('../models/deskConfig.model');
@@ -54,6 +56,25 @@ async function validateModelReferences(payload, existingBrandId) {
   return brand;
 }
 
+function applySharedModelFilters(filter, query, includeSlug = false) {
+  if (typeof query.deviceType === 'string' && Object.values(DEVICE_TYPES).includes(query.deviceType)) {
+    filter.deviceType = query.deviceType;
+  }
+  if (typeof query.architecture === 'string' && Object.values(HARDWARE_ARCHITECTURES).includes(query.architecture)) {
+    filter.architecture = query.architecture;
+  }
+  if (typeof query.q === 'string' && query.q.trim()) {
+    const pattern = new RegExp(escapeRegex(query.q.trim()), 'i');
+    filter.$or = [
+      { modelName: pattern },
+      { modelFamily: pattern },
+      { modelIdentifiers: pattern },
+      { generation: pattern },
+      ...(includeSlug ? [{ slug: pattern }] : []),
+    ];
+  }
+}
+
 async function listPublicModels(query = {}) {
   const publishedBrands = await DeviceBrand.find({ publicStatus: CONTENT_STATUS.PUBLISHED }).select('_id slug');
   const brandIds = publishedBrands.map((b) => b._id);
@@ -77,24 +98,7 @@ async function listPublicModels(query = {}) {
   if (typeof query.modelFamily === 'string' && query.modelFamily.trim()) {
     filter.modelFamily = new RegExp(`^${escapeRegex(query.modelFamily.trim())}$`, 'i');
   }
-  if (typeof query.deviceType === 'string' && Object.values(DEVICE_TYPES).includes(query.deviceType)) {
-    filter.deviceType = query.deviceType;
-  }
-  if (
-    typeof query.architecture === 'string' &&
-    Object.values(HARDWARE_ARCHITECTURES).includes(query.architecture)
-  ) {
-    filter.architecture = query.architecture;
-  }
-  if (typeof query.q === 'string' && query.q.trim()) {
-    const pattern = new RegExp(escapeRegex(query.q.trim()), 'i');
-    filter.$or = [
-      { modelName: pattern },
-      { modelFamily: pattern },
-      { modelIdentifiers: pattern },
-      { generation: pattern },
-    ];
-  }
+  applySharedModelFilters(filter, query, false);
 
   return await paginateModel(DeviceModel, {
     filter,
@@ -114,25 +118,7 @@ async function listAdminModels(query = {}) {
   if (typeof query.brand === 'string' && /^[0-9a-fA-F]{24}$/.test(query.brand.trim())) {
     filter.brand = query.brand.trim();
   }
-  if (typeof query.deviceType === 'string' && Object.values(DEVICE_TYPES).includes(query.deviceType)) {
-    filter.deviceType = query.deviceType;
-  }
-  if (
-    typeof query.architecture === 'string' &&
-    Object.values(HARDWARE_ARCHITECTURES).includes(query.architecture)
-  ) {
-    filter.architecture = query.architecture;
-  }
-  if (typeof query.q === 'string' && query.q.trim()) {
-    const pattern = new RegExp(escapeRegex(query.q.trim()), 'i');
-    filter.$or = [
-      { modelName: pattern },
-      { modelFamily: pattern },
-      { modelIdentifiers: pattern },
-      { generation: pattern },
-      { slug: pattern },
-    ];
-  }
+  applySharedModelFilters(filter, query, true);
   return await paginateModel(DeviceModel, {
     filter,
     query,
@@ -220,6 +206,10 @@ async function deleteModel(id, actor) {
   const model = await DeviceModel.findById(id).populate(BRAND_POPULATE);
   if (!model) throw Object.assign(new Error('Device model not found'), { status: 404 });
   assertCanUpdateContent(model, {}, actor);
+  const canCheckRefs = Blog.countDocuments !== mongoose.Model.countDocuments || mongoose.connection.readyState === 1;
+  if (canCheckRefs && (await Blog.countDocuments({ relatedModelIds: model._id })) > 0) {
+    throw Object.assign(new Error('Device model is referenced by one or more guides and cannot be deleted'), { status: 409 });
+  }
   const brandSlug = model.brand?.slug;
   await DeviceModel.findByIdAndDelete(id);
   if (brandSlug) triggerFrontendRevalidation([`/brands/${brandSlug}`]);

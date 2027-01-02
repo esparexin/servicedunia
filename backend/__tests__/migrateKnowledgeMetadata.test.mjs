@@ -28,6 +28,12 @@ test('migrateKnowledgeMetadata requires --confirm-apply, defaults to dryRun, and
       saved: 0,
       async save() { this.saved += 1; },
     },
+    {
+      slug: 'laptop-ram-ssd-storage-upgrade-macherla',
+      technicalGuide: { possibleCauses: [], diagnosisOptions: ['Custom diagnosis only'], repairVsReplace: '', limitations: [] },
+      saved: 0,
+      async save() { this.saved += 1; },
+    },
   ];
 
   const models = {
@@ -40,7 +46,7 @@ test('migrateKnowledgeMetadata requires --confirm-apply, defaults to dryRun, and
   assert.equal(dry.brandsUpdated, 1);
   assert.equal(dry.brandsSkippedOwnerEdited, 1);
   assert.equal(dry.servicesUpdated, 1);
-  assert.equal(dry.servicesSkippedOwnerEdited, 1);
+  assert.equal(dry.servicesSkippedOwnerEdited, 2);
   assert.equal(brandDocs[0].saved, 0);
   assert.equal(serviceDocs[0].saved, 0);
 
@@ -54,4 +60,6 @@ test('migrateKnowledgeMetadata requires --confirm-apply, defaults to dryRun, and
   assert.equal(serviceDocs[0].saved, 1);
   assert.equal(serviceDocs[1].saved, 0);
   assert.equal(serviceDocs[1].technicalGuide.repairVsReplace, 'Custom policy');
+  assert.equal(serviceDocs[2].saved, 0);
+  assert.deepEqual(serviceDocs[2].technicalGuide.diagnosisOptions, ['Custom diagnosis only']);
 });

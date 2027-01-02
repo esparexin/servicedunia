@@ -1,6 +1,7 @@
 import { DEVICE_TYPES, type DeviceType } from './enums.js';
 import type { BrandRepairProfileDto, DeviceBrandDto } from './schemas/desk.js';
 import type { ServiceDto, ServiceTechnicalGuideDto } from './schemas/catalog.js';
+import type { VerificationSourceDto } from './schemas/common.js';
 import { DEFAULT_BRAND_PROFILES } from './brand-profiles.js';
 import { DEFAULT_SERVICE_TECHNICAL_GUIDES } from './service-guides.js';
 
@@ -127,20 +128,32 @@ export function formatSymptomLabel(key: string): string {
   return SYMPTOM_LABELS[key] || key.replace(/_/g, ' ');
 }
 
-/** Deterministic DB-first brand repair profile with safe transitional fallback until migration runs. */
-export function resolveBrandRepairProfile(
-  brand: Pick<DeviceBrandDto, 'name' | 'slug' | 'parentBrandSlug' | 'repairProfile'>,
-  city: string = 'Macherla',
-  isCctvBrand: boolean = false,
+const cleanTextList = (arr: unknown): string[] =>
+  Array.isArray(arr) ? arr.map((s) => (typeof s === 'string' ? s.trim() : '')).filter(Boolean) : [];
+const cleanText = (val: unknown): string => (typeof val === 'string' ? val.trim() : '');
+
+export function parseCsvTokens(raw: string, max: number = 15): string[] {
+  return Array.from(new Set(raw.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean))).slice(0, max);
+}
+
+export function formatVerificationSources(sources?: VerificationSourceDto[]): string {
+  return (sources || []).map((s) => `${s.label} | ${s.url}`).join('\n');
+}
+
+export function parseVerificationSources(raw: string): VerificationSourceDto[] {
+  return raw.split('\n').map((line) => line.split('|').map((p) => p.trim()))
+    .filter(([label, url]) => Boolean(label && url && /^https?:\/\//i.test(url))).slice(0, 6)
+    .map(([label, url]) => ({ label, url }));
+}
+
+function getFallbackBrandProfile(
+  brand: Pick<DeviceBrandDto, 'name' | 'slug' | 'parentBrandSlug'>,
+  city: string,
+  isCctvBrand: boolean,
 ): BrandRepairProfileDto {
-  if (brand.repairProfile?.commonIssues?.length && brand.repairProfile?.modelGuidance) {
-    return brand.repairProfile;
-  }
   const slug = brand.slug.toLowerCase();
   if (DEFAULT_BRAND_PROFILES[slug]) return DEFAULT_BRAND_PROFILES[slug];
-  if (brand.parentBrandSlug && DEFAULT_BRAND_PROFILES[brand.parentBrandSlug]) {
-    return DEFAULT_BRAND_PROFILES[brand.parentBrandSlug];
-  }
+  if (brand.parentBrandSlug && DEFAULT_BRAND_PROFILES[brand.parentBrandSlug]) return DEFAULT_BRAND_PROFILES[brand.parentBrandSlug];
   if (isCctvBrand) {
     return {
       commonIssues: [
@@ -161,43 +174,38 @@ export function resolveBrandRepairProfile(
   };
 }
 
-/** Deterministic DB-first service technical guide with safe transitional fallback until migration runs. */
+/** Deterministic DB-first brand repair profile with safe partial merge and transitional fallback. */
+export function resolveBrandRepairProfile(
+  brand: Pick<DeviceBrandDto, 'name' | 'slug' | 'parentBrandSlug' | 'repairProfile'>,
+  city: string = 'Macherla',
+  isCctvBrand: boolean = false,
+): BrandRepairProfileDto {
+  const fallback = getFallbackBrandProfile(brand, city, isCctvBrand);
+  const dbIssues = cleanTextList(brand.repairProfile?.commonIssues);
+  const dbGuidance = cleanText(brand.repairProfile?.modelGuidance);
+  if (dbIssues.length === 0 && !dbGuidance) return fallback;
+  return { commonIssues: dbIssues.length > 0 ? dbIssues : fallback.commonIssues, modelGuidance: dbGuidance || fallback.modelGuidance };
+}
+
+/** Deterministic DB-first service technical guide with safe partial merge and transitional fallback. */
 export function resolveServiceTechnicalGuide(
   service: Pick<ServiceDto, 'slug' | 'symptomKeys' | 'technicalGuide'>,
   categorySlug: string,
 ): ServiceTechnicalGuideDto {
-  const dbGuide = service.technicalGuide;
+  const db = service.technicalGuide;
   const fallback = DEFAULT_SERVICE_TECHNICAL_GUIDES[service.slug] || {};
   const symptomCauses = (service.symptomKeys || []).map((k) => SYMPTOM_CAUSES[k]).filter(Boolean);
-  const possibleCauses = dbGuide?.possibleCauses?.length
-    ? dbGuide.possibleCauses
-    : fallback.possibleCauses?.length
-      ? fallback.possibleCauses
-      : symptomCauses.length > 0
-        ? symptomCauses.slice(0, 3)
-        : ['Component wear, connector looseness, or firmware/OS fault checked at intake'];
-  const diagnosisOptions = dbGuide?.diagnosisOptions?.length
-    ? dbGuide.diagnosisOptions
-    : fallback.diagnosisOptions?.length
-      ? fallback.diagnosisOptions
-      : ['Free physical, port, and power inspection before disassembly', 'Model serial and part compatibility verification', 'Written quote and feasibility disclosure prior to repair'];
-  const repairVsReplace =
-    dbGuide?.repairVsReplace ||
-    fallback.repairVsReplace ||
-    'Modular parts (batteries, fans, SSDs, screens, keyboards) are replaced cleanly; repairs are recommended only when safe and cost-effective.';
-  const costAndWarranty =
-    dbGuide?.costAndWarranty ||
-    fallback.costAndWarranty ||
-    'Cost and turnaround depend on exact model part availability and fault scope. Written estimates, timelines, and applicable repair warranty terms are shared on your Job Sheet before paid work.';
-  const customLimitations = dbGuide?.limitations?.length ? dbGuide.limitations : fallback.limitations || [];
-  const limitations = [...customLimitations];
-  if (categorySlug === 'macbook-repair') {
-    limitations.push('Apple Silicon (M-series) and T2 MacBooks use soldered/encrypted storage; data access requires a working logic board and user password.');
-  } else if (categorySlug === 'data-recovery') {
-    limitations.push('No data recovery outcome is guaranteed before inspection; SSD TRIM erasure and severe mechanical damage limit recoverability.');
-  } else if (categorySlug === 'cctv-service') {
-    limitations.push('ServiceDunia is an independent CCTV sales, installation, and repair provider—not an authorised manufacturer depot. Final pricing, availability, and warranty terms are confirmed before work.');
-  }
+  const dbCauses = cleanTextList(db?.possibleCauses);
+  const dbDiagnosis = cleanTextList(db?.diagnosisOptions);
+  const dbLimits = cleanTextList(db?.limitations);
+  const possibleCauses = dbCauses.length > 0 ? dbCauses : fallback.possibleCauses?.length ? fallback.possibleCauses : symptomCauses.length > 0 ? symptomCauses.slice(0, 3) : ['Component wear, connector looseness, or firmware/OS fault checked at intake'];
+  const diagnosisOptions = dbDiagnosis.length > 0 ? dbDiagnosis : fallback.diagnosisOptions?.length ? fallback.diagnosisOptions : ['Free physical, port, and power inspection before disassembly', 'Model serial and part compatibility verification', 'Written quote and feasibility disclosure prior to repair'];
+  const repairVsReplace = cleanText(db?.repairVsReplace) || fallback.repairVsReplace || 'Modular parts (batteries, fans, SSDs, screens, keyboards) are replaced cleanly; repairs are recommended only when safe and cost-effective.';
+  const costAndWarranty = cleanText(db?.costAndWarranty) || fallback.costAndWarranty || 'Cost and turnaround depend on exact model part availability and fault scope. Written estimates, timelines, and applicable repair warranty terms are shared on your Job Sheet before paid work.';
+  const limitations = [...(dbLimits.length > 0 ? dbLimits : fallback.limitations || [])];
+  if (categorySlug === 'macbook-repair') limitations.push('Apple Silicon (M-series) and T2 MacBooks use soldered/encrypted storage; data access requires a working logic board and user password.');
+  else if (categorySlug === 'data-recovery') limitations.push('No data recovery outcome is guaranteed before inspection; SSD TRIM erasure and severe mechanical damage limit recoverability.');
+  else if (categorySlug === 'cctv-service') limitations.push('ServiceDunia is an independent CCTV sales, installation, and repair provider—not an authorised manufacturer depot. Final pricing, availability, and warranty terms are confirmed before work.');
   limitations.push('Exact model compatibility and genuine-spec part availability are confirmed after intake inspection and before customer approval.');
   return { possibleCauses, diagnosisOptions, repairVsReplace, costAndWarranty, limitations };
 }

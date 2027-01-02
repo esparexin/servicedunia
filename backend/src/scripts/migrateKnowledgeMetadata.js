@@ -54,9 +54,10 @@ async function migrateKnowledgeMetadata({
     for (const svc of services) {
       summary.servicesScanned += 1;
       const guide = DEFAULT_SERVICE_TECHNICAL_GUIDES[svc.slug];
+      const tg = svc.technicalGuide;
       const hasExisting =
-        Boolean(svc.technicalGuide?.repairVsReplace?.trim()) ||
-        (Array.isArray(svc.technicalGuide?.possibleCauses) && svc.technicalGuide.possibleCauses.length > 0);
+        Boolean(tg?.repairVsReplace?.trim() || tg?.costAndWarranty?.trim()) ||
+        Boolean(tg?.possibleCauses?.length || tg?.diagnosisOptions?.length || tg?.limitations?.length);
       if (hasExisting || !guide) {
         summary.servicesSkippedOwnerEdited += 1;
         continue;

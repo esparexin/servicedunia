@@ -18,7 +18,8 @@ import {
 } from '@servicedunia/contracts';
 import { AssociationPickerField } from '@/components/ui/AssociationPickerField';
 import { Button } from '@/components/ui/Button';
-import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
+import { FormInput, FormSelect } from '@/components/ui/FormField';
+import { VerificationSourcesField } from '@/components/ui/VerificationSourcesField';
 import { parseCsvTokens, type ModelFormValues } from './deviceModelFormHelpers';
 
 const DEVICE_TYPE_OPTIONS = Object.values(DEVICE_TYPES);
@@ -115,7 +116,12 @@ export function DeviceModelForm({
           onChange={(next) => onChange((f) => ({ ...f, serviceSlugsText: next.slice(0, 10).join(', ') }))}
         />
       </div>
-      <FormTextarea label="Official Sources (Label | https://url per line)" rows={2} placeholder="Apple Support — Technical Specifications | https://support.apple.com" value={form.verificationSourcesText} onChange={(e) => onChange((f) => ({ ...f, verificationSourcesText: e.target.value }))} />
+      <VerificationSourcesField
+        label="Official Sources (Label | https://url per line)"
+        placeholder="Apple Support — Technical Specifications | https://support.apple.com"
+        value={form.verificationSourcesText}
+        onChange={(v) => onChange((f) => ({ ...f, verificationSourcesText: v }))}
+      />
       <div className="flex gap-2 pt-1">
         <Button type="submit" size="sm" loading={saving}>{editId ? 'Save Model' : 'Create Draft Model'}</Button>
         <Button type="button" variant="ghost" size="sm" onClick={onCancel}>Cancel</Button>

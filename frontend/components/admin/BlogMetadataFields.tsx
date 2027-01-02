@@ -12,6 +12,7 @@ import {
 import type { BlogFormValues } from './blogFormHelpers';
 import { BlogAssociationsFields } from './BlogAssociationsFields';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
+import { VerificationSourcesField } from '@/components/ui/VerificationSourcesField';
 
 const OS_LIST = Object.values(OS_PLATFORMS);
 
@@ -86,12 +87,9 @@ export function BlogMetadataFields({
           onChange={(e) => onChange((f) => ({ ...f, lastVerifiedAt: e.target.value }))}
         />
       </div>
-      <FormTextarea
-        label="Verification Sources (Label | https://url per line)"
-        rows={2}
-        placeholder="Apple Support | https://support.apple.com"
+      <VerificationSourcesField
         value={form.verificationSourcesText}
-        onChange={(e) => onChange((f) => ({ ...f, verificationSourcesText: e.target.value }))}
+        onChange={(v) => onChange((f) => ({ ...f, verificationSourcesText: v }))}
       />
       <BlogAssociationsFields token={token} editId={editId} form={form} onChange={onChange} />
     </div>

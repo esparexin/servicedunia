@@ -1,15 +1,19 @@
-import type {
-  ContentStatus,
-  ContentType,
-  FaqItemDto,
-  GalleryImageDto,
-  KnowledgeTopic,
-  OsPlatform,
-  SafetyScope,
-  VerificationSourceDto,
+import {
+  formatVerificationSources,
+  parseCsvTokens,
+  parseVerificationSources,
+  type ContentStatus,
+  type ContentType,
+  type FaqItemDto,
+  type GalleryImageDto,
+  type KnowledgeTopic,
+  type OsPlatform,
+  type SafetyScope,
 } from '@servicedunia/contracts';
 import { resolveAssetUrl, type Blog } from '@/lib/api';
 import { resolveGalleryImages } from '@/lib/media';
+
+export { parseCsvTokens };
 
 export interface BlogFormValues {
   title: string;
@@ -38,26 +42,6 @@ export interface BlogFormValues {
   status: ContentStatus;
   tagsText: string;
   faqItems: FaqItemDto[];
-}
-
-function formatVerificationSources(sources?: VerificationSourceDto[]): string {
-  return (sources || []).map((s) => `${s.label} | ${s.url}`).join('\n');
-}
-
-function parseVerificationSources(raw: string): VerificationSourceDto[] {
-  return raw
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => {
-      const [label, url] = line.split('|').map((p) => p.trim());
-      return { label: label || url || 'Reference', url: url || '' };
-    })
-    .filter((item) => /^https?:\/\//i.test(item.url));
-}
-
-export function parseCsvTokens(raw: string, max: number = 15): string[] {
-  return Array.from(new Set(raw.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean))).slice(0, max);
 }
 
 export function toBlogFormValues(b: Blog, status: ContentStatus): BlogFormValues {

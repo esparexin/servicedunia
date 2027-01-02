@@ -47,8 +47,9 @@ export function BrandRegistryRow({ brand, isSuperAdmin, busy, expanded, selected
   const handleHeaderToggle = () => { if (!expanded) syncFromBrand(); onToggleExpand(); };
   const handleDeviceTypeChange = (nextDt: DeviceType) => onGuardAction(() => syncFromBrand(nextDt));
 
+  const hadProfile = Boolean(brand.repairProfile?.modelGuidance?.trim() || brand.repairProfile?.commonIssues?.length);
   const handleSave = async () => {
-    const patch = buildBrandDetailsPatch(brand.modelFamilies, deviceType, familiesText, modelGuidance, issuesText);
+    const patch = buildBrandDetailsPatch(brand.modelFamilies, deviceType, familiesText, modelGuidance, issuesText, hadProfile);
     if (await onSaveDetails(brand, patch)) onDirtyChange(false);
   };
 
