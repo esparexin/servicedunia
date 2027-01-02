@@ -2,7 +2,10 @@ const { QUOTE_PRODUCT_IMAGE_LIMITS } = require('@servicedunia/contracts');
 const QuoteProduct = require('../../models/quoteProduct.model');
 const mediaLifecycle = require('../mediaLifecycle.service');
 const { assertCanUpdateContent } = require('../publication.guard');
+const { pickDefinedOptional, unsetNullishFields } = require('./quoteDto');
 const { hydrateProductDetail } = require('./quoteProductAdmin.service');
+
+const VARIANT_OPTIONAL_IDENTIFIERS = ['mpn', 'barcode', 'gtin'];
 
 async function loadEditableProduct(productId, actor) {
   const product = await QuoteProduct.findById(productId);
@@ -14,7 +17,11 @@ async function loadEditableProduct(productId, actor) {
 async function createVariant(productId, body, actor) {
   const product = await loadEditableProduct(productId, actor);
   if (!product) return null;
-  product.variants.push(body);
+  const payload = { ...body, ...pickDefinedOptional(body, VARIANT_OPTIONAL_IDENTIFIERS) };
+  for (const field of VARIANT_OPTIONAL_IDENTIFIERS) {
+    if (payload[field] === null || payload[field] === '') delete payload[field];
+  }
+  product.variants.push(payload);
   await product.save();
   return hydrateProductDetail(product.toObject());
 }
@@ -24,7 +31,9 @@ async function updateVariant(productId, variantId, body, actor) {
   if (!product) return null;
   const variant = product.variants.id(variantId);
   if (!variant) return null;
-  Object.assign(variant, body);
+  const patch = { ...body };
+  unsetNullishFields(variant, patch, VARIANT_OPTIONAL_IDENTIFIERS);
+  Object.assign(variant, patch);
   await product.save();
   return hydrateProductDetail(product.toObject());
 }

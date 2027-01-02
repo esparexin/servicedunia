@@ -117,3 +117,92 @@ test('resolvePublicSearchContext + buildFacetAttributes unify search across bran
     QuoteMasterAttribute.find = origAttrFind;
   }
 });
+
+test('isolated MongoDB discovery E2E: hierarchy, multi-category dedup, search matrix, >24 pagination, and variant null discipline', async (t) => {
+  const http = require('node:http');
+  const uri = process.env.MONGODB_TEST_URI;
+  if (!uri) { t.skip('MONGODB_TEST_URI not set'); return; }
+  process.env.JWT_SECRET = process.env.JWT_SECRET || 'unit-test-secret-key-min-32-characters-long';
+  try { await mongoose.connect(uri, { serverSelectionTimeoutMS: 800, dbName: 'servicedunia_quote_discovery_e2e' }); }
+  catch { t.skip('Isolated MongoDB unreachable'); return; }
+
+  const app = require('../src/app');
+  const Admin = require('../src/models/admin.model');
+  const DeviceBrand = require('../src/models/deviceBrand.model');
+  const QuoteCategory = require('../src/models/quoteCategory.model');
+  const QuoteMasterAttribute = require('../src/models/quoteMasterAttribute.model');
+  const QuoteProduct = require('../src/models/quoteProduct.model');
+  await mongoose.connection.dropDatabase();
+  const server = http.createServer(app);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const baseUrl = `http://127.0.0.1:${server.address().port}/api`;
+  const img = [{ url: 'https://cdn.example.com/p.webp', altText: 'Product', isPrimary: true }];
+
+  try {
+    await Admin.create({ email: 'super2@test.local', password: 'SuperAdminPassword!123', role: 'SUPER_ADMIN', isActive: true });
+    const token = (await (await fetch(`${baseUrl}/admin/login`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'super2@test.local', password: 'SuperAdminPassword!123' }),
+    })).json()).data.token;
+    const authHeaders = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+
+    const brand = await DeviceBrand.create({ name: 'CP Plus', slug: 'cp-plus', aliases: ['cpplus'], deviceTypes: ['CCTV'], publicStatus: 'DRAFT', deskEnabled: true });
+    await QuoteMasterAttribute.create({ name: 'Resolution', slug: 'resolution', valueType: 'select', isSearchable: true, isFilterable: true, options: [{ value: '2mp', label: '2MP' }, { value: '4mp', label: '4MP' }] });
+
+    const [rootAcc, childBnc, , draftRoot] = await QuoteCategory.create([
+      { name: 'CCTV Accessories', slug: 'cctv-accessories', status: 'PUBLISHED', parentId: null },
+      { name: 'BNC Connectors', slug: 'bnc-connectors', status: 'PUBLISHED', parentId: null },
+      { name: 'Empty Category', slug: 'empty-category', status: 'PUBLISHED', parentId: null },
+      { name: 'Draft Parent', slug: 'draft-parent', status: 'DRAFT', parentId: null },
+    ]);
+    await QuoteCategory.updateOne({ _id: childBnc._id }, { $set: { parentId: rootAcc._id } });
+    await QuoteCategory.create({ name: 'Orphan Child', slug: 'orphan-child', status: 'PUBLISHED', parentId: draftRoot._id });
+
+    await QuoteProduct.create([
+      { name: 'PVC Box', slug: 'pvc-box', categoryIds: [rootAcc._id], status: 'PUBLISHED', images: img },
+      { name: 'CP Plus Dome Cam', slug: 'cp-plus-dome-cam', brandId: brand._id, categoryIds: [rootAcc._id, childBnc._id], model: 'CP-URC-24', mpn: 'MPN-CP24', specifications: { resolution: '2mp' }, variants: [{ sku: 'SKU-CP-24', options: { resolution: '4mp' } }], status: 'PUBLISHED', images: img },
+      { name: 'Draft Hidden Cam', slug: 'draft-hidden-cam', brandId: brand._id, categoryIds: [rootAcc._id], status: 'DRAFT' },
+      { name: 'Archived Hidden Cam', slug: 'archived-hidden-cam', brandId: brand._id, categoryIds: [rootAcc._id], status: 'ARCHIVED', images: img },
+    ]);
+    await QuoteProduct.create(Array.from({ length: 24 }, (_, idx) => ({
+      name: `Bulk Cable ${String(idx + 1).padStart(2, '0')}`, slug: `bulk-cable-${idx + 1}`,
+      categoryIds: [childBnc._id], status: 'PUBLISHED', images: img,
+    })));
+
+    const catRes = await (await fetch(`${baseUrl}/public/quote/categories`)).json();
+    assert.deepEqual(catRes.data.items.map((c) => ({ slug: c.slug, count: c.productCount })), [
+      { slug: 'bnc-connectors', count: 25 },
+      { slug: 'cctv-accessories', count: 26 },
+    ]);
+
+    const p1 = await (await fetch(`${baseUrl}/public/quote/products?limit=24&offset=0`)).json();
+    const p2 = await (await fetch(`${baseUrl}/public/quote/products?limit=24&offset=24`)).json();
+    assert.equal(p1.data.total, 26);
+    assert.equal(p1.data.items.length, 24);
+    assert.equal(p2.data.items.length, 2);
+    assert.equal(new Set([...p1.data.items, ...p2.data.items].map((i) => i.id)).size, 26);
+
+    for (const q of ['CP Plus', 'cp-plus', 'CP-URC-24', 'SKU-CP-24', 'MPN-CP24', '2MP', 'BNC Connectors']) {
+      const r = await (await fetch(`${baseUrl}/public/quote/products?q=${encodeURIComponent(q)}`)).json();
+      assert.ok(r.data.items.some((i) => i.slug === 'cp-plus-dome-cam'), `Expected match for "${q}"`);
+    }
+    assert.equal((await (await fetch(`${baseUrl}/public/quote/products?q=Draft%20Hidden`)).json()).data.total, 0);
+    assert.equal((await (await fetch(`${baseUrl}/public/quote/products?q=Archived%20Hidden`)).json()).data.total, 0);
+    const facetRes = await (await fetch(`${baseUrl}/public/quote/facets?specs=resolution=4mp`)).json();
+    assert.ok(facetRes.data.attributes[0].values.some((v) => v.value === '4mp'));
+
+    const cpProd = [...p1.data.items, ...p2.data.items].find((i) => i.slug === 'cp-plus-dome-cam');
+    const varCreate = await (await fetch(`${baseUrl}/admin/quote/products/${cpProd.id}/variants`, {
+      method: 'POST', headers: authHeaders, body: JSON.stringify({ sku: 'SKU-NULL-TEST', mpn: null }),
+    })).json();
+    assert.equal('mpn' in varCreate.data.variants.find((v) => v.sku === 'SKU-NULL-TEST'), false);
+    await fetch(`${baseUrl}/admin/quote/products/${cpProd.id}/status`, {
+      method: 'PATCH', headers: authHeaders, body: JSON.stringify({ status: 'ARCHIVED' }),
+    });
+    assert.equal((await (await fetch(`${baseUrl}/public/quote/products?q=CP-URC-24`)).json()).data.total, 0);
+  } finally {
+    await mongoose.connection.dropDatabase();
+    await mongoose.disconnect();
+    server.close();
+  }
+});
