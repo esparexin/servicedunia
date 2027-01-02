@@ -36,18 +36,23 @@ test('public quote storefront strictly omits pricing while keeping guest enquiry
   assert.ok(detail.includes('MobileActionBar') && detail.includes('ArrowLeftIcon') && detail.includes('QUOTE_PRICING_DISCLOSURES'));
   assert.ok(detail.includes('usePullDownBack') && detail.includes('markQuoteRestoreScroll'));
   assert.ok(!detail.toLowerCase().includes('swipe up') && !detail.toLowerCase().includes('swipe down'));
-  assert.ok(detail.indexOf('Specifications') < detail.indexOf('+ Add to Quote'));
+  assert.ok(detail.indexOf('Specifications') < detail.indexOf('+ Add to Quote Cart'));
   assert.ok(detail.includes('Recommended Products') && detail.includes('Related Products'));
+  assert.ok(detail.includes('Required Quantity') && detail.includes('Request Quotation'));
   const gallery = readFrontend('components/quote/QuoteProductGallery.tsx');
   assert.ok(gallery.includes('data-gesture-ignore="true"') && gallery.includes('useImageGallery') && gallery.includes('sd-gallery-track'));
   assert.ok(!gallery.includes('GalleryNavButtons') && !gallery.toLowerCase().includes('swipe left'));
   assert.ok(readFrontend('hooks/usePullDownBack.ts').includes('PULL_THRESHOLD_PX') && readFrontend('hooks/usePullDownBack.ts').includes('readTop() > 2'));
   assert.ok(readFrontend('components/quote/QuoteFilterDialog.tsx').includes('h-dvh') && readFrontend('components/quote/QuoteFilterDialog.tsx').includes('Apply Filters') && readFrontend('components/quote/QuoteFilterDialog.tsx').includes('usePullDownBack'));
   assert.ok(storefront.includes('QuoteDiscoveryHome') && storefront.includes('QuoteFixedFooter'));
-  assert.ok(discovery.includes('Shop by Category') && discovery.includes('Shop by Brand'));
-  assert.ok(discovery.indexOf('Featured Hardware') < discovery.indexOf('Shop by Brand'));
+  assert.ok(discovery.includes('Browse by Category') && discovery.includes('Browse by Brand') && !discovery.includes('Shop by'));
+  assert.ok(discovery.indexOf('Featured Hardware') < discovery.indexOf('Browse by Brand'));
   assert.ok(discovery.includes('QuoteBrandLogo'));
-  assert.ok(fixedFooter.includes('useMobileKeyboardOpen') && fixedFooter.includes('View Cart') && mobileBar.includes('useMobileKeyboardOpen'));
+  assert.ok(fixedFooter.includes('useMobileKeyboardOpen') && fixedFooter.includes('View Quote Cart') && fixedFooter.includes('Quotation History') && mobileBar.includes('useMobileKeyboardOpen'));
+  assert.ok(!fixedFooter.includes('My Quotes') && !/>Store</.test(readFrontend('components/quote/QuoteHeader.tsx')) && !/>Store</.test(readFrontend('components/quote/QuoteFooter.tsx')));
+  assert.ok(readFrontend('components/quote/QuoteBasketStepSubmit.tsx').includes('QUOTE_PRICING_DISCLOSURES.BASKET') && readFrontend('components/quote/QuoteBasketStepSubmit.tsx').includes('Submit Quote Request'));
+  assert.ok(readFrontend('components/quote/QuoteUnlistedSection.tsx').includes('Required Quantity'));
+  assert.ok(readFrontend('components/quote/QuoteHistoryView.tsx').includes('Quotation History') && !readFrontend('components/quote/QuoteHistoryView.tsx').includes('Quote Store'));
   assert.ok(readFrontend('app/globals.css').includes('.sd-quote-shell'));
 
   const catHook = readFrontend('hooks/useQuoteCatalogue.ts');

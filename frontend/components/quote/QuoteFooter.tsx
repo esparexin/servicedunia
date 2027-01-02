@@ -17,9 +17,9 @@ export function QuoteFooter({ settings }: { settings?: SiteSettings }) {
           </div>
           <nav aria-label="Quote footer" className="flex flex-wrap items-center gap-4 text-sm">
             <Link href="/" className="inline-flex min-h-[40px] items-center hover:text-[var(--brand-primary)]">Home</Link>
-            <Link href="/quote" className="inline-flex min-h-[40px] items-center hover:text-[var(--brand-primary)]">Store</Link>
+            <Link href="/quote" className="inline-flex min-h-[40px] items-center hover:text-[var(--brand-primary)]">Catalogue</Link>
             <Link href="/quote?view=all" className="inline-flex min-h-[40px] items-center hover:text-[var(--brand-primary)]">Products</Link>
-            <Link href="/quote/history" className="inline-flex min-h-[40px] items-center hover:text-[var(--brand-primary)]">My Quotes</Link>
+            <Link href="/quote/history" className="inline-flex min-h-[40px] items-center hover:text-[var(--brand-primary)]">Quotation History</Link>
             <Link href="/quote/basket" className="inline-flex min-h-[40px] items-center hover:text-[var(--brand-primary)]">Quote Cart</Link>
           </nav>
         </div>
@@ -27,7 +27,7 @@ export function QuoteFooter({ settings }: { settings?: SiteSettings }) {
         <div className="flex items-center justify-between gap-2 md:border-t md:border-[var(--brand-border-subtle)] md:pt-3">
           <span className="truncate">
             &copy; {new Date().getFullYear()} {biz.brandName}
-            <span className="hidden md:inline">. Prices are shared via official quote.</span>
+            <span className="hidden md:inline">. Quotation requests are mutually confirmed by buyer and seller.</span>
           </span>
           <Link href="/" className="shrink-0 font-medium text-[var(--brand-muted)] hover:text-[var(--brand-primary)]">
             {biz.brandName}

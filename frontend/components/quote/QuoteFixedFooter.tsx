@@ -15,7 +15,7 @@ interface QuoteFixedFooterProps {
 }
 
 /**
- * Mobile: contextual fixed Quote Cart CTA strip above 4-tab storefront nav (Store | Products | Quote Cart | My Quotes).
+ * Mobile: contextual fixed Quote Cart CTA strip above 4-tab nav (Catalogue | Products | Quote Cart | Quotation History).
  * Desktop: floating bottom-right fixed Quote Cart pill avoiding full-width product card CTA overlap.
  */
 export function QuoteFixedFooter({ variant, isListing = false, totalQuantity, isMounted }: QuoteFixedFooterProps) {
@@ -51,7 +51,7 @@ export function QuoteFixedFooter({ variant, isListing = false, totalQuantity, is
                   <span>{totalQuantity} {totalQuantity === 1 ? 'item' : 'items'} in Quote Cart</span>
                 </span>
                 <span className="rounded-md bg-white px-2.5 py-1 text-[11px] font-bold text-[var(--brand-primary)]">
-                  View Cart &rarr;
+                  View Quote Cart &rarr;
                 </span>
               </Link>
             </div>
@@ -83,7 +83,7 @@ export function QuoteFixedFooter({ variant, isListing = false, totalQuantity, is
         <div className="grid grid-cols-4">
           <Link href="/quote" aria-current={isStoreActive ? 'page' : undefined} className={tabCls(isStoreActive)}>
             <HomeIcon className="h-5 w-5 shrink-0" />
-            <span className="truncate">Store</span>
+            <span className="truncate">Catalogue</span>
           </Link>
           <Link href="/quote?view=all" aria-current={isProductsActive ? 'page' : undefined} className={tabCls(isProductsActive)}>
             <GridIcon className="h-5 w-5 shrink-0" />
@@ -102,7 +102,7 @@ export function QuoteFixedFooter({ variant, isListing = false, totalQuantity, is
           </Link>
           <Link href="/quote/history" aria-current={isHistoryActive ? 'page' : undefined} className={tabCls(isHistoryActive)}>
             <DocumentIcon className="h-5 w-5 shrink-0" />
-            <span className="truncate">My Quotes</span>
+            <span>Quotation History</span>
           </Link>
         </div>
         </nav>

@@ -52,13 +52,13 @@ export function QuoteHeader({ settings }: { settings?: SiteSettings }) {
 
           <nav aria-label="Quote navigation" className="hidden md:flex items-center gap-5">
             <Link href="/quote" aria-current={isCatalogHome ? 'page' : undefined} className={navCls(isCatalogHome)}>
-              Store
+              Catalogue
             </Link>
             <Link href="/quote?view=all" aria-current={isProducts ? 'page' : undefined} className={navCls(isProducts)}>
               Products
             </Link>
             <Link href="/quote/history" aria-current={isHistory ? 'page' : undefined} className={navCls(isHistory)}>
-              My Quotes
+              Quotation History
             </Link>
           </nav>
         </div>

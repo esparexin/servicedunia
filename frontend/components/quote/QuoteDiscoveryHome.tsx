@@ -24,7 +24,7 @@ interface QuoteDiscoveryHomeProps {
   onRetry: () => void;
 }
 
-/** Discovery storefront ordering: Shop by Category -> Featured Hardware -> Shop by Brand. */
+/** Discovery catalogue ordering: Browse by Category -> Featured Hardware -> Browse by Brand. */
 export function QuoteDiscoveryHome({
   categories, brands, products, loading, error,
   onBrowseAll, onSelectCategory, onSelectBrand,
@@ -40,7 +40,7 @@ export function QuoteDiscoveryHome({
         <section aria-labelledby="quote-cat-heading" className="space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <h2 id="quote-cat-heading" className="text-xs sm:text-sm font-medium text-[var(--brand-muted)]">
-              Shop by Category
+              Browse by Category
             </h2>
             {(rootCategories.length > 8 || categories.length > visibleCats.length) && (
               <button type="button" onClick={onBrowseAll} className="sd-compact text-xs font-medium text-[var(--brand-primary)] hover:underline">
@@ -110,7 +110,7 @@ export function QuoteDiscoveryHome({
       {brands.length > 0 && (
         <section aria-labelledby="quote-brand-heading" className="space-y-2.5">
           <h2 id="quote-brand-heading" className="text-xs sm:text-sm font-medium text-[var(--brand-muted)]">
-            Shop by Brand
+            Browse by Brand
           </h2>
           <div className="flex flex-wrap gap-2.5">
             {brands.slice(0, 12).map((brand) => (

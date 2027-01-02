@@ -122,16 +122,14 @@ export type TemplateFieldSection = (typeof TEMPLATE_FIELD_SECTIONS)[number];
 
 export const QUOTE_PRICING_DISCLOSURES = {
   PRIMARY: [
-    'All displayed prices are indicative estimates/quotation prices and may vary at the time of purchase',
-    'depending on prevailing market conditions, supplier pricing and product availability.',
-    'Additional offers or discounts may sometimes be available during the purchase process.',
-    'We follow a market-challenging quotation process to help customers explore competitive offers.',
-    'Final pricing and commercial terms will be confirmed during quotation.',
+    'Submitting a quotation request does not confirm a purchase or order.',
+    'All displayed catalogue details and quotation estimates are indicative only.',
+    'Final pricing, stock availability, specifications, brands, warranty, quantities, installation, delivery, and commercial terms are discussed and mutually confirmed between buyer and seller.',
   ].join(' '),
   COMPACT:
-    'Indicative quotation price. Actual purchase price may vary. Additional offers may be available at purchase.',
+    'Indicative quotation only; does not confirm a purchase. Final commercial terms are mutually confirmed by buyer and seller.',
   BASKET:
-    'Your quotation is an estimate based on the available pricing information. Final pricing may change at the time of purchase, and additional offers may be available. Our team will confirm the applicable commercial terms.',
+    'Submitting a quotation request does not confirm a purchase. Final pricing, availability, specifications, brands, warranty, quantities, installation, delivery, and commercial terms are discussed and mutually confirmed between buyer and seller.',
 } as const;
 
 export type QuotePricingDisclosureKey = keyof typeof QUOTE_PRICING_DISCLOSURES;

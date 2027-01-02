@@ -69,18 +69,18 @@ export function QuoteProductCard({
               <button
                 type="button"
                 onClick={() => onSetBasketQty(defaultVariantId, inBasketQty - 1)}
-                aria-label={`Decrease quantity for ${product.name}`}
+                aria-label={`Decrease required quantity for ${product.name}`}
                 className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-l-lg hover:bg-[var(--brand-primary)]/15 lg:min-h-[38px] lg:min-w-[38px]"
               >
                 -
               </button>
-              <span className="tabular-nums px-1" aria-label={`${inBasketQty} in cart`}>
-                {inBasketQty}<span className="hidden sm:inline"> in Cart</span>
+              <span className="tabular-nums px-1" aria-label={`${inBasketQty} in quote cart`}>
+                {inBasketQty}<span className="hidden sm:inline"> in Quote Cart</span>
               </span>
               <button
                 type="button"
                 onClick={() => onAddToBasket(defaultVariantId)}
-                aria-label={`Increase quantity for ${product.name}`}
+                aria-label={`Increase required quantity for ${product.name}`}
                 className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-r-lg hover:bg-[var(--brand-primary)]/15 lg:min-h-[38px] lg:min-w-[38px]"
               >
                 +
@@ -96,7 +96,7 @@ export function QuoteProductCard({
                 'text-[var(--brand-primary)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white',
               ].join(' ')}
             >
-              Add to Quote
+              Add to Quote Cart
             </button>
           )}
         </div>

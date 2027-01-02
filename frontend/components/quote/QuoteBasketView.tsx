@@ -76,7 +76,7 @@ export function QuoteBasketView({ defaultUnlistedOpen = false }: { defaultUnlist
             <StateBanner tone="success" message={`Quotation request ${submitted.referenceNumber} received!`} submessage={submitted.expectedResponseText ? `Expected response: ${submitted.expectedResponseText}` : undefined} />
             <div className="flex flex-wrap gap-2">
               <Link href="/quote" className="sd-compact inline-flex min-h-[42px] items-center rounded-xl border border-[var(--brand-border)] bg-white px-4 text-xs sm:text-sm font-semibold text-[var(--brand-text)]">Continue Browsing</Link>
-              <Link href="/quote/history" className="sd-compact inline-flex min-h-[42px] items-center rounded-xl bg-[var(--brand-primary)] px-4 text-xs sm:text-sm font-semibold text-white hover:bg-[var(--brand-primary-hover)]">View My Quotations</Link>
+              <Link href="/quote/history" className="sd-compact inline-flex min-h-[42px] items-center rounded-xl bg-[var(--brand-primary)] px-4 text-xs sm:text-sm font-semibold text-white hover:bg-[var(--brand-primary-hover)]">View Quotation History</Link>
             </div>
           </div>
         ) : step === 'submit' && basket.items.length > 0 ? (

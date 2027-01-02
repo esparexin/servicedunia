@@ -231,4 +231,9 @@ test('spec filters, route state, regex safety, and form validation work determin
   const warrantyField = { ...fields[0], attributeId: OID_2, slug: 'warranty', name: 'Warranty', valueType: 'text', isRequired: false };
   assert.ok(esmContracts.validateSpecValueType(warrantyField, '12'));
   assert.equal(esmContracts.validateSpecValueType(warrantyField, '12 months'), null);
+
+  for (const copy of Object.values(esmContracts.QUOTE_PRICING_DISCLOSURES)) {
+    assert.ok(copy.toLowerCase().includes('does not confirm a purchase'));
+    assert.ok(!/during the purchase process|at purchase/i.test(copy));
+  }
 });

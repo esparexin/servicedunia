@@ -3,6 +3,8 @@ const {
   collectDescendantCategoryIds,
   formatSpecificationLabel,
   formatSpecificationValue,
+  normalizeWarrantyForSave,
+  parseWarrantyDuration,
   resolveCanonicalQuoteBrand,
 } = require('@servicedunia/contracts');
 const DeviceBrand = require('../../models/deviceBrand.model');
@@ -41,6 +43,18 @@ async function resolvePublicSearchContext(rawQuery, categoryCtx) {
       const target = attr.valueType === 'number' && numericVal !== null ? numericVal : rx;
       if (attr.valueType !== 'number' || numericVal !== null) {
         specClauses.push({ [`specifications.${attr.slug}`]: target }, { [`variants.options.${attr.slug}`]: target });
+      }
+      if (attr.slug === 'warranty') {
+        const parsedWarranty = parseWarrantyDuration(trimmed);
+        if (parsedWarranty) {
+          const normalized = normalizeWarrantyForSave(trimmed);
+          const yrs = parsedWarranty.unit === 'year' ? parsedWarranty.amount : parsedWarranty.amount / 12;
+          const variants = [normalized];
+          if (Number.isInteger(yrs) && yrs > 0) {
+            variants.push(new RegExp(`^${yrs}\\s*-?\\s*(year|years|yr|yrs)$`, 'i'), new RegExp(`^${yrs * 12}\\s*-?\\s*(month|months|mo|mos)$`, 'i'));
+          }
+          specClauses.push({ [`specifications.${attr.slug}`]: { $in: variants } }, { [`variants.options.${attr.slug}`]: { $in: variants } });
+        }
       }
     }
   }

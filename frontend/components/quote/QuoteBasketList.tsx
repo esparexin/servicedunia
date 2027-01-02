@@ -50,11 +50,11 @@ export function QuoteBasketList({ items, onUpdateQty, onRemoveItem }: QuoteBaske
             )}
 
             <div className="flex shrink-0 items-center gap-1">
-              <div className="flex items-center rounded-md border border-[var(--brand-border)] bg-white">
+              <div className="flex items-center rounded-md border border-[var(--brand-border)] bg-white" role="group" aria-label={`Required quantity for ${item.productName}`}>
                 <button
                   type="button"
                   onClick={() => onUpdateQty(item.id, item.quantity - 1)}
-                  aria-label={`Decrease quantity for ${item.productName}`}
+                  aria-label={`Decrease required quantity for ${item.productName}`}
                   className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-l-md text-xs font-semibold hover:bg-[var(--brand-surface-subtle)] md:min-h-[32px] md:min-w-[32px]"
                 >
                   -
@@ -65,7 +65,7 @@ export function QuoteBasketList({ items, onUpdateQty, onRemoveItem }: QuoteBaske
                 <button
                   type="button"
                   onClick={() => onUpdateQty(item.id, item.quantity + 1)}
-                  aria-label={`Increase quantity for ${item.productName}`}
+                  aria-label={`Increase required quantity for ${item.productName}`}
                   className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-r-md text-xs font-semibold hover:bg-[var(--brand-surface-subtle)] md:min-h-[32px] md:min-w-[32px]"
                 >
                   +

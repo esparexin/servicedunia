@@ -147,7 +147,10 @@ test('isolated MongoDB discovery E2E: hierarchy, multi-category dedup, search ma
     const authHeaders = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
 
     const brand = await DeviceBrand.create({ name: 'CP Plus', slug: 'cp-plus', aliases: ['cpplus'], deviceTypes: ['CCTV'], publicStatus: 'DRAFT', deskEnabled: true });
-    await QuoteMasterAttribute.create({ name: 'Resolution', slug: 'resolution', valueType: 'select', isSearchable: true, isFilterable: true, options: [{ value: '2mp', label: '2MP' }, { value: '4mp', label: '4MP' }] });
+    await QuoteMasterAttribute.create([
+      { name: 'Resolution', slug: 'resolution', valueType: 'select', isSearchable: true, isFilterable: true, options: [{ value: '2mp', label: '2MP' }, { value: '4mp', label: '4MP' }] },
+      { name: 'Warranty', slug: 'warranty', valueType: 'text', isSearchable: true, isFilterable: false },
+    ]);
 
     const [rootAcc, childBnc, , draftRoot] = await QuoteCategory.create([
       { name: 'CCTV Accessories', slug: 'cctv-accessories', status: 'PUBLISHED', parentId: null },
@@ -159,7 +162,7 @@ test('isolated MongoDB discovery E2E: hierarchy, multi-category dedup, search ma
     await QuoteCategory.create({ name: 'Orphan Child', slug: 'orphan-child', status: 'PUBLISHED', parentId: draftRoot._id });
 
     await QuoteProduct.create([
-      { name: 'PVC Box', slug: 'pvc-box', categoryIds: [rootAcc._id], status: 'PUBLISHED', images: img },
+      { name: 'PVC Box', slug: 'pvc-box', categoryIds: [rootAcc._id], specifications: { warranty: '1 year' }, status: 'PUBLISHED', images: [] },
       { name: 'CP Plus Dome Cam', slug: 'cp-plus-dome-cam', brandId: brand._id, categoryIds: [rootAcc._id, childBnc._id], model: 'CP-URC-24', mpn: 'MPN-CP24', specifications: { resolution: '2mp' }, variants: [{ sku: 'SKU-CP-24', options: { resolution: '4mp' } }], status: 'PUBLISHED', images: img },
       { name: 'Draft Hidden Cam', slug: 'draft-hidden-cam', brandId: brand._id, categoryIds: [rootAcc._id], status: 'DRAFT' },
       { name: 'Archived Hidden Cam', slug: 'archived-hidden-cam', brandId: brand._id, categoryIds: [rootAcc._id], status: 'ARCHIVED', images: img },
@@ -186,10 +189,21 @@ test('isolated MongoDB discovery E2E: hierarchy, multi-category dedup, search ma
       const r = await (await fetch(`${baseUrl}/public/quote/products?q=${encodeURIComponent(q)}`)).json();
       assert.ok(r.data.items.some((i) => i.slug === 'cp-plus-dome-cam'), `Expected match for "${q}"`);
     }
+    assert.equal((await (await fetch(`${baseUrl}/public/quote/products?q=12%20months`)).json()).data.items[0]?.slug, 'pvc-box');
+    assert.equal((await (await fetch(`${baseUrl}/public/quote/products?q=1%20year`)).json()).data.items[0]?.slug, 'pvc-box');
     assert.equal((await (await fetch(`${baseUrl}/public/quote/products?q=Draft%20Hidden`)).json()).data.total, 0);
     assert.equal((await (await fetch(`${baseUrl}/public/quote/products?q=Archived%20Hidden`)).json()).data.total, 0);
     const facetRes = await (await fetch(`${baseUrl}/public/quote/facets?specs=resolution=4mp`)).json();
     assert.ok(facetRes.data.attributes[0].values.some((v) => v.value === '4mp'));
+
+    const genericCreate = await (await fetch(`${baseUrl}/admin/quote/products`, {
+      method: 'POST', headers: authHeaders,
+      body: JSON.stringify({ name: 'Generic Accessory No Img', slug: 'generic-no-img', categoryIds: [rootAcc._id], status: 'PUBLISHED', specifications: { warranty: '12 months' }, images: [] }),
+    })).json();
+    assert.equal(genericCreate.data.status, 'PUBLISHED');
+    assert.equal(genericCreate.data.specifications.warranty, '1 year');
+    assert.deepEqual(genericCreate.data.images, []);
+    assert.equal(genericCreate.data.brandId, null);
 
     const cpProd = [...p1.data.items, ...p2.data.items].find((i) => i.slug === 'cp-plus-dome-cam');
     const varCreate = await (await fetch(`${baseUrl}/admin/quote/products/${cpProd.id}/variants`, {

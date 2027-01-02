@@ -4,7 +4,7 @@ import { buildPageMetadata } from '@/lib/seo';
 export const dynamic = 'force-dynamic';
 
 export const metadata = buildPageMetadata({
-  title: 'My Quotations',
+  title: 'Quotation History',
   description: 'Private guest quotation history and PDF downloads.',
   path: '/quote/history',
   noIndex: true,
