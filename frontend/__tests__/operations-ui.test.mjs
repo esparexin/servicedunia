@@ -107,10 +107,9 @@ test('customer Job Sheet financials and printable documents never expose private
   assert.ok(!adminShell.includes("href: '/admin/about'") && !adminShell.includes("href: '/admin/users'"));
 
   const settingsWorkspace = readFrontend('components/admin/AdminSettingsWorkspace.tsx');
-  assert.ok(settingsWorkspace.includes('TabsNav') && settingsWorkspace.includes("id: 'about'") && settingsWorkspace.includes("id: 'users'"));
-  assert.ok(settingsWorkspace.includes('superAdminOnly: true') && settingsWorkspace.includes('hidden={!isFormTab}'));
-  assert.ok(readFrontend('app/admin/about/page.tsx').includes("redirect('/admin/settings?tab=about')"));
-  assert.ok(readFrontend('app/admin/users/page.tsx').includes("redirect('/admin/settings?tab=users')"));
+  assert.ok(settingsWorkspace.includes('TabsNav') && settingsWorkspace.includes("about: '/admin/about'") && settingsWorkspace.includes("users: '/admin/users'"));
+  assert.ok(readFrontend('app/admin/about/page.tsx').includes('AboutEditorPanel'));
+  assert.ok(readFrontend('app/admin/users/page.tsx').includes('AdminUserManagerPanel'));
   assert.ok(readFrontend('components/ui/Tabs.tsx').includes('ArrowRight'));
   assert.ok(readFrontend('components/ui/CollapsibleSection.tsx').includes('<details'));
 

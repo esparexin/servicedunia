@@ -18,7 +18,7 @@ export function PublicationAuditModal({
   open: boolean;
   onClose: () => void;
   token: string;
-  entityType: PublicationEntityType;
+  entityType?: PublicationEntityType;
 }) {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState<number>(PAGINATION_DEFAULTS.DEFAULT_LIMIT);

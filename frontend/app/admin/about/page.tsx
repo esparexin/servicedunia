@@ -1,5 +1,5 @@
-import { redirect } from 'next/navigation';
+import { AboutEditorPanel } from '@/components/admin/AboutEditorPanel';
 
 export default function AdminAboutPage() {
-  redirect('/admin/settings?tab=about');
+  return <AboutEditorPanel />;
 }
