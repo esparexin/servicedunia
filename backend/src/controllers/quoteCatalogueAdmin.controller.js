@@ -30,11 +30,11 @@ exports.deleteCategory = asyncHandler(async (req, res) => {
 });
 
 exports.listProducts = asyncHandler(async (req, res) => {
-  return sendSuccess(res, await productService.listAdminProducts(req.validatedQuery || req.query));
+  return sendSuccess(res, await productService.listAdminProducts(req.validatedQuery || req.query, req.admin));
 });
 
 exports.getProductById = asyncHandler(async (req, res) => {
-  const item = await productService.getAdminProductById(req.params.id);
+  const item = await productService.getAdminProductById(req.params.id, req.admin);
   return item ? sendSuccess(res, item) : notFound(res, req, 'Quote product');
 });
 

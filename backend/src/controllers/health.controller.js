@@ -1,3 +1,4 @@
+const { healthDtoSchema } = require('@servicedunia/contracts');
 const { getDbReadiness } = require('../config/db');
 const { sendSuccess } = require('../utils/response');
 
@@ -9,11 +10,11 @@ const getHealth = (_req, res) => {
   const statusCode = ready ? 200 : 503;
   return sendSuccess(
     res,
-    {
+    healthDtoSchema.parse({
       status: ready ? 'ok' : 'degraded',
       ready,
       uptimeSeconds: Math.floor(process.uptime()),
-    },
+    }),
     statusCode,
   );
 };

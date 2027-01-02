@@ -126,9 +126,10 @@ test('image.service and mediaLifecycle preserve shared references and delete onl
     );
     assert.deepEqual(destroyed, ['drop-1']);
 
-    const skippedOrphan = await mediaLifecycle.deleteOrphanedMedia('servicedunia/services/shared-1', { role: 'ADMIN' });
+    const skippedOrphan = await mediaLifecycle.deleteOrphanedMedia('servicedunia/services/shared-1', { role: 'ADMIN', appRoles: [{ app: 'servicedunia', role: 'CMS_EDITOR' }] });
     assert.deepEqual(skippedOrphan, { deleted: false, reason: 'referenced' });
     await assert.rejects(() => mediaLifecycle.deleteOrphanedMedia('servicedunia/hero/h1', { role: 'ADMIN' }), { status: 403 });
+    await assert.rejects(() => mediaLifecycle.deleteOrphanedMedia('servicedunia/services/shared-1', { role: 'ADMIN', appRoles: [] }), { status: 403 });
   } finally {
     cloudinary.uploader.destroy = origDestroy;
     [Service.exists, Category.exists, Blog.exists, About.exists, Setting.exists] = origExists;

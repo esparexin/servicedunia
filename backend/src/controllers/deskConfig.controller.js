@@ -1,4 +1,4 @@
-const { deviceBrandDtoSchema } = require('@servicedunia/contracts');
+const { deviceBrandDtoSchema, sharedRepairOptionsDtoSchema } = require('@servicedunia/contracts');
 const deskConfigService = require('../services/deskConfig.service');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
@@ -9,8 +9,19 @@ exports.getDeskBootstrap = asyncHandler(async (_req, res) => {
   return sendSuccess(res, mapDeskBootstrapDto(data));
 });
 
+exports.getSharedRepairOptions = asyncHandler(async (_req, res) => {
+  const data = await deskConfigService.getSharedRepairOptions();
+  return sendSuccess(
+    res,
+    sharedRepairOptionsDtoSchema.parse({
+      brands: (data.brands || []).map(mapDeviceBrandDto),
+      commonProblemPresets: data.commonProblemPresets || [],
+    }),
+  );
+});
+
 exports.updateDeskConfig = asyncHandler(async (req, res) => {
-  const data = await deskConfigService.updateDeskConfig(req.body, req.admin?._id);
+  const data = await deskConfigService.updateDeskConfig(req.body, req.admin);
   return sendSuccess(res, mapDeskBootstrapDto(data));
 });
 

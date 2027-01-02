@@ -8,10 +8,12 @@ const {
   canTransitionQuotation,
   quotationMetricsResponseSchema,
 } = require('@servicedunia/contracts');
+const { AUDIT_ACTION_TYPES } = require('../../constants');
 const Quotation = require('../../models/quotation.model');
 const { escapeRegex } = require('../../utils/pagination');
 const { getQuoteCompanySnapshot } = require('../setting.service');
 const { toAdminQuotationDetail, toQuotationItemDto } = require('./quoteDto');
+const { auditQuoteAction } = require('./quoteDtoHelpers');
 const { sumQuotedTotals } = require('./quotePricing.service');
 
 function domainErr(code, message, status = 409) {
@@ -117,13 +119,14 @@ async function getQuotationMetrics() {
   });
 }
 
-async function updateQuotationStatus(id, nextStatus) {
+async function updateQuotationStatus(id, nextStatus, actor = null) {
   const doc = await Quotation.findById(id);
   if (!doc) return null;
   if (doc.status === nextStatus) return toAdminQuotationDetail(doc.toObject());
   if (!canTransitionQuotation(doc.status, nextStatus)) {
     throw domainErr(ERROR_CODES.CONFLICT, 'Quotation status transition is not allowed', 409);
   }
+  const previousStatus = doc.status;
   doc.status = nextStatus;
   if (nextStatus === QUOTE_STATUS.ISSUED) {
     if (!doc.companySnapshot) doc.companySnapshot = await getQuoteCompanySnapshot();
@@ -134,10 +137,11 @@ async function updateQuotationStatus(id, nextStatus) {
     }
   }
   await doc.save();
+  await auditQuoteAction(actor, AUDIT_ACTION_TYPES.QUOTATION_STATUS_UPDATE, 'Quotation', String(doc._id), `Updated quotation ${doc.referenceNumber} (${previousStatus} -> ${nextStatus})`, { referenceNumber: doc.referenceNumber, previousStatus, nextStatus });
   return toAdminQuotationDetail(doc.toObject());
 }
 
-async function resolveQuotationItems(id, input) {
+async function resolveQuotationItems(id, input, actor = null) {
   const doc = await Quotation.findById(id);
   if (!doc) return null;
   if (doc.status === QUOTE_STATUS.REJECTED) {
@@ -197,6 +201,7 @@ async function resolveQuotationItems(id, input) {
   doc.status = doc.status === QUOTE_STATUS.DELIVERED ? QUOTE_STATUS.DELIVERED : QUOTE_STATUS.ISSUED;
   doc.revisions.push(buildRevisionRecord(doc));
   await doc.save();
+  await auditQuoteAction(actor, AUDIT_ACTION_TYPES.QUOTATION_PRICE_RESOLVE, 'Quotation', String(doc._id), `Resolved quotation ${doc.referenceNumber} revision ${doc.revisionNumber}`, { referenceNumber: doc.referenceNumber, revisionNumber: doc.revisionNumber, itemCount: (input.items || []).length });
   return toAdminQuotationDetail(doc.toObject());
 }
 

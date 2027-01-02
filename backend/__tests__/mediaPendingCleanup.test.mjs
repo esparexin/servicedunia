@@ -62,20 +62,22 @@ test('mediaLifecycle enforces pending upload ownership, failure retry safety, an
 
   try {
     const res = { statusCode: 200, body: null, status(c) { this.statusCode = c; return this; }, json(p) { this.body = p; return this; } };
+    const cmsEditor = { _id: 'adm1', role: 'ADMIN', appRoles: [{ app: 'servicedunia', role: 'CMS_EDITOR' }] };
+    const otherCmsEditor = { _id: 'adm2', role: 'ADMIN', appRoles: [{ app: 'servicedunia', role: 'CMS_EDITOR' }] };
     await mediaController.uploadImage(
-      { file: { buffer: Buffer.from('x'), originalname: 'own.webp' }, body: { target: 'services' }, admin: { _id: 'adm1', role: 'ADMIN' } },
+      { file: { buffer: Buffer.from('x'), originalname: 'own.webp' }, body: { target: 'services' }, admin: cmsEditor },
       res,
       (e) => { if (e) throw e; },
     );
     assert.equal(store.get('servicedunia/services/own-1')?.uploadedBy, 'adm1');
 
     await assert.rejects(
-      () => mediaLifecycle.deleteOrphanedMedia('servicedunia/services/own-1', { _id: 'adm2', role: 'ADMIN' }),
+      () => mediaLifecycle.deleteOrphanedMedia('servicedunia/services/own-1', otherCmsEditor),
       { status: 403 },
     );
 
     failDestroyOnce = true;
-    const retryPending = await mediaLifecycle.deleteOrphanedMedia('servicedunia/services/own-1', { _id: 'adm1', role: 'ADMIN' });
+    const retryPending = await mediaLifecycle.deleteOrphanedMedia('servicedunia/services/own-1', cmsEditor);
     assert.deepEqual(retryPending, { deleted: false, reason: 'provider_error' });
     assert.equal(store.has('servicedunia/services/own-1'), true);
 

@@ -99,7 +99,7 @@ async function createRule(body, actor) {
   });
   await markRulesInitialized();
   await recordPublicationAudit({
-    entityType: PUBLICATION_ENTITY_TYPES.QUOTE_COMPATIBILITY_RULE || 'QUOTE_COMPATIBILITY_RULE',
+    entityType: PUBLICATION_ENTITY_TYPES.QUOTE_COMPATIBILITY_RULE,
     entityId: created._id,
     entitySlug: created.slug,
     entityTitle: created.name,
@@ -138,7 +138,7 @@ async function updateRuleStatus(id, status, actor) {
     syncSlugLockOnStatus(existing, prevStatus, nextStatus);
     await existing.save();
     await recordPublicationAudit({
-      entityType: PUBLICATION_ENTITY_TYPES.QUOTE_COMPATIBILITY_RULE || 'QUOTE_COMPATIBILITY_RULE',
+      entityType: PUBLICATION_ENTITY_TYPES.QUOTE_COMPATIBILITY_RULE,
       entityId: existing._id,
       entitySlug: existing.slug,
       entityTitle: existing.name,

@@ -1,7 +1,9 @@
 const {
+  PERMISSIONS,
   adminQuoteProductDetailResponseSchema,
   adminQuoteProductListItemSchema,
   calculateQuotePricing,
+  hasPermission,
   publicQuoteProductSchema,
   quoteCategoryResponseSchema,
 } = require('@servicedunia/contracts');
@@ -119,7 +121,8 @@ function toPublicQuoteProductDto(doc, categoryMap, brandMap) {
   });
 }
 
-function buildAdminProductListRaw(doc) {
+function buildAdminProductListRaw(doc, actor = null) {
+  const canReadPricing = !actor || hasPermission(actor, PERMISSIONS.QUOTE_PRODUCTS_PRICING_READ);
   return {
     id: String(doc._id),
     brandId: doc.brandId ? String(doc.brandId) : null,
@@ -132,20 +135,25 @@ function buildAdminProductListRaw(doc) {
     unit: doc.unit || 'piece',
     specReviewRequired: Boolean(doc.specReviewRequired),
     status: doc.status,
-    mrpPaise: doc.mrpPaise ?? 0,
-    offerPricePaise: doc.offerPricePaise ?? 0,
-    discountType: doc.discountType,
-    discountValue: doc.discountValue ?? 0,
+    ...(canReadPricing
+      ? {
+          mrpPaise: doc.mrpPaise ?? 0,
+          offerPricePaise: doc.offerPricePaise ?? 0,
+          discountType: doc.discountType,
+          discountValue: doc.discountValue ?? 0,
+        }
+      : {}),
     createdAt: toIso(doc.createdAt),
     updatedAt: toIso(doc.updatedAt),
   };
 }
 
-function toAdminQuoteProductListItem(doc) {
-  return adminQuoteProductListItemSchema.parse(buildAdminProductListRaw(doc));
+function toAdminQuoteProductListItem(doc, actor = null) {
+  return adminQuoteProductListItemSchema.parse(buildAdminProductListRaw(doc, actor));
 }
 
-function toAdminQuoteProductDetail(doc, categoryMap, brandMap) {
+function toAdminQuoteProductDetail(doc, categoryMap, brandMap, actor = null) {
+  const canReadPricing = !actor || hasPermission(actor, PERMISSIONS.QUOTE_PRODUCTS_PRICING_READ);
   const brandDoc = doc.brandId ? brandMap.get(String(doc.brandId)) : null;
   const brand = brandDoc
     ? {
@@ -156,7 +164,7 @@ function toAdminQuoteProductDetail(doc, categoryMap, brandMap) {
       }
     : null;
   return adminQuoteProductDetailResponseSchema.parse({
-    ...buildAdminProductListRaw(doc),
+    ...buildAdminProductListRaw(doc, actor),
     ...(doc.modelId ? { modelId: String(doc.modelId) } : {}),
     compatibleModelIds: (doc.compatibleModelIds || []).map((id) => String(id)),
     description: doc.description ?? null,
@@ -168,10 +176,14 @@ function toAdminQuoteProductDetail(doc, categoryMap, brandMap) {
     variants: (doc.variants || []).map((v) => ({
       ...mapVariantIdentifiers(v),
       productId: String(doc._id),
-      mrpPaise: v.mrpPaise ?? null,
-      offerPricePaise: v.offerPricePaise ?? null,
-      discountType: v.discountType ?? null,
-      discountValue: v.discountValue ?? null,
+      ...(canReadPricing
+        ? {
+            mrpPaise: v.mrpPaise ?? null,
+            offerPricePaise: v.offerPricePaise ?? null,
+            discountType: v.discountType ?? null,
+            discountValue: v.discountValue ?? null,
+          }
+        : {}),
       createdAt: toIso(v.createdAt),
       updatedAt: toIso(v.updatedAt),
     })),
@@ -196,13 +208,17 @@ function toAdminQuoteProductDetail(doc, categoryMap, brandMap) {
       notes: rel.notes ?? null,
       createdAt: toIso(rel.createdAt),
     })),
-    effectivePricing: calculateQuotePricing({
-      mrpPaise: doc.mrpPaise ?? 0,
-      offerPricePaise: doc.offerPricePaise ?? 0,
-      discountType: doc.discountType,
-      discountValue: doc.discountValue ?? 0,
-      quantity: 1,
-    }),
+    ...(canReadPricing
+      ? {
+          effectivePricing: calculateQuotePricing({
+            mrpPaise: doc.mrpPaise ?? 0,
+            offerPricePaise: doc.offerPricePaise ?? 0,
+            discountType: doc.discountType,
+            discountValue: doc.discountValue ?? 0,
+            quantity: 1,
+          }),
+        }
+      : {}),
   });
 }
 

@@ -21,6 +21,7 @@ const {
   toAdminQuoteProductListItem,
   unsetNullishFields,
 } = require('./quoteDto');
+const { assertCanMutateProductPricing } = require('./quoteDtoHelpers');
 const { resolveProductForm } = require('./quoteFormTemplates.service');
 const { resolveSpecsForProductUpdate } = require('./quoteSpecReview.service');
 
@@ -67,17 +68,17 @@ async function assertValidBrandReference(brandId) {
   if (!exists) throw Object.assign(new Error('Invalid brand reference'), { status: 400 });
 }
 
-async function hydrateProductDetail(doc) {
+async function hydrateProductDetail(doc, actor = null) {
   const [categories, brand] = await Promise.all([
     doc.categoryIds?.length ? QuoteCategory.find({ _id: { $in: doc.categoryIds } }).lean() : Promise.resolve([]),
     doc.brandId ? DeviceBrand.findById(doc.brandId).lean() : Promise.resolve(null),
   ]);
   const catMap = new Map(categories.map((c) => [String(c._id), c]));
   const brandMap = brand ? new Map([[String(brand._id), brand]]) : new Map();
-  return toAdminQuoteProductDetail(doc, catMap, brandMap);
+  return toAdminQuoteProductDetail(doc, catMap, brandMap, actor);
 }
 
-async function listAdminProducts(query = {}) {
+async function listAdminProducts(query = {}, actor = null) {
   const filter = {};
   if (query.status) filter.status = query.status;
   if (query.brandId) filter.brandId = query.brandId;
@@ -92,18 +93,19 @@ async function listAdminProducts(query = {}) {
     QuoteProduct.countDocuments(filter),
   ]);
   return adminQuoteProductListResponseSchema.parse({
-    items: rows.map(toAdminQuoteProductListItem),
+    items: rows.map((row) => toAdminQuoteProductListItem(row, actor)),
     total,
   });
 }
 
-async function getAdminProductById(id) {
+async function getAdminProductById(id, actor = null) {
   const doc = await QuoteProduct.findById(id).lean();
-  return doc ? hydrateProductDetail(doc) : null;
+  return doc ? hydrateProductDetail(doc, actor) : null;
 }
 
 async function createProduct(body, actor) {
   const status = resolveCreateStatus(body, actor);
+  assertCanMutateProductPricing(body, null, actor);
   assertPublishedImagesCount(status, body.images || []);
   if (status === CONTENT_STATUS.PUBLISHED) await assertHasPublishedCategory(body.categoryIds);
   await assertValidBrandReference(body.brandId);
@@ -145,13 +147,14 @@ async function createProduct(body, actor) {
     actor,
   });
   if (status === CONTENT_STATUS.PUBLISHED) triggerFrontendRevalidation(['/quote', '/sitemap.xml', `/quote/${created.slug}`]);
-  return hydrateProductDetail(created.toObject());
+  return hydrateProductDetail(created.toObject(), actor);
 }
 
 async function updateProduct(id, body, actor) {
   const existing = await QuoteProduct.findById(id);
   if (!existing) return null;
   assertCanUpdateContent(existing, body, actor);
+  assertCanMutateProductPricing(body, existing, actor);
   const nextStatus = body.status ?? existing.status;
   assertPublishedImagesCount(nextStatus, body.images ?? existing.images ?? []);
   if (nextStatus === CONTENT_STATUS.PUBLISHED) {
@@ -194,7 +197,7 @@ async function updateProduct(id, body, actor) {
     prevStatus,
     actor,
   });
-  return hydrateProductDetail(existing.toObject());
+  return hydrateProductDetail(existing.toObject(), actor);
 }
 
 async function updateProductStatus(id, status, actor) {
@@ -217,7 +220,7 @@ async function updateProductStatus(id, status, actor) {
       actor,
     });
   }
-  return hydrateProductDetail(existing.toObject());
+  return hydrateProductDetail(existing.toObject(), actor);
 }
 
 async function deleteProduct(id, actor) {

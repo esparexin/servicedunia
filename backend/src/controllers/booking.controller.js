@@ -14,11 +14,11 @@ exports.getBooking = asyncHandler(async (req, res) => {
 });
 
 exports.updateStatus = asyncHandler(async (req, res) => {
-  const booking = await bookingService.updateStatus(req.params.id, req.body.status);
+  const booking = await bookingService.updateStatus(req.params.id, req.body.status, req.admin);
   return sendSuccess(res, mapBookingDto(booking));
 });
 
 exports.deleteBooking = asyncHandler(async (req, res) => {
-  await bookingService.delete(req.params.id);
+  await bookingService.delete(req.params.id, req.admin);
   return sendSuccess(res, { message: 'Booking deleted successfully' });
 });

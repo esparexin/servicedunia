@@ -7,7 +7,7 @@ const QuoteCategory = require('../models/quoteCategory.model');
 const QuoteProduct = require('../models/quoteProduct.model');
 const Service = require('../models/service.model');
 const Setting = require('../models/setting.model');
-const { ROLES } = require('../constants');
+const { PERMISSIONS, ROLES, hasPermission } = require('@servicedunia/contracts');
 const imageService = require('./image.service');
 
 const DEFAULT_ABANDONED_AGE_MS = 2 * 60 * 60 * 1000;
@@ -128,6 +128,11 @@ async function deleteOrphanedMedia(publicId, actor) {
   const isOwnerOnly = cleanId.startsWith('servicedunia/hero/') || cleanId.startsWith('servicedunia/locations/');
   if (isOwnerOnly && actor?.role !== ROLES.SUPER_ADMIN) {
     throw Object.assign(new Error('Only Super Admin may remove hero or center gallery assets'), { status: 403 });
+  }
+  const isQuoteAsset = cleanId.startsWith('servicedunia/quote-');
+  const requiredPerm = isQuoteAsset ? PERMISSIONS.QUOTE_MEDIA_WRITE : PERMISSIONS.CMS_MEDIA_WRITE;
+  if (!isOwnerOnly && !hasPermission(actor, requiredPerm)) {
+    throw Object.assign(new Error('Not authorized to remove media assets for this application'), { status: 403 });
   }
   if (canQueryPendingStore('findOne')) {
     const pending = await PendingMedia.findOne({ public_id: cleanId });

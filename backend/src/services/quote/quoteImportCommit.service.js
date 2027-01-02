@@ -5,14 +5,14 @@ const {
   quoteSlugify,
   resolveCanonicalQuoteBrand,
 } = require('@servicedunia/contracts');
-const { CONTENT_STATUS, DEVICE_TYPES, PUBLICATION_ENTITY_TYPES } = require('../../constants');
+const { AUDIT_ACTION_TYPES, CONTENT_STATUS, DEVICE_TYPES, PUBLICATION_ENTITY_TYPES } = require('../../constants');
 const { runInTransaction } = require('../../config/db');
 const DeviceBrand = require('../../models/deviceBrand.model');
 const QuoteCategory = require('../../models/quoteCategory.model');
 const QuoteImportBatch = require('../../models/quoteImportBatch.model');
 const QuoteImportRow = require('../../models/quoteImportRow.model');
 const QuoteProduct = require('../../models/quoteProduct.model');
-const { assertCanTransitionStatus } = require('../publication.guard');
+const { assertCanTransitionStatus, assertCanUpdateContent } = require('../publication.guard');
 const mediaLifecycle = require('../mediaLifecycle.service');
 const { recordPublicationAudit } = require('../publication.service');
 const { triggerFrontendRevalidation } = require('../revalidation.service');
@@ -20,7 +20,7 @@ const { escapeRegex } = require('../../utils/pagination');
 const { stringifyCsv } = require('./quoteCsv.service');
 const { toBatchDto, toRowDto } = require('./quoteImportPreview.service');
 const { assertHasPublishedCategory, getPublishedCategoryContext } = require('./quoteCatalogueFilters');
-const { pickDefinedOptional, unsetNullishFields } = require('./quoteDto');
+const { auditQuoteAction, pickDefinedOptional, unsetNullishFields } = require('./quoteDtoHelpers');
 const { assertPublishedImagesCount, validateAndCleanSpecs } = require('./quoteProductAdmin.service');
 
 const createDoc = async (Model, doc, session) =>
@@ -135,6 +135,7 @@ async function applyUpdateRow(row, actor, session = null) {
   const data = row.rawData || {};
   const product = await QuoteProduct.findById(row.productId).session(session);
   if (!product) throw new Error('Product missing during commit');
+  assertCanUpdateContent(product, data, actor);
   const wasPublished = product.status === CONTENT_STATUS.PUBLISHED;
   if (data.status && data.status !== product.status) {
     assertCanTransitionStatus(data.status, actor);
@@ -203,6 +204,7 @@ async function confirmProductImport(batchId, actor) {
   batch.status = 'completed';
   batch.appliedRows = appliedRows;
   await batch.save();
+  await auditQuoteAction(actor, AUDIT_ACTION_TYPES.QUOTE_IMPORT_CONFIRM, 'QuoteImportBatch', String(batch._id), `Confirmed CSV import (${batch.mode}: ${appliedRows}/${batch.totalRows} rows)`, { mode: batch.mode, appliedRows, totalRows: batch.totalRows }, true);
   if (revalSlugs.size > 0) {
     const slugPaths = Array.from(revalSlugs).slice(0, 50).map((slug) => `/quote/${slug}`);
     triggerFrontendRevalidation(['/quote', '/sitemap.xml', ...slugPaths]);

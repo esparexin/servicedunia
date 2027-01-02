@@ -191,6 +191,32 @@ function getJwtConfig() {
   };
 }
 
+function getGuestCookieSigningConfig(env = process.env) {
+  const guestSecret = (env.GUEST_COOKIE_SECRET || '').trim();
+  const jwtSecret = (env.JWT_SECRET || '').trim();
+  const isProd = env.NODE_ENV === 'production';
+
+  if (isProd) {
+    if (!guestSecret) {
+      throw new Error('GUEST_COOKIE_SECRET must be configured in production');
+    }
+    if (jwtSecret && guestSecret === jwtSecret) {
+      throw new Error('GUEST_COOKIE_SECRET must differ from JWT_SECRET in production');
+    }
+  }
+  return {
+    secret: guestSecret || getJwtConfig().secret,
+    dedicated: Boolean(guestSecret && guestSecret !== jwtSecret),
+  };
+}
+
+function verifyProductionSecurityConfig(env = process.env) {
+  if (env.NODE_ENV === 'production') {
+    getJwtConfig();
+    getGuestCookieSigningConfig(env);
+  }
+}
+
 module.exports = {
   BODY_LIMITS,
   CMS_BODY_LIMIT_PATHS,
@@ -208,4 +234,6 @@ module.exports = {
   approvalLimiter,
   publicReadLimiter,
   getJwtConfig,
+  getGuestCookieSigningConfig,
+  verifyProductionSecurityConfig,
 };

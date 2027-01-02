@@ -1,6 +1,6 @@
 const crypto = require('node:crypto');
 const { BUSINESS_SETTINGS, ERROR_CODES, QUOTE_STORAGE_KEYS } = require('@servicedunia/contracts');
-const { getJwtConfig, isOriginAllowed } = require('../config/security');
+const { getGuestCookieSigningConfig, isOriginAllowed } = require('../config/security');
 const QuoteGuestSession = require('../models/quoteGuestSession.model');
 const { sendError } = require('../utils/response');
 const { generateSecureToken, hashToken } = require('../utils/tokens');
@@ -27,13 +27,12 @@ function parseCookies(header) {
 let warnedFallbackSecret = false;
 
 function getGuestSigningSecret() {
-  const dedicated = (process.env.GUEST_COOKIE_SECRET || '').trim();
-  if (dedicated) return dedicated;
-  if (process.env.NODE_ENV === 'production' && !warnedFallbackSecret) {
+  const { secret, dedicated } = getGuestCookieSigningConfig();
+  if (!dedicated && process.env.NODE_ENV !== 'test' && !warnedFallbackSecret) {
     warnedFallbackSecret = true;
     console.warn('[Security] GUEST_COOKIE_SECRET is unset; configure a dedicated secret separate from JWT_SECRET.');
   }
-  return getJwtConfig().secret;
+  return secret;
 }
 
 function signGuestCookieToken(rawToken) {

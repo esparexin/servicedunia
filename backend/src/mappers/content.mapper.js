@@ -6,6 +6,8 @@ const {
   categoryDtoSchema,
   deviceModelDtoSchema,
   paginatedListSchema,
+  publicationAuditLogDtoSchema,
+  resolveEffectivePermissions,
   serviceDtoSchema,
   siteSettingsDtoSchema,
 } = require('@servicedunia/contracts');
@@ -142,14 +144,42 @@ function mapSiteSettingsDto(doc) {
 
 function mapAdminUserDto(doc) {
   const plain = toPlain(doc) || {};
+  const appRoles = Array.isArray(plain.appRoles)
+    ? plain.appRoles
+        .filter((entry) => entry && entry.app && entry.role)
+        .map((entry) => ({ app: entry.app, role: entry.role }))
+    : [];
+  const effectivePermissions = resolveEffectivePermissions({
+    role: plain.role,
+    isActive: plain.isActive !== false,
+    appRoles,
+  });
   return adminUserDtoSchema.parse({
     ...(plain._id ? { _id: plain._id } : {}),
     ...(doc?.id && typeof doc.id === 'string' ? { id: doc.id } : {}),
     email: plain.email,
     role: plain.role,
+    appRoles,
+    effectivePermissions,
     ...(plain.isActive !== undefined ? { isActive: plain.isActive } : {}),
     ...(plain.createdAt ? { createdAt: plain.createdAt } : {}),
     ...(plain.updatedAt ? { updatedAt: plain.updatedAt } : {}),
+  });
+}
+
+function mapPublicationAuditLogDto(doc) {
+  const plain = toPlain(doc) || {};
+  return publicationAuditLogDtoSchema.parse({
+    _id: String(plain._id),
+    entityType: plain.entityType,
+    entityId: String(plain.entityId),
+    ...(plain.entitySlug ? { entitySlug: plain.entitySlug } : {}),
+    ...(plain.entityTitle ? { entityTitle: plain.entityTitle } : {}),
+    previousStatus: plain.previousStatus,
+    nextStatus: plain.nextStatus,
+    mode: plain.mode || 'SINGLE',
+    ...(plain.actorEmail ? { actorEmail: plain.actorEmail } : {}),
+    createdAt: plain.createdAt || new Date().toISOString(),
   });
 }
 
@@ -170,6 +200,7 @@ module.exports = {
   toPlain,
   normalizeGalleryList,
   mapAdminUserDto,
+  mapPublicationAuditLogDto,
   mapCategoryDto,
   mapServiceDto,
   mapBlogDto,

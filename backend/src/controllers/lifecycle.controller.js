@@ -7,12 +7,12 @@ const { mapAdminJobSheetDto } = require('../mappers/operations.mapper');
 
 exports.updateLifecycle = asyncHandler(async (req, res) => {
   const jobSheet = await lifecycleService.updateLifecycleStatus(req.params.id, req.body);
-  return sendSuccess(res, mapAdminJobSheetDto(jobSheet));
+  return sendSuccess(res, mapAdminJobSheetDto(jobSheet, {}, req.admin));
 });
 
 exports.returnDevice = asyncHandler(async (req, res) => {
   const jobSheet = await lifecycleService.returnDeviceWithoutRepair(req.params.id, req.body);
-  return sendSuccess(res, mapAdminJobSheetDto(jobSheet));
+  return sendSuccess(res, mapAdminJobSheetDto(jobSheet, {}, req.admin));
 });
 
 exports.retryNotification = asyncHandler(async (req, res) => {
@@ -22,12 +22,12 @@ exports.retryNotification = asyncHandler(async (req, res) => {
 
 exports.saveWarranty = asyncHandler(async (req, res) => {
   const jobSheet = await lifecycleService.saveWarranty(req.params.id, req.body);
-  return sendSuccess(res, mapAdminJobSheetDto(jobSheet));
+  return sendSuccess(res, mapAdminJobSheetDto(jobSheet, {}, req.admin));
 });
 
 exports.deliverJobSheet = asyncHandler(async (req, res) => {
   const jobSheet = await lifecycleService.deliverAndCloseJobSheet(req.params.id, req.body);
-  return sendSuccess(res, mapAdminJobSheetDto(jobSheet));
+  return sendSuccess(res, mapAdminJobSheetDto(jobSheet, {}, req.admin));
 });
 
 exports.createRepeatJobSheet = asyncHandler(async (req, res) => {
@@ -41,7 +41,7 @@ exports.createRepeatJobSheet = asyncHandler(async (req, res) => {
   const notifications = await notificationService.listJobSheetNotifications(result.jobSheet._id);
   return sendSuccess(
     res,
-    mapAdminJobSheetDto(result.jobSheet, { customerAccessUrl: result.customerAccessUrl, notifications }),
+    mapAdminJobSheetDto(result.jobSheet, { customerAccessUrl: result.customerAccessUrl, notifications }, req.admin),
     201,
   );
 });
