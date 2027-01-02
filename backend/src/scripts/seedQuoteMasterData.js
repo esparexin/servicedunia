@@ -76,7 +76,7 @@ async function seedCategories(categories, attrIdBySlug, model, summary) {
     const mappedAttributes = (cat.attributes || [])
       .map((entry) => {
         const attributeId = attrIdBySlug.get(entry.attributeSlug);
-        return attributeId ? { attributeId, isRequired: Boolean(entry.isRequired), sortOrder: entry.sortOrder || 0 } : null;
+        return attributeId ? { attributeId, isRequired: Boolean(entry.isRequired), section: entry.section || 'essential', sortOrder: entry.sortOrder || 0 } : null;
       })
       .filter(Boolean);
     const created = await model.create({
@@ -87,6 +87,8 @@ async function seedCategories(categories, attrIdBySlug, model, summary) {
       description: cat.description || null,
       imageUrl: cat.imageUrl || null,
       displayOrder: cat.displayOrder || 0,
+      ...(cat.inheritParentAttributes === false ? { inheritParentAttributes: false } : {}),
+      ...(cat.specDefaults ? { specDefaults: cat.specDefaults } : {}),
       attributes: mappedAttributes,
       status: CONTENT_STATUS.DRAFT,
       slugLocked: false,
