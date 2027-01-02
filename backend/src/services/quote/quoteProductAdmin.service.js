@@ -214,6 +214,7 @@ async function deleteProduct(id, actor) {
 }
 
 module.exports = {
+  assertPublishedImagesCount,
   createProduct,
   deleteProduct,
   getAdminProductById,
@@ -221,4 +222,5 @@ module.exports = {
   listAdminProducts,
   updateProduct,
   updateProductStatus,
+  validateAndCleanSpecs,
 };

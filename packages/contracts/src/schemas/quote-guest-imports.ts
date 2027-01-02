@@ -98,6 +98,7 @@ export const quoteProductImportRowInputSchema = z.object({
   brandName: z.string().max(100).optional(),
   categoryName: z.string().max(100).optional(),
   description: z.string().max(2000).optional(),
+  specifications: z.record(z.string(), z.unknown()).optional(),
   status: quoteProductStatusSchema.default(CONTENT_STATUS.DRAFT),
   mrpPaise: z.number().int().nonnegative().optional(),
   sellingPricePaise: z.number().int().nonnegative().optional(),

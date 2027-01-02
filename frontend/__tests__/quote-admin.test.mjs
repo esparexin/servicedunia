@@ -41,3 +41,21 @@ test('Admin quote panels enforce SUPER_ADMIN gates, debounce, AbortController, C
   assert.ok(templateEditor.includes('updateFormTemplate') && templateEditor.includes('useUnsavedChangesGuard') && templateEditor.includes('MobileActionBar'));
   assert.ok(imports.includes('ConfirmDialog') && !imports.includes('alert(') && !imports.includes('confirm('));
 });
+
+test('Admin quote product editor preserves multi_select specs, multi-category assignments, variant options, and full selector pagination', () => {
+  const adminApi = readFrontend('lib/quote-admin-api.ts');
+  const formHelper = readFrontend('lib/quote-product-form.ts');
+  const specFields = readFrontend('components/admin/QuoteProductSpecFields.tsx');
+  const formBody = readFrontend('components/admin/AdminQuoteProductFormBody.tsx');
+  const variantSection = readFrontend('components/admin/QuoteProductVariantSection.tsx');
+  const productEditor = readFrontend('components/admin/AdminQuoteProductEditor.tsx');
+  const templateEditor = readFrontend('components/admin/AdminQuoteTemplateEditor.tsx');
+
+  assert.ok(adminApi.includes('fetchAllAdminQuoteCategories') && adminApi.includes('fetchAllAdminQuoteBrands') && adminApi.includes('fetchAllAdminQuoteProducts'));
+  assert.ok(formHelper.includes('categoryIds: product?.categories?.map') && formHelper.includes('categoryIds: values.categoryIds'));
+  assert.ok(specFields.includes("field.valueType === 'multi_select'") && specFields.includes('Array.isArray(val)'));
+  assert.ok(formBody.includes('Primary Category') && formBody.includes('Additional Categories'));
+  assert.ok(variantSection.includes('f.isVariantOption') && variantSection.includes('options: cleanedOptions'));
+  assert.ok(productEditor.includes('fetchAllAdminQuoteCategories') && productEditor.includes('fetchAllAdminQuoteProducts'));
+  assert.ok(templateEditor.includes('fetchAllAdminQuoteCategories'));
+});

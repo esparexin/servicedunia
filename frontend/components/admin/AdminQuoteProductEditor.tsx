@@ -7,8 +7,8 @@ import {
   type FormTemplateDto, type QuoteCategoryResponse,
 } from '@servicedunia/contracts';
 import {
-  buildQuoteProductPayload, createAdminQuoteProduct, fetchAdminQuoteBrands, fetchAdminQuoteCategories,
-  fetchAdminQuoteProductById, fetchAdminQuoteProducts, toInitialQuoteProductValues, updateAdminQuoteProduct,
+  buildQuoteProductPayload, createAdminQuoteProduct, fetchAllAdminQuoteBrands, fetchAllAdminQuoteCategories,
+  fetchAdminQuoteProductById, fetchAllAdminQuoteProducts, toInitialQuoteProductValues, updateAdminQuoteProduct,
   type QuoteProductEditorValues,
 } from '@/lib/quote-admin-api';
 import { fetchFormTemplates } from '@/lib/quote-master-api';
@@ -45,18 +45,18 @@ export function AdminQuoteProductEditor({ productId }: { productId?: string }) {
     if (!token) return;
     const c = new AbortController();
     Promise.all([
-      fetchAdminQuoteCategories(token, { limit: 100 }, c.signal),
-      fetchAdminQuoteBrands(token, c.signal),
+      fetchAllAdminQuoteCategories(token, undefined, c.signal),
+      fetchAllAdminQuoteBrands(token, c.signal),
       fetchFormTemplates(token, c.signal),
-      fetchAdminQuoteProducts(token, { limit: 100 }, c.signal),
+      fetchAllAdminQuoteProducts(token, undefined, c.signal),
       productId ? fetchAdminQuoteProductById(token, productId, c.signal) : Promise.resolve(null),
     ])
-      .then(([catRes, brandList, tplList, listRes, prodDoc]) => {
+      .then(([catList, brandList, tplList, prodList, prodDoc]) => {
         if (c.signal.aborted) return;
-        setCategories(Array.isArray(catRes?.items) ? catRes.items : []);
+        setCategories(Array.isArray(catList) ? catList : []);
         setBrands(Array.isArray(brandList) ? brandList : []);
         setTemplates(Array.isArray(tplList) ? tplList : []);
-        setAllProducts(Array.isArray(listRes?.items) ? listRes.items.map((p) => ({ id: p.id, name: p.name })) : []);
+        setAllProducts(Array.isArray(prodList) ? prodList.map((p) => ({ id: p.id, name: p.name })) : []);
         setProduct(prodDoc);
         setValues(toInitialQuoteProductValues(prodDoc));
         setDirty(false);

@@ -43,7 +43,15 @@ export function AdminQuoteProductFormBody({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <FormInput label="Product Name" required value={values.name} onChange={(e) => onPatch({ name: e.target.value, ...(product ? {} : { slug: quoteSlugify(e.target.value) }) })} />
           <FormInput label="URL Slug" required value={values.slug} disabled={Boolean(product && product.status !== CONTENT_STATUS.DRAFT)} onChange={(e) => onPatch({ slug: e.target.value })} />
-          <FormSelect label="Category" value={values.categoryId} onChange={(e) => onPatch({ categoryId: e.target.value })}>
+          <FormSelect
+            label="Primary Category"
+            value={values.categoryIds[0] || ''}
+            onChange={(e) => {
+              const primary = e.target.value;
+              const extra = values.categoryIds.slice(1).filter((id) => id !== primary);
+              onPatch({ categoryIds: primary ? [primary, ...extra] : extra });
+            }}
+          >
             <option value="">None</option>
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </FormSelect>
@@ -65,6 +73,32 @@ export function AdminQuoteProductFormBody({
         </div>
         {product && <p className="text-xs text-[var(--brand-muted)]">Effective unit price: {formatInrFromPaise(product.effectivePricing.finalUnitPricePaise)}</p>}
         <FormTextarea label="Description" rows={3} value={values.description} onChange={(e) => onPatch({ description: e.target.value })} />
+        {categories.length > 1 && (
+          <fieldset className="rounded-lg border border-[var(--brand-border)] p-2.5 space-y-1.5">
+            <legend className="px-1 text-xs font-semibold text-[var(--brand-text)]">Additional Categories</legend>
+            <div className="flex flex-wrap gap-2">
+              {categories.filter((c) => c.id !== values.categoryIds[0]).map((c) => {
+                const checked = values.categoryIds.includes(c.id);
+                return (
+                  <label key={c.id} className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-[var(--brand-border)] px-2 py-1 text-xs cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={(e) => {
+                        const rest = e.target.checked
+                          ? [...values.categoryIds, c.id]
+                          : values.categoryIds.filter((id) => id !== c.id);
+                        onPatch({ categoryIds: Array.from(new Set(rest)) });
+                      }}
+                      className="h-3.5 w-3.5 rounded border-[var(--brand-border-strong)]"
+                    />
+                    <span>{c.name}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
       </div>
 
       <div hidden={tab !== 'specs'} className="bg-white border border-[var(--brand-border)] rounded-xl p-4 space-y-4">
@@ -72,7 +106,7 @@ export function AdminQuoteProductFormBody({
           <option value="">Auto-resolve from category</option>
           {templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
         </FormSelect>
-        <QuoteProductSpecFields token={token} categoryIds={values.categoryId ? [values.categoryId] : []} templateId={values.templateId || null} specifications={values.specifications} onChange={(specifications) => onPatch({ specifications })} />
+        <QuoteProductSpecFields token={token} categoryIds={values.categoryIds} templateId={values.templateId || null} specifications={values.specifications} onChange={(specifications) => onPatch({ specifications })} />
         <GalleryManagerField
           label="Product Images"
           token={token}

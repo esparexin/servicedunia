@@ -3,18 +3,16 @@
 import { useState } from 'react';
 import {
   QUOTE_PRODUCT_RELATIONSHIP_TYPES,
-  rupeesToPaise,
   type AdminQuoteProductDetailResponse,
   type QuoteProductRelationshipType,
 } from '@servicedunia/contracts';
 import {
   createAdminQuoteRelationship,
-  createAdminQuoteVariant,
   deleteAdminQuoteRelationship,
-  deleteAdminQuoteVariant,
 } from '@/lib/quote-admin-api';
 import { Button } from '@/components/ui/Button';
-import { FormInput, FormSelect } from '@/components/ui/FormField';
+import { FormSelect } from '@/components/ui/FormField';
+import { QuoteProductVariantSection } from './QuoteProductVariantSection';
 
 export function QuoteProductNestedPanel({
   token,
@@ -29,33 +27,9 @@ export function QuoteProductNestedPanel({
   onUpdated: (next: AdminQuoteProductDetailResponse) => void;
   onError: (msg: string) => void;
 }) {
-  const [sku, setSku] = useState('');
-  const [model, setModel] = useState('');
-  const [offerRupees, setOfferRupees] = useState('');
   const [targetProductId, setTargetProductId] = useState('');
   const [relType, setRelType] = useState<QuoteProductRelationshipType>('compatible');
   const [busy, setBusy] = useState(false);
-
-  const handleAddVariant = async () => {
-    setBusy(true);
-    try {
-      const offer = offerRupees ? rupeesToPaise(offerRupees) : null;
-      const updated = await createAdminQuoteVariant(token, product.id, {
-        sku: sku.trim() || null,
-        model: model.trim() || null,
-        offerPricePaise: offer,
-        mrpPaise: offer,
-      });
-      onUpdated(updated);
-      setSku('');
-      setModel('');
-      setOfferRupees('');
-    } catch (err: unknown) {
-      onError(err instanceof Error ? err.message : 'Unable to add variant.');
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const handleAddRel = async () => {
     if (!targetProductId) return;
@@ -77,27 +51,14 @@ export function QuoteProductNestedPanel({
 
   return (
     <div className="space-y-4">
-      <div className="border border-[var(--brand-border)] rounded-lg p-3 space-y-2.5">
-        <h4 className="text-xs font-bold uppercase text-[var(--brand-muted)]">Variants ({product.variants.length})</h4>
-        {product.variants.length > 0 && (
-          <ul className="divide-y divide-[var(--brand-border-subtle)] text-xs">
-            {product.variants.map((v) => (
-              <li key={v.id} className="py-1.5 flex items-center justify-between gap-2">
-                <span>{[v.model, v.sku, v.offerPricePaise ? `₹${(v.offerPricePaise / 100).toFixed(2)}` : null].filter(Boolean).join(' · ') || v.id}</span>
-                <Button size="sm" variant="ghost" disabled={busy} onClick={() => deleteAdminQuoteVariant(token, product.id, v.id).then(onUpdated).catch((e) => onError(e.message))}>
-                  Remove
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
-          <FormInput label="SKU" value={sku} onChange={(e) => setSku(e.target.value)} />
-          <FormInput label="Model" value={model} onChange={(e) => setModel(e.target.value)} />
-          <FormInput label="Offer (₹)" type="number" step="0.01" value={offerRupees} onChange={(e) => setOfferRupees(e.target.value)} />
-          <Button size="sm" variant="secondary" disabled={busy} onClick={handleAddVariant}>+ Variant</Button>
-        </div>
-      </div>
+      <QuoteProductVariantSection
+        token={token}
+        product={product}
+        busy={busy}
+        setBusy={setBusy}
+        onUpdated={onUpdated}
+        onError={onError}
+      />
 
       <div className="border border-[var(--brand-border)] rounded-lg p-3 space-y-2.5">
         <h4 className="text-xs font-bold uppercase text-[var(--brand-muted)]">Relationships ({product.relationships.length})</h4>

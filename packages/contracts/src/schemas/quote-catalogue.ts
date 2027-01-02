@@ -187,6 +187,13 @@ export const publicQuoteProductSchema = z
   })
   .strict();
 
+export const publicQuoteBrandListResponseSchema = z
+  .object({
+    items: z.array(publicRefSchema),
+    total: z.number().int().nonnegative(),
+  })
+  .strict();
+
 export const publicQuoteProductListResponseSchema = z
   .object({
     items: z.array(publicQuoteProductSchema),
@@ -230,6 +237,7 @@ export type QuoteProductVariantInput = z.infer<typeof quoteProductVariantInputSc
 export type QuoteProductImageInput = z.infer<typeof quoteProductImageInputSchema>;
 export type AdminQuoteProductCreate = z.infer<typeof adminQuoteProductCreateSchema>;
 export type PublicQuoteProductDto = z.infer<typeof publicQuoteProductSchema>;
+export type PublicQuoteBrandListResponse = z.infer<typeof publicQuoteBrandListResponseSchema>;
 export type PublicQuoteProductListResponse = z.infer<typeof publicQuoteProductListResponseSchema>;
 export type PublicQuoteProductQuery = z.infer<typeof publicQuoteProductQuerySchema>;
 export type PublicQuoteRecommendationItem = z.infer<typeof publicQuoteRecommendationItemSchema>;

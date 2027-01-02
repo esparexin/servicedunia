@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { quoteSlugify, type MasterAttributeDto, type QuoteCategoryResponse } from '@servicedunia/contracts';
-import { fetchAdminQuoteCategories } from '@/lib/quote-admin-api';
+import { fetchAllAdminQuoteCategories } from '@/lib/quote-admin-api';
 import { fetchFormTemplateById, fetchMasterAttributes, updateFormTemplate } from '@/lib/quote-master-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
@@ -41,10 +41,10 @@ export function AdminQuoteTemplateEditor({ templateId }: { templateId: string })
     const c = new AbortController();
     Promise.all([
       fetchFormTemplateById(token, templateId, c.signal),
-      fetchAdminQuoteCategories(token, { limit: 100 }, c.signal),
+      fetchAllAdminQuoteCategories(token, undefined, c.signal),
       fetchMasterAttributes(token, c.signal),
     ])
-      .then(([tpl, catRes, attrs]) => {
+      .then(([tpl, catList, attrs]) => {
         if (c.signal.aborted) return;
         setName(tpl.name); setSlug(tpl.slug); setDescription(tpl.description || ''); setIsActive(tpl.isActive);
         setCategoryIds(tpl.assignedCategoryIds || []);
@@ -52,7 +52,7 @@ export function AdminQuoteTemplateEditor({ templateId }: { templateId: string })
           attributeId: f.attributeId, section: f.section, isRequired: f.isRequired,
           isVariantOption: f.isVariantOption, labelOverride: f.labelOverride || '', sortOrder: f.sortOrder,
         })));
-        setCategories(catRes.items || []); setAttributes(attrs || []);
+        setCategories(catList || []); setAttributes(attrs || []);
         setDirty(false); setError(''); setLoadedId(templateId);
       })
       .catch((err: unknown) => { if (!c.signal.aborted) { setError(err instanceof Error ? err.message : 'Unable to load template.'); setLoadedId(templateId); } });

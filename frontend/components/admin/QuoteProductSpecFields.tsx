@@ -64,6 +64,37 @@ export function QuoteProductSpecFields({
             </label>
           );
         }
+        if (field.valueType === 'multi_select' && field.options.length > 0) {
+          const selected = Array.isArray(val) ? val.map(String) : val ? [String(val)] : [];
+          return (
+            <fieldset key={field.slug} className="sm:col-span-2 space-y-1.5 rounded-lg border border-[var(--brand-border)] p-2.5">
+              <legend className="px-1 text-xs font-semibold text-[var(--brand-text)]">
+                {label}{field.isRequired ? ' *' : ''}
+              </legend>
+              <div className="flex flex-wrap gap-2">
+                {field.options.map((opt) => {
+                  const checked = selected.includes(opt.value);
+                  return (
+                    <label key={opt.value} className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[var(--brand-border)] px-2.5 py-1 text-xs cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(e) => {
+                          const next = e.target.checked
+                            ? [...selected, opt.value]
+                            : selected.filter((v) => v !== opt.value);
+                          setSpec(field.slug, Array.from(new Set(next)));
+                        }}
+                        className="h-4 w-4 rounded border-[var(--brand-border-strong)]"
+                      />
+                      <span>{opt.label}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          );
+        }
         if (field.valueType === 'select' && field.options.length > 0) {
           return (
             <FormSelect

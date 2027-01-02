@@ -12,7 +12,7 @@ import {
 } from '@servicedunia/contracts';
 import {
   deleteAdminQuoteProduct,
-  fetchAdminQuoteCategories,
+  fetchAllAdminQuoteCategories,
   fetchAdminQuoteProducts,
   updateAdminQuoteProductStatus,
 } from '@/lib/quote-admin-api';
@@ -50,8 +50,8 @@ export function AdminQuoteProductsPanel() {
   useEffect(() => {
     if (!token) return;
     const c = new AbortController();
-    fetchAdminQuoteCategories(token, { limit: 100 }, c.signal)
-      .then((catRes) => { if (!c.signal.aborted) setCategories(catRes.items); })
+    fetchAllAdminQuoteCategories(token, undefined, c.signal)
+      .then((cats) => { if (!c.signal.aborted) setCategories(cats); })
       .catch(() => {});
     return () => c.abort();
   }, [token, reloadNonce]);
