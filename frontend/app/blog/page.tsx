@@ -1,33 +1,59 @@
 import type { Metadata } from 'next';
 import { unstable_noStore as noStore } from 'next/cache';
-import { getBlogs, tryFetchPublicList } from '@/lib/api';
+import { EMPTY_PAGINATION, getBlogsPaginated, getPublicBrands, tryFetchPublicList } from '@/lib/api';
 import { pickPrimaryImageUrl } from '@/lib/media';
-import { isBuildPhase } from '@/lib/public-cache';
+import { isBuildPhase, isNotFoundError } from '@/lib/public-cache';
 import { buildBreadcrumbJsonLd, buildCollectionJsonLd, buildPageMetadata } from '@/lib/seo';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { BlogArchiveView } from '@/components/public/BlogArchiveView';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 
-export const revalidate = 300;
+type SearchMap = { page?: string; topic?: string; os?: string; brand?: string; symptom?: string; q?: string };
+type Props = { searchParams?: Promise<SearchMap> };
 
-export async function generateMetadata(): Promise<Metadata> {
-  const { data: blogs } = await tryFetchPublicList(getBlogs);
-  const ogImage = blogs.map((b) => pickPrimaryImageUrl(b.images, b.image)).find(Boolean);
+async function fetchInitialGuides(pageNum: number) {
+  try {
+    const res = await getBlogsPaginated({ page: pageNum, limit: 20 });
+    return { items: res.data.items || [], pagination: res.data.pagination || EMPTY_PAGINATION, unavailable: false };
+  } catch (err) {
+    if (isNotFoundError(err)) return { items: [], pagination: EMPTY_PAGINATION, unavailable: false };
+    return { items: [], pagination: EMPTY_PAGINATION, unavailable: true };
+  }
+}
+
+function parsePageNum(raw?: string): number {
+  const n = Number.parseInt(raw || '1', 10);
+  return Number.isFinite(n) && n > 1 ? n : 1;
+}
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const sp = searchParams ? await searchParams : {};
+  const pageNum = parsePageNum(sp.page);
+  const hasFilterQuery = Boolean(sp.topic || sp.os || sp.brand || sp.symptom || sp.q);
+  const { items } = await fetchInitialGuides(pageNum);
+  const ogImage = items.map((b) => pickPrimaryImageUrl(b.images, b.image)).find(Boolean);
   return buildPageMetadata({
-    title: 'Knowledge Base, Repair Guides & Tech Blog',
+    title: pageNum > 1 ? `Knowledge Base & Guides (Page ${pageNum}) — ServiceDunia` : 'Knowledge Base, Repair Guides & Tech Blog',
     description: 'Search repair guides, troubleshooting articles, and ServiceDunia technical updates in Macherla, Palnadu.',
-    path: '/blog',
+    path: pageNum > 1 ? `/blog?page=${pageNum}` : '/blog',
     ogImage,
+    noIndex: hasFilterQuery || (pageNum > 1 && items.length === 0),
   });
 }
 
-export default async function BlogPage() {
+export default async function BlogPage({ searchParams }: Props) {
+  const sp = searchParams ? await searchParams : {};
+  const pageNum = parsePageNum(sp.page);
   const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Guides', href: '/blog' }];
-  const { data: blogs, unavailable } = await tryFetchPublicList(getBlogs);
+  const [{ items: blogs, pagination, unavailable }, { data: brands }] = await Promise.all([
+    fetchInitialGuides(pageNum),
+    tryFetchPublicList(getPublicBrands),
+  ]);
   if (unavailable && !isBuildPhase()) noStore();
 
   const collectionLd = buildCollectionJsonLd({
-    name: 'Repair & Troubleshooting Guides', path: '/blog',
+    name: 'Repair & Troubleshooting Guides',
+    path: pageNum > 1 ? `/blog?page=${pageNum}` : '/blog',
     description: 'Practical checks, care tips, and repair guides from ServiceDunia.',
     imageUrls: blogs.slice(0, 6).map((b) => pickPrimaryImageUrl(b.images, b.image)),
   });
@@ -45,7 +71,7 @@ export default async function BlogPage() {
             Practical checks, care tips, and repair guides from ServiceDunia.
           </p>
         </header>
-        <BlogArchiveView initialBlogs={blogs} unavailable={unavailable} />
+        <BlogArchiveView initialBlogs={blogs} initialPagination={pagination} initialPage={pageNum} brands={brands} unavailable={unavailable} />
       </div>
     </div>
   );

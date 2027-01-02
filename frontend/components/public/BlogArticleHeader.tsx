@@ -41,6 +41,12 @@ export function BlogArticleHeader({ blog, city }: { blog: Blog; city: string }) 
         )}
         <span aria-hidden="true">·</span>
         <span>By {blog.author}</span>
+        {blog.reviewedBy && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>Reviewed by {blog.reviewedBy}</span>
+          </>
+        )}
       </p>
 
       <h1 className="font-extrabold leading-tight text-[var(--brand-text)] text-balance">{blog.title}</h1>

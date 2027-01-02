@@ -108,6 +108,12 @@ export const getServiceBySlug = (slug: string) =>
   publicGet<ApiSuccess<Service>>(API_ENDPOINTS.PUBLIC.SERVICE_BY_SLUG(slug), ['services'], isRecord);
 export const getBlogs = (params?: string) =>
   publicGet<ApiSuccess<Blog[]>>(`${API_ENDPOINTS.PUBLIC.BLOGS}${params ? `?${params}` : ''}`, ['blogs'], Array.isArray);
+export const getBlogsPaginated = (params?: AdminListParams) =>
+  publicGet<ApiSuccess<PaginatedList<Blog>>>(
+    `${API_ENDPOINTS.PUBLIC.BLOGS}${buildListQueryString({ ...params, paginated: true })}`,
+    ['blogs'],
+    isPaginatedData,
+  );
 export const getBlogBySlug = (slug: string) =>
   publicGet<ApiSuccess<Blog>>(API_ENDPOINTS.PUBLIC.BLOG_BY_SLUG(slug), ['blogs'], isRecord);
 export const getLogos = () => publicGet<ApiSuccess<SiteSettings>>(API_ENDPOINTS.PUBLIC.SETTINGS_LOGO, ['settings'], isRecord);

@@ -1,5 +1,6 @@
 'use client';
 
+import { KNOWLEDGE_TOPIC_LABELS } from '@servicedunia/contracts';
 import { resolveAssetUrl, type Blog, type ContentStatus } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { SectionCard } from '@/components/ui/Card';
@@ -42,14 +43,23 @@ export function BlogItemCard({
           </div>
           <StatusBadge tone={status === 'PUBLISHED' ? 'success' : status === 'ARCHIVED' ? 'warning' : 'neutral'}>{status}</StatusBadge>
         </div>
+        <p className="text-[11px] font-bold uppercase text-slate-500">
+          {(blog.contentType || 'blog').replace('_', ' ')}
+          {blog.topic ? ` · ${KNOWLEDGE_TOPIC_LABELS[blog.topic] || blog.topic}` : ''}
+        </p>
         <p className="text-xs text-[var(--brand-muted)] line-clamp-2">{blog.excerpt || blog.content.replace(/<[^>]+>/g, '').slice(0, 100)}</p>
         <div className="flex flex-wrap gap-1.5 mt-auto pt-1">
           <Button variant="ghost" size="sm" onClick={onPreview}>Preview</Button>
           <Button variant="outline" size="sm" disabled={!canEdit} onClick={() => onEdit(status)}>Edit</Button>
           {isSuperAdmin && (
-            <Button variant="ghost" size="sm" onClick={() => onToggleStatus(status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED')}>
-              {status === 'PUBLISHED' ? 'Unpublish' : 'Publish'}
-            </Button>
+            <>
+              <Button variant="ghost" size="sm" onClick={() => onToggleStatus(status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED')}>
+                {status === 'PUBLISHED' ? 'Unpublish' : 'Publish'}
+              </Button>
+              {status !== 'ARCHIVED' && (
+                <Button variant="ghost" size="sm" onClick={() => onToggleStatus('ARCHIVED')}>Archive</Button>
+              )}
+            </>
           )}
           <Button variant="danger" size="sm" disabled={!canEdit} onClick={onDelete}>Delete</Button>
         </div>

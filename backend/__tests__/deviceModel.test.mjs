@@ -6,11 +6,13 @@ const require = createRequire(import.meta.url);
 const DeviceBrand = require('../src/models/deviceBrand.model.js');
 const DeviceModel = require('../src/models/deviceModel.model.js');
 const DeskConfig = require('../src/models/deskConfig.model.js');
+const Blog = require('../src/models/blog.model.js');
 const { bulkUpdatePublicationStatus } = require('../src/services/publication.service.js');
 const deviceModelService = require('../src/services/deviceModel.service.js');
+const blogService = require('../src/services/blog.service.js');
 const { assertNoSlugConflict } = require('../src/services/slug.service.js');
 const { DEFAULT_COMMON_PROBLEM_PRESETS } = require('../src/services/deskConfigDefaults.js');
-const { HARDWARE_ARCHITECTURES, PUBLICATION_ENTITY_TYPES } = require('../src/constants/index.js');
+const { HARDWARE_ARCHITECTURES, KNOWLEDGE_TOPICS, OS_PLATFORMS, PUBLICATION_ENTITY_TYPES } = require('../src/constants/index.js');
 
 const SUPER_ADMIN_ACTOR = { _id: 'sa1', id: 'sa1', email: 'owner@servicedunia.test', role: 'SUPER_ADMIN' };
 const ADMIN_ACTOR = { _id: 'adm1', id: 'adm1', email: 'staff@servicedunia.test', role: 'ADMIN' };
@@ -196,4 +198,38 @@ test('assertNoSlugConflict combines scopeFilter and soft-delete isDeleted check'
   assert.equal(capturedQueries[0].brand, 'b-dell');
   assert.equal(capturedQueries[0].slug, 'latitude-5420');
   assert.deepEqual(capturedQueries[0].isDeleted, { $in: [false, true] });
+});
+
+test('blogService.listPublicPaginated filters strictly within PUBLISHED articles by topic, os, brand, symptom, and q', async () => {
+  const origFind = Blog.find;
+  const origCount = Blog.countDocuments;
+  const captured = [];
+
+  Blog.find = (filter) => {
+    captured.push(filter);
+    const chain = { sort: () => chain, skip: () => chain, limit: async () => [] };
+    return chain;
+  };
+  Blog.countDocuments = async () => 0;
+
+  try {
+    await blogService.listPublicPaginated({
+      topic: KNOWLEDGE_TOPICS.DATA_RECOVERY,
+      os: OS_PLATFORMS.MACOS,
+      brand: 'apple',
+      symptom: 'data_loss',
+      q: 'APFS',
+      page: 1,
+      limit: 20,
+    });
+    assert.equal(captured.length, 1);
+    assert.equal(captured[0].status, 'PUBLISHED');
+    assert.equal(captured[0].topic, KNOWLEDGE_TOPICS.DATA_RECOVERY);
+    assert.equal(captured[0].osPlatforms, OS_PLATFORMS.MACOS);
+    assert.ok(Array.isArray(captured[0].$and));
+    assert.ok(Array.isArray(captured[0].$or));
+  } finally {
+    Blog.find = origFind;
+    Blog.countDocuments = origCount;
+  }
 });

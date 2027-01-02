@@ -25,9 +25,11 @@ import { ConfirmDialog, ModalDialog } from '@/components/ui/ModalDialog';
 import { PaginationBar } from '@/components/ui/PaginationBar';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { BlogFormPanel, EMPTY_BLOG_FORM, toBlogFormValues, type BlogFormValues } from './BlogFormPanel';
+import { BlogFormPanel, EMPTY_BLOG_FORM } from './BlogFormPanel';
+import { buildBlogSubmitPayload, toBlogFormValues, type BlogFormValues } from './blogFormHelpers';
 import { BlogItemCard } from './BlogItemCard';
 import { formatBulkPublicationNotice } from './BulkPublicationBar';
+import { GuideContentRenderer } from '@/components/public/GuideContentRenderer';
 import { PublicationToolbar } from './PublicationToolbar';
 
 export function BlogManagerPanel() {
@@ -57,9 +59,7 @@ export function BlogManagerPanel() {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!token) return;
-    const { tagsText, status, navVisible, ...rest } = form;
-    const tags = Array.from(new Set(tagsText.split(',').map((t) => t.trim()).filter(Boolean))).slice(0, 15);
-    const payload = { ...rest, tags, ...(isSuperAdmin ? { status, navVisible } : {}) };
+    const payload = buildBlogSubmitPayload(form, isSuperAdmin);
     const saved = await runMutation(() => (editId ? adminUpdateBlog(token, editId, payload) : adminCreateBlog(token, payload)), `Content ${editId ? 'updated' : 'saved as Draft'}.`);
     if (saved) { resetForm(); reload(); }
   };
@@ -128,7 +128,9 @@ export function BlogManagerPanel() {
           <div className="space-y-3 text-sm text-slate-700">
             <StatusBadge tone="info">{previewPost.status || (previewPost.isPublished ? 'PUBLISHED' : 'DRAFT')}</StatusBadge>
             {previewPost.excerpt && <p className="font-semibold italic text-slate-600">{previewPost.excerpt}</p>}
-            <div className="whitespace-pre-wrap leading-relaxed border-t border-slate-100 pt-3">{previewPost.content}</div>
+            <div className="border-t border-slate-100 pt-3">
+              <GuideContentRenderer quickAnswer={previewPost.quickAnswer} dataPreservationNotice={previewPost.dataPreservationNotice} verificationSources={previewPost.verificationSources} content={previewPost.content} />
+            </div>
           </div>
         )}
       </ModalDialog>

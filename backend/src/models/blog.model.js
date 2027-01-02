@@ -1,5 +1,11 @@
 const mongoose = require('mongoose');
-const { CONTENT_STATUS, CONTENT_TYPES } = require('../constants');
+const {
+  CONTENT_STATUS,
+  CONTENT_TYPES,
+  KNOWLEDGE_TOPICS,
+  OS_PLATFORMS,
+  SAFETY_SCOPES,
+} = require('../constants');
 const { NAV_VISIBLE_FIELD, SLUG_LOCKED_FIELD, STATUS_FIELD, attachSlugLock, attachStatusVirtuals } = require('./shared/publication.schema');
 const {
   SEO_TITLE_MAX,
@@ -22,6 +28,10 @@ const blogSchema = new mongoose.Schema(
     imageAlt: { type: String, trim: true, maxlength: 180 },
     images: { type: [galleryImageSchema], default: [] },
     contentType: { type: String, enum: Object.values(CONTENT_TYPES), default: CONTENT_TYPES.BLOG },
+    topic: { type: String, enum: Object.values(KNOWLEDGE_TOPICS), default: undefined },
+    osPlatforms: { type: [{ type: String, enum: Object.values(OS_PLATFORMS) }], default: [] },
+    safetyScope: { type: String, enum: Object.values(SAFETY_SCOPES), default: undefined },
+    dataPreservationNotice: { type: String, trim: true, maxlength: 400 },
     navVisible: { ...NAV_VISIBLE_FIELD },
     status: { ...STATUS_FIELD },
     slugLocked: { ...SLUG_LOCKED_FIELD },
@@ -32,6 +42,18 @@ const blogSchema = new mongoose.Schema(
     tags: { type: [String], default: [] },
     relatedServiceSlugs: { type: [String], default: [] },
     relatedBrandSlugs: { type: [String], default: [] },
+    relatedModelIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'DeviceModel' }],
+    relatedBlogSlugs: { type: [String], default: [] },
+    lastVerifiedAt: { type: String, trim: true, maxlength: 40 },
+    reviewedBy: { type: String, trim: true, maxlength: 100 },
+    verificationSources: {
+      type: [{
+        _id: false,
+        label: { type: String, trim: true, maxlength: 120 },
+        url: { type: String, trim: true, maxlength: 400 },
+      }],
+      default: [],
+    },
     reviewSummary: reviewSummarySchema,
     author: { type: String, default: 'ServiceDunia Team', trim: true },
   },
@@ -54,6 +76,7 @@ blogSchema.pre('validate', function (next) {
   this.tags = Array.from(new Set((this.tags || []).map((t) => String(t).trim()).filter(Boolean))).slice(0, 15);
   this.relatedServiceSlugs = cleanSlugList(this.relatedServiceSlugs, 8);
   this.relatedBrandSlugs = cleanSlugList(this.relatedBrandSlugs, 25);
+  this.relatedBlogSlugs = cleanSlugList(this.relatedBlogSlugs, 8);
   if (this.tags.length > 0 && (!this.seo?.keywords || this.seo.keywords.length === 0)) {
     this.seo = { ...(this.seo?.toObject ? this.seo.toObject() : this.seo || {}), keywords: this.tags };
   }
@@ -78,7 +101,11 @@ blogSchema.pre('validate', function (next) {
   return next();
 });
 
+blogSchema.index({ slug: 1, status: 1 });
 blogSchema.index({ status: 1, contentType: 1, createdAt: -1 });
+blogSchema.index({ status: 1, topic: 1, createdAt: -1 });
+blogSchema.index({ status: 1, relatedBrandSlugs: 1, createdAt: -1 });
+blogSchema.index({ status: 1, osPlatforms: 1, createdAt: -1 });
 blogSchema.index({ tags: 1 });
 blogSchema.index({ title: 'text', excerpt: 'text', content: 'text' });
 

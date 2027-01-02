@@ -153,4 +153,16 @@ test('IndependentRepairSection uses single-source semantic comparison layout and
 
   const css = readFrontend('app/globals.css');
   assert.ok(css.includes('scroll-padding-top:'), 'Sticky header clearance must be configured via scroll-padding-top');
+
+  const blogPage = readFrontend('app/blog/page.tsx');
+  const archive = readFrontend('components/public/BlogArchiveView.tsx');
+  const archiveFilters = readFrontend('components/public/BlogArchiveFilters.tsx');
+  assert.ok(blogPage.includes('getBlogsPaginated') && blogPage.includes('searchParams') && blogPage.includes('getPublicBrands'));
+  assert.ok(archive.includes('getBlogsPaginated') && archive.includes('KNOWLEDGE_TOPIC_LABELS') && archive.includes('ANALYTICS_EVENTS.ARCHIVE_SEARCH'));
+  assert.ok(archiveFilters.includes('OS_PLATFORM_LABELS') && archiveFilters.includes('DEFAULT_SYMPTOM_CATALOG'));
+  assert.ok(readFrontend('lib/relatedServices.ts').includes('relatedBlogSlugs'));
+
+  const guideRenderer = readFrontend('components/public/GuideContentRenderer.tsx');
+  assert.ok(guideRenderer.includes('dataPreservationNotice') && guideRenderer.includes('verificationSources'));
+  assert.ok(readFrontend('components/public/BlogArticleHeader.tsx').includes('reviewedBy'));
 });
