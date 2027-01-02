@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import type { PublicQuoteProductDto } from '@servicedunia/contracts';
+import { formatProductSpecifications, type PublicQuoteProductDto } from '@servicedunia/contracts';
 import { QuoteProductThumb } from './QuoteProductThumb';
 
 interface QuoteProductCardProps {
@@ -9,6 +9,7 @@ interface QuoteProductCardProps {
   inBasketQty: number;
   onAddToBasket: (variantId: string | null) => void;
   onSetBasketQty: (variantId: string | null, nextQty: number) => void;
+  showSpecs?: boolean;
   carouselSlide?: boolean;
 }
 
@@ -18,6 +19,7 @@ export function QuoteProductCard({
   inBasketQty,
   onAddToBasket,
   onSetBasketQty,
+  showSpecs,
   carouselSlide = false,
 }: QuoteProductCardProps) {
   const defaultVariantId = product.variants[0]?.id || null;
@@ -61,6 +63,11 @@ export function QuoteProductCard({
               {product.name}
             </Link>
           </h3>
+          {showSpecs && formatProductSpecifications(product.specifications, product.specMetadata).slice(0, 3).map(row => (
+            <p key={row.key} className="truncate text-xs text-[var(--brand-muted)]" title={row.value}>
+              {row.label} · <strong>{row.value}</strong>
+            </p>
+          ))}
           {showModel && (
             <p className="truncate font-mono text-[11px] leading-tight text-[var(--brand-muted)]">{product.model}</p>
           )}
