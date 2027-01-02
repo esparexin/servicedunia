@@ -1,22 +1,28 @@
 const {
   collectDescendantCategoryIds,
   filterReachablePublishedCategories,
-  formatSpecificationLabel,
-  formatSpecificationValue,
+  getCategoryAncestorChain,
   parseSpecFilters,
   publicCatalogueFacetsResponseSchema,
   publicQuoteBrandListResponseSchema,
   publicQuoteProductListResponseSchema,
   publicQuoteRecommendationListResponseSchema,
   quoteCategoryListResponseSchema,
+  resolveCanonicalQuoteBrand,
 } = require('@servicedunia/contracts');
 const { CONTENT_STATUS } = require('../../constants');
 const DeviceBrand = require('../../models/deviceBrand.model');
 const QuoteCategory = require('../../models/quoteCategory.model');
+const QuoteFormTemplate = require('../../models/quoteFormTemplate.model');
 const QuoteMasterAttribute = require('../../models/quoteMasterAttribute.model');
 const QuoteMasterUnit = require('../../models/quoteMasterUnit.model');
 const QuoteProduct = require('../../models/quoteProduct.model');
-const { buildPublicProductFilter, buildSpecAndClauses, matchesSpecMap } = require('./quoteCatalogueFilters');
+const {
+  buildFacetAttributes,
+  buildPublicProductFilter,
+  buildSpecAndClauses,
+  resolvePublicSearchContext,
+} = require('./quoteCatalogueFilters');
 const { toPublicQuoteProductDto, toPublicQuoteRef, toQuoteCategoryDto } = require('./quoteDto');
 
 async function getPublishedCategoryContext() {
@@ -84,15 +90,22 @@ async function resolveBrandFilter(query) {
   if (query.brandId) return query.brandId;
   const rawBrandSlug = query.brandSlug || query.brand;
   if (!rawBrandSlug) return null;
-  const brand = await DeviceBrand.findOne({ slug: rawBrandSlug.toLowerCase() }).select('_id').lean();
+  const normalized = rawBrandSlug.trim().toLowerCase();
+  const canonical = resolveCanonicalQuoteBrand(normalized);
+  const slug =
+    canonical.status === 'canonical' || canonical.status === 'alias' ? canonical.brand.slug : normalized;
+  const brand = await DeviceBrand.findOne({ $or: [{ slug }, { aliases: normalized }] }).select('_id').lean();
   return brand ? brand._id : 'MISSING';
 }
 
 async function listPublicQuoteProducts(query) {
   const categoryCtx = await getPublishedCategoryContext();
-  const brandFilter = await resolveBrandFilter(query);
+  const [brandFilter, searchContext] = await Promise.all([
+    resolveBrandFilter(query),
+    resolvePublicSearchContext(query.q, categoryCtx),
+  ]);
   if (brandFilter === 'MISSING') return publicQuoteProductListResponseSchema.parse({ items: [], total: 0 });
-  const built = buildPublicProductFilter(query, categoryCtx, brandFilter, CONTENT_STATUS.PUBLISHED);
+  const built = buildPublicProductFilter(query, categoryCtx, brandFilter, CONTENT_STATUS.PUBLISHED, searchContext);
   if (built.impossible) return publicQuoteProductListResponseSchema.parse({ items: [], total: 0 });
 
   const sortOrder =
@@ -172,51 +185,41 @@ async function listPublicQuoteRecommendations(productIdOrSlug) {
 
 async function getPublicQuoteFacets(query) {
   const categoryCtx = await getPublishedCategoryContext();
-  const brandFilter = await resolveBrandFilter(query);
+  const [brandFilter, searchContext] = await Promise.all([
+    resolveBrandFilter(query),
+    resolvePublicSearchContext(query.q, categoryCtx),
+  ]);
   if (brandFilter === 'MISSING') return publicCatalogueFacetsResponseSchema.parse({ attributes: [] });
-  const built = buildPublicProductFilter(query, categoryCtx, brandFilter, CONTENT_STATUS.PUBLISHED);
+  const built = buildPublicProductFilter(query, categoryCtx, brandFilter, CONTENT_STATUS.PUBLISHED, searchContext);
   if (built.impossible) return publicCatalogueFacetsResponseSchema.parse({ attributes: [] });
 
   const activeSpecs = parseSpecFilters(query.specs);
-  const products = await QuoteProduct.find(built.filter).select('specifications variants.options').lean();
-  const [attributes, units] = await Promise.all([
+  const rawCatSlug = query.categorySlug || query.category;
+  const targetCatId = query.categoryId || (rawCatSlug ? categoryCtx.slugToId.get(rawCatSlug.toLowerCase()) : null);
+  const branchIds = targetCatId
+    ? getCategoryAncestorChain(String(targetCatId), categoryCtx.categories).map((c) => c.id)
+    : [];
+
+  const [products, attributes, units, templates] = await Promise.all([
+    QuoteProduct.find(built.filter).select('specifications variants.options').lean(),
     QuoteMasterAttribute.find({ isFilterable: { $ne: false } }).lean(),
     QuoteMasterUnit.find().lean(),
+    branchIds.length > 0
+      ? QuoteFormTemplate.find({ isActive: true, assignedCategoryIds: { $in: branchIds } })
+          .select('fields.attributeId fields.labelOverride fields.unitIdOverride fields.optionsOverride')
+          .lean()
+      : Promise.resolve([]),
   ]);
-  const unitById = new Map(units.map((u) => [String(u._id), u.symbol]));
-  const attrBySlug = new Map(attributes.map((a) => [a.slug, a]));
-  const facetAttributes = [];
-  let sortOrder = 0;
-  for (const attr of attributes) {
-    const counts = new Map();
-    const others = Object.fromEntries(Object.entries(activeSpecs).filter(([k]) => k !== attr.slug));
-    for (const p of products) {
-      if (!matchesSpecMap(p, others)) continue;
-      const val = p.specifications?.[attr.slug];
-      if (val === undefined || val === null || val === '') continue;
-      const list = Array.isArray(val) ? val : [typeof val === 'boolean' ? (val ? 'true' : 'false') : String(val)];
-      for (const item of list) counts.set(String(item), (counts.get(String(item)) || 0) + 1);
-    }
-    if (counts.size === 0 && !activeSpecs[attr.slug]) continue;
-    const optMap = new Map((attr.options || []).map((o) => [o.value, o.label]));
-    const unitSymbol = attr.unitId ? unitById.get(String(attr.unitId)) || null : null;
-    const values = [...counts.entries()].map(([value, count]) => ({
-      value,
-      label: formatSpecificationValue(attr.slug, value, { unitSymbol, optionLabels: optMap }) || value,
-      count,
-    }));
-    if (values.length > 0) {
-      facetAttributes.push({
-        slug: attr.slug,
-        name: attrBySlug.get(attr.slug)?.name || formatSpecificationLabel(attr.slug),
-        valueType: attr.valueType,
-        unitSymbol,
-        sortOrder,
-        values,
-      });
-      sortOrder += 1;
+
+  const fieldOverrides = new Map();
+  for (const tpl of templates) {
+    for (const f of tpl.fields || []) {
+      if (f.labelOverride || f.unitIdOverride || f.optionsOverride) {
+        fieldOverrides.set(String(f.attributeId), f);
+      }
     }
   }
+  const facetAttributes = buildFacetAttributes({ products, attributes, units, activeSpecs, fieldOverrides });
   return publicCatalogueFacetsResponseSchema.parse({ attributes: facetAttributes });
 }
 

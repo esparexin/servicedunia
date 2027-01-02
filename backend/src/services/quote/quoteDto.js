@@ -48,15 +48,29 @@ function mapVariantIdentifiers(v) {
   };
 }
 
-function buildQuoteProductSearchOr(rawQuery) {
-  const safe = escapeRegex(String(rawQuery || '').trim());
+function buildQuoteProductSearchOr(rawQuery, context = {}) {
+  const trimmed = String(rawQuery || '').trim();
+  const safe = escapeRegex(trimmed);
   if (!safe) return null;
-  return [
-    { name: { $regex: safe, $options: 'i' } },
-    { model: { $regex: safe, $options: 'i' } },
-    { mpn: { $regex: safe, $options: 'i' } },
-    { 'variants.sku': { $regex: safe, $options: 'i' } },
+  const rx = { $regex: safe, $options: 'i' };
+  const clauses = [
+    { name: rx },
+    { model: rx },
+    { mpn: rx },
+    { 'variants.model': rx },
+    { 'variants.mpn': rx },
+    { 'variants.sku': rx },
   ];
+  if (Array.isArray(context.brandIds) && context.brandIds.length > 0) {
+    clauses.push({ brandId: { $in: context.brandIds } });
+  }
+  if (Array.isArray(context.categoryIds) && context.categoryIds.length > 0) {
+    clauses.push({ categoryIds: { $in: context.categoryIds } });
+  }
+  for (const specClause of context.specClauses || []) {
+    clauses.push(specClause);
+  }
+  return clauses;
 }
 
 async function recordQuoteAuditAndRevalidate({ entityType, existing, prevStatus, actor }) {
