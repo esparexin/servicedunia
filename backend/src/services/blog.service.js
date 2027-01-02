@@ -37,7 +37,8 @@ const getAllBlogs = async (query = {}) => {
     filter.$or = [{ title: pattern }, { excerpt: pattern }, { content: pattern }, { tags: pattern }];
   }
 
-  return await Blog.find(filter).sort({ createdAt: -1 });
+  const cursor = Blog.find(filter).sort({ createdAt: -1 });
+  return typeof cursor?.limit === 'function' ? await cursor.limit(200) : await cursor;
 };
 
 const getAdminBlogs = async (query = {}) => {

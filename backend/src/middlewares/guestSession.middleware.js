@@ -24,8 +24,16 @@ function parseCookies(header) {
   return map;
 }
 
+let warnedFallbackSecret = false;
+
 function getGuestSigningSecret() {
-  return (process.env.GUEST_COOKIE_SECRET || '').trim() || getJwtConfig().secret;
+  const dedicated = (process.env.GUEST_COOKIE_SECRET || '').trim();
+  if (dedicated) return dedicated;
+  if (process.env.NODE_ENV === 'production' && !warnedFallbackSecret) {
+    warnedFallbackSecret = true;
+    console.warn('[Security] GUEST_COOKIE_SECRET is unset; configure a dedicated secret separate from JWT_SECRET.');
+  }
+  return getJwtConfig().secret;
 }
 
 function signGuestCookieToken(rawToken) {

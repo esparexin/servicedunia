@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const { normalizePhoneDigits } = require('../utils/tokens');
+const { attachSoftDelete } = require('./shared/softDelete.schema');
 
 const contactAuditSchema = new mongoose.Schema(
   {
@@ -17,8 +18,8 @@ const customerSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
     phone: { type: String, required: true, trim: true },
-    normalizedPhone: { type: String, required: true, index: true },
-    email: { type: String, required: true, trim: true, lowercase: true, index: true },
+    normalizedPhone: { type: String, required: true },
+    email: { type: String, required: true, trim: true, lowercase: true },
     emailConfirmedAt: { type: Date, default: null },
     contactRevision: { type: Number, default: 1 },
     contactAudit: { type: [contactAuditSchema], default: [], select: false },
@@ -35,10 +36,8 @@ customerSchema.pre('validate', function (next) {
 });
 
 customerSchema.index({ name: 'text', phone: 'text', email: 'text' });
-
-customerSchema.pre(/^find/, function (next) {
-  this.where({ isDeleted: false });
-  next();
-});
+customerSchema.index({ email: 1 }, { unique: true, partialFilterExpression: { isDeleted: false } });
+customerSchema.index({ normalizedPhone: 1 }, { unique: true, partialFilterExpression: { isDeleted: false } });
+attachSoftDelete(customerSchema);
 
 module.exports = mongoose.model('Customer', customerSchema);

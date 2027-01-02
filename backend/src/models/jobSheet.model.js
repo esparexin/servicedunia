@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { attachSoftDelete } = require('./shared/softDelete.schema');
 const {
   APPROVAL_DECISIONS,
   APPROVAL_STATUS,
@@ -130,7 +131,7 @@ const jobSheetSchema = new mongoose.Schema(
     closedAt: { type: Date, default: null },
     contactRevisionSnapshot: { type: Number, default: 1 },
     access: {
-      tokenHash: { type: String, required: true, unique: true },
+      tokenHash: { type: String, required: true, unique: true, select: false },
       tokenVersion: { type: Number, default: 1 },
       issuedAt: { type: Date, default: Date.now },
       expiresAt: { type: Date, default: null },
@@ -143,9 +144,6 @@ const jobSheetSchema = new mongoose.Schema(
 );
 
 jobSheetSchema.index({ 'bill.billNumber': 1 }, { unique: true, sparse: true });
-jobSheetSchema.pre(/^find/, function (next) {
-  this.where({ isDeleted: false });
-  next();
-});
+attachSoftDelete(jobSheetSchema);
 
 module.exports = mongoose.model('JobSheet', jobSheetSchema);

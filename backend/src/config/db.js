@@ -33,6 +33,7 @@ async function connectDB() {
       serverSelectionTimeoutMS: 5000,
       socketTimeoutMS: 45000,
       ignoreUndefined: true,
+      autoIndex: process.env.NODE_ENV !== 'production',
     })
     .then((conn) => conn.connection)
     .finally(() => {
@@ -84,10 +85,37 @@ function registerShutdownHandlers(server) {
   process.once('SIGTERM', () => shutdown('SIGTERM'));
 }
 
+async function runInTransaction(work) {
+  if (mongoose.connection.readyState !== 1) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('Database connection is required for transactional execution');
+    }
+    return work(null);
+  }
+  const session = await mongoose.startSession();
+  try {
+    let result;
+    await session.withTransaction(async () => {
+      result = await work(session);
+    });
+    return result;
+  } finally {
+    await session.endSession();
+  }
+}
+
+const withSession = (query, session) => (session && typeof query?.session === 'function' ? query.session(session) : query);
+
+const createInSession = async (Model, doc, session) =>
+  session ? (await Model.create([doc], { session }))[0] : await Model.create(doc);
+
 module.exports = {
   getDbConfig,
   connectDB,
   disconnectDB,
   getDbReadiness,
   registerShutdownHandlers,
+  runInTransaction,
+  withSession,
+  createInSession,
 };

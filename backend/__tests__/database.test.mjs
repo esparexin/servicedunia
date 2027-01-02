@@ -8,6 +8,8 @@ const { getDbConfig, connectDB, getDbReadiness } = require('../src/config/db.js'
 const { getHealth } = require('../src/controllers/health.controller.js');
 const { normalizeSeoFields } = require('../src/models/shared/seo.schema.js');
 const Setting = require('../src/models/setting.model.js');
+const JobSheet = require('../src/models/jobSheet.model.js');
+const { syncDatabaseIndexes } = require('../src/scripts/syncDatabaseIndexes.js');
 const settingService = require('../src/services/setting.service.js');
 
 test('getDbConfig validates MONGODB_URI and sets pool/database defaults', () => {
@@ -46,6 +48,7 @@ test('connectDB reuses existing connected mongoose instance without creating dup
   } finally {
     mongoose.connect = origConnect;
     if (desc) Object.defineProperty(mongoose.connection, 'readyState', desc);
+    else delete mongoose.connection.readyState;
   }
 });
 
@@ -78,6 +81,7 @@ test('public health endpoint reports readiness without exposing sensitive DB det
     assert.equal(getDbReadiness().ready, true);
   } finally {
     if (desc) Object.defineProperty(mongoose.connection, 'readyState', desc);
+    else delete mongoose.connection.readyState;
   }
 });
 
@@ -175,4 +179,33 @@ test('DEFAULT_SERVICE_AREAS covers Macherla primary PUBLISHED and all verified r
   assert.equal(vijayapuriSouth.district, 'Palnadu');
   assert.equal(vijayapuriSouth.state, 'Andhra Pradesh');
   assert.ok(/Telangana|Vijayapuri North/i.test(vijayapuriSouth.geoNote));
+});
+
+test('Phase 1 security: production autoIndex is disabled, JobSheet access.tokenHash is select:false, and runInTransaction refuses production fallback', async () => {
+  const { runInTransaction } = require('../src/config/db.js');
+
+  assert.equal(JobSheet.schema.path('access.tokenHash').options.select, false);
+
+  const prevEnv = process.env.NODE_ENV;
+  const origConnect = mongoose.connect;
+  const desc = Object.getOwnPropertyDescriptor(mongoose.connection, 'readyState');
+  let capturedOpts = null;
+  process.env.NODE_ENV = 'production';
+  process.env.MONGODB_URI = 'mongodb://localhost:27017/servicedunia';
+  Object.defineProperty(mongoose.connection, 'readyState', { configurable: true, get: () => 0 });
+  mongoose.connect = async (_uri, opts) => {
+    capturedOpts = opts;
+    return { connection: mongoose.connection };
+  };
+  try {
+    await connectDB();
+    assert.equal(capturedOpts.autoIndex, false);
+    await assert.rejects(() => runInTransaction(async () => 'ok'), /Database connection is required/);
+    await assert.rejects(() => syncDatabaseIndexes({ apply: true, confirmApply: false }), /confirm-apply/);
+  } finally {
+    mongoose.connect = origConnect;
+    if (desc) Object.defineProperty(mongoose.connection, 'readyState', desc);
+    else delete mongoose.connection.readyState;
+    process.env.NODE_ENV = prevEnv;
+  }
 });

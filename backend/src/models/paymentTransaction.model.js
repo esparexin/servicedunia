@@ -4,7 +4,7 @@ const { PAYMENT_METHODS, PAYMENT_RECORD_STATUS, PAYMENT_TYPES } = require('../co
 const paymentTransactionSchema = new mongoose.Schema(
   {
     receiptNumber: { type: String, required: true, unique: true, trim: true },
-    jobSheet: { type: mongoose.Schema.Types.ObjectId, ref: 'JobSheet', required: true, index: true },
+    jobSheet: { type: mongoose.Schema.Types.ObjectId, ref: 'JobSheet', required: true },
     customer: { type: mongoose.Schema.Types.ObjectId, ref: 'Customer', required: true, index: true },
     billNumber: { type: String, trim: true, default: '' },
     kind: { type: String, enum: Object.values(PAYMENT_TYPES), required: true },
@@ -24,6 +24,9 @@ const paymentTransactionSchema = new mongoose.Schema(
 );
 
 paymentTransactionSchema.index({ jobSheet: 1, recordedAt: -1 });
-paymentTransactionSchema.index({ jobSheet: 1, idempotencyKey: 1 }, { unique: true, sparse: true });
+paymentTransactionSchema.index(
+  { jobSheet: 1, idempotencyKey: 1 },
+  { unique: true, partialFilterExpression: { idempotencyKey: { $type: 'string' } } },
+);
 
 module.exports = mongoose.model('PaymentTransaction', paymentTransactionSchema);

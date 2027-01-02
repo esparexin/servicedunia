@@ -7,7 +7,6 @@ const publicationAuditLogSchema = new mongoose.Schema(
       type: String,
       enum: Object.values(PUBLICATION_ENTITY_TYPES),
       required: true,
-      index: true,
     },
     entityId: { type: mongoose.Schema.Types.ObjectId, required: true, index: true },
     entitySlug: { type: String, default: '', trim: true },

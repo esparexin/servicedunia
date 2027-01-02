@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('dotenv').config({ path: require('node:path').resolve(__dirname, '../../.env') });
 const {
   BUSINESS_SETTINGS,
   isVerifiedServiceDuniaEmbedUrl,
@@ -6,16 +6,21 @@ const {
   isVerifiedServiceDuniaProfileUrl,
 } = require('@servicedunia/contracts');
 const Setting = require('../models/setting.model');
+const { DEFAULT_SERVICE_AREAS } = require('../services/setting.service');
 const { connectDB, disconnectDB } = require('../config/db');
 
 const LEGACY_PHONE_VALUES = new Set(['+91 90307 87819', '9030787819', '919030787819']);
 const LEGACY_ADDRESS_VALUES = new Set(['Main Road', 'Main road']);
 const SUPERSEDED_EMBED_MARKER = '!4v1798302129656';
 
-function buildSettingsSyncPlan(current = {}, { force = false } = {}) {
+function buildSettingsSyncPlan(current = {}, { force = false, reconcileMissing = false } = {}) {
   const before = {
+    brandName: current.brandName || '',
+    email: current.email || '',
     phoneDisplay: current.phoneDisplay || '',
     whatsappNumber: current.whatsappNumber || '',
+    whatsappDiagnosisMessage: current.whatsappDiagnosisMessage || '',
+    openingHoursLabel: current.openingHoursLabel || '',
     streetAddress: current.streetAddress || '',
     city: current.city || '',
     district: current.district || '',
@@ -30,6 +35,12 @@ function buildSettingsSyncPlan(current = {}, { force = false } = {}) {
   };
 
   const patch = {};
+  if (reconcileMissing) {
+    if (!before.brandName) patch.brandName = BUSINESS_SETTINGS.brandName;
+    if (!before.email) patch.email = BUSINESS_SETTINGS.email;
+    if (!before.whatsappDiagnosisMessage) patch.whatsappDiagnosisMessage = BUSINESS_SETTINGS.whatsappDiagnosisMessage;
+    if (!before.openingHoursLabel) patch.openingHoursLabel = BUSINESS_SETTINGS.openingHours.label;
+  }
   const shouldReplacePhone = !before.phoneDisplay || LEGACY_PHONE_VALUES.has(before.phoneDisplay) || force;
   const shouldReplaceWa = !before.whatsappNumber || LEGACY_PHONE_VALUES.has(before.whatsappNumber) || force;
   const shouldReplaceAddr = !before.streetAddress || LEGACY_ADDRESS_VALUES.has(before.streetAddress) || force;
@@ -65,14 +76,32 @@ function buildSettingsSyncPlan(current = {}, { force = false } = {}) {
   if (!before.stateCode) patch.stateCode = BUSINESS_SETTINGS.address.stateCode;
   if (!before.postalCode) patch.postalCode = BUSINESS_SETTINGS.address.postalCode;
 
-  return { before, patch, hasChanges: Object.keys(patch).length > 0 };
+  let addedServiceAreasCount = 0;
+  if (reconcileMissing) {
+    const currentAreas = Array.isArray(current.serviceAreas) ? current.serviceAreas : [];
+    const existingSlugs = new Set(currentAreas.map((a) => String(a?.slug || '').trim().toLowerCase()).filter(Boolean));
+    const missingDefaultAreas = DEFAULT_SERVICE_AREAS.filter((a) => !existingSlugs.has(a.slug)).map((a) => ({ ...a }));
+    if (missingDefaultAreas.length > 0) {
+      patch.serviceAreas = [...currentAreas, ...missingDefaultAreas];
+      addedServiceAreasCount = missingDefaultAreas.length;
+    }
+  }
+
+  return { before, patch, addedServiceAreasCount, hasChanges: Object.keys(patch).length > 0 };
 }
 
-async function syncBrandContactSettings({ dryRun = true, force = false, model = Setting, connect = connectDB, disconnect = disconnectDB } = {}) {
+async function syncBrandContactSettings({
+  dryRun = true,
+  force = false,
+  reconcileMissing = true,
+  model = Setting,
+  connect = connectDB,
+  disconnect = disconnectDB,
+} = {}) {
   await connect();
   try {
     const doc = await model.findOne();
-    const plan = buildSettingsSyncPlan(doc ? doc.toObject() : {}, { force });
+    const plan = buildSettingsSyncPlan(doc ? doc.toObject() : {}, { force, reconcileMissing });
     if (!dryRun && plan.hasChanges) {
       const target = doc || new model();
       Object.assign(target, plan.patch, { updatedAt: new Date() });

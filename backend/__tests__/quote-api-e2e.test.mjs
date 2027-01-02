@@ -18,7 +18,7 @@ const PublicationAuditLog = require('../src/models/publicationAuditLog.model');
 const Sequence = require('../src/models/sequence.model');
 const Setting = require('../src/models/setting.model');
 
-const TEST_MONGO_URI = 'mongodb://127.0.0.1:27017/servicedunia_quote_api_test';
+const TEST_MONGO_URI = process.env.MONGODB_TEST_URI || 'mongodb://127.0.0.1:27017/servicedunia_quote_api_test';
 
 async function canConnectLocalMongo() {
   try {

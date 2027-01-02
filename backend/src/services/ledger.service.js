@@ -35,14 +35,16 @@ function computePaymentSummary(bill, transactions = []) {
   return { totalPaid, totalAdvance, totalRefunded, balanceDue, refundableCredit };
 }
 
-async function syncJobSheetFinancials(jobSheet) {
-  const payments = await PaymentTransaction.find({ jobSheet: jobSheet._id }).sort({ recordedAt: -1 });
+async function syncJobSheetFinancials(jobSheet, session = null) {
+  let query = PaymentTransaction.find({ jobSheet: jobSheet._id });
+  if (session && typeof query?.session === 'function') query = query.session(session);
+  const payments = await query.sort({ recordedAt: -1 });
   const summary = computePaymentSummary(jobSheet.bill, payments);
   jobSheet.paymentSummary = summary;
   if (jobSheet.bill) {
     jobSheet.bill.status = summary.balanceDue === 0 ? BILL_STATUS.PAID : BILL_STATUS.FINALIZED;
   }
-  await jobSheet.save();
+  await jobSheet.save(session ? { session } : undefined);
   return payments;
 }
 

@@ -1,4 +1,5 @@
 const Category = require('../models/category.model');
+const Service = require('../models/service.model');
 const mediaLifecycle = require('./mediaLifecycle.service');
 const { normalizeGalleryInput } = require('../models/shared/gallery.schema');
 const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES } = require('../constants');
@@ -133,6 +134,10 @@ const deleteCategory = async (id, actor) => {
   const category = await Category.findById(id);
   if (!category) throw Object.assign(new Error('Category not found'), { status: 404 });
   assertCanUpdateContent(category, {}, actor);
+  const inUse = await Service.exists({ category: category._id, isDeleted: { $in: [false, true] } });
+  if (inUse) {
+    throw Object.assign(new Error('Category has assigned services and cannot be deleted'), { status: 409 });
+  }
   const previousImages = [...(category.images || [])];
   const deleted = await Category.findByIdAndDelete(id);
   await mediaLifecycle.cleanupStaleGalleryAssets(previousImages, []);

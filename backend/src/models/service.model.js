@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Category = require('./category.model');
 const { CONTENT_STATUS, DEVICE_TYPES } = require('../constants');
+const { attachSoftDelete } = require('./shared/softDelete.schema');
 const { NAV_VISIBLE_FIELD, SLUG_LOCKED_FIELD, STATUS_FIELD, attachSlugLock, attachStatusVirtuals } = require('./shared/publication.schema');
 const {
   SEO_TITLE_MAX,
@@ -110,10 +111,6 @@ serviceSchema.index({ category: 1 });
 serviceSchema.index({ isPopular: 1 });
 serviceSchema.index({ slug: 1, status: 1, isDeleted: 1 });
 serviceSchema.index({ status: 1, createdAt: -1 });
-
-serviceSchema.pre(/^find/, function (next) {
-  this.where({ isDeleted: false });
-  next();
-});
+attachSoftDelete(serviceSchema);
 
 module.exports = mongoose.model('Service', serviceSchema);

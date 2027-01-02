@@ -143,6 +143,37 @@ export const updateBookingStatusSchema = z.object({
   ]),
 });
 
+export const historicalBookingDtoSchema = z.object({
+  _id: z.string(),
+  customerName: z.string(),
+  phone: z.string(),
+  service: z
+    .union([z.object({ _id: z.string(), title: z.string(), slug: z.string() }), z.string()])
+    .nullable()
+    .optional(),
+  message: z.string().optional(),
+  status: z.enum([
+    BOOKING_STATUS.PENDING,
+    BOOKING_STATUS.ASSIGNED,
+    BOOKING_STATUS.CONTACTED,
+    BOOKING_STATUS.IN_PROGRESS,
+    BOOKING_STATUS.COMPLETED,
+    BOOKING_STATUS.CANCELLED,
+  ]),
+  source: z.string().optional(),
+  createdAt: z.string(),
+});
+
+export const historicalBookingsListDtoSchema = z.object({
+  bookings: z.array(historicalBookingDtoSchema),
+  pagination: z.object({
+    page: z.number().int().min(1),
+    limit: z.number().int().min(1),
+    total: z.number().int().min(0),
+    pages: z.number().int().min(1),
+  }),
+});
+
 export interface HistoricalBookingDto {
   _id: string;
   customerName: string;

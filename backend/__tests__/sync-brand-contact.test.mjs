@@ -103,3 +103,41 @@ test('buildSettingsSyncPlan migrates legacy phone/address/maps URLs while preser
     googleBusinessProfileUrl: BUSINESS_SETTINGS.googleBusinessProfileUrl,
   });
 });
+
+test('buildSettingsSyncPlan with reconcileMissing fills empty SSOT fields and appends DRAFT areas without overwriting published areas', () => {
+  const plan = buildSettingsSyncPlan(
+    {
+      brandName: '',
+      email: '',
+      phoneDisplay: '+91 79015 46167',
+      whatsappNumber: '917901546167',
+      whatsappDiagnosisMessage: '',
+      openingHoursLabel: '',
+      streetAddress: 'Main Road, ICICI Bank Building, NMR Plaza',
+      city: 'Macherla',
+      district: 'Palnadu',
+      state: 'Andhra Pradesh',
+      stateCode: 'AP',
+      postalCode: '522426',
+      googleMapsUrl: BUSINESS_SETTINGS.googleMapsUrl,
+      googleMapsEmbedUrl: BUSINESS_SETTINGS.googleMapsEmbedUrl,
+      googleBusinessProfileUrl: BUSINESS_SETTINGS.googleBusinessProfileUrl,
+      serviceAreas: [
+        { name: 'Macherla', slug: 'macherla', mandal: 'Macherla', district: 'Palnadu', state: 'Andhra Pradesh', isPrimary: true, status: 'PUBLISHED', geoNote: 'Custom published note' },
+      ],
+    },
+    { reconcileMissing: true },
+  );
+
+  assert.equal(plan.hasChanges, true);
+  assert.equal(plan.patch.brandName, BUSINESS_SETTINGS.brandName);
+  assert.equal(plan.patch.email, BUSINESS_SETTINGS.email);
+  assert.equal(plan.patch.whatsappDiagnosisMessage, BUSINESS_SETTINGS.whatsappDiagnosisMessage);
+  assert.equal(plan.patch.openingHoursLabel, BUSINESS_SETTINGS.openingHours.label);
+  assert.ok(plan.addedServiceAreasCount > 0);
+  const macherla = plan.patch.serviceAreas.find((a) => a.slug === 'macherla');
+  assert.equal(macherla.status, 'PUBLISHED');
+  assert.equal(macherla.geoNote, 'Custom published note');
+  const addedDrafts = plan.patch.serviceAreas.filter((a) => a.slug !== 'macherla');
+  assert.ok(addedDrafts.every((a) => a.status === 'DRAFT'));
+});

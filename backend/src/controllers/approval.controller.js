@@ -3,6 +3,7 @@ const notificationService = require('../services/notification.service');
 const { APPROVAL_DECISIONS, NOTIFICATION_TEMPLATES } = require('../constants');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
+const { mapAdminJobSheetDto } = require('../mappers/operations.mapper');
 
 async function dispatchApprovalEmail(result) {
   const baseViewUrl = `${result.publicOrigin}/jobsheet/${result.viewLinkToken}`;
@@ -22,19 +23,19 @@ async function dispatchApprovalEmail(result) {
 
 exports.saveDiagnosisAndEstimate = asyncHandler(async (req, res) => {
   const jobSheet = await approvalService.saveDiagnosisAndEstimate(req.params.id, req.body, req.admin?._id);
-  return sendSuccess(res, jobSheet);
+  return sendSuccess(res, mapAdminJobSheetDto(jobSheet));
 });
 
 exports.sendApprovalRequest = asyncHandler(async (req, res) => {
   const result = await approvalService.createApprovalRequest(req.params.id, req.admin?._id, { isResend: false });
   await dispatchApprovalEmail(result);
-  return sendSuccess(res, result.jobSheet);
+  return sendSuccess(res, mapAdminJobSheetDto(result.jobSheet));
 });
 
 exports.resendApprovalRequest = asyncHandler(async (req, res) => {
   const result = await approvalService.createApprovalRequest(req.params.id, req.admin?._id, { isResend: true });
   await dispatchApprovalEmail(result);
-  return sendSuccess(res, result.jobSheet);
+  return sendSuccess(res, mapAdminJobSheetDto(result.jobSheet));
 });
 
 exports.getPublicJobSheet = asyncHandler(async (req, res) => {

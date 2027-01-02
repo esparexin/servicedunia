@@ -72,7 +72,7 @@ const quotationSchema = new mongoose.Schema(
     customerPhone: { type: String, default: null, trim: true },
     customerAddress: { type: quoteAddressSchema, default: null },
     customerNotes: { type: String, default: null, trim: true },
-    status: { type: String, enum: Object.values(QUOTE_STATUS), default: QUOTE_STATUS.SUBMITTED, index: true },
+    status: { type: String, enum: Object.values(QUOTE_STATUS), default: QUOTE_STATUS.SUBMITTED },
     revisionNumber: { type: Number, default: 0, min: 0 },
     expectedResponseText: { type: String, default: null, trim: true },
     subtotalPaise: { type: Number, default: 0, min: 0 },

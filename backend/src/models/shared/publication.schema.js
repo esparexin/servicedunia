@@ -6,7 +6,6 @@ const STATUS_FIELD = {
   type: String,
   enum: Object.values(CONTENT_STATUS),
   default: CONTENT_STATUS.DRAFT,
-  index: true,
 };
 
 const NAV_VISIBLE_FIELD = {

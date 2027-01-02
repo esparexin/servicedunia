@@ -137,8 +137,7 @@ async function updateProduct(id, body, actor) {
   if (!existing) return null;
   assertCanUpdateContent(existing, body, actor);
   const nextStatus = body.status ?? existing.status;
-  assertPublishedImagesCount(nextStatus, existing.images || []);
-  await validateAndCleanSpecs(existing.categoryIds, existing.templateId, existing.specifications, nextStatus);
+  assertPublishedImagesCount(nextStatus, body.images ?? existing.images ?? []);
   const prevStatus = existing.status;
   const patch = { ...body };
   for (const field of ['mpn', 'barcode', 'gtin']) {
@@ -147,7 +146,7 @@ async function updateProduct(id, body, actor) {
       delete patch[field];
     }
   }
-  if (patch.specifications !== undefined || nextStatus === CONTENT_STATUS.PUBLISHED) {
+  if (patch.specifications !== undefined || patch.categoryIds !== undefined || patch.templateId !== undefined || nextStatus === CONTENT_STATUS.PUBLISHED) {
     patch.specifications = await validateAndCleanSpecs(
       patch.categoryIds ?? existing.categoryIds,
       patch.templateId !== undefined ? patch.templateId : existing.templateId,

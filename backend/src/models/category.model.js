@@ -48,7 +48,6 @@ categorySchema.pre('validate', function (next) {
   return next();
 });
 
-categorySchema.index({ slug: 1, status: 1 });
 categorySchema.index({ status: 1, sortOrder: 1, name: 1 });
 
 module.exports = mongoose.model('Category', categorySchema);
