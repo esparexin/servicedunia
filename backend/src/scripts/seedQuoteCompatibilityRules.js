@@ -1,6 +1,7 @@
 const { CONTENT_STATUS } = require('@servicedunia/contracts');
 const { connectDB, disconnectDB } = require('../config/db');
 const QuoteCompatibilityRule = require('../models/quoteCompatibilityRule.model');
+const { markRulesInitialized } = require('../services/quote/quoteCompatibilityRules.service');
 
 const DEFAULT_SMART_QUOTE_RULES = [
   {
@@ -126,6 +127,7 @@ async function seedQuoteCompatibilityRules({ apply = false, confirmApply = false
       created += 1;
     }
   }
+  await markRulesInitialized();
   return { mode: 'applied', total: DEFAULT_SMART_QUOTE_RULES.length, created };
 }
 

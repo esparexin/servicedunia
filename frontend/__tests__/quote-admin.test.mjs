@@ -118,12 +118,16 @@ test('Phase 5 Smart Quote Rules builder and customer cart recommendation actions
   const rulesPanel = readFrontend('components/admin/AdminQuoteRulesPanel.tsx');
   const ruleForm = readFrontend('components/admin/AdminQuoteRuleForm.tsx');
   const condEditor = readFrontend('components/admin/QuoteRuleConditionsEditor.tsx');
+  const rulesHook = readFrontend('hooks/usePublicQuoteRules.ts');
   const compatHook = readFrontend('hooks/useQuoteCompatibility.ts');
   const compatNotice = readFrontend('components/quote/QuoteCompatibilityNotice.tsx');
+  const cctvLinks = readFrontend('components/quote/QuoteProductCctvLinks.tsx');
 
   assert.ok(rulesPanel.includes('useDebouncedValue') && rulesPanel.includes('ConfirmDialog') && rulesPanel.includes('ROLES.SUPER_ADMIN'));
   assert.ok(ruleForm.includes('QuoteRuleConditionsEditor') && ruleForm.includes('quantityRatio'));
   assert.ok(condEditor.includes('QUOTE_RULE_OPERATORS'));
-  assert.ok(compatHook.includes('evaluateSmartQuoteRules') && compatHook.includes('fetchPublicQuoteRules'));
-  assert.ok(compatNotice.includes('alreadyInCart') && compatNotice.includes('onAddProduct(prod, vid, recQty)'));
+  assert.ok(rulesHook.includes('fetchPublicQuoteRules') && rulesHook.includes("status: 'error'"));
+  assert.ok(compatHook.includes('resolveSmartQuoteFindings') && compatHook.includes('usePublicQuoteRules'));
+  assert.ok(cctvLinks.includes('resolveSmartQuoteFindings') && cctvLinks.includes('usePublicQuoteRules'));
+  assert.ok(compatNotice.includes("mode === 'error'") && compatNotice.includes('alreadyInCart') && compatNotice.includes('onAddProduct(prod, vid, recQty)'));
 });

@@ -1,39 +1,28 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import {
-  evaluateQuoteCctvCompatibility,
-  evaluateSmartQuoteRules,
-  type PublicQuoteProductDto,
-  type QuoteCompatibilityRuleDto,
-} from '@servicedunia/contracts';
-import { fetchPublicQuoteRules } from '@/lib/quote-rules-api';
+import { resolveSmartQuoteFindings, type PublicQuoteProductDto } from '@servicedunia/contracts';
+import { usePublicQuoteRules } from '@/hooks/usePublicQuoteRules';
 
 /** Displays configured compatibility notes & service links on hardware product pages. */
 export function QuoteProductCctvLinks({ product }: { product: PublicQuoteProductDto }) {
-  const [rules, setRules] = useState<QuoteCompatibilityRuleDto[] | null>(null);
+  const { status, rules, rulesConfigured } = usePublicQuoteRules();
+  const { findings, hasLegacyCctvItems } = resolveSmartQuoteFindings({
+    items: [
+      {
+        name: product.name,
+        quantity: 1,
+        categorySlugs: product.categories.map((c) => c.slug),
+        specifications: product.specifications,
+        productRole: product.productRole,
+      },
+    ],
+    rulesStatus: status,
+    rules,
+    rulesConfigured,
+  });
 
-  useEffect(() => {
-    const c = new AbortController();
-    fetchPublicQuoteRules(c.signal)
-      .then((list) => { if (!c.signal.aborted) setRules(list); })
-      .catch(() => { if (!c.signal.aborted) setRules([]); });
-    return () => c.abort();
-  }, []);
-
-  const inputItem = {
-    name: product.name,
-    quantity: 1,
-    categorySlugs: product.categories.map((c) => c.slug),
-    specifications: product.specifications,
-    productRole: product.productRole,
-  };
-  const ruleFindings = rules && rules.length > 0 ? evaluateSmartQuoteRules([inputItem], rules) : [];
-  const legacy = ruleFindings.length === 0 ? evaluateQuoteCctvCompatibility([inputItem]) : null;
-  const checks = ruleFindings.length > 0 ? ruleFindings : (legacy?.checks || []);
-
-  if (checks.length === 0 && !legacy?.hasCctvItems) return null;
+  if (findings.length === 0 && !hasLegacyCctvItems) return null;
 
   return (
     <section
@@ -53,9 +42,9 @@ export function QuoteProductCctvLinks({ product }: { product: PublicQuoteProduct
           </Link>
         </div>
       </div>
-      {checks.length > 0 && (
+      {findings.length > 0 && (
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[var(--brand-muted)]">
-          {checks.slice(0, 4).map((chk) => (
+          {findings.slice(0, 4).map((chk) => (
             <li key={chk.id} className="rounded-lg border border-[var(--brand-border)] bg-[var(--brand-bg)] p-3 space-y-0.5">
               <p className="font-semibold text-[var(--brand-text)]">{chk.title}</p>
               <p>{chk.detail}</p>

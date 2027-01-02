@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { quoteSlugify, type MasterAttributeDto, type MasterUnitDto, type QuoteCategoryResponse } from '@servicedunia/contracts';
 import { fetchAllAdminQuoteCategories } from '@/lib/quote-admin-api';
@@ -9,6 +9,7 @@ import {
   buildTemplateFieldsPayload,
   mapTemplateFieldsToDrafts,
 } from '@/lib/quote-master-options';
+import { useAbortableLoad } from '@/hooks/useAbortableLoad';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { Button } from '@/components/ui/Button';
@@ -41,24 +42,18 @@ export function AdminQuoteTemplateEditor({ templateId }: { templateId: string })
   const [savedNotice, setSavedNotice] = useState('');
   const { confirmOpen, guardAction, confirmDiscard, cancelDiscard } = useUnsavedChangesGuard(dirty);
 
-  useEffect(() => {
-    if (!token) return;
-    const c = new AbortController();
-    Promise.all([
-      fetchTemplateEditorContext(token, templateId, c.signal),
-      fetchAllAdminQuoteCategories(token, undefined, c.signal),
-    ])
-      .then(([[tpl, attrs, unitList], catList]) => {
-        if (c.signal.aborted) return;
-        setName(tpl.name); setSlug(tpl.slug); setDescription(tpl.description || ''); setIsActive(tpl.isActive);
-        setCategoryIds(tpl.assignedCategoryIds || []);
-        setFields(mapTemplateFieldsToDrafts(tpl.fields));
-        setCategories(catList || []); setAttributes(attrs || []); setUnits(unitList || []);
-        setDirty(false); setError(''); setLoadedId(templateId);
-      })
-      .catch((err: unknown) => { if (!c.signal.aborted) { setError(err instanceof Error ? err.message : 'Unable to load template.'); setLoadedId(templateId); } });
-    return () => c.abort();
-  }, [token, templateId]);
+  useAbortableLoad(
+    token ? `${token}:${templateId}` : '',
+    (signal) => Promise.all([fetchTemplateEditorContext(token!, templateId, signal), fetchAllAdminQuoteCategories(token!, undefined, signal)]),
+    ([[tpl, attrs, unitList], catList]) => {
+      setName(tpl.name); setSlug(tpl.slug); setDescription(tpl.description || ''); setIsActive(tpl.isActive);
+      setCategoryIds(tpl.assignedCategoryIds || []);
+      setFields(mapTemplateFieldsToDrafts(tpl.fields));
+      setCategories(catList || []); setAttributes(attrs || []); setUnits(unitList || []);
+      setDirty(false); setError(''); setLoadedId(templateId);
+    },
+    (err) => { setError(err instanceof Error ? err.message : 'Unable to load template.'); setLoadedId(templateId); },
+  );
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();

@@ -1,4 +1,8 @@
-import type { CctvCompatibilityCheck, CctvCompatibilityInputItem } from './quote-compatibility.js';
+import {
+  evaluateQuoteCctvCompatibility,
+  type CctvCompatibilityCheck,
+  type CctvCompatibilityInputItem,
+} from './quote-compatibility.js';
 import type { QuoteCompatibilityRuleDto, QuoteRuleCondition } from './schemas/quote-compatibility-rules.js';
 
 export interface SmartQuoteRuleFinding extends CctvCompatibilityCheck {
@@ -140,4 +144,48 @@ export function evaluateSmartQuoteRules(
     });
   }
   return findings;
+}
+
+export type QuoteRuleEvaluationMode = 'loading' | 'error' | 'configured' | 'legacy_fallback';
+
+export interface SmartQuoteEvaluationResult {
+  mode: QuoteRuleEvaluationMode;
+  findings: SmartQuoteRuleFinding[];
+  hasLegacyCctvItems: boolean;
+}
+
+/**
+ * Single SSOT resolver distinguishing loading, API error, configured Admin rules
+ * (even when disabled/deleted/empty), and genuinely uninitialized empty DB fallback.
+ */
+export function resolveSmartQuoteFindings(input: {
+  items: readonly CctvCompatibilityInputItem[];
+  rulesStatus: 'loading' | 'ready' | 'error';
+  rules: readonly QuoteCompatibilityRuleDto[];
+  rulesConfigured: boolean;
+}): SmartQuoteEvaluationResult {
+  if (input.rulesStatus === 'loading') {
+    return { mode: 'loading', findings: [], hasLegacyCctvItems: false };
+  }
+  if (input.rulesStatus === 'error') {
+    return { mode: 'error', findings: [], hasLegacyCctvItems: false };
+  }
+  if (input.rulesConfigured) {
+    return {
+      mode: 'configured',
+      findings: evaluateSmartQuoteRules(input.items, input.rules),
+      hasLegacyCctvItems: false,
+    };
+  }
+  const legacy = evaluateQuoteCctvCompatibility(input.items);
+  return {
+    mode: 'legacy_fallback',
+    hasLegacyCctvItems: legacy.hasCctvItems,
+    findings: legacy.hasCctvItems
+      ? legacy.checks.map((c) => ({
+          ...c,
+          requirement: c.level === 'warning' ? 'warning' : 'optional',
+        }))
+      : [],
+  };
 }

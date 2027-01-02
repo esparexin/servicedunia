@@ -52,6 +52,7 @@ const settingSchema = new mongoose.Schema({
   quoteResponseTimeframe: { type: String, default: '', trim: true },
   quoteTerms: { type: String, default: '', trim: true },
   quoteGstin: { type: String, default: '', trim: true },
+  quoteRulesInitialized: { type: Boolean, default: false },
   updatedAt: { type: Date, default: Date.now },
 });
 

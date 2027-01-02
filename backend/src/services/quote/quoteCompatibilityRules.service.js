@@ -5,10 +5,12 @@ const {
 } = require('@servicedunia/contracts');
 const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES } = require('../../constants');
 const QuoteCompatibilityRule = require('../../models/quoteCompatibilityRule.model');
+const Setting = require('../../models/setting.model');
 const { assertCanTransitionStatus, assertCanUpdateContent, resolveCreateStatus } = require('../publication.guard');
 const { recordPublicationAudit } = require('../publication.service');
 const { triggerFrontendRevalidation } = require('../revalidation.service');
 const { applySlugUpdateToPayload, resolveSlugForCreate, syncSlugLockOnStatus } = require('../slug.service');
+const { isQueryable } = require('./quoteCategoryGuards.service');
 const { listPagedNamedQuoteDocs, pickDefinedOptional, toIso, unsetNullishFields } = require('./quoteDtoHelpers');
 
 const OPTIONAL_RULE_FIELDS = [
@@ -61,11 +63,23 @@ async function listAdminRules(query = {}) {
   return quoteCompatibilityRuleListResponseSchema.parse({ items: rows.map(toRuleDto), total });
 }
 
+async function markRulesInitialized() {
+  if (!isQueryable(Setting, 'updateOne')) return;
+  await Setting.updateOne({}, { $set: { quoteRulesInitialized: true } }, { upsert: false });
+}
+
 async function listPublicRules() {
-  const rows = await QuoteCompatibilityRule.find({ status: CONTENT_STATUS.PUBLISHED })
-    .sort({ priority: -1, name: 1 })
-    .lean();
-  return quoteCompatibilityRuleListResponseSchema.parse({ items: rows.map(toRuleDto), total: rows.length });
+  const [rows, totalRules, settingDoc] = await Promise.all([
+    QuoteCompatibilityRule.find({ status: CONTENT_STATUS.PUBLISHED }).sort({ priority: -1, name: 1 }).lean(),
+    isQueryable(QuoteCompatibilityRule, 'countDocuments') ? QuoteCompatibilityRule.countDocuments({}) : Promise.resolve(0),
+    isQueryable(Setting, 'findOne') ? Setting.findOne({}).select('quoteRulesInitialized').lean() : Promise.resolve(null),
+  ]);
+  const rulesConfigured = Boolean(totalRules > 0 || settingDoc?.quoteRulesInitialized);
+  return quoteCompatibilityRuleListResponseSchema.parse({
+    items: rows.map(toRuleDto),
+    total: rows.length,
+    rulesConfigured,
+  });
 }
 
 async function createRule(body, actor) {
@@ -83,6 +97,7 @@ async function createRule(body, actor) {
     status,
     slugLocked: status !== CONTENT_STATUS.DRAFT,
   });
+  await markRulesInitialized();
   await recordPublicationAudit({
     entityType: PUBLICATION_ENTITY_TYPES.QUOTE_COMPATIBILITY_RULE || 'QUOTE_COMPATIBILITY_RULE',
     entityId: created._id,
@@ -139,6 +154,7 @@ async function updateRuleStatus(id, status, actor) {
 async function deleteRule(id) {
   const deleted = await QuoteCompatibilityRule.findByIdAndDelete(id).lean();
   if (!deleted) return null;
+  await markRulesInitialized();
   if (deleted.status === CONTENT_STATUS.PUBLISHED) triggerFrontendRevalidation(['/quote', '/quote/basket']);
   return quoteDeleteResponseSchema.parse({ id: String(deleted._id) });
 }
@@ -148,6 +164,7 @@ module.exports = {
   deleteRule,
   listAdminRules,
   listPublicRules,
+  markRulesInitialized,
   toRuleDto,
   updateRule,
   updateRuleStatus,

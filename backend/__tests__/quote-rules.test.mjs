@@ -5,7 +5,8 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { CONTENT_STATUS, ROLES } = require('../src/constants');
 const QuoteCompatibilityRule = require('../src/models/quoteCompatibilityRule.model');
-const { toRuleDto, updateRuleStatus } = require('../src/services/quote/quoteCompatibilityRules.service');
+const Setting = require('../src/models/setting.model');
+const { listPublicRules, toRuleDto, updateRuleStatus } = require('../src/services/quote/quoteCompatibilityRules.service');
 const { seedQuoteCompatibilityRules } = require('../src/scripts/seedQuoteCompatibilityRules');
 
 test('seedQuoteCompatibilityRules requires --confirm-apply and provides dry-run plan', async () => {
@@ -61,5 +62,38 @@ test('quoteCompatibilityRules DTO and status guard enforce SUPER_ADMIN gate and 
     assert.equal(missing, null);
   } finally {
     QuoteCompatibilityRule.findById = origFindById;
+  }
+});
+
+test('listPublicRules distinguishes uninitialized DB from draft-only or intentionally deleted rules', async () => {
+  const origFind = QuoteCompatibilityRule.find;
+  const origCount = QuoteCompatibilityRule.countDocuments;
+  const origSettingFindOne = Setting.findOne;
+
+  const emptyCursor = () => ({ sort: () => ({ lean: async () => [] }) });
+  try {
+    QuoteCompatibilityRule.find = emptyCursor;
+    QuoteCompatibilityRule.countDocuments = async () => 0;
+    Setting.findOne = () => ({ select: () => ({ lean: async () => ({ quoteRulesInitialized: false }) }) });
+    const uninitialized = await listPublicRules();
+    assert.equal(uninitialized.rulesConfigured, false);
+    assert.equal(uninitialized.items.length, 0);
+
+    // Draft-only rules exist -> rulesConfigured = true
+    QuoteCompatibilityRule.countDocuments = async () => 3;
+    const draftOnly = await listPublicRules();
+    assert.equal(draftOnly.rulesConfigured, true);
+    assert.equal(draftOnly.items.length, 0);
+
+    // All rules deleted intentionally after initialization -> quoteRulesInitialized keeps rulesConfigured = true
+    QuoteCompatibilityRule.countDocuments = async () => 0;
+    Setting.findOne = () => ({ select: () => ({ lean: async () => ({ quoteRulesInitialized: true }) }) });
+    const deletedAll = await listPublicRules();
+    assert.equal(deletedAll.rulesConfigured, true);
+    assert.equal(deletedAll.items.length, 0);
+  } finally {
+    QuoteCompatibilityRule.find = origFind;
+    QuoteCompatibilityRule.countDocuments = origCount;
+    Setting.findOne = origSettingFindOne;
   }
 });

@@ -19,9 +19,16 @@ interface QuoteCompatibilityNoticeProps {
 
 /** Live compatibility and recommended-accessory guidance inside Quote Cart review. */
 export function QuoteCompatibilityNotice({ items, onAddProduct }: QuoteCompatibilityNoticeProps) {
-  const { findings, candidatesByCat } = useQuoteCompatibility(items);
+  const { mode, findings, candidatesByCat } = useQuoteCompatibility(items);
   const inCartProductIds = new Set(items.filter((i) => i.productId).map((i) => i.productId!));
 
+  if (mode === 'error') {
+    return (
+      <section aria-live="polite" className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-bg)] p-3 text-xs text-[var(--brand-muted)]">
+        Smart compatibility checks are temporarily unavailable. You can still review items and submit your quotation request.
+      </section>
+    );
+  }
   if (findings.length === 0) return null;
 
   return (

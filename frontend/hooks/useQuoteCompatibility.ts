@@ -1,35 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  evaluateQuoteCctvCompatibility,
-  evaluateSmartQuoteRules,
+  resolveSmartQuoteFindings,
   type CctvCompatibilityInputItem,
   type PublicQuoteProductDto,
-  type QuoteCompatibilityRuleDto,
-  type SmartQuoteRuleFinding,
 } from '@servicedunia/contracts';
 import type { QuoteBasketItem } from '@/hooks/useQuoteBasket';
+import { usePublicQuoteRules } from '@/hooks/usePublicQuoteRules';
 import { fetchQuoteProductBySlug, fetchQuoteProducts } from '@/lib/quote-api';
-import { fetchPublicQuoteRules } from '@/lib/quote-rules-api';
 
-/** Evaluates Smart Quote cart items against published Admin rules (with empty-DB fallback) and loads compatible picks. */
+/** Evaluates Smart Quote cart items against published Admin rules and loads compatible accessory picks. */
 export function useQuoteCompatibility(items: QuoteBasketItem[]) {
   const slugsKey = useMemo(
     () => Array.from(new Set(items.filter((i) => i.itemType === 'catalogue' && i.productSlug !== 'unlisted').map((i) => i.productSlug))).sort().join('|'),
     [items],
   );
   const [productsBySlug, setProductsBySlug] = useState<Record<string, PublicQuoteProductDto>>({});
-  const [rules, setRules] = useState<QuoteCompatibilityRuleDto[] | null>(null);
+  const { status: rulesStatus, rules, rulesConfigured } = usePublicQuoteRules();
   const [candidatesByCat, setCandidatesByCat] = useState<Record<string, PublicQuoteProductDto[]>>({});
   const attemptedSlugsRef = useRef<Set<string>>(new Set());
   const attemptedCatsRef = useRef<Set<string>>(new Set());
-
-  useEffect(() => {
-    const c = new AbortController();
-    fetchPublicQuoteRules(c.signal)
-      .then((list) => { if (!c.signal.aborted) setRules(list); })
-      .catch(() => { if (!c.signal.aborted) setRules([]); });
-    return () => c.abort();
-  }, []);
 
   useEffect(() => {
     if (!slugsKey) return undefined;
@@ -48,7 +37,7 @@ export function useQuoteCompatibility(items: QuoteBasketItem[]) {
     return () => c.abort();
   }, [slugsKey]);
 
-  const findings = useMemo<SmartQuoteRuleFinding[]>(() => {
+  const { mode, findings } = useMemo(() => {
     const inputs: CctvCompatibilityInputItem[] = items
       .filter((i) => i.itemType === 'catalogue')
       .map((item) => {
@@ -61,14 +50,8 @@ export function useQuoteCompatibility(items: QuoteBasketItem[]) {
           productRole: prod?.productRole,
         };
       });
-    if (rules && rules.length > 0) return evaluateSmartQuoteRules(inputs, rules);
-    const legacy = evaluateQuoteCctvCompatibility(inputs);
-    if (!legacy.hasCctvItems) return [];
-    return legacy.checks.map((c) => ({
-      ...c,
-      requirement: c.level === 'warning' ? 'warning' : 'optional',
-    }));
-  }, [items, productsBySlug, rules]);
+    return resolveSmartQuoteFindings({ items: inputs, rulesStatus, rules, rulesConfigured });
+  }, [items, productsBySlug, rulesStatus, rules, rulesConfigured]);
 
   const neededCatKey = useMemo(
     () => Array.from(new Set(findings.map((f) => f.suggestedCategorySlug).filter((s): s is string => Boolean(s)))).sort().join('|'),
@@ -92,5 +75,5 @@ export function useQuoteCompatibility(items: QuoteBasketItem[]) {
     return () => c.abort();
   }, [neededCatKey]);
 
-  return { findings, candidatesByCat };
+  return { mode, findings, candidatesByCat };
 }

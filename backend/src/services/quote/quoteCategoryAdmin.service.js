@@ -6,14 +6,10 @@ const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES } = require('../../constants');
 const QuoteCategory = require('../../models/quoteCategory.model');
 const QuoteProduct = require('../../models/quoteProduct.model');
 const mediaLifecycle = require('../mediaLifecycle.service');
-const { assertCanTransitionStatus, assertCanUpdateContent, resolveCreateStatus } = require('../publication.guard');
+const pubGuard = require('../publication.guard');
 const { recordPublicationAudit } = require('../publication.service');
 const { triggerFrontendRevalidation } = require('../revalidation.service');
-const {
-  applySlugUpdateToPayload,
-  resolveSlugForCreate,
-  syncSlugLockOnStatus,
-} = require('../slug.service');
+const slugSvc = require('../slug.service');
 const {
   assertCategorySafeToDelete,
   assertNoParentCycle,
@@ -58,13 +54,13 @@ async function listAdminCategories(query = {}) {
 }
 
 async function createCategory(body, actor) {
-  const status = resolveCreateStatus(body, actor);
+  const status = pubGuard.resolveCreateStatus(body, actor);
   await assertParentAllowsPublication(body.parentId, status);
   if (body.parentId && status !== CONTENT_STATUS.PUBLISHED) {
     const parent = await QuoteCategory.findById(body.parentId).select('_id').lean();
     if (!parent) throw Object.assign(new Error('Parent category not found'), { status: 400 });
   }
-  const slug = await resolveSlugForCreate({
+  const slug = await slugSvc.resolveSlugForCreate({
     Model: QuoteCategory,
     sourceText: body.name,
     requestedSlug: body.slug,
@@ -98,7 +94,7 @@ async function createCategory(body, actor) {
 async function updateCategory(id, body, actor) {
   const existing = await QuoteCategory.findById(id);
   if (!existing) return null;
-  assertCanUpdateContent(existing, body, actor);
+  pubGuard.assertCanUpdateContent(existing, body, actor);
   if (body.parentId !== undefined) await assertNoParentCycle(id, body.parentId);
   const prevStatus = existing.status;
   const prevImageUrl = existing.imageUrl;
@@ -110,14 +106,14 @@ async function updateCategory(id, body, actor) {
   }
   const patch = { ...body };
   unsetNullishFields(existing, patch, ['description', 'imageUrl', 'imageAlt']);
-  await applySlugUpdateToPayload({
+  await slugSvc.applySlugUpdateToPayload({
     Model: QuoteCategory,
     doc: existing,
     payload: patch,
     sourceField: 'name',
   });
   Object.assign(existing, patch);
-  syncSlugLockOnStatus(existing, prevStatus, existing.status);
+  slugSvc.syncSlugLockOnStatus(existing, prevStatus, existing.status);
   await existing.save();
   if (prevImageUrl && prevImageUrl !== existing.imageUrl) {
     await mediaLifecycle.cleanupStaleGalleryAssets([prevImageUrl], existing.imageUrl ? [existing.imageUrl] : []);
@@ -134,7 +130,7 @@ async function updateCategory(id, body, actor) {
 }
 
 async function updateCategoryStatus(id, status, actor) {
-  const nextStatus = assertCanTransitionStatus(status, actor);
+  const nextStatus = pubGuard.assertCanTransitionStatus(status, actor);
   const existing = await QuoteCategory.findById(id);
   if (!existing) return null;
   const prevStatus = existing.status;
@@ -144,7 +140,7 @@ async function updateCategoryStatus(id, status, actor) {
       await assertNoStrandedPublishedProducts(id, nextStatus, existing.parentId);
     }
     existing.status = nextStatus;
-    syncSlugLockOnStatus(existing, prevStatus, nextStatus);
+    slugSvc.syncSlugLockOnStatus(existing, prevStatus, nextStatus);
     await existing.save();
     await recordQuoteAuditAndRevalidate({
       entityType: PUBLICATION_ENTITY_TYPES.QUOTE_CATEGORY,

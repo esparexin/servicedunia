@@ -79,6 +79,7 @@ export const quoteCompatibilityRuleListResponseSchema = z
   .object({
     items: z.array(quoteCompatibilityRuleDtoSchema),
     total: z.number().int().nonnegative(),
+    rulesConfigured: z.boolean().optional(),
   })
   .strict();
 

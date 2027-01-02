@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   CONTENT_STATUS, type AdminQuoteProductDetailResponse, type DeviceBrandDto,
@@ -12,6 +12,7 @@ import {
   type QuoteProductEditorValues,
 } from '@/lib/quote-admin-api';
 import { fetchFormTemplates, fetchMasterModels, fetchMasterUnits } from '@/lib/quote-master-api';
+import { useAbortableLoad } from '@/hooks/useAbortableLoad';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { Button } from '@/components/ui/Button';
@@ -43,39 +44,36 @@ export function AdminQuoteProductEditor({ productId }: { productId?: string }) {
   const [savedNotice, setSavedNotice] = useState('');
   const { confirmOpen, guardAction, confirmDiscard, cancelDiscard } = useUnsavedChangesGuard(dirty);
 
-  useEffect(() => {
-    if (!token) return;
-    const c = new AbortController();
-    Promise.all([
-      fetchAllAdminQuoteCategories(token, undefined, c.signal),
-      fetchAllAdminQuoteBrands(token, c.signal),
-      fetchFormTemplates(token, c.signal),
-      fetchMasterUnits(token, c.signal),
-      fetchMasterModels(token, c.signal),
-      fetchAllAdminQuoteProducts(token, undefined, c.signal),
-      productId ? fetchAdminQuoteProductById(token, productId, c.signal) : Promise.resolve(null),
-    ])
-      .then(([catList, brandList, tplList, unitList, modelList, prodList, prodDoc]) => {
-        if (c.signal.aborted) return;
-        setCategories(Array.isArray(catList) ? catList : []);
-        setBrands(Array.isArray(brandList) ? brandList : []);
-        setTemplates(Array.isArray(tplList) ? tplList : []);
-        setUnits(Array.isArray(unitList) ? unitList : []);
-        setModels(Array.isArray(modelList) ? modelList : []);
-        setAllProducts(Array.isArray(prodList) ? prodList.map((p) => ({ id: p.id, name: p.name })) : []);
-        setProduct(prodDoc);
-        setValues(toInitialQuoteProductValues(prodDoc));
-        setDirty(false);
-        setError('');
-        setLoadedKey(productId || 'new');
-      })
-      .catch((err: unknown) => {
-        if (c.signal.aborted) return;
-        setError(err instanceof Error ? err.message : 'Unable to load product editor.');
-        setLoadedKey(productId || 'new');
-      });
-    return () => c.abort();
-  }, [token, productId]);
+  useAbortableLoad(
+    token ? `${token}:${productId || 'new'}` : '',
+    (signal) =>
+      Promise.all([
+        fetchAllAdminQuoteCategories(token!, undefined, signal),
+        fetchAllAdminQuoteBrands(token!, signal),
+        fetchFormTemplates(token!, signal),
+        fetchMasterUnits(token!, signal),
+        fetchMasterModels(token!, signal),
+        fetchAllAdminQuoteProducts(token!, undefined, signal),
+        productId ? fetchAdminQuoteProductById(token!, productId, signal) : Promise.resolve(null),
+      ]),
+    ([catList, brandList, tplList, unitList, modelList, prodList, prodDoc]) => {
+      setCategories(Array.isArray(catList) ? catList : []);
+      setBrands(Array.isArray(brandList) ? brandList : []);
+      setTemplates(Array.isArray(tplList) ? tplList : []);
+      setUnits(Array.isArray(unitList) ? unitList : []);
+      setModels(Array.isArray(modelList) ? modelList : []);
+      setAllProducts(Array.isArray(prodList) ? prodList.map((p) => ({ id: p.id, name: p.name })) : []);
+      setProduct(prodDoc);
+      setValues(toInitialQuoteProductValues(prodDoc));
+      setDirty(false);
+      setError('');
+      setLoadedKey(productId || 'new');
+    },
+    (err) => {
+      setError(err instanceof Error ? err.message : 'Unable to load product editor.');
+      setLoadedKey(productId || 'new');
+    },
+  );
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();

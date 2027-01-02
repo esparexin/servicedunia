@@ -4,6 +4,7 @@ const ruleService = require('../services/quote/quoteCompatibilityRules.service')
 
 exports.listPublicRules = asyncHandler(async (_req, res) => {
   const data = await ruleService.listPublicRules();
+  res.setHeader('Cache-Control', 'no-store');
   return sendSuccess(res, data);
 });
 

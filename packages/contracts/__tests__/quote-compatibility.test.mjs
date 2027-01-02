@@ -177,3 +177,53 @@ test('evaluateSmartQuoteRules executes declarative Admin-configured rules, ratio
   );
   assert.equal(solarOut.some((f) => f.id === 'rule-bnc-connectors'), false);
 });
+
+test('resolveSmartQuoteFindings never silently falls back to legacy rules when configured, empty/disabled, loading, or errored', () => {
+  const sampleItems = [
+    {
+      name: '2MP Bullet Camera',
+      quantity: 2,
+      categorySlugs: ['bullet-cameras'],
+      specifications: { 'camera-shape': 'bullet', 'camera-connectivity': ['bnc'], resolution: '2mp' },
+    },
+  ];
+
+  // 1. Loading & Error: never run legacy fallback
+  const loadingOut = esmContracts.resolveSmartQuoteFindings({
+    items: sampleItems,
+    rulesStatus: 'loading',
+    rules: [],
+    rulesConfigured: false,
+  });
+  assert.equal(loadingOut.mode, 'loading');
+  assert.equal(loadingOut.findings.length, 0);
+
+  const errorOut = esmContracts.resolveSmartQuoteFindings({
+    items: sampleItems,
+    rulesStatus: 'error',
+    rules: [],
+    rulesConfigured: false,
+  });
+  assert.equal(errorOut.mode, 'error');
+  assert.equal(errorOut.findings.length, 0);
+
+  // 2. Uninitialized DB (rulesConfigured: false): transitional legacy fallback runs
+  const uninitOut = esmContracts.resolveSmartQuoteFindings({
+    items: sampleItems,
+    rulesStatus: 'ready',
+    rules: [],
+    rulesConfigured: false,
+  });
+  assert.equal(uninitOut.mode, 'legacy_fallback');
+  assert.ok(uninitOut.findings.some((f) => f.id === 'smps-required'));
+
+  // 3. Configured DB with all rules disabled / draft-only / deleted (rulesConfigured: true, rules: []): legacy NEVER reactivates
+  const disabledOut = esmContracts.resolveSmartQuoteFindings({
+    items: sampleItems,
+    rulesStatus: 'ready',
+    rules: [],
+    rulesConfigured: true,
+  });
+  assert.equal(disabledOut.mode, 'configured');
+  assert.equal(disabledOut.findings.length, 0);
+});

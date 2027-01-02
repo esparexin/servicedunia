@@ -15,12 +15,20 @@ interface ApiEnvelope<T> {
   data: T;
 }
 
-export async function fetchPublicQuoteRules(signal?: AbortSignal): Promise<QuoteCompatibilityRuleDto[]> {
+export interface PublicQuoteRulesResult {
+  items: QuoteCompatibilityRuleDto[];
+  rulesConfigured: boolean;
+}
+
+export async function fetchPublicQuoteRules(signal?: AbortSignal): Promise<PublicQuoteRulesResult> {
   const res = await requestJson<ApiEnvelope<QuoteCompatibilityRuleListResponse>>(
     API_ENDPOINTS.PUBLIC.QUOTE_RULES,
-    { audience: 'public', signal },
+    { audience: 'public', cache: 'no-store', signal },
   );
-  return res.data?.items || [];
+  return {
+    items: res.data?.items || [],
+    rulesConfigured: Boolean(res.data?.rulesConfigured),
+  };
 }
 
 export const fetchAdminQuoteRules = (
