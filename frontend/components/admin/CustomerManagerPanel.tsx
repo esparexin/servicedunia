@@ -42,52 +42,37 @@ export function CustomerManagerPanel() {
   const customers = data.items;
 
   const resetForm = () => { setForm(EMPTY_FORM); setEditId(null); setShowForm(false); clearNotice(); };
+  const setField = (key: keyof typeof EMPTY_FORM, val: string | boolean) => { clearFieldError(key); setForm((f) => ({ ...f, [key]: val })); };
+  const onBlurField = (k: 'name' | 'phone' | 'email') => validateField(editId ? updateCustomerSchema : createCustomerSchema, form, k);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!token) return;
     const msg = `Customer ${editId ? 'updated (active Job Sheet links refreshed/revoked on contact change)' : 'registered'} successfully.`;
+    const base = { name: form.name, phone: form.phone, email: form.email };
+    const updPayload = { ...base, ...(form.emailConfirmedWithCustomer ? { emailConfirmedWithCustomer: true } : {}), ...(form.reason.trim() ? { reason: form.reason.trim() } : {}) };
     const saved = editId
-      ? await runValidatedMutation(
-          updateCustomerSchema,
-          { name: form.name, phone: form.phone, email: form.email, ...(form.emailConfirmedWithCustomer ? { emailConfirmedWithCustomer: true } : {}), ...(form.reason.trim() ? { reason: form.reason.trim() } : {}) },
-          (valid) => adminUpdateCustomer(token, editId, valid),
-          msg,
-        )
-      : await runValidatedMutation(
-          createCustomerSchema,
-          { name: form.name, phone: form.phone, email: form.email, emailConfirmedWithCustomer: form.emailConfirmedWithCustomer },
-          (valid) => adminCreateCustomer(token, valid),
-          msg,
-        );
+      ? await runValidatedMutation(updateCustomerSchema, updPayload, (valid) => adminUpdateCustomer(token, editId, valid), msg)
+      : await runValidatedMutation(createCustomerSchema, { ...base, emailConfirmedWithCustomer: form.emailConfirmedWithCustomer }, (valid) => adminCreateCustomer(token, valid), msg);
     if (saved) { resetForm(); reload(); }
   };
 
   const columns: Array<TableColumn<CustomerDto>> = [
-    {
-      key: 'name', header: 'Customer',
-      render: (c) => (
-        <div className="flex items-center gap-1.5 min-w-0">
-          <span className="font-bold text-[var(--brand-primary)] truncate">{c.name}</span>
-          {(c.contactRevision || 1) > 1 && <span className="text-[11px] font-semibold text-[var(--brand-muted)]">v{c.contactRevision}</span>}
-        </div>
-      ),
-    },
-    {
-      key: 'contact', header: 'Contact',
-      render: (c) => (
-        <div className="text-xs sm:text-sm leading-snug min-w-0">
-          <p className="font-medium text-[var(--brand-text)]">{c.phone}</p>
-          <p className="text-xs text-[var(--brand-muted)] truncate">{c.email}</p>
-        </div>
-      ),
-    },
-    {
-      key: 'actions', header: 'Action', align: 'right',
-      render: (c) => canWrite ? (
-        <Button variant="outline" size="sm" onClick={() => { setEditId(c._id); setForm({ name: c.name, phone: c.phone, email: c.email, emailConfirmedWithCustomer: false, reason: '' }); setShowForm(true); }}>Edit</Button>
-      ) : null,
-    },
+    { key: 'name', header: 'Customer', render: (c) => (
+      <div className="flex items-center gap-1.5 min-w-0">
+        <span className="font-bold text-[var(--brand-primary)] truncate">{c.name}</span>
+        {(c.contactRevision || 1) > 1 && <span className="text-[11px] font-semibold text-[var(--brand-muted)]">v{c.contactRevision}</span>}
+      </div>
+    ) },
+    { key: 'contact', header: 'Contact', render: (c) => (
+      <div className="text-xs sm:text-sm leading-snug min-w-0">
+        <p className="font-medium text-[var(--brand-text)]">{c.phone}</p>
+        <p className="text-xs text-[var(--brand-muted)] truncate">{c.email}</p>
+      </div>
+    ) },
+    { key: 'actions', header: 'Action', align: 'right', render: (c) => canWrite ? (
+      <Button variant="outline" size="sm" onClick={() => { setEditId(c._id); setForm({ name: c.name, phone: c.phone, email: c.email, emailConfirmedWithCustomer: false, reason: '' }); setShowForm(true); }}>Edit</Button>
+    ) : null },
   ];
 
   return (
@@ -107,15 +92,16 @@ export function CustomerManagerPanel() {
         <SectionCard>
           <form id="desk-customer-form" onSubmit={handleSubmit} noValidate className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
             {editId && <div className="col-span-full"><StateBanner tone="warning" message="Updating mobile or email revokes active Job Sheet links and pending approvals." /></div>}
-            <FormInput label="Full Name" required placeholder="e.g. Balaji" error={fieldErrors.name} value={form.name} onBlur={() => validateField(editId ? updateCustomerSchema : createCustomerSchema, form, 'name')} onChange={(e) => { clearFieldError('name'); setForm((f) => ({ ...f, name: e.target.value })); }} />
-            <FormInput label="Mobile Number" type="tel" inputMode="tel" autoComplete="tel" required placeholder="10-digit mobile (+91 / 0)" error={fieldErrors.phone} value={form.phone} onBlur={() => validateField(editId ? updateCustomerSchema : createCustomerSchema, form, 'phone')} onChange={(e) => { clearFieldError('phone'); setForm((f) => ({ ...f, phone: e.target.value })); }} />
-            <FormInput label="Email Address" type="email" autoComplete="email" required placeholder="customer@example.com" error={fieldErrors.email} value={form.email} onBlur={() => validateField(editId ? updateCustomerSchema : createCustomerSchema, form, 'email')} onChange={(e) => { clearFieldError('email'); setForm((f) => ({ ...f, email: e.target.value })); }} />
-            {editId && (
-              <FormInput label="Update Reason" error={fieldErrors.reason} placeholder="e.g. Customer requested email correction" value={form.reason} onChange={(e) => { clearFieldError('reason'); setForm((f) => ({ ...f, reason: e.target.value })); }} />
-            )}
+            <FormInput label="Full Name" required placeholder="e.g. Balaji" error={fieldErrors.name} value={form.name}
+              onBlur={() => onBlurField('name')} onChange={(e) => setField('name', e.target.value)} />
+            <FormInput label="Mobile Number" type="tel" inputMode="tel" autoComplete="tel" required placeholder="10-digit mobile (+91 / 0)"
+              error={fieldErrors.phone} value={form.phone} onBlur={() => onBlurField('phone')} onChange={(e) => setField('phone', e.target.value)} />
+            <FormInput label="Email Address" type="email" autoComplete="email" required placeholder="customer@example.com"
+              error={fieldErrors.email} value={form.email} onBlur={() => onBlurField('email')} onChange={(e) => setField('email', e.target.value)} />
+            {editId && <FormInput label="Update Reason" error={fieldErrors.reason} placeholder="e.g. Customer requested email correction" value={form.reason} onChange={(e) => setField('reason', e.target.value)} />}
             <label className="sd-compact col-span-full flex items-center gap-2 text-xs sm:text-sm font-semibold text-[var(--brand-text)] cursor-pointer">
               <input type="checkbox" required checked={form.emailConfirmedWithCustomer} className="w-4 h-4 accent-[var(--brand-primary)] rounded shrink-0"
-                onChange={(e) => { clearFieldError('emailConfirmedWithCustomer'); setForm((f) => ({ ...f, emailConfirmedWithCustomer: e.target.checked })); }} />
+                onChange={(e) => setField('emailConfirmedWithCustomer', e.target.checked)} />
               <span>Confirmed email address directly with the customer</span>
             </label>
             {fieldErrors.emailConfirmedWithCustomer && <p role="alert" className="col-span-full text-xs font-semibold text-red-700">{fieldErrors.emailConfirmedWithCustomer}</p>}

@@ -129,7 +129,11 @@ export function WarrantyDeliveryPanel({
         {createdRepeat && <p className="mt-3 text-xs font-semibold text-[var(--brand-green)]">Created <Link href={`/desk/job-sheets/${createdRepeat.id}`} className="underline font-bold">{createdRepeat.jobNumber}</Link> linked to {jobSheet.jobNumber}.</p>}
         <form onSubmit={handleRepeat} className="mt-3 flex flex-wrap gap-3 items-end">
           <div className="w-full sm:flex-1 sm:min-w-[240px]">
-            <FormInput id="repeatProb" label="Repeat Issue Reported" required error={fieldErrors.reportedProblem} value={repeatProblem} onChange={(e) => { clearFieldError('reportedProblem'); setRepeatProblem(e.target.value); }} placeholder="Describe recurring fault under warranty" />
+            <FormInput
+              id="repeatProb" label="Repeat Issue Reported" required error={fieldErrors.reportedProblem}
+              value={repeatProblem} placeholder="Describe recurring fault under warranty"
+              onChange={(e) => { clearFieldError('reportedProblem'); setRepeatProblem(e.target.value); }}
+            />
           </div>
           <Button type="submit" variant="secondary" loading={busy}>Create Linked Job Sheet</Button>
         </form>

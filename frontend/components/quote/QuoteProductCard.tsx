@@ -33,7 +33,13 @@ export function QuoteProductCard({
         'focus-within:ring-2 focus-within:ring-[var(--brand-focus)] max-[359px]:flex-row',
       ].join(' ')}
     >
-      <div className="relative flex aspect-[4/3] w-full shrink-0 items-center justify-center overflow-hidden border-b border-[var(--brand-border-subtle)] bg-[var(--brand-surface-subtle)] max-[359px]:aspect-auto max-[359px]:w-24 max-[359px]:border-b-0 max-[359px]:border-r">
+      <div
+        className={[
+          'relative flex aspect-[4/3] w-full shrink-0 items-center justify-center overflow-hidden',
+          'border-b border-[var(--brand-border-subtle)] bg-[var(--brand-surface-subtle)]',
+          'max-[359px]:aspect-auto max-[359px]:w-24 max-[359px]:border-b-0 max-[359px]:border-r',
+        ].join(' ')}
+      >
         <QuoteProductThumb
           src={primaryImage?.url}
           alt={primaryImage?.altText || product.name}

@@ -201,7 +201,18 @@ async function resolveQuotationItems(id, input, actor = null) {
   doc.status = doc.status === QUOTE_STATUS.DELIVERED ? QUOTE_STATUS.DELIVERED : QUOTE_STATUS.ISSUED;
   doc.revisions.push(buildRevisionRecord(doc));
   await doc.save();
-  await auditQuoteAction(actor, AUDIT_ACTION_TYPES.QUOTATION_PRICE_RESOLVE, 'Quotation', String(doc._id), `Resolved quotation ${doc.referenceNumber} revision ${doc.revisionNumber}`, { referenceNumber: doc.referenceNumber, revisionNumber: doc.revisionNumber, itemCount: (input.items || []).length });
+  await auditQuoteAction(
+    actor,
+    AUDIT_ACTION_TYPES.QUOTATION_PRICE_RESOLVE,
+    'Quotation',
+    String(doc._id),
+    `Resolved quotation ${doc.referenceNumber} revision ${doc.revisionNumber}`,
+    {
+      referenceNumber: doc.referenceNumber,
+      revisionNumber: doc.revisionNumber,
+      itemCount: (input.items || []).length,
+    },
+  );
   return toAdminQuotationDetail(doc.toObject());
 }
 

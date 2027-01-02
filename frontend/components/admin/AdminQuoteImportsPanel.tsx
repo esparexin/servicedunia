@@ -97,7 +97,13 @@ export function AdminQuoteImportsPanel() {
           <ul className="divide-y divide-[var(--brand-border-subtle)] max-h-64 overflow-y-auto">
             {preview.previewRows.slice(0, 50).map((raw, idx) => <li key={idx} className="py-1.5 flex items-center justify-between gap-2"><span>Row #{idx + 1}: {String((raw as { name?: string }).name || (raw as { sku?: string }).sku || 'Row')}</span></li>)}
           </ul>
-          {preview.errors.length > 0 && <ul className="text-[var(--brand-error)] space-y-1 pt-2 border-t border-[var(--brand-border-subtle)]">{preview.errors.slice(0, 20).map((err, idx) => <li key={idx}>Row #{err.rowNumber} ({err.field || 'row'}): {err.reason}</li>)}</ul>}
+          {preview.errors.length > 0 && (
+            <ul className="text-[var(--brand-error)] space-y-1 pt-2 border-t border-[var(--brand-border-subtle)]">
+              {preview.errors.slice(0, 20).map((err, idx) => (
+                <li key={idx}>Row #{err.rowNumber} ({err.field || 'row'}): {err.reason}</li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
       {batches.length > 0 && (

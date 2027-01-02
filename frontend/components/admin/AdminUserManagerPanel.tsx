@@ -1,15 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  APP_ROLE_DEFINITIONS,
-  createAdminSchema,
-  PASSWORD_POLICY,
-  PERMISSIONS,
-  ROLES,
-  updateAdminSchema,
-  type AppRoleAssignment,
-} from '@servicedunia/contracts';
+import { APP_ROLE_DEFINITIONS, createAdminSchema, PASSWORD_POLICY, PERMISSIONS, ROLES, updateAdminSchema, type AppRoleAssignment } from '@servicedunia/contracts';
 import { adminCreateUser, adminDeleteUser, adminGetUsers, adminUpdateUser, EMPTY_PAGINATION, type AdminUser, type Role } from '@/lib/api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
@@ -51,6 +43,7 @@ export function AdminUserManagerPanel({ embedded = false }: { embedded?: boolean
   const users = data.items;
 
   const resetForm = () => { setForm(EMPTY_USER_FORM); setEditId(null); setShowForm(false); clearNotice(); };
+  const setField = <K extends keyof UserFormState>(key: K, val: UserFormState[K]) => { clearFieldError(String(key)); setForm((f) => ({ ...f, [key]: val })); };
   const isSelf = (u: AdminUser) => currentAdmin?.email?.toLowerCase() === u.email.toLowerCase();
   const activeSchema = editId ? updateAdminSchema : createAdminSchema;
 
@@ -92,12 +85,23 @@ export function AdminUserManagerPanel({ embedded = false }: { embedded?: boolean
       {notice && <StateBanner tone={notice.tone} message={notice.message} onDismiss={clearNotice} />}
 
       {!showForm ? (
-        <SearchFilterBar query={pq.query} onQueryChange={pq.setQuery} placeholder="Search team users by email..." searchLabel="Search admin users" sortOptions={ADMIN_SORT_OPTIONS.USER} activeSort={pq.sortBy} sortOrder={pq.sortOrder} onSortChange={pq.setSort} trailingAction={embedded ? toggleBtn : undefined} />
+        <SearchFilterBar
+          query={pq.query} onQueryChange={pq.setQuery} placeholder="Search team users by email..." searchLabel="Search admin users"
+          sortOptions={ADMIN_SORT_OPTIONS.USER} activeSort={pq.sortBy} sortOrder={pq.sortOrder} onSortChange={pq.setSort} trailingAction={embedded ? toggleBtn : undefined}
+        />
       ) : canManage ? (
         <SectionCard>
           <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <FormInput label="Email Address" type="email" required placeholder="staff@servicedunia.com" error={fieldErrors.email} value={form.email} onBlur={() => validateField(activeSchema, form, 'email')} onChange={(e) => { clearFieldError('email'); setForm((f) => ({ ...f, email: e.target.value })); }} />
-            <PasswordInputField label={editId ? 'New Password (Optional)' : 'Password'} required={!editId} minLength={editId && !form.password ? undefined : PASSWORD_POLICY.MIN_LENGTH} autoComplete="new-password" hint={`Min ${PASSWORD_POLICY.MIN_LENGTH} chars (${PASSWORD_POLICY.MAX_UTF8_BYTES} bytes max)`} placeholder="Minimum 15 characters" error={fieldErrors.password} value={form.password} onChange={(e) => { clearFieldError('password'); setForm((f) => ({ ...f, password: e.target.value })); }} />
+            <FormInput
+              label="Email Address" type="email" required placeholder="staff@servicedunia.com" error={fieldErrors.email}
+              value={form.email} onBlur={() => validateField(activeSchema, form, 'email')} onChange={(e) => setField('email', e.target.value)}
+            />
+            <PasswordInputField
+              label={editId ? 'New Password (Optional)' : 'Password'} required={!editId}
+              minLength={editId && !form.password ? undefined : PASSWORD_POLICY.MIN_LENGTH} autoComplete="new-password"
+              hint={`Min ${PASSWORD_POLICY.MIN_LENGTH} chars (${PASSWORD_POLICY.MAX_UTF8_BYTES} bytes max)`}
+              placeholder="Minimum 15 characters" error={fieldErrors.password} value={form.password} onChange={(e) => setField('password', e.target.value)}
+            />
             <FormSelect label="Account Role" error={fieldErrors.role} value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value as Role }))}>
               <option value={ROLES.ADMIN}>Staff (App-Scoped Roles)</option>
               <option value={ROLES.SUPER_ADMIN}>Super Admin (Owner)</option>

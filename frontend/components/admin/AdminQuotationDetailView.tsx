@@ -77,6 +77,11 @@ export function AdminQuotationDetailView({ id }: { id: string }) {
   }
 
   const availableNext = STATUS_TRANSITIONS.filter((s) => s !== quotation.status && canTransitionQuotation(quotation.status, s));
+  const handleDownloadPdf = () => {
+    if (!token) return;
+    downloadAdminAuthorizedBlob(token, API_ENDPOINTS.ADMIN.QUOTATION_PDF(quotation.id), `${quotation.referenceNumber}.pdf`)
+      .catch((err) => setError(err instanceof Error ? err.message : 'PDF download failed'));
+  };
 
   return (
     <div className="max-w-5xl space-y-4">
@@ -85,11 +90,7 @@ export function AdminQuotationDetailView({ id }: { id: string }) {
           <ArrowLeftIcon /> Quotations
         </Link>
         <div className="flex items-center gap-2">
-          {canExport && (
-            <Button size="sm" variant="outline" onClick={() => token && downloadAdminAuthorizedBlob(token, API_ENDPOINTS.ADMIN.QUOTATION_PDF(quotation.id), `${quotation.referenceNumber}.pdf`).catch((err) => setError(err instanceof Error ? err.message : 'PDF download failed'))}>
-              Download PDF
-            </Button>
-          )}
+          {canExport && <Button size="sm" variant="outline" onClick={handleDownloadPdf}>Download PDF</Button>}
           <Button size="sm" variant="ghost" onClick={() => window.print()}>Print</Button>
         </div>
       </div>

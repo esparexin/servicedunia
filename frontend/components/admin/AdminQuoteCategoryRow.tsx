@@ -86,7 +86,16 @@ export function AdminQuoteCategoryRow({
           <Button size="sm" variant="ghost" className="border-0 bg-transparent text-[var(--brand-primary)] hover:bg-white" iconOnly icon={<PencilIcon />} aria-label={`Edit ${category.name}`} disabled={busy} onClick={() => onEdit(category)} />
         )}
         {isSuper && (category.status !== CONTENT_STATUS.PUBLISHED ? (
-          <Button size="sm" variant="ghost" className="border-0 bg-transparent text-[var(--brand-success)] hover:bg-white" iconOnly icon={<CheckCircleIcon />} aria-label={`Publish ${category.name}`} disabled={busy} onClick={() => onToggleStatus(category, CONTENT_STATUS.PUBLISHED)} />
+          <Button
+            size="sm"
+            variant="ghost"
+            className="border-0 bg-transparent text-[var(--brand-success)] hover:bg-white"
+            iconOnly
+            icon={<CheckCircleIcon />}
+            aria-label={`Publish ${category.name}`}
+            disabled={busy}
+            onClick={() => onToggleStatus(category, CONTENT_STATUS.PUBLISHED)}
+          />
         ) : (
           <Button size="sm" variant="ghost" className="border-0 bg-transparent hover:bg-white" iconOnly icon={<DocumentIcon />} aria-label={`Move ${category.name} to Draft`} disabled={busy} onClick={() => onToggleStatus(category, CONTENT_STATUS.DRAFT)} />
         ))}

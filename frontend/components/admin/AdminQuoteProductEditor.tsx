@@ -93,7 +93,11 @@ export function AdminQuoteProductEditor({ productId }: { productId?: string }) {
   return (
     <div className="max-w-4xl pb-24 md:pb-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <button type="button" onClick={() => guardAction(() => router.push('/admin/quote-products'))} className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--brand-border)] bg-white px-3 text-xs font-semibold text-[var(--brand-text)] hover:border-[var(--brand-primary)]">
+        <button
+          type="button"
+          onClick={() => guardAction(() => router.push('/admin/quote-products'))}
+          className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--brand-border)] bg-white px-3 text-xs font-semibold text-[var(--brand-text)] hover:border-[var(--brand-primary)]"
+        >
           <ArrowLeftIcon /> Quote Catalogue
         </button>
         {canWrite && (
