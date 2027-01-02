@@ -1,6 +1,6 @@
 const express = require('express');
 const {
-  customerEnquiryCreateSchema,
+  storeQuerySchema, customerEnquiryCreateSchema,
   guestProfileUpdateSchema,
   guestQuotationEmailUpdateSchema,
   publicFacetQuerySchema,
@@ -17,6 +17,8 @@ const {
 } = require('../middlewares/guestSession.middleware');
 const validate = require('../middlewares/validate.middleware');
 
+const store = require('../controllers/storefront.controller');
+router.get('/storefront', validate(storeQuerySchema, 'query'), store.publicSections);
 router.get('/products', validate(publicQuoteProductQuerySchema, 'query'), ctrl.listProducts);
 router.get('/products/:slug', ctrl.getProductBySlug);
 router.get('/products/:productIdOrSlug/recommendations', ctrl.listRecommendations);

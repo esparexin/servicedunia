@@ -8,15 +8,15 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { usePullDownBack } from '@/hooks/usePullDownBack';
 import { useQuoteBasket } from '@/hooks/useQuoteBasket';
 import { fetchQuoteCategories, fetchQuoteProducts } from '@/lib/quote-api';
-import { consumePendingQuoteRestoreScroll, consumeSearchReturnTarget, readQuoteCatalogueSnapshot, saveQuoteCatalogueSnapshot, updateQuoteCatalogueScroll } from '@/lib/quote-catalogue-state';
+import { consumePendingQuoteRestoreScroll, consumeSearchReturnTarget, isQuoteSnapshotFresh, readQuoteCatalogueSnapshot, saveQuoteCatalogueSnapshot, updateQuoteCatalogueScroll } from '@/lib/quote-catalogue-state';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { ArrowLeftIcon, CartIcon, CloseIcon } from '@/components/ui/Icons';
 import { PaginationBar } from '@/components/ui/PaginationBar';
 import { SkeletonPanel } from '@/components/ui/SkeletonPanel';
 import { StateBanner } from '@/components/ui/StateBanner';
-import { QuoteProductCard } from './QuoteProductCard';
+import { QuoteProductGrid } from './QuoteProductGrid';
 
-const SEARCH_PAGE_SIZE = 24;
+import { QUOTE_CATALOGUE_PAGE_SIZE as SEARCH_PAGE_SIZE } from '@/lib/quote-catalogue-state';
 
 export function QuoteSearchView() {
   const router = useRouter();
@@ -35,10 +35,11 @@ export function QuoteSearchView() {
   const [categories, setCategories] = useState<QuoteCategoryResponse[]>(() => initialSnap?.categories || []);
   const categoriesRef = useRef(categories);
   useEffect(() => { categoriesRef.current = categories; }, [categories]);
-  const isSearchSnap = Boolean(initialSnap?.url.startsWith('/quote/search'));
+  const isSearchSnap = isQuoteSnapshotFresh(initialSnap) && initialSnap?.requestKey === `search:${initialQ.trim()}|${initialPage}`;
   const [products, setProducts] = useState<PublicQuoteProductDto[]>(() => (isSearchSnap ? initialSnap!.products : []));
   const [total, setTotal] = useState(() => (isSearchSnap ? initialSnap!.total : 0));
   const [settledKey, setSettledKey] = useState(() => (isSearchSnap ? `${initialQ.trim()}|${initialPage}` : ''));
+  const [categoryError, setCategoryError] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
   useEffect(() => {
@@ -50,25 +51,30 @@ export function QuoteSearchView() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
   useEffect(() => {
-    if (categories.length > 0) return undefined;
+    if (categories.length > 0 || query.trim()) return undefined;
     const c = new AbortController();
     fetchQuoteCategories(c.signal)
-      .then((cats) => { if (!c.signal.aborted) { setCategories(cats); setError(null); } })
-      .catch((err: unknown) => { if (!c.signal.aborted) setError(err instanceof Error ? err.message : 'Unable to load categories.'); });
+      .then((cats) => { if (!c.signal.aborted) { setCategories(cats); setCategoryError(''); } })
+      .catch((err: unknown) => { if (!c.signal.aborted) setCategoryError(err instanceof Error ? err.message : 'Unable to load categories.'); });
     return () => c.abort();
-  }, [categories.length, reloadNonce]);
+  }, [categories.length, reloadNonce, query]);
+  const lastSearch = useRef(isSearchSnap ? initialSnap!.requestKey : null);
+  const typing = query.trim() !== debouncedQ;
   const requestKey = `${debouncedQ}|${page}`;
   useEffect(() => {
+    if (typing) return;
     const qs = new URLSearchParams();
     if (debouncedQ) qs.set('q', debouncedQ);
     if (debouncedQ && page > 1) qs.set('page', String(page));
     const nextUrl = qs.toString() ? `/quote/search?${qs.toString()}` : '/quote/search';
     if (`${window.location.pathname}${window.location.search}` !== nextUrl) router.replace(nextUrl, { scroll: false });
-    if (!debouncedQ) return undefined;
+    if (!debouncedQ || (lastSearch.current === 'search:' + requestKey && !reloadNonce)) return undefined;
+    lastSearch.current = null;
     const c = new AbortController();
     fetchQuoteProducts({ q: debouncedQ, sort: 'name_asc', limit: SEARCH_PAGE_SIZE, offset: (page - 1) * SEARCH_PAGE_SIZE }, c.signal)
       .then((res) => {
         if (c.signal.aborted) return;
+        lastSearch.current = `search:${requestKey}`;
         setProducts(res.items); setTotal(res.total); setError(null); setSettledKey(requestKey);
         saveQuoteCatalogueSnapshot({ url: nextUrl, requestKey: `search:${requestKey}`, categories: categoriesRef.current, brands: [], products: res.items, facets: [], total: res.total, scrollY: window.scrollY });
       })
@@ -77,11 +83,10 @@ export function QuoteSearchView() {
         setError(err instanceof Error ? err.message : 'Unable to search products.'); setSettledKey(requestKey);
       });
     return () => c.abort();
-  }, [debouncedQ, page, requestKey, reloadNonce, router]);
+  }, [debouncedQ, page, requestKey, reloadNonce, router, typing]);
   const handleClose = useCallback(() => { router.push(consumeSearchReturnTarget()); }, [router]);
   usePullDownBack(containerRef, handleClose, true);
-  const basketQtyForProduct = (productId: string) => basket.items.filter((i) => i.productId === productId).reduce((sum, i) => sum + i.quantity, 0);
-  const loading = Boolean(debouncedQ) && settledKey !== requestKey;
+  const loading = typing || (Boolean(debouncedQ) && settledKey !== requestKey);
   const iconBtnCls = 'sd-compact flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-[var(--brand-surface-subtle)]';
   const clearSearch = () => { setQuery(''); setPage(1); inputRef.current?.focus({ preventScroll: true }); };
 
@@ -95,7 +100,7 @@ export function QuoteSearchView() {
           <label htmlFor="quote-search-field" className="sr-only">Search products</label>
           <input
             ref={inputRef} id="quote-search-field" type="search" autoFocus enterKeyHint="search" autoComplete="off"
-            value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} placeholder="Search cameras, NVR, model, SKU..."
+            value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} placeholder="Search the catalogue"
             className="min-h-[44px] min-w-0 flex-1 bg-transparent px-1 text-base sm:text-sm text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:outline-none"
           />
           {query && (
@@ -112,7 +117,7 @@ export function QuoteSearchView() {
 
       <div className="mx-auto w-full max-w-7xl flex-1 px-3 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] sm:px-6 lg:px-8">
         {!debouncedQ ? (
-          error && categories.length === 0 ? <ErrorView message={error} onRetry={() => setReloadNonce((n) => n + 1)} /> :
+          categoryError && categories.length === 0 ? <ErrorView message={categoryError} onRetry={() => setReloadNonce((n) => n + 1)} /> :
           categories.length > 0 ? (
             <div className="space-y-2.5">
               <p className="text-xs font-medium text-[var(--brand-muted)]">Browse Categories</p>
@@ -133,13 +138,7 @@ export function QuoteSearchView() {
         ) : (
           <div className="space-y-3">
             <p role="status" className="text-xs font-medium text-[var(--brand-muted)] tabular-nums">{total} {total === 1 ? 'product' : 'products'}</p>
-            <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
-              {products.map((product) => (
-                <QuoteProductCard key={product.id} product={product} inBasketQty={basketQtyForProduct(product.id)}
-                  onAddToBasket={(vid) => basket.addProduct(product, vid, 1)}
-                  onSetBasketQty={(vid, nextQty) => basket.setCatalogueItemQuantity(product.id, vid, nextQty)} />
-              ))}
-            </div>
+            <QuoteProductGrid products={products} basket={basket} />
             {total > SEARCH_PAGE_SIZE && <PaginationBar page={page} pages={Math.max(1, Math.ceil(total / SEARCH_PAGE_SIZE))} limit={SEARCH_PAGE_SIZE} total={total} itemLabel="products" onPageChange={setPage} />}
           </div>
         )}

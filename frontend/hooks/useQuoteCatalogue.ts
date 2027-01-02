@@ -6,7 +6,6 @@ import {
   encodeSpecFilters, parseQuoteCatalogueRouteState, parseSpecFilters, toggleSpecFilterValue,
   type PublicAttributeFacet, type PublicQuoteProductDto, type QuoteCategoryResponse, type QuoteProductSort, type SpecFilterMap,
 } from '@servicedunia/contracts';
-import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { buildQuoteCatalogueUrl, fetchQuoteBrands, fetchQuoteCategories, fetchQuoteFacets, fetchQuoteProducts } from '@/lib/quote-api';
 import {
   QUOTE_CATALOGUE_PAGE_SIZE, buildQuoteCatalogueRequestKey, consumePendingQuoteRestoreScroll, isQuoteSnapshotFresh,
@@ -21,18 +20,10 @@ export function useQuoteCatalogue(initialData?: QuoteStorefrontInitialData) {
   const route = useMemo(() => parseQuoteCatalogueRouteState(new URLSearchParams(searchParams.toString())), [searchParams]);
   const specFilters = useMemo(() => parseSpecFilters(route.specs), [route.specs]);
 
-  const [searchDraft, setSearchDraft] = useState<{ value: string; synced?: boolean } | null>(null);
-  const [prevRouteQ, setPrevRouteQ] = useState(route.q);
-  const search = searchDraft ? searchDraft.value : route.q;
-  const debouncedSearch = useDebouncedValue(search);
-  const effectiveQ = debouncedSearch.trim();
-  if (prevRouteQ !== route.q) {
-    setPrevRouteQ(route.q);
-    if (searchDraft && !searchDraft.synced && searchDraft.value.trim() !== route.q && effectiveQ !== route.q) setSearchDraft(null);
-  }
-  const isListing = Boolean(route.isListing || effectiveQ);
+  const effectiveQ = route.q;
+  const isListing = route.isListing;
   const effectiveSort: QuoteProductSort = route.sort || (isListing ? 'name_asc' : 'newest');
-  const activePage = searchDraft && !searchDraft.synced && effectiveQ !== route.q ? 1 : route.page;
+  const activePage = route.page;
   const requestKey = buildQuoteCatalogueRequestKey({ q: effectiveQ, category: route.category, brand: route.brand, sort: effectiveSort, specs: route.specs, page: activePage });
 
   const hasFreshInitialMeta = Boolean(initialData && !initialData.metaError);
@@ -41,8 +32,6 @@ export function useQuoteCatalogue(initialData?: QuoteStorefrontInitialData) {
   const [categories, setCategories] = useState<QuoteCategoryResponse[]>(() => (hasFreshInitialMeta ? initialData!.categories : snapFresh && initialSnap?.categories.length ? initialSnap.categories : []));
   const [brands, setBrands] = useState<Array<{ id: string; name: string; slug: string }>>(() => (hasFreshInitialMeta ? initialData!.brands : snapFresh && initialSnap?.brands.length ? initialSnap.brands : []));
   const [prevInitialData, setPrevInitialData] = useState(initialData);
-  const categoriesRef = useRef(categories);
-  const brandsRef = useRef(brands);
   const [products, setProducts] = useState<PublicQuoteProductDto[]>(() => (canReuseInitial ? initialData!.products : canReuseSnap ? initialSnap!.products : []));
   const [facets, setFacets] = useState<PublicAttributeFacet[]>(() => (canReuseInitial ? initialData!.facets : canReuseSnap ? initialSnap!.facets : []));
   const [total, setTotal] = useState(() => (canReuseInitial ? initialData!.total : canReuseSnap ? initialSnap!.total : 0));
@@ -77,7 +66,6 @@ export function useQuoteCatalogue(initialData?: QuoteStorefrontInitialData) {
   }, []);
 
   useEffect(() => {
-    categoriesRef.current = categories; brandsRef.current = brands;
     if (settledKey === requestKey && !error) {
       saveQuoteCatalogueSnapshot({ url: `${window.location.pathname}${window.location.search}`, requestKey, categories, brands, products, facets, total, scrollY: window.scrollY });
     }
@@ -93,7 +81,7 @@ export function useQuoteCatalogue(initialData?: QuoteStorefrontInitialData) {
     Promise.all([fetchQuoteCategories(c.signal), fetchQuoteBrands(c.signal)])
       .then(([cats, brs]) => {
         if (c.signal.aborted) return;
-        metaCycleRef.current = reloadNonce; categoriesRef.current = cats; brandsRef.current = brs;
+        metaCycleRef.current = reloadNonce;
         setCategories(cats); setBrands(brs); setMetaError(null);
       })
       .catch((err: unknown) => {
@@ -103,8 +91,6 @@ export function useQuoteCatalogue(initialData?: QuoteStorefrontInitialData) {
       });
     return () => c.abort();
   }, [reloadNonce]);
-
-  useEffect(() => { if (searchDraft && !searchDraft.synced && effectiveQ !== route.q) navigateRoute({ q: effectiveQ, page: 1 }); }, [searchDraft, effectiveQ, route.q, navigateRoute]);
 
   useEffect(() => {
     const cycleKey = `${requestKey}|${reloadNonce}`;
@@ -130,20 +116,20 @@ export function useQuoteCatalogue(initialData?: QuoteStorefrontInitialData) {
   }, [effectiveQ, route.category, route.brand, effectiveSort, route.specs, activePage, isListing, requestKey, reloadNonce]);
 
   return {
-    isListing, viewAll: route.viewAll, search, categorySlug: route.category, brandSlug: route.brand,
+    isListing, viewAll: route.viewAll, search: route.q, categorySlug: route.category, brandSlug: route.brand,
     sort: effectiveSort, specFilters, page: activePage, pageSize: QUOTE_CATALOGUE_PAGE_SIZE,
     pages: Math.max(1, Math.ceil(total / QUOTE_CATALOGUE_PAGE_SIZE)),
     categories, brands, products, facets, total, loading: settledKey !== requestKey && !canReuseSnap && !canReuseInitial, error: error || metaError,
     setViewAll: (next: boolean) => navigateRoute({ viewAll: next, page: 1 }),
-    setSearch: (next: string) => (!next.trim() && route.q ? (setSearchDraft({ value: '', synced: true }), navigateRoute({ q: '', page: 1 })) : setSearchDraft({ value: next })),
+    clearQuery: () => navigateRoute({ q: '', page: 1 }),
     setCategorySlug: (next: string) => navigateRoute({ categorySlug: next, page: 1 }),
     setBrandSlug: (next: string) => navigateRoute({ brandSlug: next, page: 1 }),
     setSort: (next: QuoteProductSort) => navigateRoute({ sort: next, page: 1 }),
     toggleSpec: (k: string, v: string) => navigateRoute({ specs: encodeSpecFilters(toggleSpecFilterValue(specFilters, k, v)) ?? '', page: 1 }),
     applyFilters: (next: { categorySlug: string; brandSlug: string; specFilters: SpecFilterMap }) =>
       navigateRoute({ viewAll: !next.categorySlug && !next.brandSlug && Object.keys(next.specFilters).length === 0 ? true : route.viewAll, categorySlug: next.categorySlug, brandSlug: next.brandSlug, specs: encodeSpecFilters(next.specFilters) ?? '', page: 1 }),
-    resetFilters: () => { setSearchDraft({ value: '', synced: true }); navigateRoute({ viewAll: true, q: '', categorySlug: '', brandSlug: '', specs: '', page: 1 }); },
-    goHome: () => { setSearchDraft(null); router.replace('/quote', { scroll: false }); },
+    resetFilters: () => { navigateRoute({ viewAll: true, q: '', categorySlug: '', brandSlug: '', specs: '', page: 1 }); },
+    goHome: () => { router.replace('/quote', { scroll: false }); },
     setPage: (next: number) => navigateRoute({ page: next }),
     reload: () => setReloadNonce((n) => n + 1),
   };

@@ -1,5 +1,6 @@
 'use client';
 
+import { buildResponsiveImageProps } from '@/lib/media';
 import { useState } from 'react';
 import { PhotoIcon } from '@/components/ui/Icons';
 
@@ -24,7 +25,8 @@ export function QuoteProductThumb({
   if (src && failedSrc !== src) {
     return (
       <img
-        src={src}
+        {...buildResponsiveImageProps(src, [160, 320, 480, 768, 1200],
+          loading === 'eager' ? '(max-width: 768px) 100vw, 600px' : '(max-width: 640px) 48vw, 250px')}
         alt={alt}
         width={400}
         height={300}

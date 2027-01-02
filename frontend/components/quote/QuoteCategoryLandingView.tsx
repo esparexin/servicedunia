@@ -1,8 +1,11 @@
 'use client';
 
+import type { StoreSection } from '@servicedunia/contracts';
+import { StoreSections } from './StoreSections';
+
 import { useEffect } from 'react';
 import Link from 'next/link';
-import { BUSINESS_SETTINGS } from '@servicedunia/contracts';
+import { QuoteProductThumb } from './QuoteProductThumb';
 import { useQuoteBasket } from '@/hooks/useQuoteBasket';
 import {
   consumePendingQuoteRestoreScroll,
@@ -13,10 +16,10 @@ import {
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { StateBanner } from '@/components/ui/StateBanner';
-import { QuoteProductCard } from './QuoteProductCard';
+import { QuoteProductGrid } from './QuoteProductGrid';
 
 /** Server-hydrated indexable category landing view with child navigation and basket support. */
-export function QuoteCategoryLandingView({ data }: { data: QuoteCategoryPageData }) {
+export function QuoteCategoryLandingView({ data, sections }: { sections: StoreSection[]; data: QuoteCategoryPageData }) {
   const basket = useQuoteBasket();
   const category = data.category;
 
@@ -47,9 +50,6 @@ export function QuoteCategoryLandingView({ data }: { data: QuoteCategoryPageData
     );
   }
 
-  const getBasketQty = (productId: string) =>
-    basket.items.filter((i) => i.productId === productId).reduce((sum, i) => sum + i.quantity, 0);
-
   const breadcrumbItems = [
     { label: 'Home', href: '/' },
     { label: 'Quote Catalogue', href: '/quote' },
@@ -63,20 +63,17 @@ export function QuoteCategoryLandingView({ data }: { data: QuoteCategoryPageData
 
         <header className="flex flex-col sm:flex-row sm:items-center gap-4 border-b border-[var(--brand-border)] pb-4">
           {category.imageUrl && (
-            <img
+            <QuoteProductThumb
               src={category.imageUrl}
               alt={category.imageAlt || category.name}
-              className="h-20 w-20 shrink-0 rounded-xl border border-[var(--brand-border)] object-cover bg-white"
+              className="h-20 w-20 shrink-0 rounded-xl border border-[var(--brand-border)] object-contain bg-white"
             />
           )}
           <div className="space-y-1.5 min-w-0 flex-1">
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--brand-text)]">
               {category.name}
             </h1>
-            <p className="text-sm text-[var(--brand-muted)] leading-relaxed">
-              {category.description ||
-                `Browse ${category.name} hardware models supported by ${BUSINESS_SETTINGS.brandName} across ${BUSINESS_SETTINGS.address.city} and nearby service areas for custom itemized quotations.`}
-            </p>
+            {category.description && <p className="text-sm text-[var(--brand-muted)] leading-relaxed">{category.description}</p>}
             <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
               <Link href={`/quote?category=${category.slug}`} className="font-semibold text-[var(--brand-primary)] hover:underline">
                 Filter {category.name} specifications &rarr;
@@ -88,6 +85,7 @@ export function QuoteCategoryLandingView({ data }: { data: QuoteCategoryPageData
           </div>
         </header>
 
+        <StoreSections sections={sections} basket={basket} />
         {data.children.length > 0 && (
           <section aria-labelledby="quote-subcategories-heading" className="space-y-2">
             <h2 id="quote-subcategories-heading" className="text-xs font-bold uppercase tracking-wider text-[var(--brand-muted)]">
@@ -117,17 +115,7 @@ export function QuoteCategoryLandingView({ data }: { data: QuoteCategoryPageData
             <p className="text-xs text-[var(--brand-muted)]">
               Showing {data.products.length} of {data.total} {data.total === 1 ? 'product' : 'products'} in {category.name}
             </p>
-            <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
-              {data.products.map((product) => (
-                <QuoteProductCard
-                  key={product.id}
-                  product={product}
-                  inBasketQty={getBasketQty(product.id)}
-                  onAddToBasket={(vid) => basket.addProduct(product, vid, 1)}
-                  onSetBasketQty={(vid, nextQty) => basket.setCatalogueItemQuantity(product.id, vid, nextQty)}
-                />
-              ))}
-            </div>
+            <QuoteProductGrid products={data.products} basket={basket} />
           </section>
         )}
     </div>

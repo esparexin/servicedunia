@@ -94,6 +94,9 @@ export const PERMISSIONS = {
   QUOTE_IMPORTS_READ: 'quote.imports.read',
   QUOTE_IMPORTS_EXECUTE: 'quote.imports.execute',
   QUOTE_EXPORTS_READ: 'quote.exports.read',
+  STOREFRONT_READ: 'quote.storefront.read',
+  STOREFRONT_WRITE: 'quote.storefront.write',
+  STOREFRONT_PUBLISH: 'quote.storefront.publish',
   QUOTE_MEDIA_WRITE: 'quote.media.write',
 } as const;
 
@@ -136,6 +139,7 @@ const DESK_MGR_PERMS: readonly Permission[] = Array.from(
 );
 
 const QUOTE_EDITOR_PERMS: readonly Permission[] = [
+  P.STOREFRONT_READ, P.STOREFRONT_WRITE,
   P.QUOTE_PRODUCTS_READ, P.QUOTE_PRODUCTS_WRITE, P.QUOTE_CATEGORIES_READ, P.QUOTE_CATEGORIES_WRITE,
   P.QUOTE_MASTER_DATA_READ, P.QUOTE_RULES_READ, P.QUOTE_RULES_WRITE, P.QUOTE_MEDIA_WRITE, P.SHARED_BRANDS_READ,
 ];

@@ -99,6 +99,9 @@ export const PERMISSION_METADATA: Record<Permission, PermissionDisplayMeta> = {
   [P.QUOTE_IMPORTS_READ]: m('Bulk Import & Export', 'View CSV import batches', 'restricted', 'Inspect past catalogue import runs and error reports.'),
   [P.QUOTE_IMPORTS_EXECUTE]: m('Bulk Import & Export', 'Run CSV bulk imports', 'restricted', 'Preview and commit CSV bulk catalogue imports.'),
   [P.QUOTE_EXPORTS_READ]: m('Bulk Import & Export', 'Export catalogue CSV', 'restricted', 'Export Smart Quote catalogue data to CSV.'),
+  [P.STOREFRONT_READ]: m('Storefront', 'View storefront', 'read', 'Inspect presentation and previews.'),
+  [P.STOREFRONT_WRITE]: m('Storefront', 'Edit drafts', 'draft_write', 'Arrange storefront sections and save drafts.'),
+  [P.STOREFRONT_PUBLISH]: m('Storefront', 'Publish storefront', 'restricted', 'Publish or withdraw storefront sections.'),
   [P.QUOTE_MEDIA_WRITE]: m('Product Catalogue', 'Upload product images', 'write', 'Upload Smart Quote product and category images.'),
 };
 

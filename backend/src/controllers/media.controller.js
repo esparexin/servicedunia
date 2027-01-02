@@ -7,7 +7,7 @@ const mediaLifecycle = require('../services/mediaLifecycle.service');
 
 const SUPER_ADMIN_ONLY_TARGETS = new Set([MEDIA_TARGETS.HERO, MEDIA_TARGETS.LOCATIONS]);
 const CMS_MEDIA_TARGETS = new Set([MEDIA_TARGETS.SERVICES, MEDIA_TARGETS.CATEGORIES, MEDIA_TARGETS.ABOUT, MEDIA_TARGETS.BLOGS]);
-const QUOTE_MEDIA_TARGETS = new Set([MEDIA_TARGETS.QUOTE_CATEGORIES, MEDIA_TARGETS.QUOTE_PRODUCTS]);
+const QUOTE_MEDIA_TARGETS = new Set([MEDIA_TARGETS.STOREFRONT, MEDIA_TARGETS.QUOTE_CATEGORIES, MEDIA_TARGETS.QUOTE_PRODUCTS]);
 const SWEEP_INTERVAL_MS = 15 * 60 * 1000;
 let lastSweepAt = 0;
 
@@ -46,7 +46,7 @@ exports.uploadImage = asyncHandler(async (req, res) => {
     ...(typeof result.width === 'number' && result.width > 0 ? { width: Math.round(result.width) } : {}),
     ...(typeof result.height === 'number' && result.height > 0 ? { height: Math.round(result.height) } : {}),
   });
-  await mediaLifecycle.registerPendingUpload({ public_id: payload.public_id, target, actor: req.admin });
+  await mediaLifecycle.registerPendingUpload({ public_id: payload.public_id, target, actor: req.admin, asset: target === MEDIA_TARGETS.STOREFRONT ? payload : undefined });
   if (mongoose.connection?.readyState === 1 && Date.now() - lastSweepAt >= SWEEP_INTERVAL_MS) {
     lastSweepAt = Date.now();
     void mediaLifecycle.cleanupAbandonedPendingMedia().catch(() => {});

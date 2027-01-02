@@ -180,7 +180,7 @@ function collectBranchFields(effectiveIds, tplByCategoryId, catById, attrMap, un
   return Array.from(branchMap.values());
 }
 
-async function resolveProductForm({ categoryIds = [], templateId = null } = {}) {
+async function loadFormContext() {
   const [categories, templates, units, attrMap] = await Promise.all([
     QuoteCategory.find().select('_id parentId attributes inheritParentAttributes specDefaults').lean(),
     QuoteFormTemplate.find({ isActive: true }).lean(),
@@ -201,12 +201,15 @@ async function resolveProductForm({ categoryIds = [], templateId = null } = {}) 
   for (const tpl of tplDtos) {
     for (const cid of tpl.assignedCategoryIds) tplByCategoryId.set(cid, tpl);
   }
+  return { unitSymbols, catNodes, catById, tplById, tplByCategoryId, attrMap };
+}
 
+async function resolveProductForm({ categoryIds = [], templateId = null, context } = {}) {
+  const { unitSymbols, catNodes, catById, tplById, tplByCategoryId, attrMap } = context || await loadFormContext();
   const appliedTemplates = [];
   const seenApplied = new Set();
   const branchFieldLists = [];
   const selectedChains = [];
-
   if (templateId && tplById.has(String(templateId))) {
     const direct = tplById.get(String(templateId));
     seenApplied.add(direct.id);
@@ -241,6 +244,7 @@ module.exports = {
   duplicateTemplate,
   getTemplateById,
   listTemplates,
+  loadFormContext,
   resolveProductForm,
   updateTemplate,
 };

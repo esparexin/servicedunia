@@ -13,7 +13,7 @@ const {
   productFormQuerySchema, quoteCategoryListQuerySchema,
   quoteCompatibilityRuleCreateSchema, quoteCompatibilityRuleUpdateSchema,
   quoteExportProductsQuerySchema, quoteProductListQuerySchema, quoteRuleListQuerySchema,
-  updatePublicationStatusSchema,
+  storeSaveSchema, storeStatusSchema, storeDraftSchema, updatePublicationStatusSchema,
 } = require('@servicedunia/contracts');
 const router = express.Router();
 const catalogueCtrl = require('../controllers/quoteCatalogueAdmin.controller');
@@ -27,6 +27,12 @@ const { uploadCsv } = require('../middlewares/upload.middleware');
 const validate = require('../middlewares/validate.middleware');
 
 const P = PERMISSIONS;
+const store = require('../controllers/storefront.controller');
+router.get('/storefront', requirePermission(P.STOREFRONT_READ), store.list);
+router.get('/storefront/options', requirePermission(P.STOREFRONT_READ), store.options);
+router.post('/storefront/preview', requirePermission(P.STOREFRONT_READ), validate(storeDraftSchema), store.preview);
+router.post('/storefront', requirePermission(P.STOREFRONT_WRITE), validate(storeSaveSchema), store.save);
+router.patch('/storefront', authorize(ROLES.SUPER_ADMIN), requirePermission(P.STOREFRONT_PUBLISH), validate(storeStatusSchema), store.transition);
 
 router.get('/categories', requirePermission(P.QUOTE_CATEGORIES_READ), validate(quoteCategoryListQuerySchema, 'query'), catalogueCtrl.listCategories);
 router.post('/categories', requirePermission(P.QUOTE_CATEGORIES_WRITE), validate(adminQuoteCategoryCreateSchema), catalogueCtrl.createCategory);

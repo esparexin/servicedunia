@@ -56,8 +56,8 @@ async function countBranchProducts(categories, publishedIds) {
   return counts;
 }
 
-async function listPublicQuoteCategories() {
-  const { categories, publishedIds } = await getPublishedCategoryContext();
+async function listPublicQuoteCategories(context) {
+  const { categories, publishedIds } = context || await getPublishedCategoryContext();
   const counts = await countBranchProducts(categories, publishedIds);
   const items = categories
     .filter((cat) => (counts.get(cat.id) ?? 0) > 0)
@@ -86,8 +86,8 @@ async function getPublicQuoteCategoryBySlug(slug) {
   });
 }
 
-async function listPublicQuoteBrands() {
-  const { publishedIds } = await getPublishedCategoryContext();
+async function listPublicQuoteBrands(storefrontContext) {
+  const { publishedIds } = storefrontContext || await getPublishedCategoryContext();
   if (publishedIds.length === 0) return publicQuoteBrandListResponseSchema.parse({ items: [], total: 0 });
   const brandIds = await QuoteProduct.distinct('brandId', {
     status: CONTENT_STATUS.PUBLISHED,
@@ -95,7 +95,8 @@ async function listPublicQuoteBrands() {
     brandId: { $ne: null },
     categoryIds: { $in: publishedIds },
   });
-  const brands = brandIds.length > 0 ? await DeviceBrand.find({ _id: { $in: brandIds } }).sort({ name: 1 }).lean() : [];
+  const filter = { _id: { $in: brandIds }, ...(storefrontContext && { publicStatus: CONTENT_STATUS.PUBLISHED }) };
+  const brands = brandIds.length > 0 ? await DeviceBrand.find(filter).sort({ name: 1 }).lean() : [];
   const items = brands.map(toPublicQuoteRef);
   return publicQuoteBrandListResponseSchema.parse({ items, total: items.length });
 }

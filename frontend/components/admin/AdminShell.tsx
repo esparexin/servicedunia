@@ -64,23 +64,33 @@ export function AdminShell({ admin, onLogout, children }: { admin: AdminSessionU
                 {activeSection.label}
               </p>
             )}
-            {visibleItems.map((item) => {
-              const active = item.matchPrefixes.some((prefix) => pathname.startsWith(prefix));
-              return (
-                <Link
-                  key={item.id}
-                  href={item.href}
-                  aria-current={active ? 'page' : undefined}
-                  onClick={() => setSidebarOpen(false)}
-                  className={`min-h-[40px] flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${
-                    active
-                      ? 'bg-[var(--brand-primary-light)] text-[var(--brand-primary)] font-semibold'
-                      : 'text-[var(--brand-muted)] hover:bg-[var(--brand-surface-subtle)] hover:text-[var(--brand-text)] font-medium'
-                  }`}
-                >
-                  <span className="truncate">{item.label}</span>
-                </Link>
-              );
+            {visibleItems.map((item, index) => {
+              if (item.group && visibleItems[index - 1]?.group === item.group) return null;
+              const links = item.group ? visibleItems.filter(link => link.group === item.group) : [item];
+              const content = links.map(item => {
+                const active = item.matchPrefixes.some((prefix) => pathname.startsWith(prefix));
+                return (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => setSidebarOpen(false)}
+                    className={`min-h-[40px] flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${
+                      active
+                        ? 'bg-[var(--brand-primary-light)] text-[var(--brand-primary)] font-semibold'
+                        : 'text-[var(--brand-muted)] hover:bg-[var(--brand-surface-subtle)] hover:text-[var(--brand-text)] font-medium'
+                    }`}
+                  >
+                    <span className="truncate">{item.label}</span>
+                  </Link>
+                );
+              });
+              return item.group ? (
+                <details key={item.group} open={links.some(link => pathname.startsWith(link.href))}>
+                  <summary className="cursor-pointer px-3 py-3 text-sm font-semibold">{item.group}</summary>
+                  <div className="ml-3 border-l border-[var(--brand-border)]">{content}</div>
+                </details>
+              ) : content;
             })}
             {visibleItems.length === 0 && (
               <p className="px-3 py-2 text-xs text-[var(--brand-muted)]">

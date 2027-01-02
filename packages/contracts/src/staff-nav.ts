@@ -1,9 +1,11 @@
+import { storefrontPanels } from './storefront.js';
 import { APPS, PERMISSIONS, hasAnyPermission, type AppId, type Permission, type RbacSubject } from './rbac.js';
 
 export interface StaffNavItem {
   id: string;
   label: string;
   href: string;
+  group?: string;
   deskPath?: string;
   matchPrefixes: readonly string[];
   requiredPermissions: readonly Permission[];
@@ -56,7 +58,7 @@ export const STAFF_NAVIGATION_CONFIG: readonly StaffAppSection[] = [
     label: 'Smart Quote',
     subtitle: 'Catalogue & Estimates',
     entryPermissions: [
-      P.QUOTE_QUOTATIONS_READ, P.QUOTE_PRODUCTS_READ, P.QUOTE_CATEGORIES_READ,
+      P.STOREFRONT_READ, P.QUOTE_QUOTATIONS_READ, P.QUOTE_PRODUCTS_READ, P.QUOTE_CATEGORIES_READ,
       P.QUOTE_MASTER_DATA_READ, P.QUOTE_RULES_READ, P.QUOTE_IMPORTS_READ, P.QUOTE_IMPORTS_EXECUTE, P.QUOTE_EXPORTS_READ,
     ],
     items: [
@@ -65,6 +67,10 @@ export const STAFF_NAVIGATION_CONFIG: readonly StaffAppSection[] = [
       { id: 'quote-categories', label: 'Categories', href: '/admin/quote-categories', matchPrefixes: ['/admin/quote-categories'], requiredPermissions: [P.QUOTE_CATEGORIES_READ] },
       { id: 'quote-master-data', label: 'Master Data', href: '/admin/quote-master-data', matchPrefixes: ['/admin/quote-master-data'], requiredPermissions: [P.QUOTE_MASTER_DATA_READ] },
       { id: 'quote-rules', label: 'Smart Quote Rules', href: '/admin/quote-rules', matchPrefixes: ['/admin/quote-rules'], requiredPermissions: [P.QUOTE_RULES_READ] },
+      ...Object.entries(storefrontPanels).map(([key, label]) => ({
+        id: 'storefront-' + key, label, group: 'Storefront', href: '/admin/storefront/' + key,
+        matchPrefixes: ['/admin/storefront/' + key], requiredPermissions: [P.STOREFRONT_READ],
+      })),
       { id: 'quote-imports', label: 'Bulk Import & Export', href: '/admin/quote-imports', matchPrefixes: ['/admin/quote-imports'], requiredPermissions: [P.QUOTE_IMPORTS_READ, P.QUOTE_IMPORTS_EXECUTE, P.QUOTE_EXPORTS_READ] },
     ],
   },

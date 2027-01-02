@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { QuoteCategoryLandingView } from '@/components/quote/QuoteCategoryLandingView';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
-import { getQuoteCategoryPageData } from '@/lib/quote-server';
+import { fetchStoreSections, getQuoteCategoryPageData } from '@/lib/quote-server';
 import { buildBreadcrumbJsonLd, buildCollectionJsonLd, buildPageMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -55,7 +55,7 @@ export default async function QuoteCategoryPage({ params }: Props) {
           ]}
         />
       )}
-      <QuoteCategoryLandingView data={data} />
+      <QuoteCategoryLandingView data={data} sections={cat ? await fetchStoreSections('category', [cat.id]) : []} />
     </>
   );
 }

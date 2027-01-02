@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
 import { parseQuoteCatalogueRouteState } from '@servicedunia/contracts';
 import { QuoteStorefrontView } from '@/components/quote/QuoteStorefrontView';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
-import { SkeletonPanel } from '@/components/ui/SkeletonPanel';
-import { fetchQuoteStorefrontInitialData } from '@/lib/quote-server';
+import { fetchStoreSections, fetchQuoteStorefrontInitialData } from '@/lib/quote-server';
 import { buildBreadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -31,8 +29,12 @@ async function QuoteStorefrontServer({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const initialData = await fetchQuoteStorefrontInitialData(await searchParams);
-  return <QuoteStorefrontView initialData={initialData} />;
+  const params = await searchParams;
+  const [initialData, sections] = await Promise.all([
+    fetchQuoteStorefrontInitialData(params),
+    parseQuoteCatalogueRouteState(params).isListing ? [] : fetchStoreSections('discovery'),
+  ]);
+  return <QuoteStorefrontView sections={sections} initialData={initialData} />;
 }
 
 export default function QuotePage({
@@ -48,9 +50,7 @@ export default function QuotePage({
           { label: 'Get Quote', href: '/quote' },
         ])}
       />
-      <Suspense fallback={<div className="mx-auto max-w-7xl px-3 py-6 sm:px-6 lg:px-8"><SkeletonPanel variant="cards" label="Loading quote storefront" /></div>}>
-        <QuoteStorefrontServer searchParams={searchParams} />
-      </Suspense>
+      <QuoteStorefrontServer searchParams={searchParams} />
     </>
   );
 }

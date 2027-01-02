@@ -28,10 +28,17 @@ export async function POST(request: NextRequest) {
   }
 
   const body = (await request.json().catch(() => ({}))) as {
+    storefront?: boolean;
     paths?: unknown;
     tags?: unknown;
     cacheKeys?: unknown;
   };
+
+  if (body.storefront === true) {
+    const paths = ['/quote', '/quote/category/[slug]', '/quote/[slug]'];
+    for (const path of paths) revalidatePath(path, 'page');
+    return NextResponse.json({ success: true, revalidated: true, paths });
+  }
 
   const cacheKeys = Array.isArray(body.cacheKeys)
     ? body.cacheKeys.filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
