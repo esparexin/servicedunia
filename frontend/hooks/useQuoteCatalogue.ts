@@ -77,14 +77,18 @@ export function useQuoteCatalogue(initialData?: QuoteStorefrontInitialData) {
 
   useEffect(() => {
     if (metaCycleRef.current === reloadNonce) return undefined;
-    metaCycleRef.current = reloadNonce;
     const c = new AbortController();
     Promise.all([fetchQuoteCategories(c.signal), fetchQuoteBrands(c.signal)])
       .then(([cats, brs]) => {
         if (c.signal.aborted) return;
+        metaCycleRef.current = reloadNonce;
         categoriesRef.current = cats; brandsRef.current = brs; setCategories(cats); setBrands(brs); setMetaError(null);
       })
-      .catch((err: unknown) => { if (!c.signal.aborted) setMetaError(err instanceof Error ? err.message : 'Unable to load catalogue filters.'); });
+      .catch((err: unknown) => {
+        if (c.signal.aborted) return;
+        metaCycleRef.current = reloadNonce;
+        setMetaError(err instanceof Error ? err.message : 'Unable to load catalogue filters.');
+      });
     return () => c.abort();
   }, [reloadNonce]);
 
@@ -96,7 +100,6 @@ export function useQuoteCatalogue(initialData?: QuoteStorefrontInitialData) {
   useEffect(() => {
     const cycleKey = `${requestKey}|${reloadNonce}`;
     if (dataCycleRef.current === cycleKey) return undefined;
-    dataCycleRef.current = cycleKey;
     const c = new AbortController();
     const queryBase = { q: effectiveQ || undefined, categorySlug: route.category || undefined, brandSlug: route.brand || undefined, specs: route.specs || undefined };
     Promise.all([
@@ -105,12 +108,14 @@ export function useQuoteCatalogue(initialData?: QuoteStorefrontInitialData) {
     ])
       .then(([prodRes, facetRes]) => {
         if (c.signal.aborted) return;
+        dataCycleRef.current = cycleKey;
         const nextFacets = facetRes.attributes || [];
         setProducts(prodRes.items); setTotal(prodRes.total); setFacets(nextFacets); setError(null); setSettledKey(requestKey);
         saveQuoteCatalogueSnapshot({ url: `${window.location.pathname}${window.location.search}`, requestKey, categories: categoriesRef.current, brands: brandsRef.current, products: prodRes.items, facets: nextFacets, total: prodRes.total, scrollY: window.scrollY });
       })
       .catch((err: unknown) => {
         if (c.signal.aborted) return;
+        dataCycleRef.current = cycleKey;
         setError(err instanceof Error ? err.message : 'Unable to load product catalogue.');
         setSettledKey(requestKey);
       });

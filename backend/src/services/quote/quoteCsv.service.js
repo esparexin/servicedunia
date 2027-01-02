@@ -113,7 +113,7 @@ function getImportTemplateCsv() {
       name: 'CP Plus 4MP Fixed Dome Camera',
       slug: 'cp-plus-4mp-fixed-dome-camera',
       brand_name: 'CP PLUS',
-      category_name: 'CCTV & Surveillance Systems',
+      category_name: 'CCTV Cameras',
       description: '4MP IP dome camera with 30m IR night vision',
       status: 'DRAFT',
       mrp_paise: 420000,

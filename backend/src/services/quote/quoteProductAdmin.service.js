@@ -14,6 +14,7 @@ const { assertCanTransitionStatus, assertCanUpdateContent, resolveCreateStatus }
 const { recordPublicationAudit } = require('../publication.service');
 const { triggerFrontendRevalidation } = require('../revalidation.service');
 const { applySlugUpdateToPayload, resolveSlugForCreate, syncSlugLockOnStatus } = require('../slug.service');
+const { assertHasPublishedCategory } = require('./quoteCatalogueFilters');
 const {
   buildQuoteProductSearchOr,
   pickDefinedOptional,
@@ -94,6 +95,7 @@ async function getAdminProductById(id) {
 async function createProduct(body, actor) {
   const status = resolveCreateStatus(body, actor);
   assertPublishedImagesCount(status, body.images || []);
+  if (status === CONTENT_STATUS.PUBLISHED) await assertHasPublishedCategory(body.categoryIds);
   await assertValidBrandReference(body.brandId);
   const slug = await resolveSlugForCreate({
     Model: QuoteProduct,
@@ -151,6 +153,9 @@ async function updateProduct(id, body, actor) {
   assertCanUpdateContent(existing, body, actor);
   const nextStatus = body.status ?? existing.status;
   assertPublishedImagesCount(nextStatus, body.images ?? existing.images ?? []);
+  if (nextStatus === CONTENT_STATUS.PUBLISHED) {
+    await assertHasPublishedCategory(body.categoryIds ?? existing.categoryIds);
+  }
   if (body.brandId !== undefined) await assertValidBrandReference(body.brandId);
   const prevStatus = existing.status;
   const patch = { ...body };
@@ -196,6 +201,7 @@ async function updateProductStatus(id, status, actor) {
   const existing = await QuoteProduct.findById(id);
   if (!existing) return null;
   assertPublishedImagesCount(nextStatus, existing.images || []);
+  if (nextStatus === CONTENT_STATUS.PUBLISHED) await assertHasPublishedCategory(existing.categoryIds);
   await validateAndCleanSpecs(existing.categoryIds, existing.templateId, existing.specifications, nextStatus);
   const prevStatus = existing.status;
   if (prevStatus !== nextStatus) {

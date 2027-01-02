@@ -29,10 +29,10 @@ export function QuoteCompatibilityNotice({ items }: { items: QuoteBasketItem[] }
     if (!slugsKey) return undefined;
     const missing = slugsKey.split('|').filter((slug) => !attemptedSlugsRef.current.has(slug));
     if (missing.length === 0) return undefined;
-    missing.forEach((slug) => attemptedSlugsRef.current.add(slug));
     const c = new AbortController();
     Promise.allSettled(missing.map((slug) => fetchQuoteProductBySlug(slug, c.signal))).then((results) => {
       if (c.signal.aborted) return;
+      missing.forEach((slug) => attemptedSlugsRef.current.add(slug));
       const loaded: Record<string, PublicQuoteProductDto> = {};
       results.forEach((res, idx) => {
         if (res.status === 'fulfilled' && res.value) loaded[missing[idx]] = res.value;

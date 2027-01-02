@@ -48,19 +48,26 @@ function mapVariantIdentifiers(v) {
   };
 }
 
+const buildTextFieldOr = (rx) => [
+  { name: rx },
+  { model: rx },
+  { mpn: rx },
+  { 'variants.model': rx },
+  { 'variants.mpn': rx },
+  { 'variants.sku': rx },
+];
+
 function buildQuoteProductSearchOr(rawQuery, context = {}) {
-  const trimmed = String(rawQuery || '').trim();
+  const trimmed = String(rawQuery || '').trim().replace(/\s+/g, ' ');
   const safe = escapeRegex(trimmed);
   if (!safe) return null;
-  const rx = { $regex: safe, $options: 'i' };
-  const clauses = [
-    { name: rx },
-    { model: rx },
-    { mpn: rx },
-    { 'variants.model': rx },
-    { 'variants.mpn': rx },
-    { 'variants.sku': rx },
-  ];
+  const clauses = buildTextFieldOr({ $regex: safe, $options: 'i' });
+  const tokens = trimmed.split(' ').filter(Boolean);
+  if (tokens.length > 1 && tokens.length <= 6) {
+    clauses.push({
+      $and: tokens.map((tok) => ({ $or: buildTextFieldOr({ $regex: escapeRegex(tok), $options: 'i' }) })),
+    });
+  }
   if (Array.isArray(context.brandIds) && context.brandIds.length > 0) {
     clauses.push({ brandId: { $in: context.brandIds } });
   }

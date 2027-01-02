@@ -23,6 +23,7 @@ function fetchQuoteServerJson<T>(endpoint: string, tag: string, cacheKey = endpo
   return fetchPublicResource<{ data: T }>(`${API_BASE}${endpoint}`, {
     cacheKey: `quote-ssr:${cacheKey}`,
     tags: [tag],
+    revalidateSeconds: 0,
   }).then((res) => res.payload.data);
 }
 

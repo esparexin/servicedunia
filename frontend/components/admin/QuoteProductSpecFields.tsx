@@ -95,16 +95,19 @@ export function QuoteProductSpecFields({
             </fieldset>
           );
         }
-        if (field.valueType === 'select' && field.options.length > 0) {
+        if ((field.valueType === 'select' || field.valueType === 'text') && field.options.length > 0) {
+          const current = val === undefined || val === null ? '' : String(val);
+          const hasCustom = Boolean(current) && !field.options.some((opt) => opt.value === current);
           return (
             <FormSelect
               key={field.slug}
               label={label}
               required={field.isRequired}
-              value={String(val ?? '')}
+              value={current}
               onChange={(e) => setSpec(field.slug, e.target.value)}
             >
               <option value="">Select...</option>
+              {hasCustom && <option value={current}>{current} (legacy value)</option>}
               {field.options.map((opt) => (
                 <option key={opt.value} value={opt.value}>{opt.label}</option>
               ))}

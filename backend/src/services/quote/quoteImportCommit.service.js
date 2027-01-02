@@ -18,7 +18,7 @@ const { triggerFrontendRevalidation } = require('../revalidation.service');
 const { escapeRegex } = require('../../utils/pagination');
 const { stringifyCsv } = require('./quoteCsv.service');
 const { toBatchDto, toRowDto } = require('./quoteImportPreview.service');
-const { pickDefinedOptional } = require('./quoteDto');
+const { pickDefinedOptional, unsetNullishFields } = require('./quoteDto');
 const { assertPublishedImagesCount, validateAndCleanSpecs } = require('./quoteProductAdmin.service');
 
 const createDoc = async (Model, doc, session) =>
@@ -140,8 +140,10 @@ async function applyUpdateRow(row, actor, session = null) {
     if (data.mrpPaise !== undefined) targetVariant.mrpPaise = data.mrpPaise;
     if (data.sellingPricePaise !== undefined) targetVariant.offerPricePaise = data.sellingPricePaise;
   } else {
+    const patch = { ...data };
+    unsetNullishFields(product, patch, ['model', 'mpn', 'barcode', 'gtin', 'description']);
     for (const key of ['name', 'description', 'model', 'mpn', 'barcode', 'gtin', 'productRole']) {
-      if (data[key] !== undefined) product[key] = data[key];
+      if (patch[key] !== undefined) product[key] = patch[key];
     }
     if (data.brandName) product.brandId = await resolveBrandId(data.brandName, product.status, session);
     if (data.categoryName) {

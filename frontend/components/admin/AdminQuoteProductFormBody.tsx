@@ -55,7 +55,11 @@ export function AdminQuoteProductFormBody({
             }}
           >
             <option value="">None</option>
-            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}{c.status !== CONTENT_STATUS.PUBLISHED ? ` (${c.status})` : ''}
+              </option>
+            ))}
           </FormSelect>
           <FormSelect label="Brand" value={values.brandId} onChange={(e) => onPatch({ brandId: e.target.value })}>
             <option value="">None (Generic / Unbranded)</option>
@@ -97,7 +101,7 @@ export function AdminQuoteProductFormBody({
                       }}
                       className="h-3.5 w-3.5 rounded border-[var(--brand-border-strong)]"
                     />
-                    <span>{c.name}</span>
+                    <span>{c.name}{c.status !== CONTENT_STATUS.PUBLISHED ? ` (${c.status})` : ''}</span>
                   </label>
                 );
               })}
