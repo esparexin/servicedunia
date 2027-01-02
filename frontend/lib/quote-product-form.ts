@@ -36,7 +36,12 @@ export const toInitialQuoteProductValues = (product: AdminQuoteProductDetailResp
   description: product?.description || '', mrpRupees: paiseToRupeeInput(product?.mrpPaise || 0, true), offerRupees: paiseToRupeeInput(product?.offerPricePaise || 0, true),
   discountType: product?.discountType || PRICING_DISCOUNT_TYPES.NONE, discountValue: String(product?.discountValue || 0),
   specifications: product?.specifications || {},
-  gallery: (product?.images || []).map((img, idx) => ({ secure_url: img.url, public_id: '', alt: img.altText || '', order: idx })),
+  gallery: (product?.images || []).map((img, idx) => ({
+    ...(img.public_id ? { public_id: img.public_id } : {}),
+    secure_url: img.url,
+    alt: img.altText || '',
+    order: idx,
+  })),
 });
 
 export const buildQuoteProductPayload = (values: QuoteProductEditorValues) => ({
@@ -47,5 +52,12 @@ export const buildQuoteProductPayload = (values: QuoteProductEditorValues) => ({
   discountType: values.discountType,
   discountValue: values.discountType === 'fixed' ? rupeesToPaise(values.discountValue || '0') : Math.round(Number(values.discountValue || '0')),
   specifications: values.specifications,
-  images: values.gallery.map((g, idx) => ({ url: g.secure_url, altText: g.alt || '', sortOrder: idx, isPrimary: idx === 0, rightsStatus: 'manual_upload' as const })),
+  images: values.gallery.map((g, idx) => ({
+    ...(g.public_id?.trim() ? { public_id: g.public_id.trim() } : {}),
+    url: g.secure_url,
+    altText: g.alt || '',
+    sortOrder: idx,
+    isPrimary: idx === 0,
+    rightsStatus: 'manual_upload' as const,
+  })),
 });

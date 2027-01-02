@@ -158,6 +158,7 @@ async function updateProduct(id, body, actor) {
   }
   if (body.brandId !== undefined) await assertValidBrandReference(body.brandId);
   const prevStatus = existing.status;
+  const previousImages = Array.isArray(body.images) ? [...(existing.images || [])] : [];
   const patch = { ...body };
   unsetNullishFields(existing, patch, [
     'brandId',
@@ -187,6 +188,8 @@ async function updateProduct(id, body, actor) {
   Object.assign(existing, patch);
   syncSlugLockOnStatus(existing, prevStatus, existing.status);
   await existing.save();
+  if (previousImages.length > 0) await mediaLifecycle.cleanupStaleGalleryAssets(previousImages, existing.images || []);
+  else if (Array.isArray(body.images)) await mediaLifecycle.markMediaSaved(existing.images || []);
   await recordQuoteAuditAndRevalidate({
     entityType: PUBLICATION_ENTITY_TYPES.QUOTE_PRODUCT,
     existing,

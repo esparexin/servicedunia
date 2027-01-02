@@ -6,6 +6,7 @@ const {
 const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES } = require('../../constants');
 const QuoteCategory = require('../../models/quoteCategory.model');
 const QuoteProduct = require('../../models/quoteProduct.model');
+const mediaLifecycle = require('../mediaLifecycle.service');
 const { escapeRegex } = require('../../utils/pagination');
 const { assertCanTransitionStatus, assertCanUpdateContent, resolveCreateStatus } = require('../publication.guard');
 const { recordPublicationAudit } = require('../publication.service');
@@ -81,6 +82,7 @@ async function createCategory(body, actor) {
     status,
     slugLocked: status !== CONTENT_STATUS.DRAFT,
   });
+  if (created.imageUrl) await mediaLifecycle.markMediaSaved([created.imageUrl]);
   await recordPublicationAudit({
     entityType: PUBLICATION_ENTITY_TYPES.QUOTE_CATEGORY,
     entityId: created._id,
@@ -135,6 +137,7 @@ async function updateCategory(id, body, actor) {
   assertCanUpdateContent(existing, body, actor);
   if (body.parentId !== undefined) await assertNoParentCycle(id, body.parentId);
   const prevStatus = existing.status;
+  const prevImageUrl = existing.imageUrl;
   const nextStatus = body.status ?? existing.status;
   const nextParent = body.parentId !== undefined ? body.parentId : existing.parentId;
   if (prevStatus === CONTENT_STATUS.PUBLISHED && (nextStatus !== CONTENT_STATUS.PUBLISHED || String(nextParent || '') !== String(existing.parentId || ''))) {
@@ -151,6 +154,11 @@ async function updateCategory(id, body, actor) {
   Object.assign(existing, patch);
   syncSlugLockOnStatus(existing, prevStatus, existing.status);
   await existing.save();
+  if (prevImageUrl && prevImageUrl !== existing.imageUrl) {
+    await mediaLifecycle.cleanupStaleGalleryAssets([prevImageUrl], existing.imageUrl ? [existing.imageUrl] : []);
+  } else if (existing.imageUrl) {
+    await mediaLifecycle.markMediaSaved([existing.imageUrl]);
+  }
   await recordQuoteAuditAndRevalidate({
     entityType: PUBLICATION_ENTITY_TYPES.QUOTE_CATEGORY,
     existing,
@@ -194,6 +202,7 @@ async function deleteCategory(id) {
     throw Object.assign(new Error('Remove or reassign child categories before deleting'), { status: 409 });
   }
   await QuoteCategory.deleteOne({ _id: existing._id });
+  if (existing.imageUrl) await mediaLifecycle.cleanupStaleGalleryAssets([existing.imageUrl], []);
   if (existing.status === CONTENT_STATUS.PUBLISHED) triggerFrontendRevalidation(['/quote', '/sitemap.xml']);
   return quoteDeleteResponseSchema.parse({ id: String(existing._id) });
 }

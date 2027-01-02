@@ -205,6 +205,7 @@ function toAdminQuoteProductDetail(doc, categoryMap, brandMap) {
       id: String(img._id),
       productId: String(doc._id),
       variantId: img.variantId ? String(img.variantId) : null,
+      ...(img.public_id ? { public_id: img.public_id } : {}),
       url: img.url,
       altText: img.altText || '',
       sortOrder: img.sortOrder ?? 0,

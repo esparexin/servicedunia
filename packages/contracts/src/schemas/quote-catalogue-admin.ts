@@ -44,6 +44,7 @@ export const quoteImageResponseSchema = z
     id: objectIdSchema,
     productId: objectIdSchema,
     variantId: objectIdSchema.nullable(),
+    public_id: z.string().trim().min(1).max(240).optional(),
     url: z.string().url(),
     altText: z.string(),
     sortOrder: z.number().int().nonnegative(),
