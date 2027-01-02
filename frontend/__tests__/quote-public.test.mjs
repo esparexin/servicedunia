@@ -112,7 +112,8 @@ test('public quote storefront strictly omits pricing while keeping guest enquiry
   assert.ok(detail.includes('QuoteProductCctvLinks'));
   assert.ok(readFrontend('components/public/DivisionCatalogueView.tsx').includes('quoteCategorySlug'));
   assert.ok(readFrontend('components/public/ServiceSpecsSection.tsx').includes('/quote?category=cctv-cameras'));
-  assert.ok(readFrontend('lib/quote-server.ts').includes('revalidateSeconds: 0'));
+  assert.ok(!readFrontend('lib/quote-server.ts').includes('revalidateSeconds: 0'), 'quote-server must use centralized cache TTL + on-demand revalidation');
+  assert.ok(catHook.includes('if (c.signal.aborted) return'), 'useQuoteCatalogue must ignore stale aborted responses');
   assert.ok(!/metaCycleRef\.current = reloadNonce;\s*const c = new AbortController/.test(catHook), 'useQuoteCatalogue must not commit metaCycleRef before fetch succeeds');
   assert.ok(!/dataCycleRef\.current = cycleKey;\s*const c = new AbortController/.test(catHook), 'useQuoteCatalogue must not commit dataCycleRef before fetch succeeds');
   assert.ok(!/attemptedSlugsRef\.current\.add\(slug\)\);\s*const c = new AbortController/.test(readFrontend('components/quote/QuoteCompatibilityNotice.tsx')), 'QuoteCompatibilityNotice must not mark slugs attempted before fetch succeeds');

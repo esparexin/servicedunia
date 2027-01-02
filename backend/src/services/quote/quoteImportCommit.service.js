@@ -18,6 +18,7 @@ const { triggerFrontendRevalidation } = require('../revalidation.service');
 const { escapeRegex } = require('../../utils/pagination');
 const { stringifyCsv } = require('./quoteCsv.service');
 const { toBatchDto, toRowDto } = require('./quoteImportPreview.service');
+const { assertHasPublishedCategory, getPublishedCategoryContext } = require('./quoteCatalogueFilters');
 const { pickDefinedOptional, unsetNullishFields } = require('./quoteDto');
 const { assertPublishedImagesCount, validateAndCleanSpecs } = require('./quoteProductAdmin.service');
 
@@ -69,8 +70,12 @@ async function resolveCategoryId(categoryName, status, session = null) {
     .select('_id status')
     .lean();
   if (status === CONTENT_STATUS.PUBLISHED) {
-    if (!cat || cat.status !== CONTENT_STATUS.PUBLISHED) {
-      throw Object.assign(new Error(`Category "${categoryName}" must exist and be PUBLISHED`), { status: 400 });
+    const { categoryMap } = await getPublishedCategoryContext();
+    if (!cat || !categoryMap.has(String(cat._id))) {
+      throw Object.assign(
+        new Error(`Category "${categoryName}" and its parent categories must exist and be PUBLISHED`),
+        { status: 400 },
+      );
     }
     return cat._id;
   }
@@ -150,8 +155,7 @@ async function applyUpdateRow(row, actor, session = null) {
       const catId = await resolveCategoryId(data.categoryName, product.status, session);
       if (catId) product.categoryIds = [catId, ...(product.categoryIds || []).filter((id) => String(id) !== String(catId))];
     } else if (product.status === CONTENT_STATUS.PUBLISHED) {
-      const pubCat = await QuoteCategory.exists({ _id: { $in: product.categoryIds || [] }, status: CONTENT_STATUS.PUBLISHED });
-      if (!pubCat) throw Object.assign(new Error('Published product requires a PUBLISHED category'), { status: 400 });
+      await assertHasPublishedCategory(product.categoryIds);
     }
     if (data.imageUrls) product.images = data.imageUrls.map((url, idx) => ({ url, sortOrder: idx, isPrimary: idx === 0 }));
     assertPublishedImagesCount(product.status, product.images || []);

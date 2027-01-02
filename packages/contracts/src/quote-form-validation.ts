@@ -65,11 +65,31 @@ export function applyFieldDefaultValues(
   return changed ? next : specs;
 }
 
+function normalizeOptionValue(
+  field: Pick<ResolvedProductFieldDto, 'valueType' | 'options'>,
+  value: string,
+): string {
+  const trimmed = value.trim();
+  if (!trimmed || field.options.length === 0) return trimmed;
+  if (field.valueType !== 'select' && field.valueType !== 'text') return trimmed;
+  const exact = field.options.find((o) => o.value === trimmed);
+  if (exact) return exact.value;
+  const lower = trimmed.toLowerCase();
+  const slugified = lower.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const matched = field.options.find(
+    (o) =>
+      o.value.toLowerCase() === lower ||
+      o.label.toLowerCase() === lower ||
+      (Boolean(slugified) && o.value.toLowerCase() === slugified),
+  );
+  return matched ? matched.value : trimmed;
+}
+
 function validateSelectSpecValue(
   field: Pick<ResolvedProductFieldDto, 'name' | 'valueType' | 'options'>,
   value: unknown,
 ): string | null {
-  if (field.valueType === 'select') {
+  if (field.valueType === 'select' || (field.valueType === 'text' && field.options.length > 0)) {
     if (typeof value !== 'string') return `"${field.name}" must be a text option.`;
     const invalid = field.options.length > 0 && !field.options.some((o) => o.value === value);
     return invalid ? `"${field.name}" has an invalid option.` : null;
@@ -160,7 +180,7 @@ export function validateSpecValueType(
     return typeof value === 'boolean' ? null : `"${field.name}" must be true or false.`;
   }
   if (field.valueType === 'number') return validateNumberSpecValue(field, value);
-  if (field.valueType === 'select' || field.valueType === 'multi_select') {
+  if (field.valueType === 'select' || field.valueType === 'multi_select' || (field.valueType === 'text' && field.options.length > 0)) {
     return validateSelectSpecValue(field, value);
   }
   if (field.slug === 'warranty' && typeof value === 'string' && !parseWarrantyDuration(value)) {
@@ -190,7 +210,7 @@ export function validateSpecificationsAgainstFields(
 
 export function cleanSpecificationsForSave(
   specs: Record<string, unknown>,
-  fields: readonly Pick<ResolvedProductFieldDto, 'slug' | 'conditionalRule'>[],
+  fields: readonly Pick<ResolvedProductFieldDto, 'slug' | 'conditionalRule' | 'valueType' | 'options'>[],
 ): Record<string, unknown> {
   const bySlug = new Map(fields.map((f) => [f.slug, f]));
   const hiddenSlugs = new Set(
@@ -204,7 +224,8 @@ export function cleanSpecificationsForSave(
       out[key] = normalizeWarrantyForSave(v);
       continue;
     }
-    out[key] = typeof v === 'string' ? v.trim() : v;
+    const field = bySlug.get(key);
+    out[key] = typeof v === 'string' ? (field ? normalizeOptionValue(field, v) : v.trim()) : v;
   }
   return out;
 }

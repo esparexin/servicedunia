@@ -87,7 +87,7 @@ test('SmartQuote audit, nested product edits, and CSV import trigger consolidate
   const origUnitFind = QuoteMasterUnit.find;
 
   const chain = (val) => ({ select() { return this; }, sort() { return this; }, session() { return this; }, lean: async () => val });
-  QuoteCategory.find = () => chain([]);
+  QuoteCategory.find = () => chain([{ _id: pubId, parentId: null, status: 'PUBLISHED' }]);
   QuoteCategory.exists = async () => true;
   QuoteFormTemplate.find = () => chain([]);
   QuoteMasterAttribute.find = () => chain([]);
@@ -108,7 +108,7 @@ test('SmartQuote audit, nested product edits, and CSV import trigger consolidate
   QuoteProduct.findById = (id) => ({
     session: async () =>
       String(id) === String(pubId)
-        ? { _id: pubId, slug: 'pub-cam', status: 'PUBLISHED', categoryIds: [], specifications: {}, images: [], save: async () => {} }
+        ? { _id: pubId, slug: 'pub-cam', status: 'PUBLISHED', categoryIds: [pubId], specifications: {}, images: [], save: async () => {} }
         : { _id: draftId, slug: 'draft-cam', status: 'DRAFT', categoryIds: [], specifications: {}, images: [], save: async () => {} },
   });
 
