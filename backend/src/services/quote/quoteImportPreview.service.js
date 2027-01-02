@@ -133,11 +133,26 @@ async function previewProductImport({ csvContent, mode, fileName, actor, idempot
   if (records.length === 0) throw Object.assign(new Error('CSV contains no data rows'), { status: 400 });
   if (records.length > 500) throw Object.assign(new Error('Import limited to 500 rows per batch'), { status: 400 });
 
-  const allProducts = await QuoteProduct.find().lean();
-  const byId = new Map(allProducts.map((p) => [String(p._id), p]));
-  const bySlug = new Map(allProducts.map((p) => [p.slug, p]));
+  const normalizedRows = records.map(normalizeImportRow);
+  const objectIdRe = /^[0-9a-f]{24}$/i;
+  const ids = normalizedRows.map((r) => r.productId).filter((v) => v && objectIdRe.test(v));
+  const variantIds = normalizedRows.map((r) => r.variantId).filter((v) => v && objectIdRe.test(v));
+  const slugs = normalizedRows.map((r) => r.slug).filter(Boolean);
+  const skus = normalizedRows.map((r) => r.sku).filter(Boolean);
+  const lookupOr = [
+    ...(ids.length > 0 ? [{ _id: { $in: ids } }] : []),
+    ...(variantIds.length > 0 ? [{ 'variants._id': { $in: variantIds } }] : []),
+    ...(slugs.length > 0 ? [{ slug: { $in: slugs } }] : []),
+    ...(skus.length > 0 ? [{ 'variants.sku': { $in: skus } }] : []),
+  ];
+  const matchedProducts =
+    lookupOr.length > 0
+      ? await QuoteProduct.find({ $or: lookupOr }).select('_id slug status images variants._id variants.sku').lean()
+      : [];
+  const byId = new Map(matchedProducts.map((p) => [String(p._id), p]));
+  const bySlug = new Map(matchedProducts.map((p) => [p.slug, p]));
   const bySku = new Map();
-  for (const p of allProducts) {
+  for (const p of matchedProducts) {
     for (const v of p.variants || []) {
       if (v.sku) bySku.set(v.sku, { product: p, variant: v });
     }
@@ -158,9 +173,8 @@ async function previewProductImport({ csvContent, mode, fileName, actor, idempot
   let validRows = 0;
   let invalidRows = 0;
   const rowDocs = [];
-  records.forEach((raw, idx) => {
+  normalizedRows.forEach((norm, idx) => {
     const rowNumber = idx + 1;
-    const norm = normalizeImportRow(raw);
     const match = findMatchingProduct(norm, byId, bySlug, bySku);
     const errors = validateImportRow(rowNumber, norm, mode, match, actor);
     const status = errors.length > 0 ? 'invalid' : 'valid';

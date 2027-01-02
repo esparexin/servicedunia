@@ -37,6 +37,5 @@ quoteCategorySchema.pre('validate', function (next) {
 });
 
 quoteCategorySchema.index({ status: 1, displayOrder: 1, name: 1 });
-quoteCategorySchema.index({ slug: 1, status: 1 });
 
 module.exports = mongoose.model('QuoteCategory', quoteCategorySchema);

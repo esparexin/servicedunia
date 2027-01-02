@@ -23,12 +23,11 @@ const deviceBrandSchema = new mongoose.Schema(
     parentBrandSlug: { type: String, trim: true, lowercase: true, default: '' },
     aliases: { type: [String], default: [] },
     relationshipNote: { type: String, trim: true, default: '' },
-    deskEnabled: { type: Boolean, default: true, index: true },
+    deskEnabled: { type: Boolean, default: true },
     publicStatus: {
       type: String,
       enum: Object.values(CONTENT_STATUS),
       default: CONTENT_STATUS.DRAFT,
-      index: true,
     },
     slugLocked: { ...SLUG_LOCKED_FIELD },
     sortOrder: { type: Number, default: 0 },

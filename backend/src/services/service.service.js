@@ -73,7 +73,8 @@ const listPublic = async (query = {}) => {
     ];
   }
 
-  return await Service.find(filter).populate(PUBLIC_POPULATE).select('-__v');
+  const cursor = Service.find(filter).populate(PUBLIC_POPULATE).select('-__v');
+  return typeof cursor?.limit === 'function' ? await cursor.limit(200) : await cursor;
 };
 
 const listAdmin = async (query = {}) => {
