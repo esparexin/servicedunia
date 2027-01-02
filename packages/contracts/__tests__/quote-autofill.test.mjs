@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractProductAutofillSuggestions } from '../dist/esm/index.js';
+import {
+  extractProductAutofillSuggestions,
+  formatProductSpecifications,
+  inspectSpecificationCompatibility,
+  resolveCategorySpecDefaults,
+  sliceEffectiveCategoryChain,
+} from '../dist/esm/index.js';
 
 const baseMeta = {
   isRequired: false,
@@ -102,4 +108,65 @@ test('never guesses missing fields solely from a model number and avoids cable l
     fields: CAMERA_FIELDS,
   });
   assert.equal(modelOnlyRes.some((s) => s.target === 'spec'), false);
+});
+
+test('category resolution, defaults, compatibility warnings, and metadata spec formatting work cleanly', () => {
+  const sliced = sliceEffectiveCategoryChain([
+    { id: 'root', parentId: null, inheritParentAttributes: true },
+    { id: 'child', parentId: 'root', inheritParentAttributes: false },
+    { id: 'leaf', parentId: 'child', inheritParentAttributes: true },
+  ]);
+  assert.deepEqual(sliced.map((c) => c.id), ['child', 'leaf']);
+
+  const unanimous = resolveCategorySpecDefaults([
+    [{ id: 'root', parentId: null }, { id: 'smps', parentId: 'root', specDefaults: { 'cctv-accessory-type': 'smps' } }],
+  ]);
+  assert.deepEqual(unanimous, { resolvedSpecDefaults: { 'cctv-accessory-type': 'smps' }, autoDeterminedSlugs: ['cctv-accessory-type'] });
+
+  const ambiguous = resolveCategorySpecDefaults([
+    [{ id: 'smps', parentId: null, specDefaults: { 'cctv-accessory-type': 'smps' } }],
+    [{ id: 'rack', parentId: null, specDefaults: { 'cctv-accessory-type': 'rack' } }],
+  ]);
+  assert.deepEqual(ambiguous, { resolvedSpecDefaults: {}, autoDeterminedSlugs: [] });
+
+  const autoSwitch = extractProductAutofillSuggestions({
+    name: '6-Port Gigabit Switch 60W PoE Budget 4 PoE Ports',
+    fields: SWITCH_FIELDS,
+    resolvedSpecDefaults: { 'network-device-type': 'poe-switch' },
+    autoDeterminedSlugs: ['network-device-type'],
+  });
+  assert.equal(autoSwitch.some((s) => s.key === 'spec:network-device-type'), false);
+  assert.equal(autoSwitch.find((s) => s.key === 'spec:poe-budget-watts')?.value, 60);
+
+  const compat = inspectSpecificationCompatibility(
+    { 'camera-shape': 'dome', 'poe-ports': 8, 'network-device-type': 'switch' },
+    SWITCH_FIELDS,
+  );
+  assert.deepEqual(compat.unmappedKeys, ['camera-shape']);
+  assert.deepEqual(compat.hiddenKeys, ['poe-ports']);
+
+  const scopedRows = formatProductSpecifications(
+    { 'cctv-accessory-type': 'smps', 'output-channels': 16, 'connector-type': 'bnc', 'camera-shape': 'dome' },
+    [
+      {
+        slug: 'cctv-accessory-type', name: 'Accessory Type', valueType: 'select', unitSymbol: null,
+        options: [{ value: 'smps', label: 'SMPS Power Supply' }], conditionalRule: null,
+        section: 'essential', sortOrder: 1, autoDetermined: true, isDisplayable: true,
+      },
+      {
+        slug: 'output-channels', name: 'Output Channels', valueType: 'number', unitSymbol: 'Ch',
+        options: [], conditionalRule: null, section: 'essential', sortOrder: 2,
+        displayGroup: 'Power & Electrical', isDisplayable: true,
+      },
+      {
+        slug: 'connector-type', name: 'Connector Type', valueType: 'select', unitSymbol: null,
+        options: [{ value: 'bnc', label: 'BNC' }],
+        conditionalRule: { dependsOnAttributeSlug: 'cctv-accessory-type', operator: 'eq', value: 'bnc-connector' },
+        section: 'additional', sortOrder: 3, isDisplayable: true,
+      },
+    ],
+  );
+  assert.deepEqual(scopedRows.map((r) => ({ key: r.key, value: r.value, tier: r.tier })), [
+    { key: 'output-channels', value: '16 Ch', tier: 'basic' },
+  ]);
 });

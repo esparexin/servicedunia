@@ -136,11 +136,59 @@ export function toResolvedFieldFromTemplate(
   };
 }
 
+export interface CategoryResolutionNode extends CategoryHierarchyNode {
+  inheritParentAttributes?: boolean;
+  specDefaults?: Record<string, unknown> | null;
+}
+
+/** Cuts an ancestor chain at the deepest category that explicitly stops parent inheritance. */
+export function sliceEffectiveCategoryChain<T extends CategoryResolutionNode>(
+  chain: readonly T[],
+): T[] {
+  for (let i = chain.length - 1; i >= 0; i -= 1) {
+    if (chain[i]?.inheritParentAttributes === false) return chain.slice(i);
+  }
+  return [...chain];
+}
+
+/** Resolves unambiguous default specifications from ordered selected category chains. */
+export function resolveCategorySpecDefaults(
+  selectedChains: readonly (readonly CategoryResolutionNode[])[],
+): { resolvedSpecDefaults: Record<string, unknown>; autoDeterminedSlugs: string[] } {
+  const candidates = new Map<string, string[]>();
+  const resolvedValues = new Map<string, unknown>();
+  for (const chain of selectedChains) {
+    const branchDefaults: Record<string, unknown> = {};
+    for (const node of sliceEffectiveCategoryChain(chain)) {
+      if (!node.specDefaults) continue;
+      for (const [k, v] of Object.entries(node.specDefaults)) {
+        if (hasSpecValue(v)) branchDefaults[k] = v;
+      }
+    }
+    for (const [slug, val] of Object.entries(branchDefaults)) {
+      const serialized = JSON.stringify(val);
+      const list = candidates.get(slug) ?? [];
+      list.push(serialized);
+      candidates.set(slug, list);
+      if (!resolvedValues.has(slug)) resolvedValues.set(slug, val);
+    }
+  }
+  const resolvedSpecDefaults: Record<string, unknown> = {};
+  const autoDeterminedSlugs: string[] = [];
+  for (const [slug, serializedList] of candidates.entries()) {
+    if (serializedList.every((v) => v === serializedList[0])) {
+      resolvedSpecDefaults[slug] = resolvedValues.get(slug);
+      autoDeterminedSlugs.push(slug);
+    }
+  }
+  return { resolvedSpecDefaults, autoDeterminedSlugs: autoDeterminedSlugs.sort() };
+}
+
 export function toResolvedFieldFromCategoryAttribute(
   entry: CategoryAttributeDto,
   unitSymbols: ReadonlyMap<string, string>,
   categoryId: string,
-  section: TemplateFieldSection = 'essential',
+  section: TemplateFieldSection = entry.section ?? 'essential',
 ): ResolvedProductFieldDto {
   const attr = entry.attribute;
   const unitId = attr.unitId ?? null;

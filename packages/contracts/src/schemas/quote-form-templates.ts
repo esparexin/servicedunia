@@ -1,14 +1,13 @@
 import { z } from 'zod';
 import { TEMPLATE_FIELD_SECTIONS } from '../quote-enums.js';
-import { objectIdSchema } from './common.js';
-import { quoteSlugSchema } from './quote-catalogue.js';
 import {
-  masterAttributeDisplayMetadataShape,
-  masterAttributeDtoSchema,
   masterAttributeOptionSchema,
   masterAttributeValueTypeSchema,
   masterConditionalRuleSchema,
-} from './quote-master-data.js';
+  objectIdSchema,
+} from './common.js';
+import { quoteSlugSchema } from './quote-catalogue.js';
+import { masterAttributeDisplayMetadataShape, masterAttributeDtoSchema } from './quote-master-data.js';
 
 export const templateFieldSectionSchema = z.enum(TEMPLATE_FIELD_SECTIONS);
 
@@ -149,6 +148,8 @@ export const resolvedProductFormSchema = z
   .object({
     appliedTemplates: z.array(appliedTemplateSummarySchema),
     fields: z.array(resolvedProductFieldDtoSchema),
+    resolvedSpecDefaults: z.record(z.string(), z.unknown()).optional(),
+    autoDeterminedSlugs: z.array(z.string()).optional(),
   })
   .strict();
 

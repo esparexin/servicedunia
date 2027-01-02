@@ -1,14 +1,18 @@
 import { z } from 'zod';
-import { MASTER_ATTRIBUTE_VALUE_TYPES } from '../quote-enums.js';
-import { itemsListResponseSchema, objectIdSchema } from './common.js';
+import { TEMPLATE_FIELD_SECTIONS } from '../quote-enums.js';
+import {
+  itemsListResponseSchema,
+  masterAttributeOptionSchema,
+  masterAttributeValueTypeSchema,
+  masterConditionalRuleSchema,
+  objectIdSchema,
+} from './common.js';
 import {
   optionalBarcodeSchema,
   optionalGtinSchema,
   optionalMpnSchema,
   quoteSlugSchema,
 } from './quote-catalogue.js';
-
-export const masterAttributeValueTypeSchema = z.enum(MASTER_ATTRIBUTE_VALUE_TYPES);
 
 interface GroupState {
   hasQuantifier: boolean;
@@ -61,21 +65,6 @@ export function isSafeValidationRegex(pattern: string): boolean {
   }
 }
 
-export const masterAttributeOptionSchema = z
-  .object({
-    value: z.string().trim().min(1).max(100),
-    label: z.string().trim().min(1).max(100),
-  })
-  .strict();
-
-export const masterConditionalRuleSchema = z
-  .object({
-    dependsOnAttributeSlug: quoteSlugSchema,
-    operator: z.enum(['eq', 'neq', 'in']),
-    value: z.union([z.string().max(100), z.array(z.string().max(100)).min(1).max(20)]),
-  })
-  .strict();
-
 const masterAttributeBaseSchema = z
   .object({
     name: z.string().trim().min(1).max(100),
@@ -88,16 +77,9 @@ const masterAttributeBaseSchema = z
     minValue: z.number().finite().nullable().optional(),
     maxValue: z.number().finite().nullable().optional(),
     stepValue: z.number().positive().finite().nullable().optional(),
-    validationRegex: z
-      .string()
-      .trim()
-      .min(1)
-      .max(200)
-      .refine(isSafeValidationRegex, {
-        message: 'validationRegex must be a valid, ReDoS-safe regular expression',
-      })
-      .nullable()
-      .optional(),
+    validationRegex: z.string().trim().min(1).max(200)
+      .refine(isSafeValidationRegex, { message: 'validationRegex must be a valid, ReDoS-safe regular expression' })
+      .nullable().optional(),
     displayGroup: z.string().trim().min(1).max(80).nullable().optional(),
     isSearchable: z.boolean().optional(),
     isFilterable: z.boolean().optional(),
@@ -107,13 +89,7 @@ const masterAttributeBaseSchema = z
   .strict();
 
 function hasValidNumericBounds(data: { minValue?: number | null; maxValue?: number | null }) {
-  return (
-    data.minValue === undefined ||
-    data.minValue === null ||
-    data.maxValue === undefined ||
-    data.maxValue === null ||
-    data.minValue <= data.maxValue
-  );
+  return data.minValue == null || data.maxValue == null || data.minValue <= data.maxValue;
 }
 
 export const masterAttributeCreateSchema = masterAttributeBaseSchema.refine(hasValidNumericBounds, {
@@ -216,6 +192,7 @@ export const categoryAttributeAssignSchema = z
           .object({
             attributeId: objectIdSchema,
             isRequired: z.boolean().default(false),
+            section: z.enum(TEMPLATE_FIELD_SECTIONS).default('essential'),
             sortOrder: z.number().int().nonnegative().default(0),
           })
           .strict(),
@@ -231,6 +208,7 @@ export const categoryAttributeDtoSchema = z
   .object({
     attributeId: objectIdSchema,
     isRequired: z.boolean(),
+    section: z.enum(TEMPLATE_FIELD_SECTIONS).optional(),
     sortOrder: z.number().int(),
     attribute: masterAttributeDtoSchema,
   })
@@ -241,8 +219,6 @@ export const masterModelListResponseSchema = itemsListResponseSchema(masterModel
 export const masterAttributeListResponseSchema = itemsListResponseSchema(masterAttributeDtoSchema);
 export const categoryAttributeListResponseSchema = itemsListResponseSchema(categoryAttributeDtoSchema);
 
-export type MasterAttributeOption = z.infer<typeof masterAttributeOptionSchema>;
-export type MasterConditionalRule = z.infer<typeof masterConditionalRuleSchema>;
 export type MasterAttributeDto = z.infer<typeof masterAttributeDtoSchema>;
 export type MasterUnitDto = z.infer<typeof masterUnitDtoSchema>;
 export type MasterModelDto = z.infer<typeof masterModelDtoSchema>;

@@ -1,8 +1,6 @@
 import type { ResolvedProductFieldDto } from './schemas/quote-form-templates.js';
-import {
-  isSafeValidationRegex,
-  type MasterConditionalRule,
-} from './schemas/quote-master-data.js';
+import type { MasterConditionalRule } from './schemas/common.js';
+import { isSafeValidationRegex } from './schemas/quote-master-data.js';
 import { normalizeWarrantyForSave, parseWarrantyDuration } from './quote-specs.js';
 
 export function isConditionalRuleSatisfied(
@@ -38,11 +36,7 @@ export function isFieldVisiblySatisfied(
   if (visited.has(field.slug)) return false;
   visited.add(field.slug);
   const parent = fieldsBySlug.get(field.conditionalRule.dependsOnAttributeSlug);
-  if (
-    parent &&
-    parent.slug !== field.slug &&
-    !isFieldVisiblySatisfied(parent, fieldsBySlug, specs, visited)
-  ) {
+  if (parent && parent.slug !== field.slug && !isFieldVisiblySatisfied(parent, fieldsBySlug, specs, visited)) {
     return false;
   }
   return isConditionalRuleSatisfied(field.conditionalRule, specs);
@@ -131,16 +125,11 @@ function validateNumberSpecValue(
   return null;
 }
 
-function validateTextSpecValue(
-  field: Pick<ResolvedProductFieldDto, 'name' | 'validationRegex'>,
-  value: unknown,
-): string | null {
+function validateTextSpecValue(field: Pick<ResolvedProductFieldDto, 'name' | 'validationRegex'>, value: unknown): string | null {
   if (typeof value !== 'string') return `"${field.name}" must be text.`;
   if (!field.validationRegex || !isSafeValidationRegex(field.validationRegex)) return null;
   try {
-    return new RegExp(field.validationRegex).test(value)
-      ? null
-      : `"${field.name}" does not match the required format.`;
+    return new RegExp(field.validationRegex).test(value) ? null : `"${field.name}" does not match the required format.`;
   } catch {
     return null;
   }
@@ -169,10 +158,7 @@ export function findConditionalRuleCycle(
 }
 
 export function validateSpecValueType(
-  field: Pick<
-    ResolvedProductFieldDto,
-    'name' | 'valueType' | 'options' | 'minValue' | 'maxValue' | 'stepValue' | 'validationRegex'
-  > & { slug?: string },
+  field: Pick<ResolvedProductFieldDto, 'name' | 'valueType' | 'options' | 'minValue' | 'maxValue' | 'stepValue' | 'validationRegex'> & { slug?: string },
   value: unknown,
 ): string | null {
   if (!hasSpecValue(value)) return null;
@@ -206,6 +192,29 @@ export function validateSpecificationsAgainstFields(
     }
   }
   return null;
+}
+
+export function inspectSpecificationCompatibility(
+  specs: Record<string, unknown>,
+  fields: readonly Pick<ResolvedProductFieldDto, 'slug' | 'conditionalRule' | 'name'>[],
+): { unmappedKeys: string[]; hiddenKeys: string[]; incompatibleKeys: string[] } {
+  const bySlug = new Map(fields.map((f) => [f.slug, f]));
+  const hiddenSlugs = new Set(
+    fields.filter((f) => !isFieldVisiblySatisfied(f, bySlug, specs)).map((f) => f.slug),
+  );
+  const unmappedKeys: string[] = [];
+  const hiddenKeys: string[] = [];
+  for (const [rawKey, val] of Object.entries(specs)) {
+    const key = rawKey.trim();
+    if (!key || !hasSpecValue(val)) continue;
+    if (!bySlug.has(key)) unmappedKeys.push(key);
+    else if (hiddenSlugs.has(key)) hiddenKeys.push(key);
+  }
+  return {
+    unmappedKeys,
+    hiddenKeys,
+    incompatibleKeys: Array.from(new Set([...unmappedKeys, ...hiddenKeys])),
+  };
 }
 
 export function cleanSpecificationsForSave(

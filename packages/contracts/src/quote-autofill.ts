@@ -61,6 +61,8 @@ export interface AutofillInput {
   models?: readonly AutofillModelRef[];
   units?: readonly AutofillUnitRef[];
   fields?: readonly ResolvedProductFieldDto[];
+  resolvedSpecDefaults?: Record<string, unknown>;
+  autoDeterminedSlugs?: readonly string[];
   currentValues?: {
     brandId?: string;
     modelId?: string;
@@ -169,15 +171,22 @@ export function extractProductAutofillSuggestions(input: AutofillInput): Autofil
 
   const fields = input.fields || [];
   if (fields.length > 0) {
+    const autoSet = new Set(input.autoDeterminedSlugs || []);
     const rawDetected: Record<string, unknown> = {};
     for (const field of fields) {
+      if (autoSet.has(field.slug)) continue;
       const hit = extractSingleFieldSpec(field, fullText);
       if (hit && !hit.candidates) rawDetected[field.slug] = hit.value;
     }
-    const mergedForVisibility = { ...(cur.specifications || {}), ...rawDetected };
-    const cleaned = cleanSpecificationsForSave(rawDetected, fields);
+    const mergedForVisibility = {
+      ...(input.resolvedSpecDefaults || {}),
+      ...(cur.specifications || {}),
+      ...rawDetected,
+    };
+    const cleaned = cleanSpecificationsForSave(mergedForVisibility, fields);
     const bySlug = new Map(fields.map((f) => [f.slug, f]));
     for (const field of fields) {
+      if (autoSet.has(field.slug)) continue;
       if (!isFieldVisiblySatisfied(field, bySlug, mergedForVisibility)) continue;
       const hit = extractSingleFieldSpec(field, fullText);
       if (!hit) continue;
