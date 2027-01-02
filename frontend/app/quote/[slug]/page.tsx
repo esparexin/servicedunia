@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { QuoteProductDetailView } from '@/components/quote/QuoteProductDetailView';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
-import { getQuoteProductPageData } from '@/lib/quote-server';
+import { fetchStoreSections, getQuoteProductPageData } from '@/lib/quote-server';
 import { buildBreadcrumbJsonLd, buildPageMetadata, buildQuoteProductJsonLd } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -46,7 +46,7 @@ export default async function QuoteProductDetailPage({ params }: Props) {
           ]}
         />
       )}
-      <QuoteProductDetailView key={slug} slug={slug} initialData={pageData} />
+      <QuoteProductDetailView sections={pageData.product ? await fetchStoreSections('product', pageData.product.categories.map(c => c.id)) : []} key={slug} slug={slug} initialData={pageData} />
     </>
   );
 }
