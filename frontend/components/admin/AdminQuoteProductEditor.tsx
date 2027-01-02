@@ -50,7 +50,10 @@ export function AdminQuoteProductEditor({ productId }: { productId?: string }) {
   const [error, setError] = useState('');
   const [savedNotice, setSavedNotice] = useState('');
   const { confirmOpen, guardAction, confirmDiscard, cancelDiscard } = useUnsavedChangesGuard(dirty);
-  const handlePatch = useCallback((p: Partial<QuoteProductEditorValues>) => { setValues((v) => ({ ...v, ...p })); setDirty(true); }, []);
+  const handlePatch = useCallback((p: Partial<QuoteProductEditorValues>, markDirty = true) => {
+    setValues((v) => ({ ...v, ...p }));
+    if (markDirty) setDirty(true);
+  }, []);
   const autofill = useSmartProductAutofill({ token, currentProductId: product?.id, values, brands, models, units, onApplyPatch: handlePatch });
 
   useAbortableLoad(
@@ -127,7 +130,8 @@ export function AdminQuoteProductEditor({ productId }: { productId?: string }) {
           tab={tab} token={token || ''} product={product} values={values}
           canPricingRead={canPricingRead} canPricingWrite={canPricingWrite} canWrite={canWrite}
           categories={categories} brands={brands} templates={templates} units={units} models={models} allProducts={allProducts}
-          resolvedFields={autofill.resolvedFields} onPatch={handlePatch} onNestedUpdated={setProduct} onError={setError}
+          resolvedFields={autofill.resolvedFields} autoDeterminedSlugs={autofill.autoDeterminedSlugs}
+          onPatch={handlePatch} onNestedUpdated={setProduct} onError={setError}
         />
       </form>
 

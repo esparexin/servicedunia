@@ -16,7 +16,27 @@ function SpecDefinitionList({ id, className, rows }: { id?: string; className?: 
   );
 }
 
-/** Compact, expandable specification view with graceful fallback when specs are unavailable. */
+function GroupedSpecContent({ rows }: { rows: FormattedSpecRow[] }) {
+  const groups = Array.from(
+    rows.reduce((map, row) => {
+      const grp = row.displayGroup || 'Other Details';
+      return map.set(grp, [...(map.get(grp) ?? []), row]);
+    }, new Map<string, FormattedSpecRow[]>()),
+  );
+  if (groups.length <= 1) return <SpecDefinitionList className="mt-1.5" rows={rows} />;
+  return (
+    <div className="mt-1.5 space-y-3">
+      {groups.map(([groupName, groupRows]) => (
+        <div key={groupName} className="space-y-1">
+          <h3 className="text-[11px] font-semibold uppercase tracking-wide text-[var(--brand-muted)]">{groupName}</h3>
+          <SpecDefinitionList rows={groupRows} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Compact, customer-friendly specification view with expandable technical details. */
 export function QuoteProductSpecsSection({ rows, features }: { rows: FormattedSpecRow[]; features?: string[] }) {
   const [specsOpen, setSpecsOpen] = useState(false);
   const headingId = useId();
@@ -61,7 +81,7 @@ export function QuoteProductSpecsSection({ rows, features }: { rows: FormattedSp
                 <summary className="cursor-pointer select-none text-xs font-semibold text-[var(--brand-text)] min-h-[32px] flex items-center justify-between">
                   <span>Technical Details ({secondaryRows.length})</span>
                 </summary>
-                <SpecDefinitionList className="mt-1.5" rows={secondaryRows} />
+                <GroupedSpecContent rows={secondaryRows} />
               </details>
             )}
           </>

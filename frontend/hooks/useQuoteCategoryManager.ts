@@ -46,7 +46,6 @@ export function useQuoteCategoryManager(
     () => new Set(categories.map((c) => c.id).filter((id) => !collapsedIds.has(id))),
     [categories, collapsedIds],
   );
-  const editAttrIds = useMemo(() => editAttrs.map((a) => a.attributeId), [editAttrs]);
   const nodes = useMemo(() => buildCategoryTreeNodes(categories, expandedIds, debouncedSearch), [categories, expandedIds, debouncedSearch]);
 
   const runMutation = async (work: () => Promise<void>, fallbackMsg: string) => {
@@ -79,23 +78,17 @@ export function useQuoteCategoryManager(
 
   const handleSave = (payload: CategoryFormPayload) =>
     runMutation(async () => {
-      const { attributeIds, ...catBody } = payload;
+      const { attributes: nextAttrs, ...catBody } = payload;
       const saved = editing
         ? await updateAdminQuoteCategory(token, editing.id, catBody)
         : await createAdminQuoteCategory(token, { ...catBody, status: CONTENT_STATUS.DRAFT });
-      const prevIds = editAttrs.map((a) => a.attributeId);
-      const attrsChanged =
-        attributeIds.length !== prevIds.length || attributeIds.some((id, idx) => id !== prevIds[idx]);
-      if (attrsChanged) {
-        const prevMap = new Map(editAttrs.map((a) => [a.attributeId, a.isRequired]));
+      const prevSig = JSON.stringify(editAttrs.map((a) => [a.attributeId, a.isRequired, a.section || 'essential']));
+      const nextSig = JSON.stringify(nextAttrs.map((a) => [a.attributeId, a.isRequired, a.section]));
+      if (prevSig !== nextSig) {
         await assignCategoryAttributes(
           token,
           saved.id,
-          attributeIds.map((attributeId, sortOrder) => ({
-            attributeId,
-            isRequired: prevMap.get(attributeId) ?? false,
-            sortOrder,
-          })),
+          nextAttrs.map((a, sortOrder) => ({ ...a, sortOrder })),
         );
       }
       if (saved.parentId) {
@@ -127,7 +120,7 @@ export function useQuoteCategoryManager(
   return {
     search, setSearch, expandedIds, expandAll: () => setCollapsedIds(new Set()),
     collapseAll: () => setCollapsedIds(new Set(categories.map((c) => c.id))),
-    formOpen, setFormOpen, editing, setEditing, parentForCreate, editAttrIds, attributes,
+    formOpen, setFormOpen, editing, setEditing, parentForCreate, editAttrs, attributes,
     busy, error, setError, deleteTarget, setDeleteTarget, nodes,
     openCreate, openEdit, handleSave, toggleStatus, confirmDelete, toggleExpand,
   };

@@ -47,7 +47,7 @@ export function AdminQuoteCategoriesTab({
       {mgr.formOpen && canWrite && (
         <AdminQuoteCategoryForm
           key={`${mgr.editing?.id || 'new'}-${mgr.parentForCreate}`}
-          token={token} editing={mgr.editing} initialParentId={mgr.parentForCreate} initialAttributeIds={mgr.editAttrIds}
+          token={token} editing={mgr.editing} initialParentId={mgr.parentForCreate} initialAttributes={mgr.editAttrs}
           categories={categories} attributes={mgr.attributes} busy={mgr.busy}
           onSave={mgr.handleSave} onCancel={() => { mgr.setFormOpen(false); mgr.setEditing(null); }} onError={mgr.setError}
         />

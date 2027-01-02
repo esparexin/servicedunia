@@ -78,7 +78,7 @@ export function QuoteProductDetailView({ slug, initialData }: { slug: string; in
   const activeVariant = product.variants.find((v) => v.id === selectedVariantId) || product.variants[0] || null;
   const activeVariantKey = activeVariant?.id || null;
   const cartQty = basket.items.find((i) => i.itemType === 'catalogue' && i.productId === product.id && (i.variantId || null) === activeVariantKey)?.quantity || 0;
-  const specRows = formatProductSpecifications(product.specifications);
+  const specRows = formatProductSpecifications(product.specifications, product.specMetadata);
   const longDesc = (product.description?.length || 0) > 220;
   const modelLine = [activeVariant?.model || product.model, activeVariant?.sku || product.mpn].filter(Boolean).join(' · ');
   const unitLabel = product.unit ? `${product.unit.charAt(0).toUpperCase()}${product.unit.slice(1)}` : 'Piece';
@@ -126,11 +126,7 @@ export function QuoteProductDetailView({ slug, initialData }: { slug: string; in
               {longDesc && <button type="button" aria-expanded={descExpanded} onClick={() => setDescExpanded((v) => !v)} className="sd-compact mt-1 text-xs font-semibold text-[var(--brand-primary)] hover:underline">{descExpanded ? 'Show less' : 'Read more'}</button>}
             </div>
           )}
-          <QuoteProductVariantSelector
-            variants={product.variants}
-            activeVariantId={activeVariant?.id || ''}
-            onSelect={setSelectedVariantId}
-          />
+          <QuoteProductVariantSelector variants={product.variants} activeVariantId={activeVariant?.id || ''} onSelect={setSelectedVariantId} />
           <QuoteProductSpecsSection rows={specRows} features={product.features} />
           <div className="hidden md:flex items-center gap-3 pt-1">{renderActions(false)}</div>
         </div>
