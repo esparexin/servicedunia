@@ -1,4 +1,5 @@
 const { CONTENT_STATUS, DEVICE_TYPES } = require('../../constants');
+const { CCTV_CATEGORY_FAQS } = require('./serviceduniaCategoryFaqsData');
 
 const LOCATION = {
   city: 'Macherla',
@@ -199,16 +200,18 @@ const SERVICEDUNIA_CATEGORIES = [
     division: 'CCTV installation and servicing',
     name: 'CCTV & Security Service',
     slug: 'cctv-service',
-    description: 'HD/IP camera installation, DVR/NVR configuration, storage health checks, and remote viewing support.',
+    description: 'CCTV camera sales enquiries, residential & commercial installation, DVR/NVR repair, maintenance AMC, accessories, and warranty support in Macherla, Palnadu.',
     icon: '',
+    deviceTypes: [DEVICE_TYPES.CCTV],
     sortOrder: 170,
     status: CONTENT_STATUS.DRAFT,
     seo: {
-      metaTitle: 'CCTV Installation & Service in Macherla',
-      metaDescription: 'Reliable CCTV camera installation, DVR/NVR repair, cabling, and phone view setup in Macherla and Palnadu.',
-      keywords: ['cctv installation macherla', 'cctv repair palnadu'],
+      metaTitle: 'CCTV Camera Installation, Sales & Repair in Macherla',
+      metaDescription: 'HD, IP & Wi-Fi CCTV installation, DVR/NVR repair, AMC maintenance, cables, SMPS, PoE accessories & Smart Quote estimates in Macherla, Palnadu.',
+      keywords: ['cctv installation macherla', 'cctv repair palnadu', 'cctv camera sales macherla'],
       canonicalUrl: '/services/cctv-service',
     },
+    faqItems: CCTV_CATEGORY_FAQS,
   },
   {
     division: 'Mobile phone repair',

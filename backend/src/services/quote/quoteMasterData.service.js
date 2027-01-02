@@ -12,6 +12,7 @@ const QuoteMasterAttribute = require('../../models/quoteMasterAttribute.model');
 const QuoteMasterModel = require('../../models/quoteMasterModel.model');
 const QuoteMasterUnit = require('../../models/quoteMasterUnit.model');
 const QuoteProduct = require('../../models/quoteProduct.model');
+const { triggerFrontendRevalidation } = require('../revalidation.service');
 const { pickDefinedOptional, unsetNullishFields } = require('./quoteDto');
 const { toMasterAttributeDto, toMasterModelDto, toMasterUnitDto } = require('./quoteMasterDto');
 
@@ -27,6 +28,7 @@ async function createUnit(body) {
 
 async function updateUnit(id, body) {
   const updated = await QuoteMasterUnit.findByIdAndUpdate(id, { $set: body }, { new: true, runValidators: true }).lean();
+  if (updated) triggerFrontendRevalidation(['/quote']);
   return updated ? toMasterUnitDto(updated) : null;
 }
 
@@ -122,6 +124,7 @@ async function updateAttribute(id, body) {
   unsetNullishFields(existing, patch, ATTR_OPTIONAL_FIELDS);
   Object.assign(existing, patch);
   await existing.save();
+  triggerFrontendRevalidation(['/quote']);
   return toMasterAttributeDto(existing.toObject());
 }
 
@@ -166,6 +169,7 @@ async function assignCategoryAttributes(categoryId, items) {
     { new: true, runValidators: true },
   );
   if (!category) return null;
+  triggerFrontendRevalidation(['/quote']);
   return listCategoryAttributes(categoryId);
 }
 

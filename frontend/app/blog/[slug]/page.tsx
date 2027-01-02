@@ -58,6 +58,7 @@ export default async function BlogPostPage({ params }: Props) {
 
   const relatedServices = matchRelatedServices(servicesRes.data || [], blog);
   const relatedGuides = matchRelatedGuidesForArticle(blogsRes.data || [], blog, 3);
+  const isCctvGuide = (blog.tags || []).some((t) => ['cctv', 'cctv-service', 'dvr', 'nvr', 'poe', 'smps', 'surveillance'].includes(t.toLowerCase()));
   const biz = resolveBusinessSettings(settings);
   const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Guides', href: '/blog' }, { label: blog.title, href: `/blog/${slug}` }];
 
@@ -74,9 +75,16 @@ export default async function BlogPostPage({ params }: Props) {
         <RelatedServicesSection services={relatedServices} city={biz.address.city} />
         <RelatedGuidesSection guides={relatedGuides} title="Related Guides" headingId="article-related-guides" />
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm border-t border-[var(--brand-border)] pt-4">
-          <Link href="/services" className="min-h-[44px] inline-flex items-center font-semibold text-[var(--brand-primary)] hover:underline">
-            Explore Repair Services →
-          </Link>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link href="/services" className="min-h-[44px] inline-flex items-center font-semibold text-[var(--brand-primary)] hover:underline">
+              Explore Repair Services →
+            </Link>
+            {isCctvGuide && (
+              <Link href="/quote?category=cctv-cameras" className="min-h-[44px] inline-flex items-center font-semibold text-[var(--brand-primary)] hover:underline">
+                CCTV Smart Quote →
+              </Link>
+            )}
+          </div>
           <Link href="/blog" className="min-h-[44px] inline-flex items-center text-[var(--brand-muted)] hover:text-[var(--brand-primary)] hover:underline">
             All Guides
           </Link>

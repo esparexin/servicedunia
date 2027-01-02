@@ -1,6 +1,5 @@
 const {
   collectDescendantCategoryIds,
-  filterReachablePublishedCategories,
   getCategoryAncestorChain,
   parseSpecFilters,
   publicCatalogueFacetsResponseSchema,
@@ -12,7 +11,6 @@ const {
 } = require('@servicedunia/contracts');
 const { CONTENT_STATUS } = require('../../constants');
 const DeviceBrand = require('../../models/deviceBrand.model');
-const QuoteCategory = require('../../models/quoteCategory.model');
 const QuoteFormTemplate = require('../../models/quoteFormTemplate.model');
 const QuoteMasterAttribute = require('../../models/quoteMasterAttribute.model');
 const QuoteMasterUnit = require('../../models/quoteMasterUnit.model');
@@ -21,22 +19,10 @@ const {
   buildFacetAttributes,
   buildPublicProductFilter,
   buildSpecAndClauses,
+  getPublishedCategoryContext,
   resolvePublicSearchContext,
 } = require('./quoteCatalogueFilters');
 const { toPublicQuoteProductDto, toPublicQuoteRef, toQuoteCategoryDto } = require('./quoteDto');
-
-async function getPublishedCategoryContext() {
-  const rawPublished = await QuoteCategory.find({ status: CONTENT_STATUS.PUBLISHED })
-    .sort({ displayOrder: 1, name: 1 })
-    .lean();
-  const categories = filterReachablePublishedCategories(
-    rawPublished.map((c) => ({ ...c, id: String(c._id), parentId: c.parentId ? String(c.parentId) : null })),
-  );
-  const categoryMap = new Map(categories.map((c) => [c.id, c]));
-  const slugToId = new Map(categories.map((c) => [c.slug, c.id]));
-  const publishedIds = categories.map((c) => c.id);
-  return { categories, categoryMap, slugToId, publishedIds };
-}
 
 async function listPublicQuoteCategories() {
   const { categories, publishedIds } = await getPublishedCategoryContext();

@@ -232,6 +232,14 @@ test('spec filters, route state, regex safety, and form validation work determin
   assert.ok(esmContracts.validateSpecValueType(warrantyField, '12'));
   assert.equal(esmContracts.validateSpecValueType(warrantyField, '12 months'), null);
 
+  const resField = {
+    ...fields[0], attributeId: OID_3, slug: 'resolution', name: 'Resolution', valueType: 'text', isRequired: true,
+    options: [{ value: '2mp', label: '2MP (1080p)' }, { value: '2-4mp', label: '2.4MP' }],
+  };
+  assert.deepEqual(esmContracts.cleanSpecificationsForSave({ resolution: '2.4MP' }, [resField]), { resolution: '2-4mp' });
+  assert.ok(esmContracts.validateSpecValueType(resField, '2.4MP'));
+  assert.equal(esmContracts.validateSpecValueType(resField, '2-4mp'), null);
+
   for (const copy of Object.values(esmContracts.QUOTE_PRICING_DISCLOSURES)) {
     assert.ok(copy.toLowerCase().includes('does not confirm a purchase'));
     assert.ok(!/during the purchase process|at purchase/i.test(copy));

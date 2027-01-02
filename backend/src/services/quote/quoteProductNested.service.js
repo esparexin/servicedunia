@@ -1,11 +1,21 @@
 const { QUOTE_PRODUCT_IMAGE_LIMITS } = require('@servicedunia/contracts');
+const { CONTENT_STATUS } = require('../../constants');
 const QuoteProduct = require('../../models/quoteProduct.model');
 const mediaLifecycle = require('../mediaLifecycle.service');
 const { assertCanUpdateContent } = require('../publication.guard');
+const { triggerFrontendRevalidation } = require('../revalidation.service');
 const { pickDefinedOptional, unsetNullishFields } = require('./quoteDto');
 const { hydrateProductDetail } = require('./quoteProductAdmin.service');
 
 const VARIANT_OPTIONAL_IDENTIFIERS = ['mpn', 'barcode', 'gtin'];
+
+async function saveAndRevalidateProduct(product) {
+  await product.save();
+  if (product.status === CONTENT_STATUS.PUBLISHED) {
+    triggerFrontendRevalidation(['/quote', '/sitemap.xml', `/quote/${product.slug}`]);
+  }
+  return hydrateProductDetail(product.toObject());
+}
 
 async function loadEditableProduct(productId, actor) {
   const product = await QuoteProduct.findById(productId);
@@ -22,8 +32,7 @@ async function createVariant(productId, body, actor) {
     if (payload[field] === null || payload[field] === '') delete payload[field];
   }
   product.variants.push(payload);
-  await product.save();
-  return hydrateProductDetail(product.toObject());
+  return saveAndRevalidateProduct(product);
 }
 
 async function updateVariant(productId, variantId, body, actor) {
@@ -34,8 +43,7 @@ async function updateVariant(productId, variantId, body, actor) {
   const patch = { ...body };
   unsetNullishFields(variant, patch, VARIANT_OPTIONAL_IDENTIFIERS);
   Object.assign(variant, patch);
-  await product.save();
-  return hydrateProductDetail(product.toObject());
+  return saveAndRevalidateProduct(product);
 }
 
 async function deleteVariant(productId, variantId, actor) {
@@ -44,8 +52,7 @@ async function deleteVariant(productId, variantId, actor) {
   const variant = product.variants.id(variantId);
   if (!variant) return null;
   variant.deleteOne();
-  await product.save();
-  return hydrateProductDetail(product.toObject());
+  return saveAndRevalidateProduct(product);
 }
 
 async function addProductImage(productId, body, actor) {
@@ -66,6 +73,7 @@ async function addProductImage(productId, body, actor) {
   product.images.push({ ...body, isPrimary: Boolean(body.isPrimary) || isFirst });
   await product.save();
   await mediaLifecycle.markMediaSaved(product.images);
+  if (product.status === CONTENT_STATUS.PUBLISHED) triggerFrontendRevalidation(['/quote', '/sitemap.xml', `/quote/${product.slug}`]);
   return hydrateProductDetail(product.toObject());
 }
 
@@ -80,8 +88,7 @@ async function updateProductImage(productId, imageId, body, actor) {
     });
   }
   Object.assign(img, body);
-  await product.save();
-  return hydrateProductDetail(product.toObject());
+  return saveAndRevalidateProduct(product);
 }
 
 async function deleteProductImage(productId, imageId, actor) {
@@ -105,6 +112,7 @@ async function deleteProductImage(productId, imageId, actor) {
   if (wasPrimary && product.images.length > 0) product.images[0].isPrimary = true;
   await product.save();
   await mediaLifecycle.cleanupStaleGalleryAssets(removed, product.images);
+  if (product.status === CONTENT_STATUS.PUBLISHED) triggerFrontendRevalidation(['/quote', '/sitemap.xml', `/quote/${product.slug}`]);
   return hydrateProductDetail(product.toObject());
 }
 
@@ -117,8 +125,7 @@ async function createRelationship(productId, body, actor) {
   const targetExists = await QuoteProduct.exists({ _id: body.targetProductId });
   if (!targetExists) throw Object.assign(new Error('Target product not found'), { status: 404 });
   product.relationships.push(body);
-  await product.save();
-  return hydrateProductDetail(product.toObject());
+  return saveAndRevalidateProduct(product);
 }
 
 async function updateRelationship(productId, relationshipId, body, actor) {
@@ -127,8 +134,7 @@ async function updateRelationship(productId, relationshipId, body, actor) {
   const rel = product.relationships.id(relationshipId);
   if (!rel) return null;
   Object.assign(rel, body);
-  await product.save();
-  return hydrateProductDetail(product.toObject());
+  return saveAndRevalidateProduct(product);
 }
 
 async function deleteRelationship(productId, relationshipId, actor) {
@@ -137,8 +143,7 @@ async function deleteRelationship(productId, relationshipId, actor) {
   const rel = product.relationships.id(relationshipId);
   if (!rel) return null;
   rel.deleteOne();
-  await product.save();
-  return hydrateProductDetail(product.toObject());
+  return saveAndRevalidateProduct(product);
 }
 
 module.exports = {

@@ -15,6 +15,8 @@ const { MACBOOK_SERVICES_SEED } = require('./data/serviceduniaMacbookServicesDat
 const { DESKTOP_SERVICES_SEED, DATA_RECOVERY_SERVICES_SEED } = require('./data/serviceduniaDesktopDataRecoveryData');
 const { REPAIR_SERVICES_SEED } = require('./data/serviceduniaRepairServicesData');
 const { SUPPORT_SERVICES_SEED } = require('./data/serviceduniaSupportServicesData');
+const { CCTV_SERVICES_SEED } = require('./data/serviceduniaCctvServicesData');
+const { CCTV_SERVICES_PART2_SEED } = require('./data/serviceduniaCctvServicesPart2Data');
 const { SERVICEDUNIA_ARCHIVE_SEED } = require('./data/serviceduniaArchiveData');
 const { SERVICEDUNIA_ARCHIVE_CORE_PART2_SEED } = require('./data/serviceduniaArchiveCorePart2Data');
 const { SERVICEDUNIA_ARCHIVE_EXTRA_SEED } = require('./data/serviceduniaArchiveExtraData');
@@ -25,6 +27,8 @@ const { SERVICEDUNIA_ARCHIVE_DATA_BRAND_SEED } = require('./data/serviceduniaArc
 const { SERVICEDUNIA_ARCHIVE_REGIONAL_CASES_SEED } = require('./data/serviceduniaArchiveRegionalCasesData');
 const { SERVICEDUNIA_ARCHIVE_SEO_GUIDES_PART1 } = require('./data/serviceduniaArchiveSeoGuidesData');
 const { SERVICEDUNIA_ARCHIVE_SEO_GUIDES_PART2 } = require('./data/serviceduniaArchiveSeoGuidesPart2Data');
+const { CCTV_GUIDES_PART1_SEED } = require('./data/serviceduniaCctvGuidesPart1Data');
+const { CCTV_GUIDES_PART2_SEED } = require('./data/serviceduniaCctvGuidesPart2Data');
 
 function buildLaunchCatalogPayload() {
   return {
@@ -39,6 +43,8 @@ function buildLaunchCatalogPayload() {
       ...DATA_RECOVERY_SERVICES_SEED,
       ...REPAIR_SERVICES_SEED,
       ...SUPPORT_SERVICES_SEED,
+      ...CCTV_SERVICES_SEED,
+      ...CCTV_SERVICES_PART2_SEED,
     ].map((item) => ({
       ...item,
       status: CONTENT_STATUS.DRAFT,
@@ -54,6 +60,8 @@ function buildLaunchCatalogPayload() {
       ...SERVICEDUNIA_ARCHIVE_REGIONAL_CASES_SEED,
       ...SERVICEDUNIA_ARCHIVE_SEO_GUIDES_PART1,
       ...SERVICEDUNIA_ARCHIVE_SEO_GUIDES_PART2,
+      ...CCTV_GUIDES_PART1_SEED,
+      ...CCTV_GUIDES_PART2_SEED,
     ].map((item) => ({
       ...item,
       status: CONTENT_STATUS.DRAFT,

@@ -58,6 +58,7 @@ export function matchDivisionGuides(blogs: BlogDto[], categorySlug: string, limi
       if (target === 'data-recovery' && tags.some((t) => ['data-loss', 'storage-not-detected', 'warranty-replacement'].includes(t))) score += 2;
       if (target === 'macbook-repair' && tags.some((t) => ['macbook', 'apple', 'apple-service-centre'].includes(t))) score += 2;
       if (target === 'laptop-repair' && tags.some((t) => ['authorised-vs-independent', 'out-of-warranty', 'motherboard-repair'].includes(t))) score += 1;
+      if (target === 'cctv-service' && tags.some((t) => ['cctv', 'cctv-service', 'dvr', 'nvr', 'poe', 'smps', 'surveillance'].includes(t))) score += 2;
       return { blog, score };
     })
     .filter((entry) => entry.score > 0)
@@ -99,7 +100,11 @@ export function matchRelatedServices(services: ServiceDto[], blog: BlogDto, limi
       const symptoms = new Set((svc.symptomKeys || []).map(norm));
       const divisionTokens = new Set<string>();
       if (cat?.slug) divisionTokens.add(norm(cat.slug));
-      for (const dt of svc.deviceTypes || []) divisionTokens.add(norm(`${dt}-repair`));
+      for (const dt of svc.deviceTypes || []) {
+        divisionTokens.add(norm(dt));
+        divisionTokens.add(norm(`${dt}-repair`));
+        if (dt === 'CCTV') divisionTokens.add('cctv-service');
+      }
       for (const tag of tagSet) {
         if (symptoms.has(tag)) score += 3;
         else if (divisionTokens.has(tag) || svc.slug.includes(tag)) score += 1;

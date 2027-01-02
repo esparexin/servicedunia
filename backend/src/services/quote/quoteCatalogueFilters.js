@@ -1,16 +1,43 @@
 const {
   DEPRECATED_CAMERA_SPEC_KEYS,
   collectDescendantCategoryIds,
+  filterReachablePublishedCategories,
   formatSpecificationLabel,
   formatSpecificationValue,
   normalizeWarrantyForSave,
   parseWarrantyDuration,
   resolveCanonicalQuoteBrand,
 } = require('@servicedunia/contracts');
+const { CONTENT_STATUS } = require('../../constants');
 const DeviceBrand = require('../../models/deviceBrand.model');
+const QuoteCategory = require('../../models/quoteCategory.model');
 const QuoteMasterAttribute = require('../../models/quoteMasterAttribute.model');
 const { escapeRegex } = require('../../utils/pagination');
 const { buildQuoteProductSearchOr } = require('./quoteDto');
+
+async function getPublishedCategoryContext() {
+  const rawPublished = await QuoteCategory.find({ status: CONTENT_STATUS.PUBLISHED })
+    .sort({ displayOrder: 1, name: 1 })
+    .lean();
+  const categories = filterReachablePublishedCategories(
+    rawPublished.map((c) => ({ ...c, id: String(c._id), parentId: c.parentId ? String(c.parentId) : null })),
+  );
+  const categoryMap = new Map(categories.map((c) => [c.id, c]));
+  const slugToId = new Map(categories.map((c) => [c.slug, c.id]));
+  const publishedIds = categories.map((c) => c.id);
+  return { categories, categoryMap, slugToId, publishedIds };
+}
+
+async function assertHasPublishedCategory(categoryIds = []) {
+  const { categoryMap } = await getPublishedCategoryContext();
+  const eligible = (categoryIds || []).some((id) => categoryMap.has(String(id)));
+  if (!eligible) {
+    throw Object.assign(
+      new Error('Published products must belong to at least one PUBLISHED category with a PUBLISHED parent chain'),
+      { status: 400 },
+    );
+  }
+}
 
 async function resolvePublicSearchContext(rawQuery, categoryCtx) {
   const trimmed = String(rawQuery || '').trim();
@@ -180,9 +207,11 @@ function buildFacetAttributes({ products, attributes, units, activeSpecs, fieldO
 }
 
 module.exports = {
+  assertHasPublishedCategory,
   buildFacetAttributes,
   buildPublicProductFilter,
   buildSpecAndClauses,
+  getPublishedCategoryContext,
   matchesSpecMap,
   resolvePublicSearchContext,
 };

@@ -105,19 +105,19 @@ const IMPORT_TEMPLATE_HEADERS = [
   'specifications',
 ];
 
-function getImportTemplateCsv() {
+function getImportTemplateCsv(sample = {}) {
   return stringifyCsv(IMPORT_TEMPLATE_HEADERS, [
     {
       row_type: 'product',
-      sku: 'CP-4MP-DOME-01',
-      name: 'CP Plus 4MP Fixed Dome Camera',
-      slug: 'cp-plus-4mp-fixed-dome-camera',
-      brand_name: 'CP PLUS',
-      category_name: 'CCTV & Surveillance Systems',
-      description: '4MP IP dome camera with 30m IR night vision',
+      sku: sample.sku || '',
+      name: sample.name || 'Sample Product',
+      slug: sample.slug || 'sample-product',
+      brand_name: sample.brandName || '',
+      category_name: sample.categoryName || '',
+      description: sample.description || 'Sample quotation item (assign a published category before publishing)',
       status: 'DRAFT',
-      mrp_paise: 420000,
-      selling_price_paise: 345000,
+      mrp_paise: 0,
+      selling_price_paise: 0,
     },
   ]);
 }

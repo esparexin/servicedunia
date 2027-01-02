@@ -59,4 +59,6 @@ test('Admin quote product editor preserves multi_select specs, multi-category as
   assert.ok(variantSection.includes('f.isVariantOption') && variantSection.includes('options: cleanedOptions'));
   assert.ok(productEditor.includes('fetchAllAdminQuoteCategories') && productEditor.includes('fetchAllAdminQuoteProducts'));
   assert.ok(templateEditor.includes('fetchAllAdminQuoteCategories'));
+  assert.ok(formBody.includes("c.status !== CONTENT_STATUS.PUBLISHED ? ` (${c.status})` : ''"));
+  assert.ok(specFields.includes("field.valueType === 'select' || field.valueType === 'text'") && specFields.includes('(legacy value)'));
 });

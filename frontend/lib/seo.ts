@@ -8,6 +8,7 @@ import {
   resolveCanonicalUrl,
   type BlogDto,
   type FaqItemDto,
+  type PublicQuoteProductDto,
   type ServiceDto,
   type SiteSettingsDto,
 } from '@servicedunia/contracts';
@@ -19,11 +20,14 @@ function resolveAbsoluteUrl(src: string | undefined, fallback: string, domain: s
   return `${domain}${raw.startsWith('/') ? raw : `/${raw}`}`;
 }
 
+function toAbsoluteImageList(urls: Array<string | undefined>, domain: string): string[] {
+  return Array.from(
+    new Set(urls.map((u) => u?.trim()).filter((u): u is string => Boolean(u)).map((u) => resolveAbsoluteUrl(u, u, domain))),
+  );
+}
+
 function collectImageUrls(images: Array<{ secure_url?: string }> | undefined, domain: string): string[] {
-  return (images || [])
-    .map((img) => img.secure_url?.trim())
-    .filter((u): u is string => Boolean(u))
-    .map((u) => resolveAbsoluteUrl(u, u, domain));
+  return toAbsoluteImageList((images || []).map((img) => img.secure_url), domain);
 }
 
 function clampText(value: string, maxLength: number): string {
@@ -212,9 +216,7 @@ export function buildCollectionJsonLd(input: {
   type?: 'CollectionPage' | 'AboutPage' | 'ContactPage' | 'WebPage';
 }) {
   const biz = resolveBusinessSettings(input.settings);
-  const images = Array.from(
-    new Set((input.imageUrls || []).filter((u): u is string => Boolean(u?.trim())).map((u) => resolveAbsoluteUrl(u, u, biz.domain))),
-  );
+  const images = toAbsoluteImageList(input.imageUrls || [], biz.domain);
   return {
     '@context': 'https://schema.org',
     '@type': input.type || 'CollectionPage',
@@ -222,6 +224,23 @@ export function buildCollectionJsonLd(input: {
     description: input.description,
     url: resolveCanonicalUrl(input.path),
     about: { '@id': `${biz.domain}/#localbusiness` },
+    ...(images.length > 0 ? { image: images } : {}),
+  };
+}
+
+export function buildQuoteProductJsonLd(product: PublicQuoteProductDto) {
+  const images = toAbsoluteImageList((product.images || []).map((img) => img.url), BUSINESS_SETTINGS.domain);
+  const category = (product.categories || []).map((c) => c.name?.trim()).filter(Boolean).join(' > ');
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    url: resolveCanonicalUrl(`/quote/${product.slug}`),
+    ...(product.description?.trim() ? { description: product.description.trim() } : {}),
+    ...(product.brand?.name?.trim() ? { brand: { '@type': 'Brand', name: product.brand.name.trim() } } : {}),
+    ...(product.model?.trim() ? { model: product.model.trim() } : {}),
+    ...(product.mpn?.trim() ? { mpn: product.mpn.trim() } : {}),
+    ...(category ? { category } : {}),
     ...(images.length > 0 ? { image: images } : {}),
   };
 }

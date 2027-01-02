@@ -14,6 +14,7 @@ const { assertCanTransitionStatus, assertCanUpdateContent, resolveCreateStatus }
 const { recordPublicationAudit } = require('../publication.service');
 const { triggerFrontendRevalidation } = require('../revalidation.service');
 const { applySlugUpdateToPayload, resolveSlugForCreate, syncSlugLockOnStatus } = require('../slug.service');
+const { assertHasPublishedCategory } = require('./quoteCatalogueFilters');
 const {
   buildQuoteProductSearchOr,
   pickDefinedOptional,
@@ -94,6 +95,7 @@ async function getAdminProductById(id) {
 async function createProduct(body, actor) {
   const status = resolveCreateStatus(body, actor);
   assertPublishedImagesCount(status, body.images || []);
+  if (status === CONTENT_STATUS.PUBLISHED) await assertHasPublishedCategory(body.categoryIds);
   await assertValidBrandReference(body.brandId);
   const slug = await resolveSlugForCreate({
     Model: QuoteProduct,
@@ -141,7 +143,7 @@ async function createProduct(body, actor) {
     nextStatus: status,
     actor,
   });
-  if (status === CONTENT_STATUS.PUBLISHED) triggerFrontendRevalidation(['/quote']);
+  if (status === CONTENT_STATUS.PUBLISHED) triggerFrontendRevalidation(['/quote', '/sitemap.xml', `/quote/${created.slug}`]);
   return hydrateProductDetail(created.toObject());
 }
 
@@ -151,6 +153,9 @@ async function updateProduct(id, body, actor) {
   assertCanUpdateContent(existing, body, actor);
   const nextStatus = body.status ?? existing.status;
   assertPublishedImagesCount(nextStatus, body.images ?? existing.images ?? []);
+  if (nextStatus === CONTENT_STATUS.PUBLISHED) {
+    await assertHasPublishedCategory(body.categoryIds ?? existing.categoryIds);
+  }
   if (body.brandId !== undefined) await assertValidBrandReference(body.brandId);
   const prevStatus = existing.status;
   const patch = { ...body };
@@ -196,6 +201,7 @@ async function updateProductStatus(id, status, actor) {
   const existing = await QuoteProduct.findById(id);
   if (!existing) return null;
   assertPublishedImagesCount(nextStatus, existing.images || []);
+  if (nextStatus === CONTENT_STATUS.PUBLISHED) await assertHasPublishedCategory(existing.categoryIds);
   await validateAndCleanSpecs(existing.categoryIds, existing.templateId, existing.specifications, nextStatus);
   const prevStatus = existing.status;
   if (prevStatus !== nextStatus) {
@@ -219,7 +225,7 @@ async function deleteProduct(id, actor) {
   existing.isDeleted = true;
   existing.deletedAt = new Date();
   await existing.save();
-  if (existing.status === CONTENT_STATUS.PUBLISHED) triggerFrontendRevalidation(['/quote']);
+  if (existing.status === CONTENT_STATUS.PUBLISHED) triggerFrontendRevalidation(['/quote', '/sitemap.xml', `/quote/${existing.slug}`]);
   return quoteDeleteResponseSchema.parse({ id: String(existing._id) });
 }
 

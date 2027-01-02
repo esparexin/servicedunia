@@ -2,9 +2,10 @@ import { Suspense } from 'react';
 import { QuoteStorefrontView } from '@/components/quote/QuoteStorefrontView';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 import { SkeletonPanel } from '@/components/ui/SkeletonPanel';
+import { fetchQuoteStorefrontInitialData } from '@/lib/quote-server';
 import { buildBreadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 
 export const metadata = buildPageMetadata({
   title: 'Request a Product Quotation | Hardware & CCTV Quote',
@@ -13,7 +14,12 @@ export const metadata = buildPageMetadata({
   path: '/quote',
 });
 
-export default function QuotePage() {
+export default async function QuotePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const initialData = await fetchQuoteStorefrontInitialData(await searchParams);
   return (
     <>
       <JsonLdScript
@@ -23,7 +29,7 @@ export default function QuotePage() {
         ])}
       />
       <Suspense fallback={<div className="mx-auto max-w-7xl px-3 py-6 sm:px-6 lg:px-8"><SkeletonPanel variant="cards" label="Loading quote storefront" /></div>}>
-        <QuoteStorefrontView />
+        <QuoteStorefrontView initialData={initialData} />
       </Suspense>
     </>
   );

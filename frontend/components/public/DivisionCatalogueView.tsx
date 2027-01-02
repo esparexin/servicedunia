@@ -32,11 +32,21 @@ export function DivisionCatalogueView({
         <ServiceCardGrid services={popularServices} fallbackCategorySlug={categorySlug} />
       </section>
 
-      {(config.modelSeriesNote || brands.length > 0) && (
+      {(config.modelSeriesNote || brands.length > 0 || config.quoteCategorySlug) && (
         <section aria-labelledby={`${categorySlug}-brands-heading`} className="bg-white border border-[var(--brand-border)] rounded-xl p-5 space-y-3">
-          <h2 id={`${categorySlug}-brands-heading`} className="text-base sm:text-lg font-bold text-[var(--brand-text)]">
-            Compatible Brands &amp; Systems
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id={`${categorySlug}-brands-heading`} className="text-base sm:text-lg font-bold text-[var(--brand-text)]">
+              Compatible Brands &amp; Systems
+            </h2>
+            {config.quoteCategorySlug && (
+              <Link
+                href={`/quote?category=${config.quoteCategorySlug}`}
+                className="min-h-[44px] inline-flex items-center text-xs sm:text-sm font-semibold text-[var(--brand-primary)] hover:underline"
+              >
+                Request CCTV Hardware Quote →
+              </Link>
+            )}
+          </div>
           {config.modelSeriesNote && <p className="text-xs sm:text-sm text-[var(--brand-muted)]">{config.modelSeriesNote}</p>}
           {brands.length > 0 && (
             <div className="flex flex-wrap gap-2 pt-1">

@@ -17,7 +17,7 @@ type SitemapService = {
 type SitemapBlog = { slug: string; status?: string; isPublished?: boolean; isArchived?: boolean; updatedAt?: string; createdAt?: string };
 type SitemapBrand = { slug: string; publicStatus?: string; updatedAt?: string };
 type SitemapSettings = { updatedAt?: string; serviceAreas?: Array<{ slug?: string; status?: string }> };
-type SitemapQuoteProductList = { items?: Array<{ slug: string }>; total?: number };
+type SitemapQuoteProductList = { items?: Array<{ slug: string; updatedAt?: string }>; total?: number };
 
 type SitemapSnapshot = {
   categories?: SitemapCategory[];
@@ -44,7 +44,7 @@ function fetchSitemapJson<T>(endpoint: string, tag: string) {
 }
 
 async function fetchAllSitemapQuoteProducts(): Promise<{ data?: SitemapQuoteProductList }> {
-  const items: Array<{ slug: string }> = [];
+  const items: Array<{ slug: string; updatedAt?: string }> = [];
   let offset = 0;
   let total = 0;
   while (true) {
@@ -165,6 +165,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter((p) => Boolean(p.slug))
     .map((p) => ({
       url: `${base}/quote/${p.slug}`,
+      ...(p.updatedAt ? { lastModified: new Date(p.updatedAt) } : {}),
       changeFrequency: 'weekly',
       priority: 0.75,
     }));

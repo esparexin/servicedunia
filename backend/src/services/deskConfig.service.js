@@ -185,7 +185,7 @@ async function updateBrand(id, payload, actor) {
   }
 
   await brand.save();
-  triggerFrontendRevalidation([`/brands/${brand.slug}`, '/sitemap.xml']);
+  triggerFrontendRevalidation([`/brands/${brand.slug}`, '/quote', '/sitemap.xml']);
   return brand;
 }
 
@@ -205,7 +205,7 @@ async function updateBrandPublicStatus(id, publicStatus, actor) {
     nextStatus: brand.publicStatus,
     actor,
   });
-  triggerFrontendRevalidation([`/brands/${brand.slug}`, '/sitemap.xml']);
+  triggerFrontendRevalidation([`/brands/${brand.slug}`, '/quote', '/sitemap.xml']);
   return brand;
 }
 

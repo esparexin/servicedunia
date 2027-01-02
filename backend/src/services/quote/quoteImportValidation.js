@@ -1,6 +1,7 @@
 const {
   QUOTE_PRODUCT_IMAGE_LIMITS,
   cleanSpecificationsForSave,
+  filterReachablePublishedCategories,
   quoteProductImportRowInputSchema,
   quoteProductImportUpdateSchema,
   quoteSlugify,
@@ -46,9 +47,16 @@ function parseSpecJsonColumn(rawValue) {
 
 async function loadImportCatalogContext() {
   const [categories, brands] = await Promise.all([
-    QuoteCategory.find().select('_id name slug status').lean(),
+    QuoteCategory.find().select('_id name slug parentId status').lean(),
     DeviceBrand.find().select('_id name slug aliases publicStatus isDeleted').lean(),
   ]);
+  const reachablePublishedIds = new Set(
+    filterReachablePublishedCategories(
+      categories
+        .filter((c) => c.status === CONTENT_STATUS.PUBLISHED)
+        .map((c) => ({ id: String(c._id), parentId: c.parentId ? String(c.parentId) : null })),
+    ).map((c) => c.id),
+  );
   const catById = new Map(categories.map((c) => [String(c._id), c]));
   const catBySlug = new Map(categories.map((c) => [c.slug, c]));
   const catByName = new Map(categories.map((c) => [c.name.trim().toLowerCase(), c]));
@@ -63,7 +71,7 @@ async function loadImportCatalogContext() {
       if (key && !brandByName.has(key)) brandByName.set(key, b);
     }
   }
-  return { catById, catBySlug, catByName, brandBySlug, brandByName };
+  return { catById, catBySlug, catByName, reachablePublishedIds, brandBySlug, brandByName };
 }
 
 function resolveCategoryMatch(categoryName, ctx) {
@@ -90,17 +98,17 @@ async function validateImportCatalogRules({ rowNumber, norm, mode, match, target
     if (norm.categoryName) {
       if (!cat) {
         errors.push({ rowNumber, field: 'categoryName', reason: `Category "${norm.categoryName}" does not exist` });
-      } else if (cat.status !== CONTENT_STATUS.PUBLISHED) {
-        errors.push({ rowNumber, field: 'categoryName', reason: `Category "${cat.name}" must be PUBLISHED before publishing products` });
+      } else if (!catalogCtx?.reachablePublishedIds?.has(String(cat._id))) {
+        errors.push({ rowNumber, field: 'categoryName', reason: `Category "${cat.name}" and its parent categories must be PUBLISHED before publishing products` });
       }
     } else if (mode === 'create_only') {
       errors.push({ rowNumber, field: 'categoryName', reason: 'Published products require a PUBLISHED category_name' });
     } else {
       const hasPublishedCat = (match?.product?.categoryIds || []).some(
-        (cid) => catalogCtx?.catById.get(String(cid))?.status === CONTENT_STATUS.PUBLISHED,
+        (cid) => catalogCtx?.reachablePublishedIds?.has(String(cid)),
       );
       if (!hasPublishedCat) {
-        errors.push({ rowNumber, field: 'categoryName', reason: 'Published product has no PUBLISHED category assigned' });
+        errors.push({ rowNumber, field: 'categoryName', reason: 'Published product has no reachable PUBLISHED category assigned' });
       }
     }
 

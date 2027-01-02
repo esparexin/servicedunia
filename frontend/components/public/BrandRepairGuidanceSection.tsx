@@ -41,9 +41,9 @@ export function BrandRepairGuidanceSection({
         <div className="p-4 rounded-xl bg-[var(--brand-bg)] border border-[var(--brand-border)] space-y-1.5">
           <h3 className="font-bold text-[var(--brand-text)]">When Independent {biz.address.city} Service Helps</h3>
           <p className="text-[var(--brand-muted)] leading-relaxed">
-            For out-of-warranty devices, physical hinge/screen damage, liquid spills, or when full board replacement is suggested,{' '}
-            {biz.brandName} evaluates targeted component-level repair vs. part replacement with a written Job Sheet quote and
-            stated repair-specific warranty terms after free diagnosis.
+          For out-of-warranty devices, {support.isCctvBrand ? 'camera/recorder faults, or site expansions' : 'physical hinge/screen damage, liquid spills, or when full board replacement is suggested'},{' '}
+          {biz.brandName} evaluates {support.isCctvBrand ? 'repair, cabling, and compatible replacement' : 'targeted component-level repair vs. part replacement'} with a written quote and
+          stated warranty terms after inspection.
           </p>
         </div>
       </div>

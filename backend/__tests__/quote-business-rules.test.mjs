@@ -221,3 +221,21 @@ test('listPublicQuoteProducts surfaces both generic unbranded and branded CCTV a
     DeviceBrand.find = saved.brandFind;
   }
 });
+
+test('assertHasPublishedCategory and buildQuoteProductSearchOr enforce category reachability and multi-word search', async () => {
+  const { assertHasPublishedCategory } = require('../src/services/quote/quoteCatalogueFilters');
+  const { buildQuoteProductSearchOr } = require('../src/services/quote/quoteDto');
+  const origCatFind = QuoteCategory.find;
+  const pubCatId = '507f1f77bcf86cd799439081';
+  const draftCatId = '507f1f77bcf86cd799439082';
+  QuoteCategory.find = () => chain([{ _id: pubCatId, parentId: null, status: CONTENT_STATUS.PUBLISHED }]);
+  try {
+    await assertHasPublishedCategory([pubCatId]);
+    await assert.rejects(() => assertHasPublishedCategory([draftCatId]), /PUBLISHED category/);
+    await assert.rejects(() => assertHasPublishedCategory([]), /PUBLISHED category/);
+  } finally {
+    QuoteCategory.find = origCatFind;
+  }
+  const clauses = buildQuoteProductSearchOr('  cp   plus  dome ');
+  assert.ok(clauses.some((c) => Array.isArray(c.$and) && c.$and.length === 3));
+});

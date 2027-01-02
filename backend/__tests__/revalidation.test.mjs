@@ -18,6 +18,9 @@ test('resolveRevalidateEndpoint normalizes legacy apex URLs to canonical www ori
     delete process.env.FRONTEND_REVALIDATE_URL;
     process.env.PUBLIC_APP_ORIGIN = 'http://localhost:3000/';
     assert.equal(resolveRevalidateEndpoint(), 'http://localhost:3000/api/revalidate');
+
+    process.env.PUBLIC_APP_ORIGIN = 'https://servicedunia.com/';
+    assert.equal(resolveRevalidateEndpoint(), 'https://www.servicedunia.com/api/revalidate');
   } finally {
     if (prevUrl === undefined) delete process.env.FRONTEND_REVALIDATE_URL;
     else process.env.FRONTEND_REVALIDATE_URL = prevUrl;

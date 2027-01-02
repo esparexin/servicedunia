@@ -1,14 +1,25 @@
 const { quoteImportModeSchema } = require('@servicedunia/contracts');
+const DeviceBrand = require('../models/deviceBrand.model');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendError, sendSuccess } = require('../utils/response');
 const csvService = require('../services/quote/quoteCsv.service');
+const { getPublishedCategoryContext } = require('../services/quote/quoteCatalogueFilters');
 const previewService = require('../services/quote/quoteImportPreview.service');
 const commitService = require('../services/quote/quoteImportCommit.service');
 
 exports.downloadTemplate = asyncHandler(async (_req, res) => {
+  const [{ categories }, brand] = await Promise.all([
+    getPublishedCategoryContext(),
+    DeviceBrand.findOne({ isDeleted: { $ne: true } }).sort({ sortOrder: 1, name: 1 }).select('name').lean(),
+  ]);
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', 'attachment; filename="servicedunia-quote-import-template.csv"');
-  return res.status(200).send(csvService.getImportTemplateCsv());
+  return res.status(200).send(
+    csvService.getImportTemplateCsv({
+      categoryName: categories[0]?.name || '',
+      brandName: brand?.name || '',
+    }),
+  );
 });
 
 exports.exportProducts = asyncHandler(async (req, res) => {

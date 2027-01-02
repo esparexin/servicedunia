@@ -1,6 +1,7 @@
 const { normalizeConfiguredSiteUrl } = require('@servicedunia/contracts');
 
 const DEFAULT_REVALIDATE_TIMEOUT_MS = 2000;
+let missingConfigWarned = false;
 
 function resolveRevalidateEndpoint() {
   const explicit = (process.env.FRONTEND_REVALIDATE_URL || '').trim();
@@ -8,18 +9,24 @@ function resolveRevalidateEndpoint() {
     return normalizeConfiguredSiteUrl(explicit, explicit);
   }
   const origin = normalizeConfiguredSiteUrl(process.env.PUBLIC_APP_ORIGIN, '');
-  return origin && origin.startsWith('http://localhost') ? `${origin}/api/revalidate` : '';
+  return origin ? `${origin}/api/revalidate` : '';
 }
 
 /**
  * Notify Next.js to purge LKG/ISR cache on CMS publication, edit, or settings changes.
- * Runs non-blocking and safely no-ops in test environments or when unconfigured.
+ * Runs non-blocking and safely no-ops in test environments while logging unconfigured non-test environments.
  */
 function triggerFrontendRevalidation(paths = [], options = {}) {
   if (process.env.NODE_ENV === 'test' && !options.force) return;
   const secret = (process.env.REVALIDATION_SECRET || '').trim();
   const endpoint = (options.endpoint || resolveRevalidateEndpoint()).trim();
-  if (!secret || !/^https?:\/\//i.test(endpoint)) return;
+  if (!secret || !/^https?:\/\//i.test(endpoint)) {
+    if (!missingConfigWarned && !options.silent && process.env.NODE_ENV !== 'test') {
+      missingConfigWarned = true;
+      console.warn('[revalidation] Skipped: REVALIDATION_SECRET or FRONTEND_REVALIDATE_URL/PUBLIC_APP_ORIGIN is not configured');
+    }
+    return;
+  }
 
   const cleanPaths = Array.from(
     new Set(

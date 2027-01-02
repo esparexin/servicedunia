@@ -105,13 +105,7 @@ test('seedLaunchCatalogue executes idempotently without deletes or overwriting e
     /15\+ characters/,
   );
 
-  const firstRun = await seedLaunchCatalogue({
-    dryRun: false,
-    env,
-    models,
-    connect: async () => {},
-    disconnect: async () => {},
-  });
+  const firstRun = await seedLaunchCatalogue({ dryRun: false, env, models, connect: async () => {}, disconnect: async () => {} });
 
   assert.equal(firstRun.adminBootstrapped, true);
   assert.equal(firstRun.settingsInitialized, true);
@@ -119,27 +113,25 @@ test('seedLaunchCatalogue executes idempotently without deletes or overwriting e
   assert.ok(firstRun.categoriesCreated >= 12);
   assert.equal(firstRun.categoriesSkipped, 0);
 
+  models.DeviceBrand.rows[0].publicStatus = CONTENT_STATUS.PUBLISHED;
   models.Category.rows[0].status = CONTENT_STATUS.PUBLISHED;
   models.Category.rows[0].name = 'Owner Edited Category Title';
   models.Service.rows[0].status = CONTENT_STATUS.PUBLISHED;
   models.Blog.rows[0].status = CONTENT_STATUS.ARCHIVED;
 
-  const secondRun = await seedLaunchCatalogue({
-    dryRun: false,
-    env,
-    models,
-    connect: async () => {},
-    disconnect: async () => {},
-  });
+  const secondRun = await seedLaunchCatalogue({ dryRun: false, env, models, connect: async () => {}, disconnect: async () => {} });
 
   assert.equal(secondRun.adminBootstrapped, false);
   assert.equal(secondRun.settingsInitialized, false);
+  assert.equal(secondRun.brandsCreated, 0);
+  assert.equal(secondRun.brandsSkipped, models.DeviceBrand.rows.length);
   assert.equal(secondRun.categoriesCreated, 0);
   assert.equal(secondRun.servicesCreated, 0);
   assert.equal(secondRun.blogsCreated, 0);
   assert.equal(secondRun.categoriesSkipped, models.Category.rows.length);
   assert.equal(secondRun.servicesSkipped, models.Service.rows.length);
   assert.equal(secondRun.blogsSkipped, models.Blog.rows.length);
+  assert.equal(models.DeviceBrand.rows[0].publicStatus, CONTENT_STATUS.PUBLISHED);
   assert.equal(models.Category.rows[0].status, CONTENT_STATUS.PUBLISHED);
   assert.equal(models.Category.rows[0].name, 'Owner Edited Category Title');
   assert.equal(models.Service.rows[0].status, CONTENT_STATUS.PUBLISHED);

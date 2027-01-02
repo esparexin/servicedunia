@@ -116,6 +116,29 @@ const SLUG_GUIDES: Record<string, Partial<ServiceTechnicalGuide>> = {
     repairVsReplace: 'Unreliable flash drives and SD cards should be retired after extraction rather than reused for critical backups.',
     costAndWarranty: 'Free initial check in Macherla; estimated cost and turnaround are shared on your Job Sheet before paid extraction.',
   },
+  'cctv-installation-dvr-repair-macherla': {
+    possibleCauses: ['Uncovered entry blind spots, glare angles, or unsealed outdoor pigtails', 'Mismatch between camera resolution/technology (BNC vs IP) and recorder', 'Undersized 12V SMPS, PoE budget, or non-surveillance HDD'],
+    diagnosisOptions: [
+      'Site/layout review for camera angles, cable routes, and DVR/NVR channel capacity',
+      'Compatibility verification across cameras, recorders, SMPS/PoE, and surveillance storage',
+      'Itemized Smart Quote or site estimate before installation starts',
+    ],
+    repairVsReplace: 'Healthy existing coaxial or Cat6 cables can often be reused during recorder upgrades after signal and continuity checks.',
+  },
+  'cctv-camera-dvr-nvr-repair-macherla': {
+    possibleCauses: ['Weak 12V SMPS dropping camera feeds when night IR LEDs turn on', 'Oxidized outdoor BNC/DC or RJ45 joints or surge-damaged recorder input', 'Failing 3.5-inch surveillance HDD causing DVR/NVR beeping or missing playback'],
+    diagnosisOptions: ['SMPS rail voltage test under night IR load and BNC/Cat6 continuity check', 'Surveillance HDD SMART health check without formatting existing recordings', 'Written repair or component replacement quote before work starts'],
+    repairVsReplace: 'Faulty SMPS boxes, connectors, cables, and failing HDDs are swapped cleanly; burnt recorder boards are quoted against replacement.',
+  },
+  'cctv-warranty-support-claim-assistance-macherla': {
+    possibleCauses: ['Factory hardware defect vs power-surge, lightning, or moisture damage', 'Loose BNC/DC terminations or installation mounting adjustment', 'Missing invoice or mismatched serial sticker before RMA check'],
+    diagnosisOptions: [
+      'Visual surge/moisture inspection and fault isolation (camera vs SMPS vs DVR/HDD)',
+      'Distinguishing manufacturer hardware warranty from installation workmanship scope',
+      'Guidance on brand invoice and serial readiness before RMA submission',
+    ],
+    repairVsReplace: 'In-warranty hardware defects follow official brand RMA rules; surge/water-damaged or out-of-warranty units receive independent repair/replacement options.',
+  },
 };
 
 const SYMPTOM_CAUSES: Record<string, string> = {
@@ -152,6 +175,8 @@ export function getServiceTechnicalGuide(service: ServiceDto, categorySlug: stri
     limitations.push('Apple Silicon (M-series) and T2 MacBooks use soldered/encrypted storage; data access requires a working logic board and user password.');
   } else if (categorySlug === 'data-recovery') {
     limitations.push('No data recovery outcome is guaranteed before inspection; SSD TRIM erasure and severe mechanical damage limit recoverability.');
+  } else if (categorySlug === 'cctv-service') {
+    limitations.push('ServiceDunia is an independent CCTV sales, installation, and repair provider—not an authorised manufacturer depot. Final pricing, availability, and warranty terms are confirmed before work.');
   }
   limitations.push('Exact model compatibility and genuine-spec part availability are confirmed after intake inspection and before customer approval.');
 

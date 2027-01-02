@@ -13,6 +13,7 @@ const QuoteFormTemplate = require('../../models/quoteFormTemplate.model');
 const QuoteMasterAttribute = require('../../models/quoteMasterAttribute.model');
 const QuoteMasterUnit = require('../../models/quoteMasterUnit.model');
 const QuoteProduct = require('../../models/quoteProduct.model');
+const { triggerFrontendRevalidation } = require('../revalidation.service');
 const { toFormTemplateDto, toMasterAttributeDto } = require('./quoteMasterDto');
 
 async function loadAttributeMap() {
@@ -72,6 +73,7 @@ async function updateTemplate(id, body) {
     ).lean();
   });
   if (!updated) return null;
+  triggerFrontendRevalidation(['/quote']);
   const attrMap = await loadAttributeMap();
   return toFormTemplateDto(updated, attrMap);
 }
@@ -103,6 +105,7 @@ async function assignTemplateCategories(id, categoryIds) {
     return found;
   });
   if (!template) return null;
+  triggerFrontendRevalidation(['/quote']);
   const attrMap = await loadAttributeMap();
   return toFormTemplateDto(template.toObject(), attrMap);
 }

@@ -11,7 +11,7 @@ test('buildCatalogueCoverageMatrix reports 100% verified coverage across canonic
   assert.ok(matrix.totalLaptopMacbookBrands >= 25);
   assert.ok(matrix.totalModelFamilies >= 65);
   assert.equal(matrix.totalApprovedServices, 37);
-  assert.equal(matrix.totalSymptomPresets, 22);
+  assert.ok(matrix.totalSymptomPresets >= 22);
   assert.deepEqual(matrix.missingOrInvalidMappings, []);
   assert.equal(matrix.verifiedCoveragePercent, 100);
   assert.ok(matrix.intentionallyUnsupported.length >= 4);

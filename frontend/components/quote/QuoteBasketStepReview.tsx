@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { MobileActionBar } from '@/components/ui/MobileActionBar';
 import { StateBanner } from '@/components/ui/StateBanner';
 import { QuoteBasketList } from './QuoteBasketList';
+import { QuoteCompatibilityNotice } from './QuoteCompatibilityNotice';
 import { QuoteUnlistedSection } from './QuoteUnlistedSection';
 
 interface QuoteBasketStepReviewProps {
@@ -45,7 +46,10 @@ export function QuoteBasketStepReview({
           action={<Link href="/quote?view=all" className="sd-compact inline-flex min-h-[38px] items-center rounded-lg bg-[var(--brand-primary)] px-4 text-xs font-semibold text-white">Browse Products</Link>}
         />
       ) : (
-        <QuoteBasketList items={items} onUpdateQty={onUpdateQty} onRemoveItem={onRemoveItem} />
+        <>
+          <QuoteBasketList items={items} onUpdateQty={onUpdateQty} onRemoveItem={onRemoveItem} />
+          <QuoteCompatibilityNotice items={items} />
+        </>
       )}
 
       <QuoteUnlistedSection defaultOpen={defaultUnlistedOpen} onAdd={onAddUnlisted} />

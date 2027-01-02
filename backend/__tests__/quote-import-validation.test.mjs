@@ -217,3 +217,30 @@ test('previewProductImport accepts PUBLISHED generic product without brand or im
     restore();
   }
 });
+
+test('getImportTemplateCsv has no hardcoded category name and previewProductImport rejects PUBLISHED child of DRAFT parent', async () => {
+  const { getImportTemplateCsv, parseCsvRecords } = require('../src/services/quote/quoteCsv.service');
+  const [sample] = parseCsvRecords(getImportTemplateCsv());
+  assert.equal(sample.category_name, '');
+  const [dynamic] = parseCsvRecords(getImportTemplateCsv({ categoryName: 'Custom Cat', brandName: 'Custom Brand' }));
+  assert.equal(dynamic.category_name, 'Custom Cat');
+
+  const draftParentId = '507f1f77bcf86cd799439041';
+  const pubChildId = '507f1f77bcf86cd799439042';
+  const restore = stubCatalogModels({
+    categories: [
+      { _id: draftParentId, name: 'Draft Root', slug: 'draft-root', parentId: null, status: CONTENT_STATUS.DRAFT, attributes: [] },
+      { _id: pubChildId, name: 'Orphan Child', slug: 'orphan-child', parentId: draftParentId, status: CONTENT_STATUS.PUBLISHED, attributes: [] },
+    ],
+  });
+  QuoteImportBatch.create = async (p) => ({ _id: '507f1f77bcf86cd799439095', ...p, async save() { return this; } });
+  QuoteImportRow.insertMany = async (rows) => rows;
+  try {
+    const csv = 'name,product_role,category_name,status\nOrphan Cam,main_product,Orphan Child,PUBLISHED\n';
+    const res = await previewProductImport({ csvContent: csv, mode: 'create_only', actor: { _id: 'a1', role: ROLES.SUPER_ADMIN } });
+    assert.equal(res.invalidRows, 1);
+    assert.ok(res.errors.some((e) => e.field === 'categoryName'));
+  } finally {
+    restore();
+  }
+});

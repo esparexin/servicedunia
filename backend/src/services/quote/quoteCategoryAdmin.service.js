@@ -1,4 +1,8 @@
-const { quoteCategoryListResponseSchema, quoteDeleteResponseSchema } = require('@servicedunia/contracts');
+const {
+  filterReachablePublishedCategories,
+  quoteCategoryListResponseSchema,
+  quoteDeleteResponseSchema,
+} = require('@servicedunia/contracts');
 const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES } = require('../../constants');
 const QuoteCategory = require('../../models/quoteCategory.model');
 const QuoteProduct = require('../../models/quoteProduct.model');
@@ -86,8 +90,43 @@ async function createCategory(body, actor) {
     nextStatus: status,
     actor,
   });
-  if (status === CONTENT_STATUS.PUBLISHED) triggerFrontendRevalidation(['/quote']);
+  if (status === CONTENT_STATUS.PUBLISHED) triggerFrontendRevalidation(['/quote', '/sitemap.xml']);
   return toQuoteCategoryDto(created.toObject());
+}
+
+async function assertNoStrandedPublishedProducts(categoryId, nextStatus, nextParentId) {
+  const allCats = await QuoteCategory.find().select('_id parentId status').lean();
+  const prevReachable = new Set(
+    filterReachablePublishedCategories(
+      allCats.filter((c) => c.status === CONTENT_STATUS.PUBLISHED).map((c) => ({ id: String(c._id), parentId: c.parentId ? String(c.parentId) : null })),
+    ).map((c) => c.id),
+  );
+  const nextReachable = new Set(
+    filterReachablePublishedCategories(
+      allCats
+        .map((c) =>
+          String(c._id) === String(categoryId)
+            ? { ...c, status: nextStatus, parentId: nextParentId !== undefined ? nextParentId : c.parentId }
+            : c,
+        )
+        .filter((c) => c.status === CONTENT_STATUS.PUBLISHED)
+        .map((c) => ({ id: String(c._id), parentId: c.parentId ? String(c.parentId) : null })),
+    ).map((c) => c.id),
+  );
+  const lostIds = [...prevReachable].filter((id) => !nextReachable.has(id));
+  if (lostIds.length === 0) return;
+  const affected = await QuoteProduct.find({
+    status: CONTENT_STATUS.PUBLISHED,
+    categoryIds: { $in: lostIds },
+  }).select('name categoryIds').lean();
+  const stranded = affected.filter((p) => !(p.categoryIds || []).some((cid) => nextReachable.has(String(cid))));
+  if (stranded.length > 0) {
+    const sample = stranded.slice(0, 3).map((p) => `"${p.name}"`).join(', ');
+    throw Object.assign(
+      new Error(`Cannot change category status or parent while published product(s) (${sample}) rely on it as their only published category.`),
+      { status: 409 },
+    );
+  }
 }
 
 async function updateCategory(id, body, actor) {
@@ -96,6 +135,11 @@ async function updateCategory(id, body, actor) {
   assertCanUpdateContent(existing, body, actor);
   if (body.parentId !== undefined) await assertNoParentCycle(id, body.parentId);
   const prevStatus = existing.status;
+  const nextStatus = body.status ?? existing.status;
+  const nextParent = body.parentId !== undefined ? body.parentId : existing.parentId;
+  if (prevStatus === CONTENT_STATUS.PUBLISHED && (nextStatus !== CONTENT_STATUS.PUBLISHED || String(nextParent || '') !== String(existing.parentId || ''))) {
+    await assertNoStrandedPublishedProducts(id, nextStatus, nextParent);
+  }
   const patch = { ...body };
   unsetNullishFields(existing, patch, ['description', 'imageUrl']);
   await applySlugUpdateToPayload({
@@ -122,6 +166,9 @@ async function updateCategoryStatus(id, status, actor) {
   if (!existing) return null;
   const prevStatus = existing.status;
   if (prevStatus !== nextStatus) {
+    if (prevStatus === CONTENT_STATUS.PUBLISHED && nextStatus !== CONTENT_STATUS.PUBLISHED) {
+      await assertNoStrandedPublishedProducts(id, nextStatus, existing.parentId);
+    }
     existing.status = nextStatus;
     syncSlugLockOnStatus(existing, prevStatus, nextStatus);
     await existing.save();
@@ -147,6 +194,7 @@ async function deleteCategory(id) {
     throw Object.assign(new Error('Remove or reassign child categories before deleting'), { status: 409 });
   }
   await QuoteCategory.deleteOne({ _id: existing._id });
+  if (existing.status === CONTENT_STATUS.PUBLISHED) triggerFrontendRevalidation(['/quote', '/sitemap.xml']);
   return quoteDeleteResponseSchema.parse({ id: String(existing._id) });
 }
 
