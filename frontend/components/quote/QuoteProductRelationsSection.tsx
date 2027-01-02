@@ -61,6 +61,7 @@ export function QuoteProductRelationsSection({
       </h2>
       <div
         data-gesture-ignore="true"
+        data-gesture-allow-y="true"
         className={[
           'flex items-stretch gap-2.5 overflow-x-auto snap-x snap-mandatory overscroll-x-contain pb-1',
           '[touch-action:pan-x_pan-y] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
