@@ -6,6 +6,7 @@ const categoryAttributeAssignmentSchema = new mongoose.Schema(
   {
     attributeId: { type: mongoose.Schema.Types.ObjectId, ref: 'QuoteMasterAttribute', required: true },
     isRequired: { type: Boolean, default: false },
+    section: { type: String, enum: ['essential', 'additional'], default: 'essential' },
     sortOrder: { type: Number, default: 0, min: 0 },
   },
   { _id: false },
@@ -22,6 +23,8 @@ const quoteCategorySchema = new mongoose.Schema(
     imageAlt: { type: String, trim: true },
     seo: { type: seoSchema, default: () => ({}) },
     displayOrder: { type: Number, default: 0, min: 0, max: 10000 },
+    inheritParentAttributes: { type: Boolean, default: true },
+    specDefaults: { type: mongoose.Schema.Types.Mixed, default: undefined },
     attributes: { type: [categoryAttributeAssignmentSchema], default: [] },
     status: { ...STATUS_FIELD },
     slugLocked: { ...SLUG_LOCKED_FIELD },

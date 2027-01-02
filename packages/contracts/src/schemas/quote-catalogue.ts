@@ -9,7 +9,7 @@ import {
   type QuoteProductRole,
 } from '../quote-enums.js';
 import { pricingDiscountTypeSchema } from '../quote-pricing.js';
-import { objectIdSchema, verificationSourceSchema } from './common.js';
+import { objectIdSchema, publicSpecFieldMetaSchema, verificationSourceSchema } from './common.js';
 
 const PRODUCT_ROLE_VALUES = Object.values(QUOTE_PRODUCT_ROLE) as [
   QuoteProductRole,
@@ -134,14 +134,8 @@ export const adminQuoteProductCreateSchema = z
     path: ['offerPricePaise'],
   })
   .refine(
-    (data) =>
-      data.status !== CONTENT_STATUS.PUBLISHED ||
-      (data.images.length >= QUOTE_PRODUCT_IMAGE_LIMITS.MIN_FOR_PUBLISHED &&
-        data.images.length <= QUOTE_PRODUCT_IMAGE_LIMITS.MAX_PER_PRODUCT),
-    {
-      message: `Published products cannot exceed ${QUOTE_PRODUCT_IMAGE_LIMITS.MAX_PER_PRODUCT} images (minimum ${QUOTE_PRODUCT_IMAGE_LIMITS.MIN_FOR_PUBLISHED})`,
-      path: ['images'],
-    },
+    (data) => data.status !== CONTENT_STATUS.PUBLISHED || data.images.length <= QUOTE_PRODUCT_IMAGE_LIMITS.MAX_PER_PRODUCT,
+    { message: `Published products cannot exceed ${QUOTE_PRODUCT_IMAGE_LIMITS.MAX_PER_PRODUCT} images`, path: ['images'] },
   );
 
 const publicRefSchema = z.object({
@@ -168,6 +162,7 @@ export const publicQuoteProductSchema = z
     features: z.array(z.string()).optional(),
     unit: z.string(),
     specifications: z.record(z.string(), z.unknown()),
+    specMetadata: z.array(publicSpecFieldMetaSchema).optional(),
     brand: publicRefSchema.nullable(),
     categories: z.array(publicRefSchema),
     variants: z.array(

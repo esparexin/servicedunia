@@ -12,7 +12,6 @@ const {
 } = require('@servicedunia/contracts');
 const { CONTENT_STATUS } = require('../../constants');
 const DeviceBrand = require('../../models/deviceBrand.model');
-const QuoteFormTemplate = require('../../models/quoteFormTemplate.model');
 const QuoteMasterAttribute = require('../../models/quoteMasterAttribute.model');
 const QuoteMasterUnit = require('../../models/quoteMasterUnit.model');
 const QuoteProduct = require('../../models/quoteProduct.model');
@@ -24,6 +23,7 @@ const {
   resolvePublicSearchContext,
 } = require('./quoteCatalogueFilters');
 const { toPublicQuoteProductDto, toPublicQuoteRef, toQuoteCategoryDto } = require('./quoteDto');
+const { buildPublicSpecMetadata, resolveProductForm } = require('./quoteFormTemplates.service');
 
 async function countBranchProducts(categories, publishedIds) {
   if (publishedIds.length === 0) return new Map();
@@ -156,9 +156,17 @@ async function getPublicQuoteProductBySlug(slug) {
     categoryIds: { $in: categoryCtx.publishedIds },
   }).lean();
   if (!doc) return null;
-  const brand = doc.brandId ? await DeviceBrand.findById(doc.brandId).lean() : null;
+  const [brand, resolvedForm] = await Promise.all([
+    doc.brandId ? DeviceBrand.findById(doc.brandId).lean() : Promise.resolve(null),
+    doc.categoryIds?.length || doc.templateId
+      ? resolveProductForm({
+          categoryIds: (doc.categoryIds || []).map(String),
+          templateId: doc.templateId ? String(doc.templateId) : null,
+        }).catch(() => null)
+      : Promise.resolve(null),
+  ]);
   const brandMap = brand ? new Map([[String(brand._id), brand]]) : new Map();
-  return toPublicQuoteProductDto(doc, categoryCtx.categoryMap, brandMap);
+  return toPublicQuoteProductDto(doc, categoryCtx.categoryMap, brandMap, buildPublicSpecMetadata(resolvedForm));
 }
 
 async function listPublicQuoteRecommendations(productIdOrSlug) {
@@ -210,30 +218,23 @@ async function getPublicQuoteFacets(query) {
   const activeSpecs = parseSpecFilters(query.specs);
   const rawCatSlug = query.categorySlug || query.category;
   const targetCatId = query.categoryId || (rawCatSlug ? categoryCtx.slugToId.get(rawCatSlug.toLowerCase()) : null);
-  const branchIds = targetCatId
-    ? getCategoryAncestorChain(String(targetCatId), categoryCtx.categories).map((c) => c.id)
-    : [];
-
-  const [products, attributes, units, templates] = await Promise.all([
+  const [products, attributes, units, resolvedBranch] = await Promise.all([
     QuoteProduct.find(built.filter).select('specifications variants.options').lean(),
     QuoteMasterAttribute.find({ isFilterable: { $ne: false } }).lean(),
     QuoteMasterUnit.find().lean(),
-    branchIds.length > 0
-      ? QuoteFormTemplate.find({ isActive: true, assignedCategoryIds: { $in: branchIds } })
-          .select('fields.attributeId fields.labelOverride fields.unitIdOverride fields.optionsOverride')
-          .lean()
-      : Promise.resolve([]),
+    targetCatId ? resolveProductForm({ categoryIds: [String(targetCatId)] }).catch(() => null) : Promise.resolve(null),
   ]);
 
   const fieldOverrides = new Map();
-  for (const tpl of templates) {
-    for (const f of tpl.fields || []) {
-      if (f.labelOverride || f.unitIdOverride || f.optionsOverride) {
-        fieldOverrides.set(String(f.attributeId), f);
-      }
-    }
+  for (const f of resolvedBranch?.fields || []) {
+    fieldOverrides.set(String(f.attributeId), { labelOverride: f.name, unitIdOverride: f.unitId, optionsOverride: f.options });
   }
-  const facetAttributes = buildFacetAttributes({ products, attributes, units, activeSpecs, fieldOverrides });
+  const autoDeterminedSet = new Set(resolvedBranch?.autoDeterminedSlugs || []);
+  const allowedSlugSet = resolvedBranch?.fields?.length
+    ? new Set(resolvedBranch.fields.filter((f) => f.isFilterable !== false && !autoDeterminedSet.has(f.slug)).map((f) => f.slug))
+    : null;
+  const scopedAttributes = allowedSlugSet ? attributes.filter((a) => allowedSlugSet.has(a.slug)) : attributes;
+  const facetAttributes = buildFacetAttributes({ products, attributes: scopedAttributes, units, activeSpecs, fieldOverrides });
   return publicCatalogueFacetsResponseSchema.parse({ attributes: facetAttributes });
 }
 

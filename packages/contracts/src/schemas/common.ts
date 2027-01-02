@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { MEDIA_LIMITS, PAGINATION_DEFAULTS, SEO_LIMITS } from '../enums.js';
+import { MASTER_ATTRIBUTE_VALUE_TYPES, TEMPLATE_FIELD_SECTIONS } from '../quote-enums.js';
 import { isPermittedCanonicalUrl, normalizeCanonicalUrl } from '../canonical-url.js';
 
 export const objectIdSchema = z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid ID');
@@ -151,3 +152,37 @@ export type SeoDto = z.infer<typeof seoSchema>;
 export type LocationDto = NonNullable<z.infer<typeof locationSchema>>;
 export type FaqItemDto = z.infer<typeof faqItemSchema>;
 export type ReviewSummaryDto = NonNullable<z.infer<typeof reviewSummarySchema>>;
+
+export const masterAttributeValueTypeSchema = z.enum(MASTER_ATTRIBUTE_VALUE_TYPES);
+
+export const masterAttributeOptionSchema = z
+  .object({ value: z.string().trim().min(1).max(100), label: z.string().trim().min(1).max(100) })
+  .strict();
+
+export const masterConditionalRuleSchema = z
+  .object({
+    dependsOnAttributeSlug: z.string().trim().toLowerCase().min(1).max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+    operator: z.enum(['eq', 'neq', 'in']),
+    value: z.union([z.string().max(100), z.array(z.string().max(100)).min(1).max(20)]),
+  })
+  .strict();
+
+export const publicSpecFieldMetaSchema = z
+  .object({
+    slug: z.string(),
+    name: z.string(),
+    valueType: masterAttributeValueTypeSchema,
+    unitSymbol: z.string().nullable(),
+    options: z.array(masterAttributeOptionSchema),
+    conditionalRule: masterConditionalRuleSchema.nullable(),
+    section: z.enum(TEMPLATE_FIELD_SECTIONS),
+    sortOrder: z.number().int(),
+    displayGroup: z.string().nullable().optional(),
+    isDisplayable: z.boolean().optional(),
+    autoDetermined: z.boolean().optional(),
+  })
+  .strict();
+
+export type MasterAttributeOption = z.infer<typeof masterAttributeOptionSchema>;
+export type MasterConditionalRule = z.infer<typeof masterConditionalRuleSchema>;
+export type PublicSpecFieldMetaDto = z.infer<typeof publicSpecFieldMetaSchema>;

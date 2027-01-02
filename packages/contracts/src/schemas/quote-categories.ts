@@ -9,6 +9,17 @@ const QUOTE_CATEGORY_STATUS_ENUM = z.enum([
   CONTENT_STATUS.ARCHIVED,
 ]);
 
+export const categorySpecDefaultsValueSchema = z.union([
+  z.string().trim().min(1).max(100),
+  z.number().finite(),
+  z.boolean(),
+  z.array(z.string().trim().min(1).max(100)).min(1).max(20),
+]);
+export const categorySpecDefaultsSchema = z.record(
+  z.string().trim().min(1).max(100),
+  categorySpecDefaultsValueSchema,
+);
+
 export const optionalQuoteCategoryImageUrlSchema = z
   .string()
   .trim()
@@ -29,6 +40,8 @@ export const adminQuoteCategoryCreateSchema = z
     imageAlt: z.string().trim().max(255).nullable().optional(),
     seo: seoSchema.optional(),
     displayOrder: z.number().int().min(0).max(10000).optional(),
+    inheritParentAttributes: z.boolean().optional(),
+    specDefaults: categorySpecDefaultsSchema.nullable().optional(),
     status: QUOTE_CATEGORY_STATUS_ENUM.optional(),
   })
   .strict();
@@ -46,6 +59,8 @@ export const quoteCategoryResponseSchema = z
     imageAlt: z.string().nullable().optional(),
     seo: seoSchema.optional(),
     displayOrder: z.number().int().nonnegative().optional(),
+    inheritParentAttributes: z.boolean().optional(),
+    specDefaults: categorySpecDefaultsSchema.optional(),
     status: QUOTE_CATEGORY_STATUS_ENUM,
     productCount: z.number().int().nonnegative().optional(),
     createdAt: z.string().datetime(),

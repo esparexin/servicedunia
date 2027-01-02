@@ -117,8 +117,10 @@ async function validateImportCatalogRules({ rowNumber, norm, mode, match, target
       : existingCatIds;
     const templateId = match?.product?.templateId ? String(match.product.templateId) : null;
     const rawSpecs = norm.specifications !== undefined ? norm.specifications : (match?.product?.specifications || {});
-    const { fields } = await resolveProductForm({ categoryIds: catIds, templateId });
-    cleanedSpecifications = cleanSpecificationsForSave(rawSpecs, fields);
+    const resolvedForm = await resolveProductForm({ categoryIds: catIds, templateId });
+    const fields = resolvedForm.fields || [];
+    const mergedSpecs = { ...(resolvedForm.resolvedSpecDefaults || {}), ...(rawSpecs || {}) };
+    cleanedSpecifications = cleanSpecificationsForSave(mergedSpecs, fields);
     const specErr = validateSpecificationsAgainstFields(fields, cleanedSpecifications, {
       enforceRequired: targetStatus === CONTENT_STATUS.PUBLISHED,
     });

@@ -73,20 +73,16 @@ function toQuoteCategoryDto(doc) {
   const imageUrl = optStr(doc.imageUrl);
   const imageAlt = optStr(doc.imageAlt);
   const seo = toCleanSeoDto(doc.seo);
+  const hasDefaults = doc.specDefaults && typeof doc.specDefaults === 'object' && Object.keys(doc.specDefaults).length > 0;
   return quoteCategoryResponseSchema.parse({
-    id: String(doc._id),
-    name: doc.name,
-    slug: doc.slug,
-    parentId: doc.parentId ? String(doc.parentId) : null,
-    ...(description !== undefined ? { description } : {}),
-    ...(imageUrl !== undefined ? { imageUrl } : {}),
-    ...(imageAlt !== undefined ? { imageAlt } : {}),
-    ...(seo !== undefined ? { seo } : {}),
+    id: String(doc._id), name: doc.name, slug: doc.slug, parentId: doc.parentId ? String(doc.parentId) : null,
+    ...(description !== undefined ? { description } : {}), ...(imageUrl !== undefined ? { imageUrl } : {}),
+    ...(imageAlt !== undefined ? { imageAlt } : {}), ...(seo !== undefined ? { seo } : {}),
     displayOrder: doc.displayOrder ?? 0,
-    status: doc.status,
-    ...(typeof doc.productCount === 'number' ? { productCount: doc.productCount } : {}),
-    createdAt: toIso(doc.createdAt),
-    updatedAt: toIso(doc.updatedAt),
+    ...(doc.inheritParentAttributes === false ? { inheritParentAttributes: false } : {}),
+    ...(hasDefaults ? { specDefaults: doc.specDefaults } : {}),
+    status: doc.status, ...(typeof doc.productCount === 'number' ? { productCount: doc.productCount } : {}),
+    createdAt: toIso(doc.createdAt), updatedAt: toIso(doc.updatedAt),
   });
 }
 
@@ -95,29 +91,19 @@ function toPublicQuoteRef(doc) {
   return { id: String(doc._id), name: doc.name, slug: doc.slug };
 }
 
-function toPublicQuoteProductDto(doc, categoryMap, brandMap) {
+function toPublicQuoteProductDto(doc, categoryMap, brandMap, specMetadata) {
   const brand = doc.brandId ? toPublicQuoteRef(brandMap.get(String(doc.brandId))) : null;
   const categories = (doc.categoryIds || []).map((id) => categoryMap.get(String(id))).filter(Boolean).map(toPublicQuoteRef);
   const features = cleanFeaturesList(doc.features);
   return publicQuoteProductSchema.parse({
-    id: String(doc._id),
-    slug: doc.slug,
-    name: doc.name,
-    ...(doc.productRole ? { productRole: doc.productRole } : {}),
-    model: doc.model ?? null,
-    ...pickDefinedOptional(doc, ['mpn', 'barcode', 'gtin']),
-    description: doc.description ?? null,
-    ...(features.length > 0 ? { features } : {}),
+    id: String(doc._id), slug: doc.slug, name: doc.name, ...(doc.productRole ? { productRole: doc.productRole } : {}),
+    model: doc.model ?? null, ...pickDefinedOptional(doc, ['mpn', 'barcode', 'gtin']),
+    description: doc.description ?? null, ...(features.length > 0 ? { features } : {}),
     unit: doc.unit || 'piece',
     specifications: doc.specifications && typeof doc.specifications === 'object' ? doc.specifications : {},
-    brand,
-    categories,
-    variants: (doc.variants || []).map(mapVariantIdentifiers),
-    images: (doc.images || []).map((img) => ({
-      url: img.url,
-      altText: img.altText || '',
-      isPrimary: Boolean(img.isPrimary),
-    })),
+    ...(Array.isArray(specMetadata) && specMetadata.length > 0 ? { specMetadata } : {}),
+    brand, categories, variants: (doc.variants || []).map(mapVariantIdentifiers),
+    images: (doc.images || []).map((img) => ({ url: img.url, altText: img.altText || '', isPrimary: Boolean(img.isPrimary) })),
     ...(doc.updatedAt ? { updatedAt: toIso(doc.updatedAt) } : {}),
   });
 }

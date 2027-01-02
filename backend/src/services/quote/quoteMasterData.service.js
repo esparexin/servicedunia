@@ -156,6 +156,7 @@ async function listCategoryAttributes(categoryId) {
         ? {
             attributeId: String(entry.attributeId),
             isRequired: Boolean(entry.isRequired),
+            section: entry.section || 'essential',
             sortOrder: entry.sortOrder ?? 0,
             attribute: toMasterAttributeDto(attr),
           }

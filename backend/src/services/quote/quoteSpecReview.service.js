@@ -25,11 +25,13 @@ async function resolveSpecsForProductUpdate({
   nextStatus,
   enforceRequired,
 }) {
-  const { fields } = await resolveFormFn({
+  const resolved = await resolveFormFn({
     categoryIds: (categoryIds || []).map((id) => String(id)),
     templateId: templateId ? String(templateId) : null,
   });
-  const cleaned = cleanSpecificationsForSave(specifications || {}, fields);
+  const fields = resolved.fields || [];
+  const merged = { ...(resolved.resolvedSpecDefaults || {}), ...(specifications || {}) };
+  const cleaned = cleanSpecificationsForSave(merged, fields);
   const strictErr = validateSpecificationsAgainstFields(fields, cleaned, {
     enforceRequired: nextStatus === CONTENT_STATUS.PUBLISHED,
   });

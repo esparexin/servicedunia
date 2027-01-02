@@ -3,7 +3,9 @@ const {
   getCategoryAncestorChain,
   mergeResolvedFieldLists,
   quoteDeleteResponseSchema,
+  resolveCategorySpecDefaults,
   resolvedProductFormSchema,
+  sliceEffectiveCategoryChain,
   toResolvedFieldFromCategoryAttribute,
   toResolvedFieldFromTemplate,
 } = require('@servicedunia/contracts');
@@ -130,15 +132,68 @@ async function deleteTemplate(id) {
   return deleted ? quoteDeleteResponseSchema.parse({ id: String(deleted._id) }) : null;
 }
 
+function buildPublicSpecMetadata(resolvedForm) {
+  if (!resolvedForm?.fields?.length) return [];
+  const autoSet = new Set(resolvedForm.autoDeterminedSlugs || []);
+  return resolvedForm.fields.map((f) => ({
+    slug: f.slug,
+    name: f.name,
+    valueType: f.valueType,
+    unitSymbol: f.unitSymbol,
+    options: f.options,
+    conditionalRule: f.conditionalRule ?? null,
+    section: f.section,
+    sortOrder: f.sortOrder,
+    ...(f.displayGroup ? { displayGroup: f.displayGroup } : {}),
+    isDisplayable: f.isDisplayable ?? true,
+    ...(autoSet.has(f.slug) ? { autoDetermined: true } : {}),
+  }));
+}
+
+function collectBranchFields(effectiveIds, tplByCategoryId, catById, attrMap, unitSymbols, appliedTemplates, seenApplied) {
+  const branchMap = new Map();
+  let closestTplIdx = -1;
+  for (let i = effectiveIds.length - 1; i >= 0; i -= 1) {
+    if (tplByCategoryId.has(effectiveIds[i])) { closestTplIdx = i; break; }
+  }
+  if (closestTplIdx >= 0) {
+    const cid = effectiveIds[closestTplIdx];
+    const tpl = tplByCategoryId.get(cid);
+    if (!seenApplied.has(tpl.id)) {
+      seenApplied.add(tpl.id);
+      appliedTemplates.push({ id: tpl.id, name: tpl.name, slug: tpl.slug, categoryId: cid });
+    }
+    for (const f of tpl.fields) branchMap.set(f.attributeId, toResolvedFieldFromTemplate(f, unitSymbols, cid));
+  }
+  for (const cid of effectiveIds) {
+    const catDoc = catById.get(cid);
+    for (const entry of catDoc?.attributes || []) {
+      const attr = attrMap.get(String(entry.attributeId));
+      if (!attr) continue;
+      const catAttr = {
+        attributeId: String(entry.attributeId), isRequired: Boolean(entry.isRequired),
+        section: entry.section || 'essential', sortOrder: entry.sortOrder ?? 0, attribute: toMasterAttributeDto(attr),
+      };
+      branchMap.set(catAttr.attributeId, toResolvedFieldFromCategoryAttribute(catAttr, unitSymbols, cid));
+    }
+  }
+  return Array.from(branchMap.values());
+}
+
 async function resolveProductForm({ categoryIds = [], templateId = null } = {}) {
   const [categories, templates, units, attrMap] = await Promise.all([
-    QuoteCategory.find().select('_id parentId attributes').lean(),
+    QuoteCategory.find().select('_id parentId attributes inheritParentAttributes specDefaults').lean(),
     QuoteFormTemplate.find({ isActive: true }).lean(),
     QuoteMasterUnit.find().select('_id symbol').lean(),
     loadAttributeMap(),
   ]);
   const unitSymbols = new Map(units.map((u) => [String(u._id), u.symbol]));
-  const catNodes = categories.map((c) => ({ id: String(c._id), parentId: c.parentId ? String(c.parentId) : null }));
+  const catNodes = categories.map((c) => ({
+    id: String(c._id),
+    parentId: c.parentId ? String(c.parentId) : null,
+    inheritParentAttributes: c.inheritParentAttributes !== false,
+    specDefaults: c.specDefaults && typeof c.specDefaults === 'object' ? c.specDefaults : null,
+  }));
   const catById = new Map(categories.map((c) => [String(c._id), c]));
   const tplDtos = templates.map((t) => toFormTemplateDto(t, attrMap));
   const tplById = new Map(tplDtos.map((t) => [t.id, t]));
@@ -150,6 +205,7 @@ async function resolveProductForm({ categoryIds = [], templateId = null } = {}) 
   const appliedTemplates = [];
   const seenApplied = new Set();
   const branchFieldLists = [];
+  const selectedChains = [];
 
   if (templateId && tplById.has(String(templateId))) {
     const direct = tplById.get(String(templateId));
@@ -159,46 +215,27 @@ async function resolveProductForm({ categoryIds = [], templateId = null } = {}) 
   }
 
   for (const selectedId of categoryIds) {
-    const chain = getCategoryAncestorChain(String(selectedId), catNodes);
-    const ids = chain.length > 0 ? chain.map((c) => c.id) : [String(selectedId)];
-    const branchMap = new Map();
-    for (const cid of ids) {
-      const tpl = tplByCategoryId.get(cid);
-      if (tpl) {
-        if (!seenApplied.has(tpl.id)) {
-          seenApplied.add(tpl.id);
-          appliedTemplates.push({ id: tpl.id, name: tpl.name, slug: tpl.slug, categoryId: cid });
-        }
-        for (const f of tpl.fields) branchMap.set(f.attributeId, toResolvedFieldFromTemplate(f, unitSymbols, cid));
-      }
-      const catDoc = catById.get(cid);
-      for (const entry of catDoc?.attributes || []) {
-        const attr = attrMap.get(String(entry.attributeId));
-        if (!attr) continue;
-        const resolved = toResolvedFieldFromCategoryAttribute(
-          {
-            attributeId: String(entry.attributeId),
-            isRequired: Boolean(entry.isRequired),
-            sortOrder: entry.sortOrder ?? 0,
-            attribute: toMasterAttributeDto(attr),
-          },
-          unitSymbols,
-          cid,
-        );
-        branchMap.set(resolved.attributeId, resolved);
-      }
-    }
-    branchFieldLists.push(Array.from(branchMap.values()));
+    const rawChain = getCategoryAncestorChain(String(selectedId), catNodes);
+    selectedChains.push(rawChain.length > 0 ? rawChain : [{ id: String(selectedId), parentId: null }]);
+    const effective = sliceEffectiveCategoryChain(rawChain);
+    const effectiveIds = effective.length > 0 ? effective.map((c) => c.id) : [String(selectedId)];
+    branchFieldLists.push(
+      collectBranchFields(effectiveIds, tplByCategoryId, catById, attrMap, unitSymbols, appliedTemplates, seenApplied),
+    );
   }
 
+  const { resolvedSpecDefaults, autoDeterminedSlugs } = resolveCategorySpecDefaults(selectedChains);
   return resolvedProductFormSchema.parse({
     appliedTemplates,
     fields: mergeResolvedFieldLists(branchFieldLists),
+    ...(Object.keys(resolvedSpecDefaults).length > 0 ? { resolvedSpecDefaults } : {}),
+    ...(autoDeterminedSlugs.length > 0 ? { autoDeterminedSlugs } : {}),
   });
 }
 
 module.exports = {
   assignTemplateCategories,
+  buildPublicSpecMetadata,
   createTemplate,
   deleteTemplate,
   duplicateTemplate,

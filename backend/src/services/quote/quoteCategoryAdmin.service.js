@@ -70,7 +70,8 @@ async function createCategory(body, actor) {
     name: body.name.trim(),
     slug,
     parentId: body.parentId ?? null,
-    ...pickDefinedOptional(body, ['description', 'imageUrl', 'imageAlt']),
+    ...pickDefinedOptional(body, ['description', 'imageUrl', 'imageAlt', 'specDefaults']),
+    ...(body.inheritParentAttributes !== undefined ? { inheritParentAttributes: body.inheritParentAttributes } : {}),
     displayOrder: body.displayOrder ?? 0,
     status,
     slugLocked: status !== CONTENT_STATUS.DRAFT,
@@ -105,7 +106,7 @@ async function updateCategory(id, body, actor) {
     await assertNoStrandedPublishedProducts(id, nextStatus, nextParent);
   }
   const patch = { ...body };
-  unsetNullishFields(existing, patch, ['description', 'imageUrl', 'imageAlt']);
+  unsetNullishFields(existing, patch, ['description', 'imageUrl', 'imageAlt', 'specDefaults']);
   await slugSvc.applySlugUpdateToPayload({
     Model: QuoteCategory,
     doc: existing,

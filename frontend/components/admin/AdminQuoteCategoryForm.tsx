@@ -5,6 +5,7 @@ import {
   CONTENT_STATUS,
   MEDIA_TARGETS,
   quoteSlugify,
+  type CategoryAttributeDto,
   type GalleryImageDto,
   type MasterAttributeDto,
   type QuoteCategoryResponse,
@@ -13,6 +14,7 @@ import { buildHierarchicalCategoryOptions, getDescendantIdSet } from '@/lib/quot
 import { Button } from '@/components/ui/Button';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/FormField';
 import { GalleryManagerField } from '@/components/ui/GalleryManagerField';
+import { AdminCategoryAttributePicker, type CategoryAttrDraft } from './AdminCategoryAttributePicker';
 import { AdminQuoteCategorySeoFields } from './AdminQuoteCategorySeoFields';
 
 export interface CategoryFormPayload {
@@ -20,18 +22,19 @@ export interface CategoryFormPayload {
   slug: string;
   parentId: string | null;
   displayOrder: number;
+  inheritParentAttributes: boolean;
   description: string | null;
   imageUrl: string | null;
   imageAlt: string | null;
   seo?: { metaTitle?: string; metaDescription?: string };
-  attributeIds: string[];
+  attributes: CategoryAttrDraft[];
 }
 
 interface AdminQuoteCategoryFormProps {
   token: string;
   editing: QuoteCategoryResponse | null;
   initialParentId: string;
-  initialAttributeIds: string[];
+  initialAttributes: CategoryAttributeDto[];
   categories: QuoteCategoryResponse[];
   attributes: MasterAttributeDto[];
   busy: boolean;
@@ -41,19 +44,22 @@ interface AdminQuoteCategoryFormProps {
 }
 
 export function AdminQuoteCategoryForm({
-  token, editing, initialParentId, initialAttributeIds, categories, attributes, busy, onSave, onCancel, onError,
+  token, editing, initialParentId, initialAttributes, categories, attributes, busy, onSave, onCancel, onError,
 }: AdminQuoteCategoryFormProps) {
   const [name, setName] = useState(editing?.name || '');
   const [slug, setSlug] = useState(editing?.slug || '');
   const [parentId, setParentId] = useState(editing ? editing.parentId || '' : initialParentId);
   const [displayOrder, setDisplayOrder] = useState(String(editing?.displayOrder ?? 0));
+  const [inheritParentAttributes, setInheritParentAttributes] = useState(editing?.inheritParentAttributes !== false);
   const [description, setDescription] = useState(editing?.description || '');
   const [metaTitle, setMetaTitle] = useState(editing?.seo?.metaTitle || '');
   const [metaDescription, setMetaDescription] = useState(editing?.seo?.metaDescription || '');
   const [gallery, setGallery] = useState<GalleryImageDto[]>(() =>
     editing?.imageUrl ? [{ secure_url: editing.imageUrl, alt: editing.imageAlt || editing.name, order: 0 }] : [],
   );
-  const [attrIds, setAttrIds] = useState<string[]>(initialAttributeIds);
+  const [catAttrs, setCatAttrs] = useState<CategoryAttrDraft[]>(() =>
+    initialAttributes.map((a) => ({ attributeId: a.attributeId, isRequired: a.isRequired, section: a.section || 'essential' })),
+  );
 
   const blocked = editing ? getDescendantIdSet(editing.id, categories) : undefined;
   const parentOptions = buildHierarchicalCategoryOptions(categories, blocked);
@@ -69,11 +75,12 @@ export function AdminQuoteCategoryForm({
       slug: slug.trim() || quoteSlugify(name),
       parentId: parentId || null,
       displayOrder: Math.max(0, Math.round(Number(displayOrder || '0'))),
+      inheritParentAttributes,
       description: description.trim() || null,
       imageUrl: gallery[0]?.secure_url || null,
       imageAlt: gallery[0]?.alt?.trim() || null,
       ...((cleanTitle || cleanDesc) ? { seo: { ...(cleanTitle ? { metaTitle: cleanTitle } : {}), ...(cleanDesc ? { metaDescription: cleanDesc } : {}) } } : {}),
-      attributeIds: attrIds,
+      attributes: catAttrs,
     });
   };
 
@@ -117,27 +124,12 @@ export function AdminQuoteCategoryForm({
         onChange={setGallery}
         onError={onError}
       />
+      <label className="sd-compact inline-flex items-center gap-2 text-xs font-medium text-[var(--brand-text)]">
+        <input type="checkbox" checked={inheritParentAttributes} onChange={(e) => setInheritParentAttributes(e.target.checked)} />
+        Inherit parent category template &amp; specification attributes
+      </label>
       {attributes.length > 0 && (
-        <fieldset className="rounded-lg border border-[var(--brand-border)] p-2.5 space-y-1.5">
-          <legend className="px-1 text-xs font-semibold text-[var(--brand-text)]">Category Specification Attributes</legend>
-          <div className="flex flex-wrap gap-2">
-            {attributes.map((attr) => {
-              const checked = attrIds.includes(attr.id);
-              return (
-                <label key={attr.id} className="inline-flex min-h-[32px] items-center gap-1.5 rounded border border-[var(--brand-border)] px-2 py-1 text-xs cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={(e) =>
-                      setAttrIds((prev) => (e.target.checked ? [...prev, attr.id] : prev.filter((id) => id !== attr.id)))
-                    }
-                  />
-                  <span>{attr.name}</span>
-                </label>
-              );
-            })}
-          </div>
-        </fieldset>
+        <AdminCategoryAttributePicker attributes={attributes} selected={catAttrs} onChange={setCatAttrs} />
       )}
       <div className="flex justify-end gap-2">
         <Button type="submit" size="sm" variant="primary" loading={busy}>{editing ? 'Save Category' : 'Create Draft Category'}</Button>

@@ -20,11 +20,19 @@ test('useSmartProductAutofill and QuoteProductAutofillBar reuse centralized debo
 
 test('public and admin specification components separate basic specs prominently and collapse technical details accessibly', () => {
   const specFields = readFrontend('components/admin/QuoteProductSpecFields.tsx');
+  const specInput = readFrontend('components/admin/QuoteProductSpecInput.tsx');
+  const catPicker = readFrontend('components/admin/AdminCategoryAttributePicker.tsx');
   const publicSpecs = readFrontend('components/quote/QuoteProductSpecsSection.tsx');
+  const detailView = readFrontend('components/quote/QuoteProductDetailView.tsx');
   const metaFields = readFrontend('components/admin/QuoteProductMetadataFields.tsx');
 
   assert.ok(specFields.includes('<details') && specFields.includes('Technical &amp; Additional Specifications'));
+  assert.ok(specFields.includes('inspectSpecificationCompatibility') && specFields.includes('Clear Incompatible Values'));
+  assert.ok(specFields.includes('autoDeterminedSlugs') && specFields.includes('renderFieldGroups'));
+  assert.ok(specInput.includes('validateSpecValueType') && specInput.includes('field.minValue'));
+  assert.ok(catPicker.includes('useDebouncedValue') && catPicker.includes('<details'));
   assert.ok(publicSpecs.includes('partitionSpecificationRows') && publicSpecs.includes('<details') && publicSpecs.includes('Technical Details'));
+  assert.ok(detailView.includes('formatProductSpecifications(product.specifications, product.specMetadata)'));
   assert.ok(!/<summary[^>]*>\s*<h[1-6]/i.test(publicSpecs));
   assert.ok(metaFields.includes('VerificationSourcesField') && metaFields.includes('lastVerifiedAt'));
 

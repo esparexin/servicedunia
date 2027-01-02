@@ -81,11 +81,23 @@ test('networking-equipment preserves poe-ports for PoE switches/injectors while 
 });
 
 test('dvr-nvr-xvr retains exact recorder-type poe-ports isolation', () => {
-  const fields = resolveTemplateFieldsFromSeed('dvr-nvr-xvr');
-  const bySlug = new Map(fields.map((f) => [f.slug, f]));
-  assert.equal(isFieldVisiblySatisfied(bySlug.get('poe-ports'), bySlug, { 'recorder-type': 'nvr' }), true);
-  assert.equal(isFieldVisiblySatisfied(bySlug.get('poe-ports'), bySlug, { 'recorder-type': 'dvr' }), false);
-  assert.equal(isFieldVisiblySatisfied(bySlug.get('poe-ports'), bySlug, { 'recorder-type': 'xvr' }), false);
+  const dvrFields = resolveTemplateFieldsFromSeed('dvr-nvr-xvr');
+  const dvrBySlug = new Map(dvrFields.map((f) => [f.slug, f]));
+  assert.equal(dvrBySlug.has('storage-capacity'), false);
+  assert.equal(isFieldVisiblySatisfied(dvrBySlug.get('poe-ports'), dvrBySlug, { 'recorder-type': 'nvr' }), true);
+  assert.equal(isFieldVisiblySatisfied(dvrBySlug.get('poe-ports'), dvrBySlug, { 'recorder-type': 'dvr' }), false);
+  assert.equal(isFieldVisiblySatisfied(dvrBySlug.get('poe-ports'), dvrBySlug, { 'recorder-type': 'xvr' }), false);
+
+  const camFields = resolveTemplateFieldsFromSeed('cctv-cameras');
+  const camBySlug = new Map(camFields.map((f) => [f.slug, f]));
+  assert.equal(camBySlug.get('recorder-compatibility')?.isRequired, false);
+  assert.equal(camBySlug.get('optical-zoom')?.section, 'essential');
+  assert.equal(isFieldVisiblySatisfied(camBySlug.get('wifi-band'), camBySlug, { 'camera-connectivity': ['wi-fi-lan'] }), true);
+
+  const storeFields = resolveTemplateFieldsFromSeed('storage-memory');
+  const storeBySlug = new Map(storeFields.map((f) => [f.slug, f]));
+  assert.equal(isFieldVisiblySatisfied(storeBySlug.get('speed-class'), storeBySlug, { 'storage-form-factor': '3-5-inch' }), false);
+  assert.equal(isFieldVisiblySatisfied(storeBySlug.get('speed-class'), storeBySlug, { 'storage-form-factor': 'microsd' }), true);
 });
 
 test('SMPS and CCTV accessories expose wattage and size attributes and compatibility recognizes poe-switch', () => {
@@ -93,6 +105,8 @@ test('SMPS and CCTV accessories expose wattage and size attributes and compatibi
   const bySlug = new Map(accFields.map((f) => [f.slug, f]));
   assert.equal(isFieldVisiblySatisfied(bySlug.get('wattage'), bySlug, { 'cctv-accessory-type': 'smps' }), true);
   assert.equal(isFieldVisiblySatisfied(bySlug.get('dimensions-size'), bySlug, { 'cctv-accessory-type': 'rack' }), true);
+  assert.equal(isFieldVisiblySatisfied(bySlug.get('connector-type'), bySlug, { 'cctv-accessory-type': 'smps' }), false);
+  assert.equal(isFieldVisiblySatisfied(bySlug.get('cable-length'), bySlug, { 'cctv-accessory-type': 'smps' }), false);
 
   const report = evaluateQuoteCctvCompatibility([
     { name: 'IP Camera 4MP', quantity: 4, categorySlugs: ['bullet-cameras'], specifications: { 'camera-technology': 'ip', 'camera-connectivity': ['ethernet-ip'], 'power-supply': ['poe'], resolution: '4mp' } },
@@ -110,8 +124,71 @@ test('reconcileQuoteTemplates refuses live apply without --confirm-apply and suc
     connect: async () => { throw new Error('dry-run should not connect'); },
   });
   assert.equal(dry.mode, 'dry-run');
-  assert.equal(dry.attributesTargeted.length, 10);
+  assert.equal(dry.attributesTargeted.length, 17);
   assert.equal(dry.templatesTargeted.length, 5);
+  assert.ok(dry.categoriesTargeted.includes('smps-power-supplies'));
+  assert.ok(dry.categoriesTargeted.includes('rj45-connectors'));
   assert.ok(dry.templatesTargeted.includes('cctv-accessories'));
   assert.ok(dry.templatesTargeted.includes('networking-equipment'));
+});
+
+test('resolveProductForm applies subcategory inheritance boundaries and category specDefaults dynamically', async () => {
+  const QuoteCategory = require('../src/models/quoteCategory.model');
+  const QuoteFormTemplate = require('../src/models/quoteFormTemplate.model');
+  const QuoteMasterAttribute = require('../src/models/quoteMasterAttribute.model');
+  const QuoteMasterUnit = require('../src/models/quoteMasterUnit.model');
+  const { resolveProductForm } = require('../src/services/quote/quoteFormTemplates.service');
+
+  const origCatFind = QuoteCategory.find;
+  const origTplFind = QuoteFormTemplate.find;
+  const origUnitFind = QuoteMasterUnit.find;
+  const origAttrFind = QuoteMasterAttribute.find;
+
+  const idRootLaptop = '507f1f77bcf86cd799439001';
+  const idCompAcc = '507f1f77bcf86cd799439002';
+  const idRootCctvAcc = '507f1f77bcf86cd799439003';
+  const idSmps = '507f1f77bcf86cd799439004';
+  const attrProc = '507f1f77bcf86cd799439011';
+  const attrSubtype = '507f1f77bcf86cd799439012';
+  const attrAccType = '507f1f77bcf86cd799439013';
+
+  const makeChain = (rows) => ({ select: () => ({ lean: async () => rows }), lean: async () => rows });
+  QuoteCategory.find = () => makeChain([
+    { _id: idRootLaptop, parentId: null, inheritParentAttributes: true, attributes: [] },
+    { _id: idCompAcc, parentId: idRootLaptop, inheritParentAttributes: false, attributes: [{ attributeId: attrSubtype, isRequired: false, section: 'essential', sortOrder: 1 }] },
+    { _id: idRootCctvAcc, parentId: null, inheritParentAttributes: true, attributes: [] },
+    { _id: idSmps, parentId: idRootCctvAcc, inheritParentAttributes: true, specDefaults: { 'cctv-accessory-type': 'smps' }, attributes: [] },
+  ]);
+  QuoteFormTemplate.find = () => makeChain([
+    {
+      _id: '507f1f77bcf86cd799439021', name: 'Laptops', slug: 'laptops-desktops', isActive: true,
+      assignedCategoryIds: [idRootLaptop],
+      fields: [{ _id: '507f1f77bcf86cd799439031', attributeId: attrProc, section: 'essential', isRequired: true, sortOrder: 1 }],
+    },
+    {
+      _id: '507f1f77bcf86cd799439022', name: 'CCTV Accessories', slug: 'cctv-accessories', isActive: true,
+      assignedCategoryIds: [idRootCctvAcc],
+      fields: [{ _id: '507f1f77bcf86cd799439032', attributeId: attrAccType, section: 'essential', isRequired: false, sortOrder: 1 }],
+    },
+  ]);
+  QuoteMasterUnit.find = () => makeChain([]);
+  QuoteMasterAttribute.find = () => makeChain([
+    { _id: attrProc, name: 'Processor', slug: 'processor', valueType: 'text', options: [] },
+    { _id: attrSubtype, name: 'Product Type', slug: 'product-subtype', valueType: 'text', options: [] },
+    { _id: attrAccType, name: 'Accessory Type', slug: 'cctv-accessory-type', valueType: 'select', options: [{ value: 'smps', label: 'SMPS Power Supply' }] },
+  ]);
+
+  try {
+    const compForm = await resolveProductForm({ categoryIds: [idCompAcc] });
+    assert.deepEqual(compForm.fields.map((f) => f.slug), ['product-subtype']);
+
+    const smpsForm = await resolveProductForm({ categoryIds: [idSmps] });
+    assert.deepEqual(smpsForm.resolvedSpecDefaults, { 'cctv-accessory-type': 'smps' });
+    assert.deepEqual(smpsForm.autoDeterminedSlugs, ['cctv-accessory-type']);
+  } finally {
+    QuoteCategory.find = origCatFind;
+    QuoteFormTemplate.find = origTplFind;
+    QuoteMasterUnit.find = origUnitFind;
+    QuoteMasterAttribute.find = origAttrFind;
+  }
 });

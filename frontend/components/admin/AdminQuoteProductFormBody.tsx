@@ -30,6 +30,7 @@ interface AdminQuoteProductFormBodyProps {
   units: MasterUnitDto[];
   models: MasterModelDto[];
   resolvedFields?: ResolvedProductFieldDto[];
+  autoDeterminedSlugs?: string[];
   allProducts: Array<{ id: string; name: string }>;
   onPatch: (patch: Partial<ProductEditorValues>) => void;
   onNestedUpdated: (next: AdminQuoteProductDetailResponse) => void;
@@ -37,7 +38,7 @@ interface AdminQuoteProductFormBodyProps {
 }
 
 export function AdminQuoteProductFormBody({
-  tab, token, product, values, canPricingRead = true, canPricingWrite = true, canWrite = true, categories, brands, templates, units, models, resolvedFields, allProducts, onPatch, onNestedUpdated, onError,
+  tab, token, product, values, canPricingRead = true, canPricingWrite = true, canWrite = true, categories, brands, templates, units, models, resolvedFields, autoDeterminedSlugs, allProducts, onPatch, onNestedUpdated, onError,
 }: AdminQuoteProductFormBodyProps) {
   return (
     <>
@@ -122,7 +123,8 @@ export function AdminQuoteProductFormBody({
         </FormSelect>
         <QuoteProductSpecFields
           token={token} categoryIds={values.categoryIds} templateId={values.templateId || null}
-          preloadedFields={resolvedFields} specifications={values.specifications}
+          preloadedFields={resolvedFields} autoDeterminedSlugs={autoDeterminedSlugs}
+          specifications={values.specifications}
           onChange={(specifications) => onPatch({ specifications })}
         />
         <GalleryManagerField

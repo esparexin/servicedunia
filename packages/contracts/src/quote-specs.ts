@@ -1,3 +1,5 @@
+import type { MasterAttributeOption, PublicSpecFieldMetaDto } from './schemas/common.js';
+import { isFieldVisiblySatisfied } from './quote-form-validation.js';
 import {
   DEPRECATED_CAMERA_SPEC_KEYS,
   SPEC_KEY_LABELS,
@@ -12,13 +14,14 @@ export interface FormattedSpecRow {
   label: string;
   value: string;
   tier: SpecDisplayTier;
+  displayGroup?: string | null;
 }
 
 const TECHNICAL_SPEC_KEYS = new Set<string>([
   'camera-technology', 'camera-movement', 'recorder-compatibility', 'bnc-signal-format',
-  'wifi-band', 'cellular-network', 'optical-zoom', 'power-supply', 'storage-slot',
+  'wifi-band', 'cellular-network', 'power-supply', 'storage-slot',
   'ip-rating', 'color', 'video-compression', 'display-output', 'recording-bandwidth-mbps',
-  'storage-capacity', 'switch-management', 'poe-standard', 'wifi-standard', 'rack-mountable',
+  'switch-management', 'poe-standard', 'wifi-standard', 'rack-mountable',
   'conductor-material', 'mounting-type', 'endurance-rating', 'storage-interface',
   'storage-form-factor', 'speed-class',
 ]);
@@ -100,23 +103,53 @@ export function formatSpecificationValue(
   return resolveLabelOrUnit(key, str, options) ?? str;
 }
 
-/** Formats stored specification key/value pairs into clean customer-facing labels. */
+function formatRawValue(
+  key: string,
+  raw: unknown,
+  options?: { unitSymbol?: string | null; optionLabels?: ReadonlyMap<string, string> },
+): string {
+  return Array.isArray(raw)
+    ? raw.map((item) => formatSpecificationValue(key, item, options)).filter(Boolean).join(', ')
+    : formatSpecificationValue(key, raw, options);
+}
+
+/** Formats stored specification key/value pairs using resolved category metadata when available. */
 export function formatProductSpecifications(
   specifications: Record<string, unknown> | undefined | null,
+  specMetadata?: readonly PublicSpecFieldMetaDto[],
 ): FormattedSpecRow[] {
   if (!specifications) return [];
+  if (specMetadata && specMetadata.length > 0) {
+    const bySlug = new Map(specMetadata.map((m) => [m.slug, m]));
+    const ordered = [...specMetadata].sort(
+      (a, b) => (a.section === b.section ? 0 : a.section === 'essential' ? -1 : 1) || a.sortOrder - b.sortOrder,
+    );
+    const rows: FormattedSpecRow[] = [];
+    for (const meta of ordered) {
+      if (meta.isDisplayable === false || meta.autoDetermined) continue;
+      if (!isFieldVisiblySatisfied(meta, bySlug, specifications)) continue;
+      const raw = specifications[meta.slug];
+      if (raw === undefined || raw === null) continue;
+      const optMap = new Map((meta.options as readonly MasterAttributeOption[]).map((o) => [o.value, o.label]));
+      const value = formatRawValue(meta.slug, raw, { unitSymbol: meta.unitSymbol, optionLabels: optMap });
+      if (!value) continue;
+      rows.push({
+        key: meta.slug,
+        label: meta.name,
+        value,
+        tier: meta.section === 'additional' ? 'technical' : 'basic',
+        displayGroup: meta.displayGroup ?? null,
+      });
+    }
+    return rows;
+  }
+
   const isCamera = Boolean(specifications['camera-shape']);
   const rows: FormattedSpecRow[] = [];
-
   for (const [key, raw] of Object.entries(specifications)) {
     if (isCamera && DEPRECATED_CAMERA_SPEC_KEYS.has(key)) continue;
     if (raw === undefined || raw === null) continue;
-    const formattedValue = Array.isArray(raw)
-      ? raw
-          .map((item) => formatSpecificationValue(key, item))
-          .filter(Boolean)
-          .join(', ')
-      : formatSpecificationValue(key, raw);
+    const formattedValue = formatRawValue(key, raw);
     if (!formattedValue) continue;
     rows.push({
       key,

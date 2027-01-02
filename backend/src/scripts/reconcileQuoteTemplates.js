@@ -1,5 +1,6 @@
 require('dotenv').config({ path: require('node:path').resolve(__dirname, '../../.env') });
 const { connectDB, disconnectDB } = require('../config/db');
+const QuoteCategory = require('../models/quoteCategory.model');
 const QuoteFormTemplate = require('../models/quoteFormTemplate.model');
 const QuoteMasterAttribute = require('../models/quoteMasterAttribute.model');
 const { resolveProductForm } = require('../services/quote/quoteFormTemplates.service');
@@ -18,6 +19,13 @@ const RECONCILE_ATTR_SLUGS = new Set([
   'switch-management',
   'poe-budget-watts',
   'cable-length',
+  'output-channels',
+  'output-voltage',
+  'current-rating',
+  'wattage',
+  'wifi-band',
+  'cellular-network',
+  'speed-class',
 ]);
 
 const RECONCILE_TPL_SLUGS = new Set([
@@ -49,12 +57,23 @@ function mapTemplateFields(tplSpec, attrIdBySlug) {
     .filter(Boolean);
 }
 
-/** Reconciles customer-friendly attribute options and PoE template overrides safely (dry-run by default). */
+function mapCategoryAttributes(entries, attrIdBySlug) {
+  return (entries || [])
+    .map((e, idx) => {
+      const attributeId = attrIdBySlug.get(e.attributeSlug);
+      return attributeId
+        ? { attributeId, isRequired: Boolean(e.isRequired), section: e.section || 'essential', sortOrder: e.sortOrder ?? idx + 1 }
+        : null;
+    })
+    .filter(Boolean);
+}
+
+/** Reconciles master attribute metadata, category defaults, and templates safely (dry-run by default). */
 async function reconcileQuoteTemplates({
   apply = false,
   confirmApply = false,
   data = masterData,
-  models = { QuoteMasterAttribute, QuoteFormTemplate },
+  models = { QuoteMasterAttribute, QuoteFormTemplate, QuoteCategory },
   connect = connectDB,
   disconnect = disconnectDB,
 } = {}) {
@@ -64,12 +83,17 @@ async function reconcileQuoteTemplates({
 
   const targetAttrs = (data.masterAttributes || []).filter((a) => RECONCILE_ATTR_SLUGS.has(a.slug));
   const targetTpls = (data.formTemplates || []).filter((t) => RECONCILE_TPL_SLUGS.has(t.slug));
+  const targetCats = (data.categories || []).filter(
+    (c) => c.specDefaults || c.inheritParentAttributes === false || (c.attributes && c.attributes.length > 0),
+  );
   const summary = {
     mode: apply ? 'apply' : 'dry-run',
     attributesTargeted: targetAttrs.map((a) => a.slug),
     templatesTargeted: targetTpls.map((t) => t.slug),
+    categoriesTargeted: targetCats.map((c) => c.slug),
     attributesUpdated: 0,
     templatesUpdated: 0,
+    categoriesUpdated: 0,
     specReviewSummary: [],
   };
 
@@ -81,11 +105,27 @@ async function reconcileQuoteTemplates({
     const attrIdBySlug = new Map(allAttrs.map((a) => [a.slug, a._id]));
 
     for (const attr of targetAttrs) {
-      const res = await models.QuoteMasterAttribute.updateOne(
-        { slug: attr.slug },
-        { $set: { options: attr.options || [], conditionalRule: attr.conditionalRule || null } },
-      );
+      const patch = {
+        options: attr.options || [],
+        conditionalRule: attr.conditionalRule || null,
+        displayGroup: attr.displayGroup || null,
+      };
+      const res = await models.QuoteMasterAttribute.updateOne({ slug: attr.slug }, { $set: patch });
       if (res.modifiedCount > 0) summary.attributesUpdated += 1;
+    }
+
+    if (models.QuoteCategory) {
+      for (const catSpec of targetCats) {
+        const setPatch = {
+          inheritParentAttributes: catSpec.inheritParentAttributes !== false,
+          attributes: mapCategoryAttributes(catSpec.attributes, attrIdBySlug),
+        };
+        const op = catSpec.specDefaults
+          ? { $set: { ...setPatch, specDefaults: catSpec.specDefaults } }
+          : { $set: setPatch, $unset: { specDefaults: 1 } };
+        const res = await models.QuoteCategory.updateOne({ slug: catSpec.slug }, op);
+        if (res.modifiedCount > 0) summary.categoriesUpdated += 1;
+      }
     }
 
     for (const tplSpec of targetTpls) {
@@ -101,7 +141,7 @@ async function reconcileQuoteTemplates({
       });
       summary.specReviewSummary.push({ slug: tplSpec.slug, ...review });
     }
-    if (summary.templatesUpdated > 0) triggerFrontendRevalidation(['/quote']);
+    if (summary.templatesUpdated > 0 || summary.categoriesUpdated > 0) triggerFrontendRevalidation(['/quote']);
     return summary;
   } finally {
     await disconnect();
