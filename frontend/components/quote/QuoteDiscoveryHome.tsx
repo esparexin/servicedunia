@@ -29,7 +29,7 @@ export function QuoteDiscoveryHome({
   getBasketQty, onAddProduct, onSetBasketQty, onRetry,
 }: QuoteDiscoveryHomeProps) {
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6 sm:space-y-7">
       <QuoteDiscoveryTabs
         categories={categories}
         brands={brands}
@@ -38,12 +38,16 @@ export function QuoteDiscoveryHome({
         onSelectBrand={onSelectBrand}
       />
 
-      <section aria-labelledby="quote-recent-heading" className="space-y-3">
+      <section aria-labelledby="quote-recent-heading" className="min-w-0 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 id="quote-recent-heading" className="text-sm sm:text-base font-semibold tracking-tight text-[var(--brand-text)]">
             Featured Hardware
           </h2>
-          <button type="button" onClick={onBrowseAll} className="sd-compact text-xs font-semibold text-[var(--brand-primary)] hover:underline">
+          <button
+            type="button"
+            onClick={onBrowseAll}
+            className="sd-compact inline-flex min-h-[36px] items-center text-xs font-semibold text-[var(--brand-primary)] hover:underline"
+          >
             Browse all &rarr;
           </button>
         </div>
@@ -54,7 +58,7 @@ export function QuoteDiscoveryHome({
         ) : products.length === 0 ? (
           <StateBanner tone="empty" message="No published catalogue products are currently available." />
         ) : (
-          <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-3.5 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-3.5 lg:grid-cols-4">
             {products.slice(0, 8).map((product) => (
               <QuoteProductCard
                 key={product.id}
