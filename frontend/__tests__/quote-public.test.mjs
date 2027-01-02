@@ -59,7 +59,9 @@ test('public quote storefront strictly omits pricing while keeping guest enquiry
   assert.ok(discovery.indexOf('QuoteDiscoveryTabs') < discovery.indexOf('Featured Hardware'));
   assert.ok(discoveryTabs.includes('TabsNav') && discoveryTabs.includes('Browse by Category') && discoveryTabs.includes('Browse by Brand'));
   assert.ok(discoveryTabs.includes('role="tabpanel"') && discoveryTabs.includes("useState<DiscoveryTab>('categories')"));
-  assert.ok(discoveryTabs.includes('QuoteBrandLogo'));
+  assert.ok(discoveryTabs.includes('aria-labelledby') && discoveryTabs.includes('productCount') && discoveryTabs.includes('QuoteBrandLogo'));
+  assert.ok(card.includes('min-w-0') && card.includes('aspect-[4/3]') && card.includes('object-contain') && card.includes('QuoteProductThumb'));
+  assert.ok(!readFrontend('components/quote/QuoteCategoryLandingView.tsx').includes('min-[340px]:grid-cols-2'));
   assert.ok(fixedFooter.includes('useMobileKeyboardOpen') && fixedFooter.includes('Quote Cart') && fixedFooter.includes('NAVIGATION_CONFIG.quoteNav') && !fixedFooter.includes('View Quote Cart') && mobileBar.includes('useMobileKeyboardOpen'));
   assert.ok(!fixedFooter.includes('My Quotes') && !/>Store</.test(readFrontend('components/quote/QuoteHeader.tsx')) && !/>Store</.test(readFrontend('components/quote/QuoteFooter.tsx')));
   assert.ok(readFrontend('components/quote/QuoteBasketStepSubmit.tsx').includes('QUOTE_PRICING_DISCLOSURES.BASKET') && readFrontend('components/quote/QuoteBasketStepSubmit.tsx').includes('Submit Quote Request'));
