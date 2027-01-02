@@ -1,6 +1,5 @@
 const { resolveBusinessSettings } = require('@servicedunia/contracts');
 const DeviceBrand = require('../models/deviceBrand.model');
-const DeskConfig = require('../models/deskConfig.model');
 const { getOperationsConfig } = require('../config/operations');
 const { CONTENT_STATUS, DEVICE_TYPES, PUBLICATION_ENTITY_TYPES } = require('../constants');
 const settingService = require('./setting.service');
@@ -12,25 +11,11 @@ const { applySlugUpdateToPayload, resolveSlugForCreate, syncSlugLockOnStatus } =
 const {
   DEFAULT_COMMON_PROBLEM_PRESETS,
   buildBrandSlug,
-  buildDefaultDeskConfig,
-  mapSeedBrandsForInsert,
+  ensureDeskDefaults,
   normalizeAliases,
   normalizeCommonProblemPresets,
   normalizeModelFamilies,
 } = require('./deskConfigDefaults');
-
-async function ensureDeskDefaults() {
-  let config = await DeskConfig.findOne({ key: 'default' });
-  if (!config) {
-    config = await DeskConfig.create(buildDefaultDeskConfig());
-  }
-
-  const brandCount = await DeviceBrand.countDocuments();
-  if (brandCount === 0) {
-    await DeviceBrand.insertMany(mapSeedBrandsForInsert(), { ordered: false });
-  }
-  return config;
-}
 
 async function listBrands({ scope = 'desk', deviceType } = {}) {
   await ensureDeskDefaults();

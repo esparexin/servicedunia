@@ -1,4 +1,6 @@
 const { CONTENT_STATUS, DEVICE_TYPES, FULFILLMENT_MODES, NON_GST_NOTICE, PAYMENT_METHODS } = require('../constants');
+const DeskConfig = require('../models/deskConfig.model');
+const DeviceBrand = require('../models/deviceBrand.model');
 const { DEFAULT_DEVICE_BRANDS } = require('./defaultBrandsData');
 
 const {
@@ -135,13 +137,48 @@ function mapSeedBrandsForInsert() {
   }));
 }
 
+let ensureDefaultsPromise = null;
+
+async function runEnsureDeskDefaults() {
+  let config = await DeskConfig.findOne({ key: 'default' });
+  if (!config) {
+    try {
+      config = await DeskConfig.create(buildDefaultDeskConfig());
+    } catch (err) {
+      if (err?.code !== 11000) throw err;
+      config = await DeskConfig.findOne({ key: 'default' });
+    }
+  }
+  const brandCount = await DeviceBrand.countDocuments();
+  if (brandCount === 0) {
+    try {
+      await DeviceBrand.insertMany(mapSeedBrandsForInsert(), { ordered: false });
+    } catch (err) {
+      if (err?.code !== 11000 && err?.writeErrors?.some((w) => w.code !== 11000)) {
+        throw err;
+      }
+    }
+  }
+  return config;
+}
+
+async function ensureDeskDefaults() {
+  if (!ensureDefaultsPromise) {
+    ensureDefaultsPromise = runEnsureDeskDefaults().finally(() => {
+      ensureDefaultsPromise = null;
+    });
+  }
+  return await ensureDefaultsPromise;
+}
+
 module.exports = {
   DEFAULT_COMMON_PROBLEM_PRESETS,
   DEFAULT_DEVICE_BRANDS,
   buildDefaultDeskConfig,
   buildBrandSlug,
+  ensureDeskDefaults,
+  mapSeedBrandsForInsert,
   normalizeCommonProblemPresets,
   normalizeModelFamilies,
   normalizeAliases,
-  mapSeedBrandsForInsert,
 };
