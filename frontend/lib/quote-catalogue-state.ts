@@ -1,4 +1,35 @@
-import type { PublicAttributeFacet, PublicQuoteProductDto, QuoteCategoryResponse } from '@servicedunia/contracts';
+import type { PublicAttributeFacet, PublicQuoteProductDto, PublicQuoteRecommendationItem, QuoteCategoryResponse, QuoteProductSort } from '@servicedunia/contracts';
+
+export const QUOTE_CATALOGUE_PAGE_SIZE = 24;
+
+export interface QuoteProductPageData {
+  product: PublicQuoteProductDto | null;
+  missing: boolean;
+  recommendations: PublicQuoteRecommendationItem[];
+  categoryPeers: PublicQuoteProductDto[];
+}
+
+export interface QuoteStorefrontInitialData {
+  requestKey: string;
+  categories: QuoteCategoryResponse[];
+  brands: Array<{ id: string; name: string; slug: string }>;
+  products: PublicQuoteProductDto[];
+  facets: PublicAttributeFacet[];
+  total: number;
+  error?: string | null;
+  metaError?: string | null;
+}
+
+export function buildQuoteCatalogueRequestKey(params: {
+  q?: string;
+  category?: string;
+  brand?: string;
+  sort: QuoteProductSort;
+  specs?: string;
+  page: number;
+}): string {
+  return `${(params.q || '').trim()}|${params.category || ''}|${params.brand || ''}|${params.sort}|${params.specs || ''}|${params.page}`;
+}
 
 export interface QuoteCatalogueSnapshot {
   url: string;

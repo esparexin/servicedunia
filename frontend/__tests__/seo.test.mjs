@@ -194,9 +194,13 @@ test('composePageTitle strips duplicate brand suffixes, seo.ts omits meta-keywor
 
 test('SmartQuote SEO preserves 404 vs 5xx distinction, noIndex missing pages, and paginates >100 sitemap products', () => {
   const quoteSlugPage = readFrontend('app/quote/[slug]/page.tsx');
-  assert.ok(quoteSlugPage.includes('isNotFoundError(err)'), 'Quote product page must distinguish 404 from 5xx errors');
-  assert.ok(quoteSlugPage.includes('if (missing) notFound()'), 'Quote product page must call notFound() only when missing');
+  const quoteServer = readFrontend('lib/quote-server.ts');
+  assert.ok(quoteServer.includes('isNotFoundError(err)'), 'Quote product server loader must distinguish 404 from 5xx errors');
+  assert.ok(quoteSlugPage.includes('getQuoteProductPageData'), 'Quote product page must reuse cached getQuoteProductPageData');
+  assert.ok(quoteSlugPage.includes('if (pageData.missing) notFound()'), 'Quote product page must call notFound() only when missing');
   assert.ok(quoteSlugPage.includes('noIndex: missing'), 'Quote product metadata must set noIndex when product is missing');
+  assert.ok(quoteSlugPage.includes("export const dynamic = 'force-dynamic'"), 'Quote product page must declare force-dynamic');
+  assert.ok(readFrontend('app/quote/page.tsx').includes('fetchQuoteStorefrontInitialData'), 'Quote storefront page must SSR initial catalogue data');
 
   const sitemapSrc = readFrontend('app/sitemap.ts');
   assert.ok(sitemapSrc.includes('fetchAllSitemapQuoteProducts'), 'Sitemap must paginate published quote products beyond 100 items');

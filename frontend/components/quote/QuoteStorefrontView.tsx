@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useQuoteBasket } from '@/hooks/useQuoteBasket';
 import { useQuoteCatalogue } from '@/hooks/useQuoteCatalogue';
+import type { QuoteStorefrontInitialData } from '@/lib/quote-catalogue-state';
 import { ErrorView } from '@/components/ui/ErrorView';
 import { PaginationBar } from '@/components/ui/PaginationBar';
 import { SkeletonPanel } from '@/components/ui/SkeletonPanel';
@@ -16,8 +17,8 @@ import { QuoteProductCard } from './QuoteProductCard';
 import { QuoteSearchInput } from './QuoteSearchInput';
 import { QuoteSubcategoryBar } from './QuoteSubcategoryBar';
 
-export function QuoteStorefrontView() {
-  const cat = useQuoteCatalogue();
+export function QuoteStorefrontView({ initialData }: { initialData?: QuoteStorefrontInitialData }) {
+  const cat = useQuoteCatalogue(initialData);
   const basket = useQuoteBasket();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);

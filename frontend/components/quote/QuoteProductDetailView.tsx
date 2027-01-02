@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { QUOTE_PRICING_DISCLOSURES, formatProductSpecifications, type PublicQuoteProductDto, type PublicQuoteRecommendationItem } from '@servicedunia/contracts';
+import { QUOTE_PRICING_DISCLOSURES, formatProductSpecifications } from '@servicedunia/contracts';
 import { usePullDownBack } from '@/hooks/usePullDownBack';
 import { useQuoteBasket } from '@/hooks/useQuoteBasket';
 import { fetchQuoteProductBySlug, fetchQuoteProductRecommendations, fetchQuoteProducts } from '@/lib/quote-api';
-import { markQuoteRestoreScroll } from '@/lib/quote-catalogue-state';
+import { markQuoteRestoreScroll, type QuoteProductPageData } from '@/lib/quote-catalogue-state';
 import { Button } from '@/components/ui/Button';
 import { BreadcrumbNav } from '@/components/ui/Card';
 import { ErrorView } from '@/components/ui/ErrorView';
@@ -16,9 +16,7 @@ import { SkeletonPanel } from '@/components/ui/SkeletonPanel';
 import { QuoteProductGallery } from './QuoteProductGallery';
 import { QuoteProductRelationsSection, partitionQuoteRecommendations } from './QuoteProductRelationsSection';
 
-function QuantityControl({ unit, cartQty, onDecrease, onIncrease, compact = false }: {
-  unit: string; cartQty: number; onDecrease: () => void; onIncrease: () => void; compact?: boolean;
-}) {
+function QuantityControl({ unit, cartQty, onDecrease, onIncrease, compact = false }: { unit: string; cartQty: number; onDecrease: () => void; onIncrease: () => void; compact?: boolean }) {
   return (
     <div role="group" aria-label={`Required Quantity (${unit})`} className="flex shrink-0 items-center rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-primary-light)] text-[var(--brand-primary)]">
       <button type="button" onClick={onDecrease} aria-label="Decrease required quantity" className="sd-compact h-11 w-11 flex items-center justify-center font-bold hover:bg-[var(--brand-primary)]/15">-</button>
@@ -28,19 +26,21 @@ function QuantityControl({ unit, cartQty, onDecrease, onIncrease, compact = fals
   );
 }
 
-export function QuoteProductDetailView({ slug }: { slug: string }) {
+export function QuoteProductDetailView({ slug, initialData }: { slug: string; initialData?: QuoteProductPageData }) {
   const router = useRouter();
   const basket = useQuoteBasket();
   const containerRef = useRef<HTMLDivElement>(null);
-  const [product, setProduct] = useState<PublicQuoteProductDto | null>(null);
-  const [recs, setRecs] = useState<PublicQuoteRecommendationItem[]>([]);
-  const [categoryPeers, setCategoryPeers] = useState<PublicQuoteProductDto[]>([]);
-  const [selectedVariantId, setSelectedVariantId] = useState('');
+  const hasInitial = Boolean(initialData?.product && initialData.product.slug === slug);
+  const [product, setProduct] = useState(() => (hasInitial ? initialData!.product : null));
+  const [recs, setRecs] = useState(() => (hasInitial ? initialData!.recommendations : []));
+  const [categoryPeers, setCategoryPeers] = useState(() => (hasInitial ? initialData!.categoryPeers : []));
+  const [selectedVariantId, setSelectedVariantId] = useState(() => (hasInitial ? initialData!.product?.variants[0]?.id || '' : ''));
   const [descExpanded, setDescExpanded] = useState(false);
   const [error, setError] = useState('');
-  const [loadedSlug, setLoadedSlug] = useState('');
+  const [loadedSlug, setLoadedSlug] = useState(() => (hasInitial ? slug : ''));
 
   useEffect(() => {
+    if (hasInitial) return undefined;
     const c = new AbortController();
     Promise.all([fetchQuoteProductBySlug(slug, c.signal), fetchQuoteProductRecommendations(slug, c.signal).catch(() => [])])
       .then(async ([prod, items]) => {
@@ -55,7 +55,7 @@ export function QuoteProductDetailView({ slug }: { slug: string }) {
         setError(err instanceof Error ? err.message : 'Unable to load product details.'); setLoadedSlug(slug);
       });
     return () => c.abort();
-  }, [slug]);
+  }, [hasInitial, slug]);
 
   const handleBackToListing = useCallback(() => { router.push(markQuoteRestoreScroll()); }, [router]);
   usePullDownBack(containerRef, handleBackToListing, loadedSlug === slug && !error && Boolean(product));
