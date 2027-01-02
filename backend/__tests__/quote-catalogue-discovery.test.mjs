@@ -118,8 +118,10 @@ test('resolvePublicSearchContext + buildFacetAttributes unify search across bran
       units: [],
       activeSpecs: {},
     });
-    assert.equal(facets.length, 1);
+    assert.equal(facets.length, 2);
     assert.deepEqual(facets[0].values, [{ value: '2mp', label: '2MP', count: 1 }, { value: '4mp', label: '4MP', count: 1 }]);
+    assert.equal(facets[1].slug, 'lens-size');
+    assert.deepEqual(facets[1].values, [{ value: '3-6mm', label: '3.6mm', count: 1 }]);
   } finally {
     DeviceBrand.find = origBrandFind;
     QuoteMasterAttribute.find = origAttrFind;

@@ -66,13 +66,14 @@ export function QuoteProductSpecFields({
         }
         if (field.valueType === 'multi_select' && field.options.length > 0) {
           const selected = Array.isArray(val) ? val.map(String) : val ? [String(val)] : [];
+          const legacySelected = selected.filter((v) => !field.options.some((o) => o.value === v));
           return (
             <fieldset key={field.slug} className="sm:col-span-2 space-y-1.5 rounded-lg border border-[var(--brand-border)] p-2.5">
               <legend className="px-1 text-xs font-semibold text-[var(--brand-text)]">
                 {label}{field.isRequired ? ' *' : ''}
               </legend>
               <div className="flex flex-wrap gap-2">
-                {field.options.map((opt) => {
+                {[...field.options, ...legacySelected.map((v) => ({ value: v, label: `${v} (legacy value)` }))].map((opt) => {
                   const checked = selected.includes(opt.value);
                   return (
                     <label key={opt.value} className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[var(--brand-border)] px-2.5 py-1 text-xs cursor-pointer">

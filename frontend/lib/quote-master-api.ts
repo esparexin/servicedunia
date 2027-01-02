@@ -3,6 +3,7 @@ import {
   type CategoryAttributeDto,
   type FormTemplateDto,
   type MasterAttributeDto,
+  type MasterConditionalRule,
   type MasterModelDto,
   type MasterUnitDto,
   type ResolvedProductForm,
@@ -73,6 +74,11 @@ export const updateMasterAttribute = (
     isSearchable?: boolean;
     isFilterable?: boolean;
     isDisplayable?: boolean;
+    minValue?: number | null;
+    maxValue?: number | null;
+    stepValue?: number | null;
+    validationRegex?: string | null;
+    conditionalRule?: MasterConditionalRule | null;
   },
 ) => masterCall<MasterAttributeDto>('PUT', API_ENDPOINTS.ADMIN.QUOTE_MASTER_ATTRIBUTE_BY_ID(id), token, input);
 

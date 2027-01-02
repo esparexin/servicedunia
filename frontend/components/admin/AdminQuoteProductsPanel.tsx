@@ -82,7 +82,7 @@ export function AdminQuoteProductsPanel() {
   const columns: Array<TableColumn<AdminQuoteProductListItem>> = [
     { key: 'name', header: 'Product', render: (r) => <div><div className="font-bold">{r.name}</div><div className="text-[11px] text-[var(--brand-muted)]">{r.model || r.mpn || r.slug}</div></div> },
     { key: 'price', header: 'Offer / MRP', align: 'right', render: (r) => <span className="tabular-nums text-xs font-semibold">{formatInrFromPaise(r.offerPricePaise)} / {formatInrFromPaise(r.mrpPaise)}</span> },
-    { key: 'status', header: 'Status', render: (r) => <StatusBadge tone={r.status === CONTENT_STATUS.PUBLISHED ? 'success' : r.status === CONTENT_STATUS.ARCHIVED ? 'warning' : 'neutral'} icon={<StatusIcon status={r.status} />}>{r.status}</StatusBadge> },
+    { key: 'status', header: 'Status', render: (r) => <div className="flex flex-wrap items-center gap-1"><StatusBadge tone={r.status === CONTENT_STATUS.PUBLISHED ? 'success' : r.status === CONTENT_STATUS.ARCHIVED ? 'warning' : 'neutral'} icon={<StatusIcon status={r.status} />}>{r.status}</StatusBadge>{r.specReviewRequired && <StatusBadge tone="warning">Review Specs</StatusBadge>}</div> },
     {
       key: 'actions', header: 'Actions', align: 'right',
       render: (r) => (

@@ -6,9 +6,16 @@ import {
   type MasterAttributeDto, type MasterModelDto, type MasterUnitDto,
 } from '@servicedunia/contracts';
 import { updateMasterAttribute, updateMasterModel, updateMasterUnit, type MasterTabKind } from '@/lib/quote-master-api';
+import {
+  buildConditionalRulePayload,
+  formatAttributeOptionsText,
+  formatConditionalRuleValue,
+  parseAttributeOptionsInput,
+} from '@/lib/quote-master-options';
 import { Button } from '@/components/ui/Button';
 import { FormInput, FormSelect } from '@/components/ui/FormField';
 import { CloseIcon } from '@/components/ui/Icons';
+import { QuoteAttributeRuleFields, type RuleAndConstraintsDraft } from './QuoteAttributeRuleFields';
 
 interface RowEditorProps {
   kind: MasterTabKind;
@@ -22,8 +29,12 @@ interface RowEditorProps {
   onError: (m: string) => void;
 }
 
-const parseOptionsText = (raw: string) =>
-  raw.split(',').map((s) => s.trim()).filter(Boolean).map((entry) => ({ value: entry, label: entry }));
+const optNum = (raw?: string): number | null => {
+  const s = (raw || '').trim();
+  if (!s) return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+};
 
 export function AdminQuoteMasterRowEditor({ kind, id, token, units, attributes, models, onSaved, onCancel, onError }: RowEditorProps) {
   const unitItem = kind === 'units' ? units.find((u) => u.id === id) : undefined;
@@ -38,7 +49,17 @@ export function AdminQuoteMasterRowEditor({ kind, id, token, units, attributes, 
   const [allowMultiple, setAllowMultiple] = useState(Boolean(attrItem?.allowMultiple));
   const [isFilterable, setIsFilterable] = useState(attrItem ? attrItem.isFilterable !== false : true);
   const [isSearchable, setIsSearchable] = useState(attrItem ? attrItem.isSearchable !== false : true);
-  const [optionsText, setOptionsText] = useState(attrItem ? attrItem.options.map((o) => o.label).join(', ') : '');
+  const [isDisplayable, setIsDisplayable] = useState(attrItem ? attrItem.isDisplayable !== false : true);
+  const [optionsText, setOptionsText] = useState(attrItem ? formatAttributeOptionsText(attrItem.options) : '');
+  const [constraints, setConstraints] = useState<RuleAndConstraintsDraft>(() => ({
+    dependsOnSlug: attrItem?.conditionalRule?.dependsOnAttributeSlug || '',
+    operator: attrItem?.conditionalRule?.operator || 'eq',
+    ruleValue: formatConditionalRuleValue(attrItem?.conditionalRule),
+    minValue: attrItem?.minValue != null ? String(attrItem.minValue) : '',
+    maxValue: attrItem?.maxValue != null ? String(attrItem.maxValue) : '',
+    stepValue: attrItem?.stepValue != null ? String(attrItem.stepValue) : '',
+    validationRegex: attrItem?.validationRegex || '',
+  }));
   const [busy, setBusy] = useState(false);
   if (!item) return null;
 
@@ -52,8 +73,15 @@ export function AdminQuoteMasterRowEditor({ kind, id, token, units, attributes, 
       else if (kind === 'models') await updateMasterModel(token, id, { name: name.trim(), slug: nextSlug, modelNumber: extra.trim() || null });
       else if (attrItem) await updateMasterAttribute(token, id, {
         name: name.trim(), slug: nextSlug, valueType, unitId: unitId || null, allowMultiple,
-        displayGroup: extra.trim() || null, isFilterable, isSearchable,
-        options: valueType === 'select' || valueType === 'multi_select' ? parseOptionsText(optionsText) : attrItem.options,
+        displayGroup: extra.trim() || null, isFilterable, isSearchable, isDisplayable,
+        minValue: valueType === 'number' ? optNum(constraints.minValue) : null,
+        maxValue: valueType === 'number' ? optNum(constraints.maxValue) : null,
+        stepValue: valueType === 'number' ? optNum(constraints.stepValue) : null,
+        validationRegex: valueType === 'text' ? (constraints.validationRegex?.trim() || null) : null,
+        conditionalRule: buildConditionalRulePayload({
+          dependsOnAttributeSlug: constraints.dependsOnSlug, operator: constraints.operator, valueText: constraints.ruleValue,
+        }),
+        options: valueType === 'select' || valueType === 'multi_select' ? parseAttributeOptionsInput(optionsText, attrItem.options) : attrItem.options,
       });
       onSaved();
     } catch (err: unknown) { onError(err instanceof Error ? err.message : 'Update failed.'); }
@@ -84,13 +112,15 @@ export function AdminQuoteMasterRowEditor({ kind, id, token, units, attributes, 
             <FormInput label="Display Group" value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="e.g. Video & Lens" />
           </div>
           {(valueType === 'select' || valueType === 'multi_select') && (
-            <FormInput label="Options (comma-separated)" value={optionsText} onChange={(e) => setOptionsText(e.target.value)} placeholder="2MP, 4MP, 5MP" />
+            <FormInput label="Options (comma-separated, optional value | label)" value={optionsText} onChange={(e) => setOptionsText(e.target.value)} placeholder="2mp | 2MP, 4mp | 4MP" />
           )}
           <div className="flex flex-wrap gap-4 text-xs text-[var(--brand-text)]">
             <label className="sd-compact inline-flex items-center gap-1.5"><input type="checkbox" checked={allowMultiple} onChange={(e) => setAllowMultiple(e.target.checked)} /> Allow Multiple</label>
             <label className="sd-compact inline-flex items-center gap-1.5"><input type="checkbox" checked={isFilterable} onChange={(e) => setIsFilterable(e.target.checked)} /> Filterable</label>
             <label className="sd-compact inline-flex items-center gap-1.5"><input type="checkbox" checked={isSearchable} onChange={(e) => setIsSearchable(e.target.checked)} /> Searchable</label>
+            <label className="sd-compact inline-flex items-center gap-1.5"><input type="checkbox" checked={isDisplayable} onChange={(e) => setIsDisplayable(e.target.checked)} /> Displayable</label>
           </div>
+          <QuoteAttributeRuleFields draft={constraints} attributes={attributes} excludeSlug={attrItem?.slug} valueType={valueType} showConstraints onChange={(p) => setConstraints((prev) => ({ ...prev, ...p }))} />
         </div>
       )}
 

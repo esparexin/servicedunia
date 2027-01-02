@@ -1,15 +1,17 @@
-export const DEPRECATED_CAMERA_SPEC_KEYS = new Set([
-  'power-supply',
-  'camera-movement',
-  'bnc-signal-format',
-  'lens-size',
-]);
+export const DEPRECATED_CAMERA_SPEC_KEYS = new Set<string>([]);
 
 export const SPEC_KEY_LABELS: Readonly<Record<string, string>> = {
   'camera-shape': 'Camera Type',
+  'camera-technology': 'Camera Technology',
+  'camera-movement': 'Camera Movement',
   'camera-connectivity': 'Connection Type',
+  'bnc-signal-format': 'BNC Signal Format',
+  'lens-size': 'Lens Size',
+  'power-supply': 'Power Source',
   'recorder-compatibility': 'DVR / NVR Support',
   'weatherproof-rating': 'Indoor / Outdoor',
+  'ip-rating': 'IP Protection Rating',
+  'ir-night-vision-range': 'Night Vision Range',
   resolution: 'Resolution',
   'wifi-band': 'Wi-Fi Band',
   'cellular-network': 'Cellular / SIM Support',
@@ -121,7 +123,42 @@ export const SPEC_VALUE_LABELS: Readonly<Record<string, Readonly<Record<string, 
   'audio-support': {
     none: 'None',
     'built-in-mic': 'Built-in Mic',
+    'one-way-audio': 'One-Way Audio',
     'two-way-audio': 'Two-Way Audio',
+  },
+  'camera-technology': {
+    'analog-hd': 'Analog HD',
+    ip: 'IP (Network)',
+    'hybrid-hd-ip': 'Hybrid (HD / IP)',
+    'standalone-wireless': 'Wireless Standalone',
+  },
+  'camera-movement': {
+    fixed: 'Fixed',
+    'pan-tilt-pt': 'Pan-Tilt (PT)',
+    'pan-tilt-zoom-ptz': 'Pan-Tilt-Zoom (PTZ)',
+    'motorized-varifocal': 'Motorized Varifocal',
+  },
+  'bnc-signal-format': {
+    'hd-tvi': 'HD-TVI',
+    'hd-cvi': 'HD-CVI',
+    ahd: 'AHD',
+    cvbs: 'CVBS',
+    '4-in-1': '4-in-1 Switchable',
+  },
+  'lens-size': {
+    '2-8mm': '2.8mm',
+    '3-6mm': '3.6mm',
+    '4mm': '4mm',
+    '6mm': '6mm',
+    '8mm': '8mm',
+    '2-8-12mm-varifocal': '2.8-12mm Varifocal',
+  },
+  'power-supply': {
+    '12v-dc': '12V DC',
+    poe: 'PoE (802.3af/at)',
+    '24v-ac': '24V AC',
+    'usb-5v': 'USB / 5V',
+    'solar-battery': 'Solar / Built-in Battery',
   },
   'wifi-band': {
     '2-4-ghz': '2.4 GHz',

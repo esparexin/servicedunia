@@ -2,9 +2,13 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { quoteSlugify, type MasterAttributeDto, type QuoteCategoryResponse } from '@servicedunia/contracts';
+import { quoteSlugify, type MasterAttributeDto, type MasterUnitDto, type QuoteCategoryResponse } from '@servicedunia/contracts';
 import { fetchAllAdminQuoteCategories } from '@/lib/quote-admin-api';
-import { fetchFormTemplateById, fetchMasterAttributes, updateFormTemplate } from '@/lib/quote-master-api';
+import { fetchFormTemplateById, fetchMasterAttributes, fetchMasterUnits, updateFormTemplate } from '@/lib/quote-master-api';
+import {
+  buildTemplateFieldsPayload,
+  mapTemplateFieldsToDrafts,
+} from '@/lib/quote-master-options';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { Button } from '@/components/ui/Button';
@@ -28,6 +32,7 @@ export function AdminQuoteTemplateEditor({ templateId }: { templateId: string })
   const [fields, setFields] = useState<TemplateFieldDraft[]>([]);
   const [categories, setCategories] = useState<QuoteCategoryResponse[]>([]);
   const [attributes, setAttributes] = useState<MasterAttributeDto[]>([]);
+  const [units, setUnits] = useState<MasterUnitDto[]>([]);
   const [addAttrId, setAddAttrId] = useState('');
   const [loadedId, setLoadedId] = useState('');
   const [dirty, setDirty] = useState(false);
@@ -43,16 +48,14 @@ export function AdminQuoteTemplateEditor({ templateId }: { templateId: string })
       fetchFormTemplateById(token, templateId, c.signal),
       fetchAllAdminQuoteCategories(token, undefined, c.signal),
       fetchMasterAttributes(token, c.signal),
+      fetchMasterUnits(token, c.signal),
     ])
-      .then(([tpl, catList, attrs]) => {
+      .then(([tpl, catList, attrs, unitList]) => {
         if (c.signal.aborted) return;
         setName(tpl.name); setSlug(tpl.slug); setDescription(tpl.description || ''); setIsActive(tpl.isActive);
         setCategoryIds(tpl.assignedCategoryIds || []);
-        setFields(tpl.fields.map((f) => ({
-          attributeId: f.attributeId, section: f.section, isRequired: f.isRequired,
-          isVariantOption: f.isVariantOption, labelOverride: f.labelOverride || '', sortOrder: f.sortOrder,
-        })));
-        setCategories(catList || []); setAttributes(attrs || []);
+        setFields(mapTemplateFieldsToDrafts(tpl.fields));
+        setCategories(catList || []); setAttributes(attrs || []); setUnits(unitList || []);
         setDirty(false); setError(''); setLoadedId(templateId);
       })
       .catch((err: unknown) => { if (!c.signal.aborted) { setError(err instanceof Error ? err.message : 'Unable to load template.'); setLoadedId(templateId); } });
@@ -66,18 +69,11 @@ export function AdminQuoteTemplateEditor({ templateId }: { templateId: string })
     try {
       await updateFormTemplate(token, templateId, {
         name: name.trim(), slug: slug.trim() || quoteSlugify(name), description: description.trim() || null, isActive, categoryIds,
-        fields: fields.map((f, idx) => ({
-          attributeId: f.attributeId, section: f.section, isRequired: f.isRequired,
-          isVariantOption: f.isVariantOption, sortOrder: f.sortOrder ?? idx,
-          labelOverride: f.labelOverride.trim() || null,
-        })),
+        fields: buildTemplateFieldsPayload(fields, attributes),
       });
       setDirty(false); setSavedNotice('Template saved.');
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Unable to save template.');
-    } finally {
-      setBusy(false);
-    }
+    } catch (err: unknown) { setError(err instanceof Error ? err.message : 'Unable to save template.'); }
+    finally { setBusy(false); }
   };
 
   if (loadedId !== templateId) return <SkeletonPanel variant="detail" label="Loading template editor" />;
@@ -85,11 +81,7 @@ export function AdminQuoteTemplateEditor({ templateId }: { templateId: string })
   return (
     <div className="max-w-4xl pb-24 md:pb-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => guardAction(() => router.push('/admin/quote-master-data'))}
-          className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--brand-border)] bg-white px-3 text-xs font-semibold text-[var(--brand-text)] hover:border-[var(--brand-primary)]"
-        >
+        <button type="button" onClick={() => guardAction(() => router.push('/admin/quote-master-data'))} className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--brand-border)] bg-white px-3 text-xs font-semibold text-[var(--brand-text)] hover:border-[var(--brand-primary)]">
           <ArrowLeftIcon /> Quote Master Data
         </button>
         <div className="hidden md:flex items-center gap-2">
@@ -126,10 +118,13 @@ export function AdminQuoteTemplateEditor({ templateId }: { templateId: string })
         </section>
 
         <AdminQuoteTemplateFieldsEditor
-          fields={fields} attributes={attributes} addAttrId={addAttrId} onAddAttrIdChange={setAddAttrId}
+          fields={fields} attributes={attributes} units={units} addAttrId={addAttrId} onAddAttrIdChange={setAddAttrId}
           onAddField={() => {
             if (!addAttrId) return;
-            setFields((prev) => [...prev, { attributeId: addAttrId, section: 'essential', isRequired: false, isVariantOption: false, labelOverride: '', sortOrder: prev.length }]);
+            setFields((prev) => [...prev, {
+              attributeId: addAttrId, section: 'essential', isRequired: false, isVariantOption: false, labelOverride: '', sortOrder: prev.length,
+              defaultValueText: '', unitIdOverride: null, optionsOverrideText: '', existingOptionsOverride: null, conditionalRuleOverride: null,
+            }]);
             setAddAttrId(''); setDirty(true);
           }}
           onUpdateField={(idx, patch) => { setFields((prev) => prev.map((f, i) => (i === idx ? { ...f, ...patch } : f))); setDirty(true); }}

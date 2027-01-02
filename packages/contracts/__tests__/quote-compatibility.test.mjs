@@ -64,4 +64,29 @@ test('evaluateQuoteCctvCompatibility validates channel headroom, tech/res match,
     },
   ]);
   assert.ok(techMismatch.checks.some((c) => c.id === 'tech-bnc-nvr' && c.level === 'warning'));
+
+  // Restored power-supply specs: solar/battery standalone cameras don't trigger SMPS/PoE warnings
+  const solarOnly = esmContracts.evaluateQuoteCctvCompatibility([
+    {
+      name: '4G Solar Camera',
+      quantity: 2,
+      categorySlugs: ['solar-cameras'],
+      specifications: {
+        'camera-shape': 'bullet',
+        'camera-connectivity': ['4g-sim'],
+        'power-supply': 'solar-battery',
+      },
+    },
+  ]);
+  assert.ok(!solarOnly.checks.some((c) => c.id === 'smps-required'));
+  assert.ok(!solarOnly.checks.some((c) => c.id === 'poe-capacity'));
+
+  // Restored power-supply & spec labels for power-supply, lens-size, camera-movement, bnc-signal-format
+  assert.equal(esmContracts.DEPRECATED_CAMERA_SPEC_KEYS.size, 0);
+  assert.equal(esmContracts.formatSpecificationLabel('power-supply'), 'Power Source');
+  assert.equal(esmContracts.formatSpecificationLabel('lens-size'), 'Lens Size');
+  assert.equal(esmContracts.formatSpecificationLabel('camera-movement'), 'Camera Movement');
+  assert.equal(esmContracts.formatSpecificationLabel('bnc-signal-format'), 'BNC Signal Format');
+  assert.equal(esmContracts.formatSpecificationValue('lens-size', '3-6mm'), '3.6mm');
+  assert.equal(esmContracts.formatSpecificationValue('power-supply', 'poe'), 'PoE (802.3af/at)');
 });

@@ -3,11 +3,15 @@
 import {
   TEMPLATE_FIELD_SECTIONS,
   type MasterAttributeDto,
+  type MasterAttributeOption,
+  type MasterConditionalRule,
+  type MasterUnitDto,
   type TemplateFieldSection,
 } from '@servicedunia/contracts';
+import { Button } from '@/components/ui/Button';
 import { FormInput, FormSelect } from '@/components/ui/FormField';
 import { PlusIcon, TrashIcon } from '@/components/ui/Icons';
-import { Button } from '@/components/ui/Button';
+import { AdminQuoteTemplateFieldOverrides } from './AdminQuoteTemplateFieldOverrides';
 
 export interface TemplateFieldDraft {
   attributeId: string;
@@ -16,11 +20,17 @@ export interface TemplateFieldDraft {
   isVariantOption: boolean;
   labelOverride: string;
   sortOrder: number;
+  defaultValueText: string;
+  unitIdOverride: string | null;
+  optionsOverrideText: string;
+  existingOptionsOverride: MasterAttributeOption[] | null;
+  conditionalRuleOverride: MasterConditionalRule | null;
 }
 
 interface AdminQuoteTemplateFieldsEditorProps {
   fields: TemplateFieldDraft[];
   attributes: MasterAttributeDto[];
+  units: MasterUnitDto[];
   addAttrId: string;
   onAddAttrIdChange: (id: string) => void;
   onAddField: () => void;
@@ -29,7 +39,7 @@ interface AdminQuoteTemplateFieldsEditorProps {
 }
 
 export function AdminQuoteTemplateFieldsEditor({
-  fields, attributes, addAttrId, onAddAttrIdChange, onAddField, onUpdateField, onRemoveField,
+  fields, attributes, units, addAttrId, onAddAttrIdChange, onAddField, onUpdateField, onRemoveField,
 }: AdminQuoteTemplateFieldsEditorProps) {
   const usedIds = new Set(fields.map((f) => f.attributeId));
   const availableAttrs = attributes.filter((a) => !usedIds.has(a.id));
@@ -74,6 +84,12 @@ export function AdminQuoteTemplateFieldsEditor({
                     <label className="sd-compact inline-flex items-center gap-1.5"><input type="checkbox" checked={field.isVariantOption} onChange={(e) => onUpdateField(idx, { isVariantOption: e.target.checked })} /> Variant</label>
                   </div>
                 </div>
+                <AdminQuoteTemplateFieldOverrides
+                  attr={attr} attributes={attributes} units={units}
+                  defaultValueText={field.defaultValueText} unitIdOverride={field.unitIdOverride}
+                  optionsOverrideText={field.optionsOverrideText} conditionalRuleOverride={field.conditionalRuleOverride}
+                  onChange={(patch) => onUpdateField(idx, patch)}
+                />
               </li>
             );
           })}

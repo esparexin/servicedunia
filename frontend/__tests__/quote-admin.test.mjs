@@ -62,3 +62,20 @@ test('Admin quote product editor preserves multi_select specs, multi-category as
   assert.ok(formBody.includes("c.status !== CONTENT_STATUS.PUBLISHED ? ` (${c.status})` : ''"));
   assert.ok(specFields.includes("field.valueType === 'select' || field.valueType === 'text'") && specFields.includes('(legacy value)'));
 });
+
+test('Phase 2 template editor and master options preserve overrides, rules, and specReviewRequired indicators', () => {
+  const tplFields = readFrontend('components/admin/AdminQuoteTemplateFieldsEditor.tsx');
+  const tplOverrides = readFrontend('components/admin/AdminQuoteTemplateFieldOverrides.tsx');
+  const attrRules = readFrontend('components/admin/QuoteAttributeRuleFields.tsx');
+  const masterOpts = readFrontend('lib/quote-master-options.ts');
+  const productsPanel = readFrontend('components/admin/AdminQuoteProductsPanel.tsx');
+  const productEditor = readFrontend('components/admin/AdminQuoteProductEditor.tsx');
+
+  for (const fieldKey of ['defaultValue', 'unitIdOverride', 'optionsOverride', 'conditionalRuleOverride']) {
+    assert.ok(tplFields.includes(fieldKey), `AdminQuoteTemplateFieldsEditor missing ${fieldKey}`);
+  }
+  assert.ok(tplOverrides.includes('unitIdOverride') && tplOverrides.includes('conditionalRuleOverride'));
+  assert.ok(attrRules.includes('dependsOnSlug') && attrRules.includes('validationRegex'));
+  assert.ok(masterOpts.includes('parseAttributeOptionsInput') && masterOpts.includes('existingMatch?.value'));
+  assert.ok(productsPanel.includes('Review Specs') && productEditor.includes('specReviewRequired'));
+});

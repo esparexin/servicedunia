@@ -115,6 +115,7 @@ export function AdminQuoteProductEditor({ productId }: { productId?: string }) {
       </div>
 
       <PageHeader title={product ? `Edit: ${product.name}` : 'New Quote Product'} />
+      {product?.specReviewRequired && <StateBanner tone="warning" message="Template or attribute rules changed after publication. Review and save specifications to clear this notice." />}
       {error && <StateBanner tone="error" message={error} onDismiss={() => setError('')} />}
       {savedNotice && <StateBanner tone="success" message={savedNotice} onDismiss={() => setSavedNotice('')} />}
 
