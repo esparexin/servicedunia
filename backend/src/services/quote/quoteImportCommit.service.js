@@ -1,4 +1,9 @@
-const { quoteImportConfirmResponseSchema, quoteSlugify, resolveCanonicalQuoteBrand } = require('@servicedunia/contracts');
+const {
+  quoteImportBatchDetailResponseSchema,
+  quoteImportConfirmResponseSchema,
+  quoteSlugify,
+  resolveCanonicalQuoteBrand,
+} = require('@servicedunia/contracts');
 const { CONTENT_STATUS, DEVICE_TYPES, PUBLICATION_ENTITY_TYPES } = require('../../constants');
 const DeviceBrand = require('../../models/deviceBrand.model');
 const QuoteCategory = require('../../models/quoteCategory.model');
@@ -166,7 +171,11 @@ async function getImportBatchDetail(batchId) {
   const batch = await QuoteImportBatch.findById(batchId).lean();
   if (!batch) return null;
   const rows = await QuoteImportRow.find({ batchId: batch._id }).sort({ rowNumber: 1 }).lean();
-  return { ...toBatchDto(batch), rows: rows.map(toRowDto) };
+  return quoteImportBatchDetailResponseSchema.parse({
+    ...toBatchDto(batch),
+    errors: rows.flatMap((r) => r.errors || []),
+    rows: rows.map(toRowDto),
+  });
 }
 
 async function exportBatchErrorsCsv(batchId) {

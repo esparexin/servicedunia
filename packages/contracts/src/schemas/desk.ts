@@ -119,3 +119,48 @@ export interface DeskBootstrapDto {
     serviceAreas?: Array<{ name: string; district: string; state: string; isPrimary?: boolean }>;
   };
 }
+
+const CONTENT_STATUS_ENUM = z.enum([CONTENT_STATUS.DRAFT, CONTENT_STATUS.PUBLISHED, CONTENT_STATUS.ARCHIVED]);
+
+export const deviceBrandDtoSchema = z.object({
+  _id: z.string(),
+  name: z.string(),
+  slug: z.string(),
+  deviceTypes: z.array(z.enum(DEVICE_TYPE_VALUES)),
+  modelFamilies: z.array(deviceBrandModelFamilySchema).optional(),
+  parentBrandSlug: z.string().optional(),
+  aliases: z.array(z.string()).optional(),
+  relationshipNote: z.string().optional(),
+  deskEnabled: z.boolean(),
+  publicStatus: CONTENT_STATUS_ENUM,
+  sortOrder: z.number().int(),
+});
+
+export const deskBootstrapDtoSchema = z.object({
+  config: z.object({
+    enabledDeviceTypes: z.array(z.enum(DEVICE_TYPE_VALUES)),
+    enabledFulfillmentModes: z.array(z.enum(FULFILLMENT_MODE_VALUES)),
+    enabledPaymentMethods: z.array(z.enum(PAYMENT_METHOD_VALUES)),
+    physicalConditionPresets: z.array(z.string()),
+    receivedAccessoriesPresets: z.array(z.string()),
+    commonProblemPresets: z.array(commonProblemPresetSchema).optional(),
+    warrantyDurationPresets: z.array(z.number().int()),
+    defaultWarrantyDays: z.number().int(),
+    nonGstNotice: z.string(),
+    updatedAt: z.string().optional(),
+  }),
+  brands: z.array(deviceBrandDtoSchema),
+  prefixes: z.object({ jobSheet: z.string(), bill: z.string(), receipt: z.string() }),
+  approvalRequestTtlHours: z.number().int(),
+  postClosureAccessDays: z.number().int(),
+  business: z.object({
+    brandName: z.string(),
+    phoneDisplay: z.string(),
+    email: z.string(),
+    city: z.string(),
+    district: z.string(),
+    serviceAreas: z
+      .array(z.object({ name: z.string(), district: z.string(), state: z.string(), isPrimary: z.boolean().optional() }))
+      .optional(),
+  }),
+});

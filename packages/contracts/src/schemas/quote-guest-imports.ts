@@ -129,8 +129,18 @@ export const quoteImportBatchResponseSchema = z.object({
   updatedAt: z.string(),
 });
 
+export const quoteImportRowDtoSchema = z.object({
+  id: objectIdSchema,
+  batchId: objectIdSchema,
+  rowNumber: z.number().int().positive(),
+  status: quoteImportRowStatusSchema,
+  rawData: z.record(z.string(), z.unknown()),
+  errors: z.array(quoteImportRowErrorSchema).nullable(),
+});
+
 export const quoteImportBatchDetailResponseSchema = quoteImportBatchResponseSchema.extend({
   errors: z.array(quoteImportRowErrorSchema),
+  rows: z.array(quoteImportRowDtoSchema),
 });
 
 export const quoteImportPreviewRequestSchema = z.object({

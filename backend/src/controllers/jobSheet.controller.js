@@ -1,3 +1,4 @@
+const { adminJobSheetDtoSchema } = require('@servicedunia/contracts');
 const jobSheetService = require('../services/jobSheet.service');
 const approvalService = require('../services/approval.service');
 const notificationService = require('../services/notification.service');
@@ -5,10 +6,11 @@ const PaymentTransaction = require('../models/paymentTransaction.model');
 const { NOTIFICATION_TEMPLATES } = require('../constants');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
+const { mapAdminJobSheetDto, mapOpsPaginatedDto } = require('../mappers/operations.mapper');
 
 exports.listJobSheets = asyncHandler(async (req, res) => {
-  const jobSheets = await jobSheetService.listJobSheets(req.query);
-  return sendSuccess(res, jobSheets);
+  const result = await jobSheetService.listJobSheets(req.query);
+  return sendSuccess(res, mapOpsPaginatedDto(result, adminJobSheetDtoSchema, (doc) => mapAdminJobSheetDto(doc)));
 });
 
 exports.getJobSheet = asyncHandler(async (req, res) => {
@@ -18,12 +20,7 @@ exports.getJobSheet = asyncHandler(async (req, res) => {
     notificationService.listJobSheetNotifications(jobSheet._id),
     PaymentTransaction.find({ jobSheet: jobSheet._id }).sort({ recordedAt: -1 }),
   ]);
-  return sendSuccess(res, {
-    ...jobSheet.toObject(),
-    approvalHistory,
-    notifications,
-    payments,
-  });
+  return sendSuccess(res, mapAdminJobSheetDto(jobSheet, { approvalHistory, notifications, payments }));
 });
 
 exports.createJobSheet = asyncHandler(async (req, res) => {
@@ -37,11 +34,7 @@ exports.createJobSheet = asyncHandler(async (req, res) => {
   const notifications = await notificationService.listJobSheetNotifications(result.jobSheet._id);
   return sendSuccess(
     res,
-    {
-      ...result.jobSheet.toObject(),
-      customerAccessUrl: result.customerAccessUrl,
-      notifications,
-    },
+    mapAdminJobSheetDto(result.jobSheet, { customerAccessUrl: result.customerAccessUrl, notifications }),
     201,
   );
 });
@@ -54,8 +47,5 @@ exports.reissueAccessLink = asyncHandler(async (req, res) => {
     templateKey: NOTIFICATION_TEMPLATES.JOB_SHEET_CONFIRMATION,
     viewUrl: result.customerAccessUrl,
   });
-  return sendSuccess(res, {
-    ...result.jobSheet.toObject(),
-    customerAccessUrl: result.customerAccessUrl,
-  });
+  return sendSuccess(res, mapAdminJobSheetDto(result.jobSheet, { customerAccessUrl: result.customerAccessUrl }));
 });

@@ -43,8 +43,8 @@ async function listJobSheets(query = {}) {
     filter,
     query,
     populate: [
-      { path: 'customer', select: 'name phone email contactRevision' },
-      { path: 'device', select: 'deviceType brand model serialOrImei' },
+      { path: 'customer', select: 'name phone email contactRevision emailConfirmedAt createdAt' },
+      { path: 'device', select: 'deviceType brand model serialOrImei notes createdAt' },
     ],
     allowedSortFields: ['createdAt', 'receivedAt', 'jobNumber', 'lifecycleStatus'],
   });
