@@ -65,7 +65,12 @@ export function BlogArchiveView({
               type="button"
               aria-pressed={selectedType === opt.id}
               onClick={() => { setSelectedType(opt.id); setPage(1); }}
-              className={`min-h-[44px] py-2.5 text-[13px] sm:text-sm whitespace-nowrap shrink-0 border-b-2 -mb-px transition-colors ${selectedType === opt.id ? 'border-[var(--brand-primary)] text-[var(--brand-primary)] font-semibold' : 'border-transparent text-[var(--brand-muted)] hover:text-[var(--brand-text)] font-medium'}`}
+              className={
+                'min-h-[44px] py-2.5 text-[13px] sm:text-sm whitespace-nowrap shrink-0 border-b-2 -mb-px transition-colors ' +
+                (selectedType === opt.id
+                  ? 'border-[var(--brand-primary)] text-[var(--brand-primary)] font-semibold'
+                  : 'border-transparent text-[var(--brand-muted)] hover:text-[var(--brand-text)] font-medium')
+              }
             >
               {opt.label}
             </button>
@@ -131,7 +136,14 @@ export function BlogArchiveView({
               {isUnfiltered && pagination.page < pagination.pages ? (
                 <Link href={`/blog?page=${pagination.page + 1}`} className="min-h-[44px] inline-flex items-center px-3 font-medium text-[var(--brand-primary)] hover:underline">Next</Link>
               ) : (
-                <button type="button" disabled={pagination.page >= pagination.pages} onClick={() => setPage((p) => Math.min(pagination.pages, p + 1))} className="min-h-[44px] px-3 font-medium text-[var(--brand-primary)] disabled:text-[var(--brand-muted)] disabled:opacity-50">Next</button>
+                <button
+                  type="button"
+                  disabled={pagination.page >= pagination.pages}
+                  onClick={() => setPage((p) => Math.min(pagination.pages, p + 1))}
+                  className="min-h-[44px] px-3 font-medium text-[var(--brand-primary)] disabled:text-[var(--brand-muted)] disabled:opacity-50"
+                >
+                  Next
+                </button>
               )}
             </nav>
           )}

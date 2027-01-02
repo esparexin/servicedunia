@@ -111,7 +111,11 @@ export const DEFAULT_SERVICE_TECHNICAL_GUIDES: Record<string, Partial<ServiceTec
   },
   'cctv-installation-dvr-repair-macherla': {
     possibleCauses: ['Uncovered entry blind spots, glare angles, or unsealed outdoor pigtails', 'Mismatch between camera resolution/technology (BNC vs IP) and recorder', 'Undersized 12V SMPS, PoE budget, or non-surveillance HDD'],
-    diagnosisOptions: ['Site/layout review for camera angles, cable routes, and DVR/NVR channel capacity', 'Compatibility verification across cameras, recorders, SMPS/PoE, and surveillance storage', 'Itemized Smart Quote or site estimate before installation starts'],
+    diagnosisOptions: [
+      'Site/layout review for camera angles, cable routes, and DVR/NVR channel capacity',
+      'Compatibility verification across cameras, recorders, SMPS/PoE, and surveillance storage',
+      'Itemized Smart Quote or site estimate before installation starts',
+    ],
     repairVsReplace: 'Healthy existing coaxial or Cat6 cables can often be reused during recorder upgrades after signal and continuity checks.',
   },
   'cctv-camera-dvr-nvr-repair-macherla': {

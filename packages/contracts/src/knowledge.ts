@@ -198,10 +198,23 @@ export function resolveServiceTechnicalGuide(
   const dbCauses = cleanTextList(db?.possibleCauses);
   const dbDiagnosis = cleanTextList(db?.diagnosisOptions);
   const dbLimits = cleanTextList(db?.limitations);
-  const possibleCauses = dbCauses.length > 0 ? dbCauses : fallback.possibleCauses?.length ? fallback.possibleCauses : symptomCauses.length > 0 ? symptomCauses.slice(0, 3) : ['Component wear, connector looseness, or firmware/OS fault checked at intake'];
-  const diagnosisOptions = dbDiagnosis.length > 0 ? dbDiagnosis : fallback.diagnosisOptions?.length ? fallback.diagnosisOptions : ['Free physical, port, and power inspection before disassembly', 'Model serial and part compatibility verification', 'Written quote and feasibility disclosure prior to repair'];
-  const repairVsReplace = cleanText(db?.repairVsReplace) || fallback.repairVsReplace || 'Modular parts (batteries, fans, SSDs, screens, keyboards) are replaced cleanly; repairs are recommended only when safe and cost-effective.';
-  const costAndWarranty = cleanText(db?.costAndWarranty) || fallback.costAndWarranty || 'Cost and turnaround depend on exact model part availability and fault scope. Written estimates, timelines, and applicable repair warranty terms are shared on your Job Sheet before paid work.';
+  const possibleCauses = dbCauses.length > 0 ? dbCauses
+    : fallback.possibleCauses?.length ? fallback.possibleCauses
+      : symptomCauses.length > 0 ? symptomCauses.slice(0, 3)
+        : ['Component wear, connector looseness, or firmware/OS fault checked at intake'];
+  const diagnosisOptions = dbDiagnosis.length > 0 ? dbDiagnosis
+    : fallback.diagnosisOptions?.length ? fallback.diagnosisOptions
+      : [
+          'Free physical, port, and power inspection before disassembly',
+          'Model serial and part compatibility verification',
+          'Written quote and feasibility disclosure prior to repair',
+        ];
+  const repairVsReplace = cleanText(db?.repairVsReplace)
+    || fallback.repairVsReplace
+    || 'Modular parts (batteries, fans, SSDs, screens, keyboards) are replaced cleanly; repairs are recommended only when safe and cost-effective.';
+  const costAndWarranty = cleanText(db?.costAndWarranty)
+    || fallback.costAndWarranty
+    || 'Cost and turnaround depend on exact model part availability and fault scope. Written estimates, timelines, and applicable repair warranty terms are shared on your Job Sheet before paid work.';
   const limitations = [...(dbLimits.length > 0 ? dbLimits : fallback.limitations || [])];
   if (categorySlug === 'macbook-repair') limitations.push('Apple Silicon (M-series) and T2 MacBooks use soldered/encrypted storage; data access requires a working logic board and user password.');
   else if (categorySlug === 'data-recovery') limitations.push('No data recovery outcome is guaranteed before inspection; SSD TRIM erasure and severe mechanical damage limit recoverability.');
