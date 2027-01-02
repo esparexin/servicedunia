@@ -191,3 +191,14 @@ test('composePageTitle strips duplicate brand suffixes, seo.ts omits meta-keywor
   assert.equal(resolved.geo.longitude, 79.4328846);
   assert.ok(resolved.googleMapsUrl.includes('destination_place_id=ChIJ2SxLO_swrI8RKu_D0DxabMU'));
 });
+
+test('SmartQuote SEO preserves 404 vs 5xx distinction, noIndex missing pages, and paginates >100 sitemap products', () => {
+  const quoteSlugPage = readFrontend('app/quote/[slug]/page.tsx');
+  assert.ok(quoteSlugPage.includes('isNotFoundError(err)'), 'Quote product page must distinguish 404 from 5xx errors');
+  assert.ok(quoteSlugPage.includes('if (missing) notFound()'), 'Quote product page must call notFound() only when missing');
+  assert.ok(quoteSlugPage.includes('noIndex: missing'), 'Quote product metadata must set noIndex when product is missing');
+
+  const sitemapSrc = readFrontend('app/sitemap.ts');
+  assert.ok(sitemapSrc.includes('fetchAllSitemapQuoteProducts'), 'Sitemap must paginate published quote products beyond 100 items');
+  assert.ok(sitemapSrc.includes('offset += batch.length') && sitemapSrc.includes('items.length >= total'));
+});

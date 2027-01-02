@@ -2,6 +2,7 @@ const {
   formTemplateListResponseSchema,
   getCategoryAncestorChain,
   mergeResolvedFieldLists,
+  quoteDeleteResponseSchema,
   resolvedProductFormSchema,
   toResolvedFieldFromCategoryAttribute,
   toResolvedFieldFromTemplate,
@@ -112,7 +113,7 @@ async function deleteTemplate(id) {
     throw Object.assign(new Error('Form template is assigned to products and cannot be deleted'), { status: 409 });
   }
   const deleted = await QuoteFormTemplate.findByIdAndDelete(id).lean();
-  return deleted ? { id: String(deleted._id) } : null;
+  return deleted ? quoteDeleteResponseSchema.parse({ id: String(deleted._id) }) : null;
 }
 
 async function resolveProductForm({ categoryIds = [], templateId = null } = {}) {

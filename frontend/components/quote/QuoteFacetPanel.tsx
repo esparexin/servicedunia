@@ -35,22 +35,15 @@ export function QuoteFacetPanel({
     for (const c of categories) if (c.parentId) map.set(c.parentId, [...(map.get(c.parentId) ?? []), c.id]);
     return map;
   }, [categories]);
-  const [expandedIds, setExpandedIds] = useState<Set<string>>(() => {
-    const byId = new Map(categories.map((c) => [c.id, c]));
-    const init = new Set<string>();
-    let cur = categories.find((c) => c.slug === selectedCategory);
-    while (cur?.parentId && byId.has(cur.parentId)) { init.add(cur.parentId); cur = byId.get(cur.parentId); }
-    if (categories.length <= 12) orderedCategories.filter((x) => x.depth === 0).forEach((x) => init.add(x.cat.id));
-    return init;
-  });
+  const [collapsedIds, setCollapsedIds] = useState<Set<string>>(() => new Set());
+  const byId = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
 
   const isVisibleNode = (cat: QuoteCategoryResponse) => {
-    const byId = new Map(categories.map((c) => [c.id, c]));
     let cur = cat.parentId ? byId.get(cat.parentId) : undefined;
-    while (cur) { if (!expandedIds.has(cur.id)) return false; cur = cur.parentId ? byId.get(cur.parentId) : undefined; }
+    while (cur) { if (collapsedIds.has(cur.id)) return false; cur = cur.parentId ? byId.get(cur.parentId) : undefined; }
     return true;
   };
-  const toggleGroup = (id: string) => setExpandedIds((prev) => {
+  const toggleGroup = (id: string) => setCollapsedIds((prev) => {
     const next = new Set(prev); if (next.has(id)) next.delete(id); else next.add(id); return next;
   });
 
@@ -79,11 +72,15 @@ export function QuoteFacetPanel({
             if (!isVisibleNode(cat)) return null;
             const active = selectedCategory === cat.slug;
             const hasChildren = (childrenMap.get(cat.id)?.length ?? 0) > 0;
-            const open = expandedIds.has(cat.id);
+            const open = !collapsedIds.has(cat.id);
             return (
               <div key={cat.id} className="flex items-center gap-1" style={depth > 0 ? { paddingLeft: `${Math.min(depth, 3) * 0.75}rem` } : undefined}>
                 <button type="button" aria-pressed={active} onClick={() => onSelectCategory(active ? '' : cat.slug)} className={`${optCls(active)} py-1.5`}>
-                  <span className="leading-snug text-left">{cat.name}</span>{active && <span aria-hidden="true">✓</span>}
+                  <span className="leading-snug text-left">{cat.name}</span>
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    {typeof cat.productCount === 'number' && <span className="tabular-nums text-[11px] font-normal text-[var(--brand-muted)]">{cat.productCount}</span>}
+                    {active && <span aria-hidden="true">✓</span>}
+                  </span>
                 </button>
                 {hasChildren && (
                   <button
@@ -103,16 +100,18 @@ export function QuoteFacetPanel({
       )}
 
       {brands.length > 0 && (
-        <fieldset className="space-y-1 border-t border-[var(--brand-border)] pt-3">
-          <legend className="text-xs font-semibold text-[var(--brand-muted)] mb-1">Brands</legend>
-          <button type="button" aria-pressed={!selectedBrand} onClick={() => onSelectBrand('')} className={`${optCls(!selectedBrand)} w-full`}>
-            <span>All brands</span>{!selectedBrand && <span aria-hidden="true">✓</span>}
-          </button>
-          {brands.map((b) => {
-            const active = selectedBrand === b.slug;
-            return <button key={b.id} type="button" aria-pressed={active} onClick={() => onSelectBrand(active ? '' : b.slug)} className={`${optCls(active)} w-full`}><span className="truncate">{b.name}</span>{active && <span aria-hidden="true">✓</span>}</button>;
-          })}
-        </fieldset>
+        <div className="border-t border-[var(--brand-border)] pt-3">
+          <fieldset className="space-y-1">
+            <legend className="text-xs font-semibold text-[var(--brand-muted)] mb-1">Brands</legend>
+            <button type="button" aria-pressed={!selectedBrand} onClick={() => onSelectBrand('')} className={`${optCls(!selectedBrand)} w-full`}>
+              <span>All brands</span>{!selectedBrand && <span aria-hidden="true">✓</span>}
+            </button>
+            {brands.map((b) => {
+              const active = selectedBrand === b.slug;
+              return <button key={b.id} type="button" aria-pressed={active} onClick={() => onSelectBrand(active ? '' : b.slug)} className={`${optCls(active)} w-full`}><span className="truncate">{b.name}</span>{active && <span aria-hidden="true">✓</span>}</button>;
+            })}
+          </fieldset>
+        </div>
       )}
 
       {facets.length > 0 && (

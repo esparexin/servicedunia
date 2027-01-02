@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { MASTER_ATTRIBUTE_VALUE_TYPES } from '../quote-enums.js';
-import { objectIdSchema } from './common.js';
+import { itemsListResponseSchema, objectIdSchema } from './common.js';
 import {
   optionalBarcodeSchema,
   optionalGtinSchema,
@@ -235,6 +235,11 @@ export const categoryAttributeDtoSchema = z
     attribute: masterAttributeDtoSchema,
   })
   .strict();
+
+export const masterUnitListResponseSchema = itemsListResponseSchema(masterUnitDtoSchema);
+export const masterModelListResponseSchema = itemsListResponseSchema(masterModelDtoSchema);
+export const masterAttributeListResponseSchema = itemsListResponseSchema(masterAttributeDtoSchema);
+export const categoryAttributeListResponseSchema = itemsListResponseSchema(categoryAttributeDtoSchema);
 
 export type MasterAttributeOption = z.infer<typeof masterAttributeOptionSchema>;
 export type MasterConditionalRule = z.infer<typeof masterConditionalRuleSchema>;

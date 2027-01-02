@@ -57,6 +57,10 @@ export function paginatedListSchema<T extends z.ZodTypeAny>(itemSchema: T) {
   });
 }
 
+export function itemsListResponseSchema<T extends z.ZodTypeAny>(itemSchema: T) {
+  return z.object({ items: z.array(itemSchema) }).strict();
+}
+
 export type GalleryImageDto = z.infer<typeof galleryImageSchema>;
 export type MediaUploadResultDto = z.infer<typeof mediaUploadResultSchema>;
 

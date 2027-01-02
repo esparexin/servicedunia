@@ -56,15 +56,15 @@ export function QuoteUnlistedSection({ defaultOpen = false, onAdd }: QuoteUnlist
       </div>
       {open && (
         <div className="space-y-3 pt-2 border-t border-[var(--brand-border-subtle)]">
-          <FormInput label="Item Description / Name" required value={productName} error={error} onChange={(e) => { setProductName(e.target.value); if (error) setError(''); }} placeholder="e.g. 12U Floor Standing Server Rack" />
+          <FormInput name="productName" label="Item Description / Name" required value={productName} error={error} onChange={(e) => { setProductName(e.target.value); if (error) setError(''); }} placeholder="e.g. 12U Floor Standing Server Rack" />
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <FormInput label="Model / Brand" value={variantModel} onChange={(e) => setVariantModel(e.target.value)} placeholder="Optional" />
-            <FormInput label="Unit" value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="piece / meter / box" />
-            <FormInput label="Quantity" type="number" min={1} max={999} value={quantity} onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))} />
+            <FormInput name="variantModel" label="Model / Brand" value={variantModel} onChange={(e) => setVariantModel(e.target.value)} placeholder="Optional" />
+            <FormInput name="unit" label="Unit" value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="piece / meter / box" />
+            <FormInput name="quantity" label="Required Quantity" type="number" min={1} max={999} value={quantity} onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))} />
           </div>
-          <FormTextarea label="Technical Requirements" rows={2} value={requestedSpecs} onChange={(e) => setRequestedSpecs(e.target.value)} placeholder="Capacity, cable type, warranty expectation, or site requirements" />
+          <FormTextarea name="requestedSpecs" label="Technical Requirements" rows={2} value={requestedSpecs} onChange={(e) => setRequestedSpecs(e.target.value)} placeholder="Capacity, cable type, warranty expectation, or site requirements" />
           <div className="flex justify-end">
-            <Button type="button" size="sm" variant="secondary" icon={<PlusIcon />} onClick={handleAdd}>Add to Basket</Button>
+            <Button type="button" size="sm" variant="secondary" icon={<PlusIcon />} onClick={handleAdd}>Add to Quote Cart</Button>
           </div>
         </div>
       )}

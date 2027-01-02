@@ -1,6 +1,7 @@
 'use client';
 
 import type { FormEvent } from 'react';
+import { QUOTE_PRICING_DISCLOSURES } from '@servicedunia/contracts';
 import type { QuoteBasketItem } from '@/hooks/useQuoteBasket';
 import { Button } from '@/components/ui/Button';
 import { ArrowLeftIcon } from '@/components/ui/Icons';
@@ -22,7 +23,7 @@ interface QuoteBasketStepSubmitProps {
   onSubmit: (e: FormEvent) => void;
 }
 
-/** Step 2 of Quote Cart: compact order summary, customer contact details, and submit CTA. */
+/** Step 2 of Quote Cart: compact quotation request summary, customer contact details, and submit CTA. */
 export function QuoteBasketStepSubmit({
   items, totalQuantity, customerName, customerPhone, customerEmail,
   fieldErrors, submitError, submitting, onFieldChange, onBack, onSubmit,
@@ -37,9 +38,9 @@ export function QuoteBasketStepSubmit({
           className="sd-compact inline-flex min-h-[40px] items-center gap-1.5 text-xs sm:text-sm font-semibold text-[var(--brand-primary)] hover:underline"
         >
           <ArrowLeftIcon className="w-4 h-4 shrink-0" />
-          <span>Back to Cart</span>
+          <span>Back to Quote Cart</span>
         </button>
-        <span className="text-xs font-medium text-[var(--brand-muted)]">Step 2 of 2 · Confirm &amp; Submit</span>
+        <span className="text-xs font-medium text-[var(--brand-muted)]">Step 2 of 2 · Request Quotation</span>
       </div>
 
       <details className="rounded-xl border border-[var(--brand-border)] bg-white px-3.5 py-2.5 text-xs">
@@ -61,7 +62,7 @@ export function QuoteBasketStepSubmit({
 
       {submitError && <StateBanner tone="error" message={submitError} />}
 
-      <div className="rounded-xl border border-[var(--brand-border)] bg-white p-3.5 sm:p-4">
+      <div className="rounded-xl border border-[var(--brand-border)] bg-white p-3.5 sm:p-4 space-y-3">
         <QuoteGuestContactFields
           customerName={customerName}
           customerPhone={customerPhone}
@@ -69,6 +70,9 @@ export function QuoteBasketStepSubmit({
           fieldErrors={fieldErrors}
           onFieldChange={onFieldChange}
         />
+        <p className="border-t border-[var(--brand-border-subtle)] pt-2.5 text-xs leading-relaxed text-[var(--brand-muted)]">
+          {QUOTE_PRICING_DISCLOSURES.BASKET}
+        </p>
       </div>
 
       <div className="hidden md:flex items-center justify-between gap-3 pt-1">

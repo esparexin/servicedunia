@@ -11,23 +11,44 @@ export interface FormattedSpecRow {
   value: string;
 }
 
-const DURATION_UNIT_RE = /^(\d+(?:\.\d+)?)\s*(year|years|yr|yrs|month|months|mo|mos)$/i;
+const DURATION_UNIT_RE = /^(\d+(?:\.\d+)?)\s*-?\s*(year|years|yr|yrs|month|months|mo|mos)$/i;
+
+export interface ParsedWarrantyDuration {
+  amount: number;
+  unit: 'month' | 'year';
+}
+
+/** Parses explicit month/year warranty durations; returns null for bare ambiguous numbers or invalid strings. */
+export function parseWarrantyDuration(raw: string): ParsedWarrantyDuration | null {
+  const trimmed = raw.trim();
+  if (!trimmed || /^\d+(?:\.\d+)?$/.test(trimmed)) return null;
+  const match = DURATION_UNIT_RE.exec(trimmed);
+  if (!match) return null;
+  const amount = Number(match[1]);
+  if (!Number.isFinite(amount) || amount <= 0) return null;
+  const unitRaw = (match[2] ?? '').toLowerCase();
+  return { amount, unit: unitRaw.startsWith('y') ? 'year' : 'month' };
+}
+
+function formatWarrantyDuration(parsed: ParsedWarrantyDuration, capitalize: boolean): string {
+  const isWholeYears =
+    parsed.unit === 'month' && Number.isInteger(parsed.amount) && parsed.amount >= 12 && parsed.amount % 12 === 0;
+  const value = isWholeYears ? parsed.amount / 12 : parsed.amount;
+  const unit = isWholeYears ? 'year' : parsed.unit;
+  const label = value === 1 ? unit : `${unit}s`;
+  return `${value} ${capitalize ? label.charAt(0).toUpperCase() + label.slice(1) : label}`;
+}
+
+/** Normalizes valid month/year warranty values to canonical lowercase storage (e.g., "12 months" -> "1 year"). */
+export function normalizeWarrantyForSave(raw: string): string {
+  const parsed = parseWarrantyDuration(raw);
+  return parsed ? formatWarrantyDuration(parsed, false) : raw.trim();
+}
 
 function normalizeWarrantyValue(raw: string): string {
   if (/^\d+(?:\.\d+)?$/.test(raw)) return '';
-  const match = DURATION_UNIT_RE.exec(raw);
-  if (!match) return raw;
-  const amount = match[1];
-  const unitRaw = (match[2] ?? '').toLowerCase();
-  const isPlural = Number(amount) !== 1;
-  const unitLabel = unitRaw.startsWith('y')
-    ? isPlural
-      ? 'Years'
-      : 'Year'
-    : isPlural
-      ? 'Months'
-      : 'Month';
-  return `${amount} ${unitLabel}`;
+  const parsed = parseWarrantyDuration(raw);
+  return parsed ? formatWarrantyDuration(parsed, true) : raw;
 }
 
 function titleCaseSlug(raw: string): string {

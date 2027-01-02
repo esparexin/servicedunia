@@ -166,6 +166,13 @@ export const adminQuoteProductDetailResponseSchema = adminQuoteProductListItemSc
   })
   .strict();
 
+export const quoteDeleteResponseSchema = z
+  .object({
+    id: objectIdSchema,
+  })
+  .strict();
+
+export type QuoteDeleteResponse = z.infer<typeof quoteDeleteResponseSchema>;
 export type QuoteVariantResponse = z.infer<typeof quoteVariantResponseSchema>;
 export type QuoteImageResponse = z.infer<typeof quoteImageResponseSchema>;
 export type QuoteRelationshipResponse = z.infer<typeof quoteRelationshipResponseSchema>;

@@ -23,7 +23,7 @@ const PAGE_SIZE = 20;
 export function AdminQuotationsPanel() {
   const { token } = useAdminAuth();
   const [search, setSearch] = useState('');
-  const debouncedSearch = useDebouncedValue(search, 350);
+  const debouncedSearch = useDebouncedValue(search);
   const [statusFilter, setStatusFilter] = useState('');
   const [page, setPage] = useState(1);
   const [rows, setRows] = useState<AdminQuotationDetail[]>([]);

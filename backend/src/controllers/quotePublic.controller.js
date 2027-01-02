@@ -27,8 +27,8 @@ exports.listCategories = asyncHandler(async (_req, res) => {
 });
 
 exports.listBrands = asyncHandler(async (_req, res) => {
-  const items = await catalogueService.listPublicQuoteBrands();
-  return sendSuccess(res, { items, total: items.length });
+  const data = await catalogueService.listPublicQuoteBrands();
+  return sendSuccess(res, data);
 });
 
 exports.getFacets = asyncHandler(async (req, res) => {

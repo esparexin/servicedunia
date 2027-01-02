@@ -102,6 +102,7 @@ const IMPORT_TEMPLATE_HEADERS = [
   'mrp_paise',
   'selling_price_paise',
   'image_urls',
+  'specifications',
 ];
 
 function getImportTemplateCsv() {
@@ -166,6 +167,7 @@ async function exportProductsToCsv(query = {}) {
       status: p.status,
       ...(includePricing ? { mrp_paise: p.mrpPaise ?? 0, selling_price_paise: p.offerPricePaise ?? 0 } : {}),
       image_urls: imageUrls,
+      specifications: p.specifications ? JSON.stringify(p.specifications) : '',
     };
     rows.push(baseRow);
     for (const v of p.variants || []) {

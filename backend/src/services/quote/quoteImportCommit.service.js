@@ -1,5 +1,6 @@
 const {
   quoteImportBatchDetailResponseSchema,
+  quoteImportBatchListResponseSchema,
   quoteImportConfirmResponseSchema,
   quoteSlugify,
   resolveCanonicalQuoteBrand,
@@ -16,12 +17,13 @@ const { recordPublicationAudit } = require('../publication.service');
 const { escapeRegex } = require('../../utils/pagination');
 const { stringifyCsv } = require('./quoteCsv.service');
 const { toBatchDto, toRowDto } = require('./quoteImportPreview.service');
+const { assertPublishedImagesCount, validateAndCleanSpecs } = require('./quoteProductAdmin.service');
 
 const createDoc = async (Model, doc, session) =>
   session ? (await Model.create([doc], { session }))[0] : await Model.create(doc);
 
-async function resolveBrandId(brandName, session = null) {
-  if (!brandName) return null;
+async function resolveBrandId(brandName, status, session = null) {
+  if (!brandName) return undefined;
   const resolved = resolveCanonicalQuoteBrand(brandName);
   const slug =
     resolved.status === 'canonical' || resolved.status === 'alias'
@@ -29,9 +31,18 @@ async function resolveBrandId(brandName, session = null) {
       : quoteSlugify(brandName);
   const name =
     resolved.status === 'canonical' || resolved.status === 'alias' ? resolved.brand.name : brandName.trim();
-  if (!slug) return null;
-  let brand = await DeviceBrand.findOne({ slug }).session(session).select('_id').lean();
+  if (!slug) return undefined;
+  let brand = await DeviceBrand.findOne({
+    $or: [{ slug }, { aliases: slug }, { name: { $regex: `^${escapeRegex(name)}$`, $options: 'i' } }],
+    isDeleted: { $ne: true },
+  })
+    .session(session)
+    .select('_id')
+    .lean();
   if (!brand) {
+    if (status === CONTENT_STATUS.PUBLISHED) {
+      throw Object.assign(new Error(`Brand "${brandName}" does not exist for PUBLISHED product`), { status: 400 });
+    }
     brand = await createDoc(
       DeviceBrand,
       { name, slug, deviceTypes: [DEVICE_TYPES.CCTV], deskEnabled: false, publicStatus: CONTENT_STATUS.DRAFT },
@@ -41,49 +52,65 @@ async function resolveBrandId(brandName, session = null) {
   return brand._id;
 }
 
-async function resolveCategoryId(categoryName, session = null) {
-  if (!categoryName) return null;
+async function resolveCategoryId(categoryName, status, session = null) {
+  if (!categoryName) {
+    if (status === CONTENT_STATUS.PUBLISHED) {
+      throw Object.assign(new Error('Published products require a PUBLISHED category'), { status: 400 });
+    }
+    return undefined;
+  }
   const slug = quoteSlugify(categoryName);
   let cat = await QuoteCategory.findOne({
     $or: [{ slug }, { name: { $regex: `^${escapeRegex(categoryName.trim())}$`, $options: 'i' } }],
   })
     .session(session)
-    .select('_id')
+    .select('_id status')
     .lean();
+  if (status === CONTENT_STATUS.PUBLISHED) {
+    if (!cat || cat.status !== CONTENT_STATUS.PUBLISHED) {
+      throw Object.assign(new Error(`Category "${categoryName}" must exist and be PUBLISHED`), { status: 400 });
+    }
+    return cat._id;
+  }
   if (!cat && slug) {
     cat = await createDoc(QuoteCategory, { name: categoryName.trim(), slug, status: CONTENT_STATUS.DRAFT }, session);
   }
-  return cat?._id || null;
+  return cat?._id;
 }
 
 async function applyCreateRow(row, actor, session = null) {
   const data = row.rawData || {};
-  const [brandId, categoryId] = await Promise.all([
-    resolveBrandId(data.brandName, session),
-    resolveCategoryId(data.categoryName, session),
-  ]);
   const status = data.status === CONTENT_STATUS.PUBLISHED ? assertCanTransitionStatus(CONTENT_STATUS.PUBLISHED, actor) : CONTENT_STATUS.DRAFT;
+  const images = (data.imageUrls || []).map((url, idx) => ({ url, sortOrder: idx, isPrimary: idx === 0 }));
+  assertPublishedImagesCount(status, images);
+  const [brandId, categoryId] = await Promise.all([
+    resolveBrandId(data.brandName, status, session),
+    resolveCategoryId(data.categoryName, status, session),
+  ]);
+  const categoryIds = categoryId ? [categoryId] : [];
+  const cleanedSpecs = await validateAndCleanSpecs(categoryIds, null, data.specifications || {}, status);
   const created = await createDoc(
     QuoteProduct,
     {
-      brandId,
-      categoryIds: categoryId ? [categoryId] : [],
+      ...(brandId ? { brandId } : {}),
+      categoryIds,
       name: data.name,
       slug: data.slug || quoteSlugify(data.name),
       productRole: data.productRole,
-      model: data.model ?? null,
-      mpn: data.mpn || undefined,
-      barcode: data.barcode || undefined,
-      gtin: data.gtin || undefined,
-      description: data.description ?? null,
+      ...(data.model ? { model: data.model } : {}),
+      ...(data.mpn ? { mpn: data.mpn } : {}),
+      ...(data.barcode ? { barcode: data.barcode } : {}),
+      ...(data.gtin ? { gtin: data.gtin } : {}),
+      ...(data.description ? { description: data.description } : {}),
+      specifications: cleanedSpecs,
       status,
       slugLocked: status !== CONTENT_STATUS.DRAFT,
       mrpPaise: data.mrpPaise ?? 0,
       offerPricePaise: data.sellingPricePaise ?? 0,
       variants: data.sku
-        ? [{ sku: data.sku, model: data.model || null, mrpPaise: data.mrpPaise ?? null, offerPricePaise: data.sellingPricePaise ?? null }]
+        ? [{ sku: data.sku, ...(data.model ? { model: data.model } : {}), mrpPaise: data.mrpPaise, offerPricePaise: data.sellingPricePaise }]
         : [],
-      images: (data.imageUrls || []).map((url, idx) => ({ url, sortOrder: idx, isPrimary: idx === 0 })),
+      images,
     },
     session,
   );
@@ -116,6 +143,21 @@ async function applyUpdateRow(row, actor, session = null) {
   } else {
     for (const key of ['name', 'description', 'model', 'mpn', 'barcode', 'gtin', 'productRole']) {
       if (data[key] !== undefined) product[key] = data[key];
+    }
+    if (data.brandName) product.brandId = await resolveBrandId(data.brandName, product.status, session);
+    if (data.categoryName) {
+      const catId = await resolveCategoryId(data.categoryName, product.status, session);
+      if (catId) product.categoryIds = [catId, ...(product.categoryIds || []).filter((id) => String(id) !== String(catId))];
+    } else if (product.status === CONTENT_STATUS.PUBLISHED) {
+      const pubCat = await QuoteCategory.exists({ _id: { $in: product.categoryIds || [] }, status: CONTENT_STATUS.PUBLISHED });
+      if (!pubCat) throw Object.assign(new Error('Published product requires a PUBLISHED category'), { status: 400 });
+    }
+    if (data.imageUrls) product.images = data.imageUrls.map((url, idx) => ({ url, sortOrder: idx, isPrimary: idx === 0 }));
+    assertPublishedImagesCount(product.status, product.images || []);
+    if (data.specifications !== undefined || data.categoryName || product.status === CONTENT_STATUS.PUBLISHED) {
+      product.specifications = await validateAndCleanSpecs(
+        product.categoryIds, product.templateId, data.specifications ?? product.specifications, product.status,
+      );
     }
     if (data.mrpPaise !== undefined) product.mrpPaise = data.mrpPaise;
     if (data.sellingPricePaise !== undefined) product.offerPricePaise = data.sellingPricePaise;
@@ -171,7 +213,7 @@ async function listImportBatches(query = {}) {
     QuoteImportBatch.find().sort({ createdAt: -1 }).skip(offset).limit(limit).lean(),
     QuoteImportBatch.countDocuments(),
   ]);
-  return { items: rows.map(toBatchDto), total };
+  return quoteImportBatchListResponseSchema.parse({ items: rows.map(toBatchDto), total });
 }
 
 async function getImportBatchDetail(batchId) {

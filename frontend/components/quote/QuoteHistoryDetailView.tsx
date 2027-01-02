@@ -25,7 +25,7 @@ export function QuoteHistoryDetailView({ id }: { id: string }) {
     <div className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <Link href="/quote/history" className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 text-xs font-semibold text-[var(--brand-muted)] hover:text-[var(--brand-primary)]">
-          <ArrowLeftIcon /> Back to My Quotations
+          <ArrowLeftIcon /> Back to Quotation History
         </Link>
         {quotation?.issuedDocument && (
           <div className="hidden md:flex items-center gap-2">
@@ -55,7 +55,7 @@ export function QuoteHistoryDetailView({ id }: { id: string }) {
               href="/quote/history"
               className="sd-compact inline-flex min-h-[36px] items-center rounded-lg bg-[var(--brand-primary)] px-3.5 text-xs font-semibold text-white"
             >
-              Back to My Quotes
+              Back to Quotation History
             </Link>
           }
         />

@@ -24,16 +24,15 @@ interface QuoteDiscoveryHomeProps {
   onRetry: () => void;
 }
 
-/** Discovery storefront ordering: Shop by Category -> Featured Hardware -> Shop by Brand. */
+/** Discovery catalogue ordering: Browse by Category -> Featured Hardware -> Browse by Brand. */
 export function QuoteDiscoveryHome({
   categories, brands, products, loading, error,
   onBrowseAll, onSelectCategory, onSelectBrand,
   getBasketQty, onAddProduct, onSetBasketQty, onRetry,
 }: QuoteDiscoveryHomeProps) {
   const byId = new Map(categories.map((c) => [c.id, c]));
-  const parentIds = new Set(categories.map((c) => c.parentId).filter(Boolean));
-  const preferred = categories.length > 2 ? categories.filter((c) => !parentIds.has(c.id)) : categories;
-  const visibleCats = (preferred.length > 0 ? preferred : categories).slice(0, 8);
+  const rootCategories = categories.filter((c) => !c.parentId || !byId.has(c.parentId));
+  const visibleCats = (rootCategories.length > 0 ? rootCategories : categories).slice(0, 8);
 
   return (
     <div className="space-y-6">
@@ -41,38 +40,39 @@ export function QuoteDiscoveryHome({
         <section aria-labelledby="quote-cat-heading" className="space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <h2 id="quote-cat-heading" className="text-xs sm:text-sm font-medium text-[var(--brand-muted)]">
-              Shop by Category
+              Browse by Category
             </h2>
-            {categories.length > 8 && (
+            {(rootCategories.length > 8 || categories.length > visibleCats.length) && (
               <button type="button" onClick={onBrowseAll} className="sd-compact text-xs font-medium text-[var(--brand-primary)] hover:underline">
                 View All &rarr;
               </button>
             )}
           </div>
           <div className="grid grid-cols-1 gap-2 min-[340px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-            {visibleCats.map((cat) => {
-              const parentName = cat.parentId ? byId.get(cat.parentId)?.name : undefined;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => onSelectCategory(cat.slug)}
-                  className="flex min-h-[56px] items-center gap-2.5 rounded-xl border border-[var(--brand-border)] bg-white p-2.5 text-left transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)]/30"
-                >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[var(--brand-primary-light)] text-[var(--brand-primary)]">
-                    {cat.imageUrl ? (
-                      <QuoteProductThumb src={cat.imageUrl} alt={cat.name} className="h-full w-full object-contain p-0.5" />
-                    ) : (
-                      <GridIcon className="h-4 w-4 shrink-0" />
-                    )}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    {parentName && <span className="block truncate text-[10px] text-[var(--brand-muted)]">{parentName}</span>}
-                    <span className="line-clamp-2 block text-xs font-medium leading-snug text-[var(--brand-text)]">{cat.name}</span>
-                  </span>
-                </button>
-              );
-            })}
+            {visibleCats.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => onSelectCategory(cat.slug)}
+                className="flex min-h-[56px] items-center gap-2.5 rounded-xl border border-[var(--brand-border)] bg-white p-2.5 text-left transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-light)]/30"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[var(--brand-primary-light)] text-[var(--brand-primary)]">
+                  {cat.imageUrl ? (
+                    <QuoteProductThumb src={cat.imageUrl} alt={cat.name} className="h-full w-full object-contain p-0.5" />
+                  ) : (
+                    <GridIcon className="h-4 w-4 shrink-0" />
+                  )}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="line-clamp-2 block text-xs font-medium leading-snug text-[var(--brand-text)]">{cat.name}</span>
+                  {typeof cat.productCount === 'number' && (
+                    <span className="block truncate text-[11px] tabular-nums text-[var(--brand-muted)]">
+                      {cat.productCount} {cat.productCount === 1 ? 'product' : 'products'}
+                    </span>
+                  )}
+                </span>
+              </button>
+            ))}
           </div>
         </section>
       )}
@@ -110,7 +110,7 @@ export function QuoteDiscoveryHome({
       {brands.length > 0 && (
         <section aria-labelledby="quote-brand-heading" className="space-y-2.5">
           <h2 id="quote-brand-heading" className="text-xs sm:text-sm font-medium text-[var(--brand-muted)]">
-            Shop by Brand
+            Browse by Brand
           </h2>
           <div className="flex flex-wrap gap-2.5">
             {brands.slice(0, 12).map((brand) => (

@@ -19,11 +19,11 @@ export function QuoteHistoryView() {
     <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
       <div className="flex items-center justify-between gap-2">
         <Link href="/quote" className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 text-xs font-semibold text-[var(--brand-muted)] hover:text-[var(--brand-primary)]">
-          <ArrowLeftIcon /> Quote Store
+          <ArrowLeftIcon /> Quote Catalogue
         </Link>
       </div>
 
-      <PageHeader title="My Quotations" />
+      <PageHeader title="Quotation History" />
 
       {loading ? (
         <SkeletonPanel variant="table" label="Loading quotation history" />
@@ -33,7 +33,7 @@ export function QuoteHistoryView() {
         <StateBanner
           tone="empty"
           message="No quotation requests found for this browser session yet."
-          action={<Link href="/quote?view=all" className="sd-compact px-3 py-1.5 rounded-lg bg-[var(--brand-primary)] text-white text-xs font-semibold">Start a Quote</Link>}
+          action={<Link href="/quote?view=all" className="sd-compact px-3 py-1.5 rounded-lg bg-[var(--brand-primary)] text-white text-xs font-semibold">Request Quotation</Link>}
         />
       ) : (
         <ul className="divide-y divide-[var(--brand-border)] border border-[var(--brand-border)] rounded-xl bg-white">

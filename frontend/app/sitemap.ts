@@ -17,6 +17,7 @@ type SitemapService = {
 type SitemapBlog = { slug: string; status?: string; isPublished?: boolean; isArchived?: boolean; updatedAt?: string; createdAt?: string };
 type SitemapBrand = { slug: string; publicStatus?: string; updatedAt?: string };
 type SitemapSettings = { updatedAt?: string; serviceAreas?: Array<{ slug?: string; status?: string }> };
+type SitemapQuoteProductList = { items?: Array<{ slug: string }>; total?: number };
 
 type SitemapSnapshot = {
   categories?: SitemapCategory[];
@@ -24,6 +25,7 @@ type SitemapSnapshot = {
   blogs?: SitemapBlog[];
   brands?: SitemapBrand[];
   settings?: SitemapSettings;
+  quoteProducts?: SitemapQuoteProductList;
 };
 
 let lastKnownSnapshot: SitemapSnapshot = {};
@@ -39,6 +41,24 @@ function fetchSitemapJson<T>(endpoint: string, tag: string) {
     cacheKey: `sitemap:${endpoint}`,
     tags: [tag],
   }).then((res) => res.payload);
+}
+
+async function fetchAllSitemapQuoteProducts(): Promise<{ data?: SitemapQuoteProductList }> {
+  const items: Array<{ slug: string }> = [];
+  let offset = 0;
+  let total = 0;
+  while (true) {
+    const page = await fetchSitemapJson<SitemapQuoteProductList>(
+      `${API_ENDPOINTS.PUBLIC.QUOTE_PRODUCTS}?limit=100&offset=${offset}`,
+      'quote-products',
+    );
+    const batch = page?.data?.items || [];
+    total = page?.data?.total ?? batch.length;
+    items.push(...batch);
+    if (batch.length === 0 || items.length >= total) break;
+    offset += batch.length;
+  }
+  return { data: { items, total } };
 }
 
 function resolveSection<K extends keyof SitemapSnapshot>(
@@ -79,12 +99,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastKnownEpoch = epoch;
   }
 
-  const [catSettled, svcSettled, blogSettled, brandSettled, settingsSettled] = await Promise.allSettled([
+  const [catSettled, svcSettled, blogSettled, brandSettled, settingsSettled, quoteSettled] = await Promise.allSettled([
     fetchSitemapJson<SitemapCategory[]>(API_ENDPOINTS.PUBLIC.CATEGORIES, 'categories'),
     fetchSitemapJson<SitemapService[]>(API_ENDPOINTS.PUBLIC.SERVICES, 'services'),
     fetchSitemapJson<SitemapBlog[]>(API_ENDPOINTS.PUBLIC.BLOGS, 'blogs'),
     fetchSitemapJson<SitemapBrand[]>(API_ENDPOINTS.PUBLIC.BRANDS, 'brands'),
     fetchSitemapJson<SitemapSettings>(API_ENDPOINTS.PUBLIC.SETTINGS_LOGO, 'settings'),
+    fetchAllSitemapQuoteProducts(),
   ]);
 
   const categories = resolveSection(catSettled, 'categories', []);
@@ -92,6 +113,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const blogs = resolveSection(blogSettled, 'blogs', []);
   const brands = resolveSection(brandSettled, 'brands', []);
   const settings = resolveSection(settingsSettled, 'settings', {});
+  const quoteProducts = resolveSection(quoteSettled, 'quoteProducts', { items: [] });
 
   const settingsUpdated = settings.updatedAt ? new Date(settings.updatedAt) : undefined;
   const categoryPages: MetadataRoute.Sitemap = categories
@@ -139,5 +161,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     }));
 
-  return [...staticPages, ...locationPages, ...categoryPages, ...servicePages, ...brandPages, ...blogPages];
+  const quoteProductPages: MetadataRoute.Sitemap = (quoteProducts.items || [])
+    .filter((p) => Boolean(p.slug))
+    .map((p) => ({
+      url: `${base}/quote/${p.slug}`,
+      changeFrequency: 'weekly',
+      priority: 0.75,
+    }));
+
+  return [...staticPages, ...locationPages, ...categoryPages, ...servicePages, ...brandPages, ...blogPages, ...quoteProductPages];
 }

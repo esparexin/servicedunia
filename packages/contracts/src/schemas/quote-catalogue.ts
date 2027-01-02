@@ -136,7 +136,10 @@ export const adminQuoteProductCreateSchema = z
       (data.images.length >= QUOTE_PRODUCT_IMAGE_LIMITS.MIN_FOR_PUBLISHED &&
         data.images.length <= QUOTE_PRODUCT_IMAGE_LIMITS.MAX_PER_PRODUCT),
     {
-      message: `Published products must have between ${QUOTE_PRODUCT_IMAGE_LIMITS.MIN_FOR_PUBLISHED} and ${QUOTE_PRODUCT_IMAGE_LIMITS.MAX_PER_PRODUCT} images`,
+      message:
+        QUOTE_PRODUCT_IMAGE_LIMITS.MIN_FOR_PUBLISHED > 0
+          ? `Published products must have between ${QUOTE_PRODUCT_IMAGE_LIMITS.MIN_FOR_PUBLISHED} and ${QUOTE_PRODUCT_IMAGE_LIMITS.MAX_PER_PRODUCT} images`
+          : `Product cannot have more than ${QUOTE_PRODUCT_IMAGE_LIMITS.MAX_PER_PRODUCT} images`,
       path: ['images'],
     },
   );
@@ -187,6 +190,13 @@ export const publicQuoteProductSchema = z
   })
   .strict();
 
+export const publicQuoteBrandListResponseSchema = z
+  .object({
+    items: z.array(publicRefSchema),
+    total: z.number().int().nonnegative(),
+  })
+  .strict();
+
 export const publicQuoteProductListResponseSchema = z
   .object({
     items: z.array(publicQuoteProductSchema),
@@ -230,6 +240,7 @@ export type QuoteProductVariantInput = z.infer<typeof quoteProductVariantInputSc
 export type QuoteProductImageInput = z.infer<typeof quoteProductImageInputSchema>;
 export type AdminQuoteProductCreate = z.infer<typeof adminQuoteProductCreateSchema>;
 export type PublicQuoteProductDto = z.infer<typeof publicQuoteProductSchema>;
+export type PublicQuoteBrandListResponse = z.infer<typeof publicQuoteBrandListResponseSchema>;
 export type PublicQuoteProductListResponse = z.infer<typeof publicQuoteProductListResponseSchema>;
 export type PublicQuoteProductQuery = z.infer<typeof publicQuoteProductQuerySchema>;
 export type PublicQuoteRecommendationItem = z.infer<typeof publicQuoteRecommendationItemSchema>;

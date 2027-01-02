@@ -20,10 +20,10 @@ function QuantityControl({ unit, cartQty, onDecrease, onIncrease, compact = fals
   unit: string; cartQty: number; onDecrease: () => void; onIncrease: () => void; compact?: boolean;
 }) {
   return (
-    <div role="group" aria-label={`Quantity (${unit})`} className="flex shrink-0 items-center rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-primary-light)] text-[var(--brand-primary)]">
-      <button type="button" onClick={onDecrease} aria-label="Decrease cart quantity" className="sd-compact h-11 w-11 flex items-center justify-center font-bold hover:bg-[var(--brand-primary)]/15">-</button>
+    <div role="group" aria-label={`Required Quantity (${unit})`} className="flex shrink-0 items-center rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-primary-light)] text-[var(--brand-primary)]">
+      <button type="button" onClick={onDecrease} aria-label="Decrease required quantity" className="sd-compact h-11 w-11 flex items-center justify-center font-bold hover:bg-[var(--brand-primary)]/15">-</button>
       <span aria-live="polite" className={`tabular-nums text-center text-sm font-semibold ${compact ? 'w-8' : 'w-12'}`}>{cartQty}</span>
-      <button type="button" onClick={onIncrease} aria-label="Increase cart quantity" className="sd-compact h-11 w-11 flex items-center justify-center font-bold hover:bg-[var(--brand-primary)]/15">+</button>
+      <button type="button" onClick={onIncrease} aria-label="Increase required quantity" className="sd-compact h-11 w-11 flex items-center justify-center font-bold hover:bg-[var(--brand-primary)]/15">+</button>
     </div>
   );
 }
@@ -82,10 +82,10 @@ export function QuoteProductDetailView({ slug }: { slug: string }) {
 
   return (
     <div ref={containerRef} className="mx-auto max-w-7xl overscroll-y-contain px-3 py-4 pb-8 sm:px-6 sm:py-6 lg:px-8 space-y-5">
-      <div className="md:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <button type="button" onClick={handleBackToListing} className="sd-compact inline-flex min-h-[38px] items-center gap-1.5 text-xs font-semibold text-[var(--brand-muted)] hover:text-[var(--brand-primary)]"><ArrowLeftIcon /> Back to Products</button>
+        <div className="hidden md:block"><BreadcrumbNav items={[{ label: 'Catalogue', href: '/quote' }, ...(product.categories[0] ? [{ label: product.categories[0].name, href: `/quote?category=${product.categories[0].slug}` }] : []), { label: product.name }]} /></div>
       </div>
-      <div className="hidden md:block"><BreadcrumbNav items={[{ label: 'Store', href: '/quote' }, ...(product.categories[0] ? [{ label: product.categories[0].name, href: `/quote?category=${product.categories[0].slug}` }] : []), { label: product.name }]} /></div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
         <div className="lg:col-span-6 lg:sticky lg:top-20"><QuoteProductGallery productName={product.name} images={product.images} /></div>
@@ -127,12 +127,12 @@ export function QuoteProductDetailView({ slug }: { slug: string }) {
             </section>
           )}
           <details className="border-t border-[var(--brand-border)] pt-2.5 text-xs text-[var(--brand-muted)]">
-            <summary className="cursor-pointer font-medium text-[var(--brand-text)] select-none">Prices are shared via official quote and confirmed when issued. <span className="text-[var(--brand-primary)] underline">Details</span></summary>
+            <summary className="cursor-pointer font-medium text-[var(--brand-text)] select-none">Quotation request only — does not confirm a purchase. <span className="text-[var(--brand-primary)] underline">Details</span></summary>
             <p className="mt-1.5 leading-relaxed">{QUOTE_PRICING_DISCLOSURES.PRIMARY}</p>
           </details>
           <div className="hidden md:flex items-center gap-3 pt-1">
-            {cartQty > 0 ? <QuantityControl unit={product.unit} cartQty={cartQty} onDecrease={handleDec} onIncrease={handleInc} /> : <Button type="button" variant="outline" onClick={handleInc}>+ Add to Quote</Button>}
-            <Button type="button" variant="primary" className="flex-1" onClick={handleRequestQuote}>{cartQty > 0 ? 'View Quote Cart →' : 'Request Quote'}</Button>
+            {cartQty > 0 ? <QuantityControl unit={product.unit} cartQty={cartQty} onDecrease={handleDec} onIncrease={handleInc} /> : <Button type="button" variant="outline" onClick={handleInc}>+ Add to Quote Cart</Button>}
+            <Button type="button" variant="primary" className="flex-1" onClick={handleRequestQuote}>{cartQty > 0 ? 'View Quote Cart →' : 'Request Quotation'}</Button>
           </div>
         </div>
       </div>
@@ -142,8 +142,8 @@ export function QuoteProductDetailView({ slug }: { slug: string }) {
       <QuoteProductRelationsSection headingId="quote-related-heading" title="Related Products" products={relatedProducts}
         getBasketQty={getBasketQty} onAddProduct={basket.addProduct} onSetBasketQty={basket.setCatalogueItemQuantity} />
       <MobileActionBar ariaLabel="Product quotation actions" hideOnKeyboard={false}>
-        {cartQty > 0 ? <QuantityControl compact unit={product.unit} cartQty={cartQty} onDecrease={handleDec} onIncrease={handleInc} /> : <Button type="button" variant="outline" size="sm" onClick={handleInc}>+ Add to Quote</Button>}
-        <Button type="button" variant="primary" className="flex-1" onClick={handleRequestQuote}>{cartQty > 0 ? 'View Quote Cart →' : 'Request Quote'}</Button>
+        {cartQty > 0 ? <QuantityControl compact unit={product.unit} cartQty={cartQty} onDecrease={handleDec} onIncrease={handleInc} /> : <Button type="button" variant="outline" size="sm" onClick={handleInc}>+ Add to Quote Cart</Button>}
+        <Button type="button" variant="primary" className="flex-1" onClick={handleRequestQuote}>{cartQty > 0 ? 'View Quote Cart →' : 'Request Quotation'}</Button>
       </MobileActionBar>
     </div>
   );

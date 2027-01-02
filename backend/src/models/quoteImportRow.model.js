@@ -5,7 +5,7 @@ const quoteImportRowSchema = new mongoose.Schema(
   {
     batchId: { type: mongoose.Schema.Types.ObjectId, ref: 'QuoteImportBatch', required: true, index: true },
     rowNumber: { type: Number, required: true, min: 1 },
-    productId: { type: mongoose.Schema.Types.ObjectId, ref: 'QuoteProduct', default: null },
+    productId: { type: mongoose.Schema.Types.ObjectId, ref: 'QuoteProduct' },
     rawData: { type: mongoose.Schema.Types.Mixed, required: true },
     status: { type: String, enum: QUOTE_IMPORT_ROW_STATUSES, default: 'pending' },
     errors: { type: mongoose.Schema.Types.Mixed, default: null },

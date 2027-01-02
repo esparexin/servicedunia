@@ -1,13 +1,10 @@
 import {
   API_ENDPOINTS,
-  PRICING_DISCOUNT_TYPES,
-  paiseToRupeeInput,
-  quoteSlugify,
-  rupeesToPaise,
   type AdminQuoteCategoryCreate,
   type AdminQuoteCategoryUpdate,
   type AdminQuoteProductCreate,
   type AdminQuoteProductDetailResponse,
+  type AdminQuoteProductListItem,
   type AdminQuoteProductListResponse,
   type AdminQuoteProductUpdate,
   type AdminQuoteRelationshipCreate,
@@ -18,8 +15,6 @@ import {
   type AdminQuotationListResponse,
   type ContentStatus,
   type DeviceBrandDto,
-  type GalleryImageDto,
-  type PricingDiscountType,
   type QuotationMetricsResponse,
   type QuoteStatus,
   type QuoteCategoryListResponse,
@@ -65,14 +60,44 @@ export const fetchAdminQuotationById = (token: string, id: string, signal?: Abor
 export const updateAdminQuotationStatus = (token: string, id: string, status: QuoteStatus) =>
   adminCall<AdminQuotationDetail>('PATCH', API_ENDPOINTS.ADMIN.QUOTATION_STATUS(id), token, { status });
 
-export const fetchAdminQuoteBrands = (token: string, signal?: AbortSignal) =>
-  adminCall<{ items?: DeviceBrandDto[] } | DeviceBrandDto[]>(
+export async function fetchAllAdminQuoteBrands(token: string, signal?: AbortSignal): Promise<DeviceBrandDto[]> {
+  const first = await adminCall<{ items?: DeviceBrandDto[]; pagination?: { pages?: number } } | DeviceBrandDto[]>(
     'GET',
-    `${API_ENDPOINTS.ADMIN.BRANDS}${buildListQueryString({ limit: 100 })}`,
+    `${API_ENDPOINTS.ADMIN.BRANDS}${buildListQueryString({ page: 1, limit: 100 })}`,
     token,
     undefined,
     signal,
-  ).then((res) => (Array.isArray(res) ? res : res?.items || []));
+  );
+  if (Array.isArray(first)) return first;
+  const items = [...(first?.items || [])];
+  const pages = first?.pagination?.pages || 1;
+  for (let page = 2; page <= pages; page += 1) {
+    const next = await adminCall<{ items?: DeviceBrandDto[] }>(
+      'GET',
+      `${API_ENDPOINTS.ADMIN.BRANDS}${buildListQueryString({ page, limit: 100 })}`,
+      token,
+      undefined,
+      signal,
+    );
+    items.push(...(next?.items || []));
+  }
+  return items;
+}
+
+async function fetchAllOffsetPages<T>(
+  fetchPage: (offset: number) => Promise<{ items: T[]; total: number }>,
+): Promise<T[]> {
+  const all: T[] = [];
+  let offset = 0;
+  while (true) {
+    const res = await fetchPage(offset);
+    const batch = res?.items || [];
+    all.push(...batch);
+    if (batch.length === 0 || all.length >= (res?.total || 0)) break;
+    offset += batch.length;
+  }
+  return all;
+}
 
 export const resolveAdminQuotationItems = (token: string, id: string, payload: AdminQuotationItemsResolve) =>
   adminCall<AdminQuotationDetail>('PATCH', API_ENDPOINTS.ADMIN.QUOTATION_ITEMS(id), token, payload);
@@ -95,6 +120,13 @@ export const fetchAdminQuoteCategories = (
   signal?: AbortSignal,
 ) => adminCall<QuoteCategoryListResponse>('GET', `${API_ENDPOINTS.ADMIN.QUOTE_CATEGORIES}${buildListQueryString(params)}`, token, undefined, signal);
 
+export const fetchAllAdminQuoteCategories = (
+  token: string,
+  params?: { q?: string; status?: string },
+  signal?: AbortSignal,
+): Promise<QuoteCategoryResponse[]> =>
+  fetchAllOffsetPages((offset) => fetchAdminQuoteCategories(token, { ...params, limit: 100, offset }, signal));
+
 export const createAdminQuoteCategory = (token: string, input: AdminQuoteCategoryCreate) =>
   adminCall<QuoteCategoryResponse>('POST', API_ENDPOINTS.ADMIN.QUOTE_CATEGORIES, token, input);
 
@@ -112,6 +144,13 @@ export const fetchAdminQuoteProducts = (
   params?: { limit?: number; offset?: number; q?: string; status?: string; brandId?: string; categoryId?: string },
   signal?: AbortSignal,
 ) => adminCall<AdminQuoteProductListResponse>('GET', `${API_ENDPOINTS.ADMIN.QUOTE_PRODUCTS}${buildListQueryString(params)}`, token, undefined, signal);
+
+export const fetchAllAdminQuoteProducts = (
+  token: string,
+  params?: { q?: string; status?: string; brandId?: string; categoryId?: string },
+  signal?: AbortSignal,
+): Promise<AdminQuoteProductListItem[]> =>
+  fetchAllOffsetPages((offset) => fetchAdminQuoteProducts(token, { ...params, limit: 100, offset }, signal));
 
 export const fetchAdminQuoteProductById = (token: string, id: string, signal?: AbortSignal) =>
   adminCall<AdminQuoteProductDetailResponse>('GET', API_ENDPOINTS.ADMIN.QUOTE_PRODUCT_BY_ID(id), token, undefined, signal);
@@ -179,40 +218,8 @@ export const confirmQuoteImportBatch = (token: string, batchId: string) =>
 export const fetchQuoteImportBatches = (token: string, signal?: AbortSignal) =>
   adminCall<{ items: QuoteImportBatchResponse[]; total: number }>('GET', API_ENDPOINTS.ADMIN.QUOTE_IMPORTS_BATCHES, token, undefined, signal);
 
-export interface QuoteProductEditorValues {
-  name: string;
-  slug: string;
-  brandId: string;
-  categoryId: string;
-  templateId: string;
-  model: string;
-  mpn: string;
-  unit: string;
-  description: string;
-  mrpRupees: string;
-  offerRupees: string;
-  discountType: PricingDiscountType;
-  discountValue: string;
-  specifications: Record<string, unknown>;
-  gallery: GalleryImageDto[];
-}
-
-export const toInitialQuoteProductValues = (product: AdminQuoteProductDetailResponse | null): QuoteProductEditorValues => ({
-  name: product?.name || '', slug: product?.slug || '', brandId: product?.brandId || '', categoryId: product?.categories[0]?.id || '',
-  templateId: product?.templateId || '', model: product?.model || '', mpn: product?.mpn || '', unit: product?.unit || 'piece',
-  description: product?.description || '', mrpRupees: paiseToRupeeInput(product?.mrpPaise || 0, true), offerRupees: paiseToRupeeInput(product?.offerPricePaise || 0, true),
-  discountType: product?.discountType || PRICING_DISCOUNT_TYPES.NONE, discountValue: String(product?.discountValue || 0),
-  specifications: product?.specifications || {},
-  gallery: (product?.images || []).map((img, idx) => ({ secure_url: img.url, public_id: '', alt: img.altText || '', order: idx })),
-});
-
-export const buildQuoteProductPayload = (values: QuoteProductEditorValues) => ({
-  name: values.name.trim(), slug: values.slug.trim() || quoteSlugify(values.name),
-  brandId: values.brandId || null, categoryIds: values.categoryId ? [values.categoryId] : [], templateId: values.templateId || null,
-  model: values.model.trim() || null, mpn: values.mpn.trim() || null, unit: values.unit.trim() || 'piece', description: values.description.trim() || null,
-  mrpPaise: values.mrpRupees ? rupeesToPaise(values.mrpRupees) : 0, offerPricePaise: values.offerRupees ? rupeesToPaise(values.offerRupees) : 0,
-  discountType: values.discountType,
-  discountValue: values.discountType === 'fixed' ? rupeesToPaise(values.discountValue || '0') : Math.round(Number(values.discountValue || '0')),
-  specifications: values.specifications,
-  images: values.gallery.map((g, idx) => ({ url: g.secure_url, altText: g.alt || '', sortOrder: idx, isPrimary: idx === 0, rightsStatus: 'manual_upload' as const })),
-});
+export {
+  buildQuoteProductPayload,
+  toInitialQuoteProductValues,
+  type QuoteProductEditorValues,
+} from './quote-product-form';

@@ -28,7 +28,7 @@ function buildGuestProfileDto(session) {
 }
 
 async function submitGuestEnquiry(input, guestSession) {
-  const cleanKey = input.idempotencyKey?.trim() || null;
+  const cleanKey = input.idempotencyKey?.trim() || undefined;
   if (cleanKey) {
     const existing = await Quotation.findOne({ idempotencyKey: cleanKey }).lean();
     if (existing) {
@@ -59,7 +59,7 @@ async function submitGuestEnquiry(input, guestSession) {
 
   const settingsDoc = await Setting.findOne().lean();
   const shouldAutoIssue = Boolean(settingsDoc?.quoteAutoIssue);
-  const expectedResponseText = settingsDoc?.quoteResponseTimeframe?.trim() || null;
+  const expectedResponseText = settingsDoc?.quoteResponseTimeframe?.trim() || undefined;
   const companySnapshot = await getQuoteCompanySnapshot();
   const referenceNumber = await nextDocumentNumber(QUOTE_REFERENCE_PREFIX, QUOTE_REFERENCE_PREFIX);
 
@@ -67,16 +67,16 @@ async function submitGuestEnquiry(input, guestSession) {
   const status = shouldAutoIssue ? QUOTE_STATUS.ISSUED : QUOTE_STATUS.SUBMITTED;
   const created = await Quotation.create({
     referenceNumber,
-    guestSessionId: guestSession?._id || null,
-    idempotencyKey: cleanKey,
+    ...(guestSession?._id ? { guestSessionId: guestSession._id } : {}),
+    ...(cleanKey ? { idempotencyKey: cleanKey } : {}),
     customerName: input.customerName.trim(),
-    customerEmail: input.customerEmail?.trim() || null,
-    customerPhone: input.customerPhone?.trim() || null,
-    customerAddress: input.customerAddress || null,
-    customerNotes: input.customerNotes?.trim() || null,
+    ...(input.customerEmail?.trim() ? { customerEmail: input.customerEmail.trim() } : {}),
+    ...(input.customerPhone?.trim() ? { customerPhone: input.customerPhone.trim() } : {}),
+    ...(input.customerAddress ? { customerAddress: input.customerAddress } : {}),
+    ...(input.customerNotes?.trim() ? { customerNotes: input.customerNotes.trim() } : {}),
     status,
     revisionNumber,
-    expectedResponseText,
+    ...(expectedResponseText ? { expectedResponseText } : {}),
     subtotalPaise: totals.subtotalPaise,
     discountTotalPaise: totals.discountTotalPaise,
     grandTotalPaise: totals.grandTotalPaise,
@@ -91,7 +91,7 @@ async function submitGuestEnquiry(input, guestSession) {
             grandTotalPaise: totals.grandTotalPaise,
             itemsSnapshot: [],
             companySnapshot,
-            customerAddressSnapshot: input.customerAddress || null,
+            ...(input.customerAddress ? { customerAddressSnapshot: input.customerAddress } : {}),
           },
         ]
       : [],
@@ -107,7 +107,7 @@ async function submitGuestEnquiry(input, guestSession) {
       productSlug: item.productSlug,
       variantId: item.variantId ? String(item.variantId) : null,
       variantModel: item.variantModel ?? null,
-      requestedSpecs: item.requestedSpecs ?? null,
+      ...(item.requestedSpecs ? { requestedSpecs: item.requestedSpecs } : {}),
       sku: item.sku ?? null,
       unit: item.unit,
       quantity: item.quantity,

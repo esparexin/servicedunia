@@ -2,7 +2,7 @@ import { QuoteBasketView } from '@/components/quote/QuoteBasketView';
 import { buildPageMetadata } from '@/lib/seo';
 
 export const metadata = buildPageMetadata({
-  title: 'Your Quote Basket',
+  title: 'Quote Cart',
   description: 'Review selected hardware items and submit a quotation request.',
   path: '/quote/basket',
   noIndex: true,

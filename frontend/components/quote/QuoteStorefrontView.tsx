@@ -14,6 +14,7 @@ import { QuoteFixedFooter } from './QuoteFixedFooter';
 import { QuoteListingToolbar } from './QuoteListingToolbar';
 import { QuoteProductCard } from './QuoteProductCard';
 import { QuoteSearchInput } from './QuoteSearchInput';
+import { QuoteSubcategoryBar } from './QuoteSubcategoryBar';
 
 export function QuoteStorefrontView() {
   const cat = useQuoteCatalogue();
@@ -32,7 +33,9 @@ export function QuoteStorefrontView() {
     (cat.categories.length > 1 && cat.categorySlug ? 1 : 0) +
     (cat.brandSlug ? 1 : 0) +
     Object.values(cat.specFilters).reduce((sum, list) => sum + list.length, 0);
-  const catLabel = cat.categorySlug ? cat.categories.find((c) => c.slug === cat.categorySlug)?.name : undefined;
+  const activeCat = cat.categorySlug ? cat.categories.find((c) => c.slug === cat.categorySlug) : undefined;
+  const parentCat = activeCat?.parentId ? cat.categories.find((c) => c.id === activeCat.parentId) : undefined;
+  const catLabel = activeCat?.name ?? (cat.categorySlug || undefined);
   const brandLabel = cat.brandSlug ? cat.brands.find((b) => b.slug === cat.brandSlug)?.name : undefined;
   const listingHeading = catLabel || (brandLabel ? `${brandLabel} Products` : cat.search.trim() ? `Results for "${cat.search.trim()}"` : 'All Products');
   const hasCartItems = basket.isMounted && basket.totalQuantity > 0;
@@ -53,10 +56,17 @@ export function QuoteStorefrontView() {
           {cat.isListing && (
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[var(--brand-muted)]">
-                <button type="button" onClick={resetAll} className="sd-compact font-normal hover:text-[var(--brand-primary)] hover:underline">Home</button>
+                <button type="button" onClick={cat.goHome} className="sd-compact font-normal hover:text-[var(--brand-primary)] hover:underline">Home</button>
+                {parentCat && (
+                  <>
+                    <span aria-hidden="true">/</span>
+                    <button type="button" onClick={() => cat.setCategorySlug(parentCat.slug)} className="sd-compact font-normal hover:text-[var(--brand-primary)] hover:underline">{parentCat.name}</button>
+                  </>
+                )}
                 <span aria-hidden="true">/</span>
                 <span className="font-medium text-[var(--brand-text)] truncate">{listingHeading}</span>
               </div>
+              <QuoteSubcategoryBar categories={cat.categories} selectedCategorySlug={cat.categorySlug} onSelectCategory={cat.setCategorySlug} />
               <QuoteListingToolbar
                 query={cat.search} onQueryChange={cat.setSearch} sort={cat.sort} onSortChange={cat.setSort}
                 hasFiltersAvailable={hasFiltersAvailable} sidebarOpen={sidebarOpen} activeFilterCount={activeFilterCount}

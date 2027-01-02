@@ -15,6 +15,24 @@ function optStr(val) {
   return val === null || val === undefined || val === '' ? undefined : val;
 }
 
+function unsetNullishFields(doc, patch, fields) {
+  for (const field of fields) {
+    if (patch[field] === null || patch[field] === '') {
+      doc.set(field, undefined);
+      delete patch[field];
+    }
+  }
+}
+
+function pickDefinedOptional(source, fields) {
+  const out = {};
+  for (const field of fields) {
+    const val = optStr(source[field]);
+    if (val !== undefined) out[field] = val;
+  }
+  return out;
+}
+
 function mapVariantIdentifiers(v) {
   const mpn = optStr(v.mpn);
   const barcode = optStr(v.barcode);
@@ -30,15 +48,29 @@ function mapVariantIdentifiers(v) {
   };
 }
 
-function buildQuoteProductSearchOr(rawQuery) {
-  const safe = escapeRegex(String(rawQuery || '').trim());
+function buildQuoteProductSearchOr(rawQuery, context = {}) {
+  const trimmed = String(rawQuery || '').trim();
+  const safe = escapeRegex(trimmed);
   if (!safe) return null;
-  return [
-    { name: { $regex: safe, $options: 'i' } },
-    { model: { $regex: safe, $options: 'i' } },
-    { mpn: { $regex: safe, $options: 'i' } },
-    { 'variants.sku': { $regex: safe, $options: 'i' } },
+  const rx = { $regex: safe, $options: 'i' };
+  const clauses = [
+    { name: rx },
+    { model: rx },
+    { mpn: rx },
+    { 'variants.model': rx },
+    { 'variants.mpn': rx },
+    { 'variants.sku': rx },
   ];
+  if (Array.isArray(context.brandIds) && context.brandIds.length > 0) {
+    clauses.push({ brandId: { $in: context.brandIds } });
+  }
+  if (Array.isArray(context.categoryIds) && context.categoryIds.length > 0) {
+    clauses.push({ categoryIds: { $in: context.categoryIds } });
+  }
+  for (const specClause of context.specClauses || []) {
+    clauses.push(specClause);
+  }
+  return clauses;
 }
 
 async function recordQuoteAuditAndRevalidate({ entityType, existing, prevStatus, actor }) {
@@ -59,15 +91,18 @@ async function recordQuoteAuditAndRevalidate({ entityType, existing, prevStatus,
 const toIso = (val) => (val ? new Date(val).toISOString() : new Date().toISOString());
 
 function toQuoteCategoryDto(doc) {
+  const description = optStr(doc.description);
+  const imageUrl = optStr(doc.imageUrl);
   return quoteCategoryResponseSchema.parse({
     id: String(doc._id),
     name: doc.name,
     slug: doc.slug,
     parentId: doc.parentId ? String(doc.parentId) : null,
-    description: doc.description ?? null,
-    imageUrl: doc.imageUrl ?? null,
+    ...(description !== undefined ? { description } : {}),
+    ...(imageUrl !== undefined ? { imageUrl } : {}),
     displayOrder: doc.displayOrder ?? 0,
     status: doc.status,
+    ...(typeof doc.productCount === 'number' ? { productCount: doc.productCount } : {}),
     createdAt: toIso(doc.createdAt),
     updatedAt: toIso(doc.updatedAt),
   });
@@ -202,11 +237,14 @@ function toAdminQuoteProductDetail(doc, categoryMap, brandMap) {
 
 module.exports = {
   buildQuoteProductSearchOr,
+  optStr,
+  pickDefinedOptional,
   recordQuoteAuditAndRevalidate,
   toAdminQuoteProductDetail,
   toAdminQuoteProductListItem,
   toPublicQuoteProductDto,
   toPublicQuoteRef,
   toQuoteCategoryDto,
+  unsetNullishFields,
   ...quotationDto,
 };

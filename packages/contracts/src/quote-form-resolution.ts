@@ -41,6 +41,58 @@ export function collectCategoryBranchIds<T extends CategoryHierarchyNode>(
   return Array.from(ids);
 }
 
+/** Collects a category ID and all descendant category IDs safely without cycling. */
+export function collectDescendantCategoryIds<T extends CategoryHierarchyNode>(
+  rootId: string,
+  categories: readonly T[],
+): string[] {
+  const childrenByParent = new Map<string, string[]>();
+  for (const node of categories) {
+    if (!node.parentId) continue;
+    const list = childrenByParent.get(node.parentId) ?? [];
+    list.push(node.id);
+    childrenByParent.set(node.parentId, list);
+  }
+  const visited = new Set<string>([rootId]);
+  const queue = [rootId];
+  while (queue.length > 0) {
+    const curr = queue.shift();
+    if (!curr) continue;
+    for (const childId of childrenByParent.get(curr) ?? []) {
+      if (!visited.has(childId)) {
+        visited.add(childId);
+        queue.push(childId);
+      }
+    }
+  }
+  return Array.from(visited);
+}
+
+/** Filters categories to those whose entire ancestor chain exists in the provided published set. */
+export function filterReachablePublishedCategories<T extends CategoryHierarchyNode>(
+  publishedCategories: readonly T[],
+): T[] {
+  const byId = new Map(publishedCategories.map((c) => [c.id, c]));
+  const reachable = new Set<string>();
+  const isReachable = (id: string, seen = new Set<string>()): boolean => {
+    if (reachable.has(id)) return true;
+    if (seen.has(id)) return false;
+    const node = byId.get(id);
+    if (!node) return false;
+    if (!node.parentId) {
+      reachable.add(id);
+      return true;
+    }
+    seen.add(id);
+    if (isReachable(node.parentId, seen)) {
+      reachable.add(id);
+      return true;
+    }
+    return false;
+  };
+  return publishedCategories.filter((c) => isReachable(c.id));
+}
+
 function buildAttributeConstraintMetadata(attr: TemplateFieldDto['attribute']) {
   return {
     minValue: attr.minValue ?? null,

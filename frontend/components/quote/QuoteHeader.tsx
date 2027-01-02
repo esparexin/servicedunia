@@ -52,13 +52,13 @@ export function QuoteHeader({ settings }: { settings?: SiteSettings }) {
 
           <nav aria-label="Quote navigation" className="hidden md:flex items-center gap-5">
             <Link href="/quote" aria-current={isCatalogHome ? 'page' : undefined} className={navCls(isCatalogHome)}>
-              Store
+              Catalogue
             </Link>
             <Link href="/quote?view=all" aria-current={isProducts ? 'page' : undefined} className={navCls(isProducts)}>
               Products
             </Link>
             <Link href="/quote/history" aria-current={isHistory ? 'page' : undefined} className={navCls(isHistory)}>
-              My Quotes
+              Quotation History
             </Link>
           </nav>
         </div>
@@ -68,7 +68,7 @@ export function QuoteHeader({ settings }: { settings?: SiteSettings }) {
             type="button"
             onClick={openMobileSearch}
             aria-label="Search products"
-            className="md:hidden sd-compact flex h-10 w-10 items-center justify-center rounded-lg text-[var(--brand-text)] hover:bg-[var(--brand-surface-subtle)]"
+            className="md:hidden flex h-11 w-11 items-center justify-center rounded-lg text-[var(--brand-text)] hover:bg-[var(--brand-surface-subtle)]"
           >
             <SearchIcon className="w-5 h-5 shrink-0" />
           </button>
@@ -77,7 +77,7 @@ export function QuoteHeader({ settings }: { settings?: SiteSettings }) {
             href="/quote/basket"
             aria-label={isMounted && totalQuantity > 0 ? `Quote Cart (${totalQuantity} items)` : 'Quote Cart'}
             aria-current={isBasket ? 'page' : undefined}
-            className={`sd-compact inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors ${
+            className={`inline-flex min-h-[44px] md:min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors ${
               isBasket
                 ? 'bg-[var(--brand-primary-light)] text-[var(--brand-primary)]'
                 : 'text-[var(--brand-text)] hover:bg-[var(--brand-surface-subtle)] hover:text-[var(--brand-primary)]'

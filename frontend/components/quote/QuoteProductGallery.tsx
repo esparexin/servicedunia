@@ -66,7 +66,7 @@ export function QuoteProductGallery({ productName, images }: { productName: stri
             className="sd-gallery-track h-full w-full cursor-grab active:cursor-grabbing select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--brand-focus)]"
           >
             {images.map((img, idx) => (
-              <figure key={`${img.url}-${idx}`} className="sd-gallery-slide flex h-full w-full items-center justify-center p-4 pb-8">
+              <figure key={`${img.url}-${idx}`} className="sd-gallery-slide flex h-full w-full items-center justify-center p-4 pb-11">
                 <button
                   type="button"
                   tabIndex={-1}
@@ -80,7 +80,7 @@ export function QuoteProductGallery({ productName, images }: { productName: stri
             ))}
           </div>
 
-          <nav aria-label={`${productName} image selector`} className="absolute inset-x-0 bottom-2 z-10 flex items-center justify-center gap-1">
+          <nav aria-label={`${productName} image selector`} className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-center gap-0.5">
             {images.map((_, idx) => {
               const active = idx === activeIndex;
               return (
@@ -90,7 +90,7 @@ export function QuoteProductGallery({ productName, images }: { productName: stri
                   aria-label={`Select image ${idx + 1}`}
                   aria-current={active ? 'true' : undefined}
                   onClick={(e) => { e.stopPropagation(); goToSlide(idx); }}
-                  className="sd-compact ![min-block-size:24px] ![min-inline-size:24px] inline-flex h-6 items-center justify-center px-1"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1"
                 >
                   <span className={`block h-1 rounded-full transition-all ${active ? 'w-7 bg-[var(--brand-primary)]' : 'w-4 bg-slate-300/90 hover:bg-slate-400'}`} />
                 </button>

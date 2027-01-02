@@ -185,4 +185,55 @@ test('spec filters, route state, regex safety, and form validation work determin
     ],
   });
   assert.equal(enquiryOk.success, true);
+
+  assert.equal(esmContracts.quoteDeleteResponseSchema.safeParse({ id: OID_1 }).success, true);
+  assert.equal(esmContracts.quoteDeleteResponseSchema.safeParse({ id: 'bad' }).success, false);
+  assert.equal(esmContracts.masterUnitListResponseSchema.safeParse({ items: [] }).success, true);
+  assert.equal(esmContracts.masterModelListResponseSchema.safeParse({ items: [] }).success, true);
+  assert.equal(esmContracts.masterAttributeListResponseSchema.safeParse({ items: [] }).success, true);
+  assert.equal(esmContracts.categoryAttributeListResponseSchema.safeParse({ items: [] }).success, true);
+  assert.equal(esmContracts.quoteImportBatchListResponseSchema.safeParse({ items: [], total: 0 }).success, true);
+
+  const reachable = esmContracts.filterReachablePublishedCategories([
+    { id: OID_1, parentId: null },
+    { id: OID_2, parentId: OID_1 },
+    { id: OID_3, parentId: '507f1f77bcf86cd799439099' },
+  ]);
+  assert.deepEqual(reachable.map((c) => c.id), [OID_1, OID_2]);
+  assert.deepEqual(esmContracts.collectDescendantCategoryIds(OID_1, reachable), [OID_1, OID_2]);
+
+  assert.equal(esmContracts.QUOTE_PRODUCT_IMAGE_LIMITS.MIN_FOR_PUBLISHED, 0);
+  const pubNoBrandNoImg = esmContracts.adminQuoteProductCreateSchema.safeParse({
+    name: 'Generic 16CH SMPS',
+    slug: 'generic-16ch-smps',
+    status: 'PUBLISHED',
+    categoryIds: [OID_1],
+    images: [],
+  });
+  assert.equal(pubNoBrandNoImg.success, true, 'Published product without brand or images must be allowed');
+  const badUrlImg = esmContracts.adminQuoteProductCreateSchema.safeParse({
+    name: 'Generic Item',
+    slug: 'generic-item',
+    status: 'PUBLISHED',
+    images: [{ url: 'not-a-url', altText: 'bad', sortOrder: 0, isPrimary: true }],
+  });
+  assert.equal(badUrlImg.success, false, 'Invalid supplied image URL must fail validation');
+
+  assert.equal(esmContracts.formatSpecificationValue('warranty', '6 months'), '6 Months');
+  assert.equal(esmContracts.formatSpecificationValue('warranty', '12 months'), '1 Year');
+  assert.equal(esmContracts.formatSpecificationValue('warranty', '18 months'), '18 Months');
+  assert.equal(esmContracts.formatSpecificationValue('warranty', '24 months'), '2 Years');
+  assert.equal(esmContracts.formatSpecificationValue('warranty', '36 months'), '3 Years');
+  assert.equal(esmContracts.normalizeWarrantyForSave('12 months'), '1 year');
+  assert.equal(esmContracts.normalizeWarrantyForSave('24 months'), '2 years');
+  assert.equal(esmContracts.formatSpecificationValue('warranty', '1'), '');
+  assert.deepEqual(esmContracts.formatProductSpecifications({ warranty: '1' }), []);
+  const warrantyField = { ...fields[0], attributeId: OID_2, slug: 'warranty', name: 'Warranty', valueType: 'text', isRequired: false };
+  assert.ok(esmContracts.validateSpecValueType(warrantyField, '12'));
+  assert.equal(esmContracts.validateSpecValueType(warrantyField, '12 months'), null);
+
+  for (const copy of Object.values(esmContracts.QUOTE_PRICING_DISCLOSURES)) {
+    assert.ok(copy.toLowerCase().includes('does not confirm a purchase'));
+    assert.ok(!/during the purchase process|at purchase/i.test(copy));
+  }
 });
