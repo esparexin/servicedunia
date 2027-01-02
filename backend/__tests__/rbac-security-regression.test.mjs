@@ -112,17 +112,28 @@ test('audit service redacts secrets/PII, fails closed in strict mode, and produc
   );
   assert.equal(softRes, null);
 
-  assert.throws(
-    () => verifyProductionSecurityConfig({ NODE_ENV: 'production', JWT_SECRET: 'jwt-secret-only' }),
-    /GUEST_COOKIE_SECRET must be configured/,
-  );
-  assert.throws(
-    () => verifyProductionSecurityConfig({ NODE_ENV: 'production', JWT_SECRET: 'same', GUEST_COOKIE_SECRET: 'same' }),
-    /must differ from JWT_SECRET/,
-  );
-  assert.doesNotThrow(
-    () => verifyProductionSecurityConfig({ NODE_ENV: 'production', JWT_SECRET: 'jwt-s', GUEST_COOKIE_SECRET: 'guest-s' }),
-  );
+  const prevJwtSecret = process.env.JWT_SECRET;
+  const prevGuestSecret = process.env.GUEST_COOKIE_SECRET;
+  delete process.env.JWT_SECRET;
+  delete process.env.GUEST_COOKIE_SECRET;
+  try {
+    assert.throws(
+      () => verifyProductionSecurityConfig({ NODE_ENV: 'production', JWT_SECRET: 'jwt-secret-only' }),
+      /GUEST_COOKIE_SECRET must be configured/,
+    );
+    assert.throws(
+      () => verifyProductionSecurityConfig({ NODE_ENV: 'production', JWT_SECRET: 'same', GUEST_COOKIE_SECRET: 'same' }),
+      /must differ from JWT_SECRET/,
+    );
+    assert.doesNotThrow(
+      () => verifyProductionSecurityConfig({ NODE_ENV: 'production', JWT_SECRET: 'jwt-s', GUEST_COOKIE_SECRET: 'guest-s' }),
+    );
+  } finally {
+    if (prevJwtSecret !== undefined) process.env.JWT_SECRET = prevJwtSecret;
+    else delete process.env.JWT_SECRET;
+    if (prevGuestSecret !== undefined) process.env.GUEST_COOKIE_SECRET = prevGuestSecret;
+    else delete process.env.GUEST_COOKIE_SECRET;
+  }
 
   await assert.rejects(
     () => listAuditLogs({ app: 'invalid_app', outcome: 'BAD' }),

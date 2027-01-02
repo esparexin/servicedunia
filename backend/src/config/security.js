@@ -180,14 +180,14 @@ const publicReadLimiter = createRateLimiter({
   extraSkip: (req) => req.path === '/health',
 });
 
-function getJwtConfig() {
-  const secret = (process.env.JWT_SECRET || '').trim();
+function getJwtConfig(env = process.env) {
+  const secret = (env.JWT_SECRET || '').trim();
   if (!secret) {
     throw new Error('JWT_SECRET is not configured');
   }
   return {
     secret,
-    expiresIn: (process.env.JWT_EXPIRES_IN || '1h').trim(),
+    expiresIn: (env.JWT_EXPIRES_IN || '1h').trim(),
   };
 }
 
@@ -205,14 +205,14 @@ function getGuestCookieSigningConfig(env = process.env) {
     }
   }
   return {
-    secret: guestSecret || getJwtConfig().secret,
+    secret: guestSecret || getJwtConfig(env).secret,
     dedicated: Boolean(guestSecret && guestSecret !== jwtSecret),
   };
 }
 
 function verifyProductionSecurityConfig(env = process.env) {
   if (env.NODE_ENV === 'production') {
-    getJwtConfig();
+    getJwtConfig(env);
     getGuestCookieSigningConfig(env);
   }
 }
