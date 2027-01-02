@@ -13,12 +13,27 @@ import {
 
 export type { QuoteBasketItem };
 
+const basketListeners = new Set<() => void>();
+let basketWindowBound = false;
+
+const notifyBasketListeners = () => {
+  for (const listener of basketListeners) listener();
+};
+
 const subscribeBasket = (onStoreChange: () => void) => {
-  window.addEventListener(BASKET_CHANGE_EVENT, onStoreChange);
-  window.addEventListener('storage', onStoreChange);
+  basketListeners.add(onStoreChange);
+  if (!basketWindowBound && typeof window !== 'undefined') {
+    window.addEventListener(BASKET_CHANGE_EVENT, notifyBasketListeners);
+    window.addEventListener('storage', notifyBasketListeners);
+    basketWindowBound = true;
+  }
   return () => {
-    window.removeEventListener(BASKET_CHANGE_EVENT, onStoreChange);
-    window.removeEventListener('storage', onStoreChange);
+    basketListeners.delete(onStoreChange);
+    if (basketListeners.size === 0 && basketWindowBound && typeof window !== 'undefined') {
+      window.removeEventListener(BASKET_CHANGE_EVENT, notifyBasketListeners);
+      window.removeEventListener('storage', notifyBasketListeners);
+      basketWindowBound = false;
+    }
   };
 };
 

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { resolveBusinessSettings } from '@servicedunia/contracts';
+import { NAVIGATION_CONFIG, resolveBusinessSettings } from '@servicedunia/contracts';
 import type { SiteSettings } from '@/lib/api';
 
 export function QuoteFooter({ settings }: { settings?: SiteSettings }) {
@@ -17,9 +17,11 @@ export function QuoteFooter({ settings }: { settings?: SiteSettings }) {
           </div>
           <nav aria-label="Quote footer" className="flex flex-wrap items-center gap-4 text-sm">
             <Link href="/" className="inline-flex min-h-[40px] items-center hover:text-[var(--brand-primary)]">Home</Link>
-            <Link href="/quote" className="inline-flex min-h-[40px] items-center hover:text-[var(--brand-primary)]">Catalogue</Link>
-            <Link href="/quote?view=all" className="inline-flex min-h-[40px] items-center hover:text-[var(--brand-primary)]">Products</Link>
-            <Link href="/quote/history" className="inline-flex min-h-[40px] items-center hover:text-[var(--brand-primary)]">Quotation History</Link>
+            {NAVIGATION_CONFIG.quoteNav.map((item) => (
+              <Link key={item.href} href={item.href} className="inline-flex min-h-[40px] items-center hover:text-[var(--brand-primary)]">
+                {item.label}
+              </Link>
+            ))}
             <Link href="/quote/basket" className="inline-flex min-h-[40px] items-center hover:text-[var(--brand-primary)]">Quote Cart</Link>
           </nav>
         </div>

@@ -28,6 +28,7 @@ test('SmartQuote SSR pages, hooks, and sitemap use React.cache, prevent duplicat
   assert.ok(quotePage.includes("export const dynamic = 'force-dynamic'"));
   assert.ok(quotePage.includes('fetchQuoteStorefrontInitialData'));
   assert.ok(quotePage.includes('initialData={initialData}'));
+  assert.ok(quotePage.includes('QuoteStorefrontServer') && quotePage.includes('export default function QuotePage'));
 
   const quoteSlugPage = readFrontend('app/quote/[slug]/page.tsx');
   assert.ok(quoteSlugPage.includes("export const dynamic = 'force-dynamic'"));

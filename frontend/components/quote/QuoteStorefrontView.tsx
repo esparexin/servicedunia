@@ -11,10 +11,8 @@ import { QuoteActiveFiltersBar } from './QuoteActiveFiltersBar';
 import { QuoteDiscoveryHome } from './QuoteDiscoveryHome';
 import { QuoteFacetPanel } from './QuoteFacetPanel';
 import { QuoteFilterDialog } from './QuoteFilterDialog';
-import { QuoteFixedFooter } from './QuoteFixedFooter';
 import { QuoteListingToolbar } from './QuoteListingToolbar';
 import { QuoteProductCard } from './QuoteProductCard';
-import { QuoteSearchInput } from './QuoteSearchInput';
 import { QuoteSubcategoryBar } from './QuoteSubcategoryBar';
 
 export function QuoteStorefrontView({ initialData }: { initialData?: QuoteStorefrontInitialData }) {
@@ -39,20 +37,10 @@ export function QuoteStorefrontView({ initialData }: { initialData?: QuoteStoref
   const catLabel = activeCat?.name ?? (cat.categorySlug || undefined);
   const brandLabel = cat.brandSlug ? cat.brands.find((b) => b.slug === cat.brandSlug)?.name : undefined;
   const listingHeading = catLabel || (brandLabel ? `${brandLabel} Products` : cat.search.trim() ? `Results for "${cat.search.trim()}"` : 'All Products');
-  const hasCartItems = basket.isMounted && basket.totalQuantity > 0;
 
   return (
-    <>
-      {!cat.isListing && (
-        <div className="hidden md:block sticky top-14 z-30 border-b border-[var(--brand-border)] bg-white/95 backdrop-blur px-6 py-2.5 lg:px-8">
-          <div className="mx-auto max-w-7xl">
-            <QuoteSearchInput value={cat.search} onChange={cat.setSearch} placeholder="Search products..." className="max-w-xl" />
-          </div>
-        </div>
-      )}
-
-      <div className={`mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-5 lg:px-8 ${hasCartItems ? 'pb-12 md:pb-16' : ''}`}>
-        <h1 className="sr-only">ServiceDunia Hardware Catalogue</h1>
+    <div className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-5 lg:px-8">
+      <h1 className="sr-only">ServiceDunia Hardware Catalogue</h1>
         <div className={mobileFilterOpen ? 'hidden md:block space-y-4' : 'space-y-4'}>
           {cat.isListing && (
             <div className="space-y-2.5">
@@ -69,7 +57,7 @@ export function QuoteStorefrontView({ initialData }: { initialData?: QuoteStoref
               </div>
               <QuoteSubcategoryBar categories={cat.categories} selectedCategorySlug={cat.categorySlug} onSelectCategory={cat.setCategorySlug} />
               <QuoteListingToolbar
-                query={cat.search} onQueryChange={cat.setSearch} sort={cat.sort} onSortChange={cat.setSort}
+                sort={cat.sort} onSortChange={cat.setSort}
                 hasFiltersAvailable={hasFiltersAvailable} sidebarOpen={sidebarOpen} activeFilterCount={activeFilterCount}
                 shownCount={cat.products.length} totalCount={cat.total} loading={cat.loading}
                 onOpenMobileFilters={() => setMobileFilterOpen(true)} onOpenDesktopSidebar={() => setSidebarOpen(true)}
@@ -137,8 +125,6 @@ export function QuoteStorefrontView({ initialData }: { initialData?: QuoteStoref
           selectedCategory={cat.categorySlug} selectedBrand={cat.brandSlug}
           activeSpecs={cat.specFilters} onApply={cat.applyFilters}
         />
-        <QuoteFixedFooter variant="storefront" isListing={cat.isListing} totalQuantity={basket.totalQuantity} isMounted={basket.isMounted} />
-      </div>
-    </>
+    </div>
   );
 }

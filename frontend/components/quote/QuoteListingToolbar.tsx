@@ -2,11 +2,8 @@
 
 import { PUBLIC_QUOTE_SORT_OPTIONS, type QuoteProductSort } from '@servicedunia/contracts';
 import { FilterIcon, SortArrowsIcon } from '@/components/ui/Icons';
-import { QuoteSearchInput } from './QuoteSearchInput';
 
 interface QuoteListingToolbarProps {
-  query: string;
-  onQueryChange: (next: string) => void;
   sort: QuoteProductSort;
   onSortChange: (next: QuoteProductSort) => void;
   hasFiltersAvailable: boolean;
@@ -19,9 +16,9 @@ interface QuoteListingToolbarProps {
   onOpenDesktopSidebar: () => void;
 }
 
-/** SmartQuote listing toolbar: compact Filter+Sort on mobile (Header already holds search), inline search+sort on desktop. */
+/** SmartQuote listing toolbar: compact Filter, result count, and Sort controls (search lives in QuoteHeader). */
 export function QuoteListingToolbar({
-  query, onQueryChange, sort, onSortChange, hasFiltersAvailable,
+  sort, onSortChange, hasFiltersAvailable,
   sidebarOpen, activeFilterCount, shownCount, totalCount, loading,
   onOpenMobileFilters, onOpenDesktopSidebar,
 }: QuoteListingToolbarProps) {
@@ -69,17 +66,14 @@ export function QuoteListingToolbar({
       </div>
 
       <div className="hidden md:flex items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+        <div className="flex min-w-0 items-center gap-2.5">
           {hasFiltersAvailable && filterBtn(onOpenMobileFilters, 'lg:hidden')}
           {hasFiltersAvailable && !sidebarOpen && filterBtn(onOpenDesktopSidebar, 'hidden lg:inline-flex')}
-          <QuoteSearchInput value={query} onChange={onQueryChange} className="min-w-0 max-w-xl flex-1" />
-        </div>
-        <div className="flex shrink-0 items-center gap-3">
-          <span role="status" className="hidden lg:inline text-xs font-medium text-[var(--brand-muted)] tabular-nums">
+          <span role="status" className="text-xs font-medium text-[var(--brand-muted)] tabular-nums">
             {loading ? 'Updating products...' : `${shownCount} of ${totalCount} ${totalCount === 1 ? 'product' : 'products'}`}
           </span>
-          {sortSelect}
         </div>
+        {sortSelect}
       </div>
     </>
   );
