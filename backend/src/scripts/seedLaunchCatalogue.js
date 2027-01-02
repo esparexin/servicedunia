@@ -31,6 +31,8 @@ const { SERVICEDUNIA_ARCHIVE_SEO_GUIDES_PART1 } = require('./data/serviceduniaAr
 const { SERVICEDUNIA_ARCHIVE_SEO_GUIDES_PART2 } = require('./data/serviceduniaArchiveSeoGuidesPart2Data');
 const { CCTV_GUIDES_PART1_SEED } = require('./data/serviceduniaCctvGuidesPart1Data');
 const { CCTV_GUIDES_PART2_SEED } = require('./data/serviceduniaCctvGuidesPart2Data');
+const { SERVICEDUNIA_ARCHIVE_PHASE4_PART1_SEED } = require('./data/serviceduniaArchivePhase4Part1Data');
+const { SERVICEDUNIA_ARCHIVE_PHASE4_PART2_SEED } = require('./data/serviceduniaArchivePhase4Part2Data');
 
 function buildLaunchCatalogPayload() {
   return {
@@ -64,6 +66,8 @@ function buildLaunchCatalogPayload() {
       ...SERVICEDUNIA_ARCHIVE_SEO_GUIDES_PART2,
       ...CCTV_GUIDES_PART1_SEED,
       ...CCTV_GUIDES_PART2_SEED,
+      ...SERVICEDUNIA_ARCHIVE_PHASE4_PART1_SEED,
+      ...SERVICEDUNIA_ARCHIVE_PHASE4_PART2_SEED,
     ].map((item) => ({
       ...item,
       status: CONTENT_STATUS.DRAFT,
