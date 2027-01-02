@@ -49,7 +49,7 @@ test('Admin quote panels enforce RBAC gates, debounce, AbortController, ConfirmD
 test('Admin quote product editor preserves multi_select specs, multi-category assignments, variant options, and full selector pagination', () => {
   const adminApi = readFrontend('lib/quote-admin-api.ts');
   const formHelper = readFrontend('lib/quote-product-form.ts');
-  const specFields = readFrontend('components/admin/QuoteProductSpecFields.tsx');
+  const specFields = `${readFrontend('components/admin/QuoteProductSpecFields.tsx')}\n${readFrontend('components/admin/QuoteProductSpecInput.tsx')}`;
   const formBody = readFrontend('components/admin/AdminQuoteProductFormBody.tsx');
   const variantSection = readFrontend('components/admin/QuoteProductVariantSection.tsx');
   const productEditor = readFrontend('components/admin/AdminQuoteProductEditor.tsx');

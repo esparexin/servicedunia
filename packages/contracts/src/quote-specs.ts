@@ -5,11 +5,23 @@ import {
   SPEC_VALUE_LABELS,
 } from './quote-specs-maps.js';
 
+export type SpecDisplayTier = 'basic' | 'technical';
+
 export interface FormattedSpecRow {
   key: string;
   label: string;
   value: string;
+  tier: SpecDisplayTier;
 }
+
+const TECHNICAL_SPEC_KEYS = new Set<string>([
+  'camera-technology', 'camera-movement', 'recorder-compatibility', 'bnc-signal-format',
+  'wifi-band', 'cellular-network', 'optical-zoom', 'power-supply', 'storage-slot',
+  'ip-rating', 'color', 'video-compression', 'display-output', 'recording-bandwidth-mbps',
+  'storage-capacity', 'switch-management', 'poe-standard', 'wifi-standard', 'rack-mountable',
+  'conductor-material', 'mounting-type', 'endurance-rating', 'storage-interface',
+  'storage-form-factor', 'speed-class',
+]);
 
 const DURATION_UNIT_RE = /^(\d+(?:\.\d+)?)\s*-?\s*(year|years|yr|yrs|month|months|mo|mos)$/i;
 
@@ -110,7 +122,22 @@ export function formatProductSpecifications(
       key,
       label: formatSpecificationLabel(key),
       value: formattedValue,
+      tier: TECHNICAL_SPEC_KEYS.has(key) ? 'technical' : 'basic',
     });
   }
   return rows;
+}
+
+/** Splits formatted spec rows into customer-friendly basic specs and expandable technical details. */
+export function partitionSpecificationRows(rows: readonly FormattedSpecRow[]): {
+  basic: FormattedSpecRow[];
+  technical: FormattedSpecRow[];
+} {
+  const basic: FormattedSpecRow[] = [];
+  const technical: FormattedSpecRow[] = [];
+  for (const row of rows) {
+    if (row.tier === 'technical') technical.push(row);
+    else basic.push(row);
+  }
+  return { basic, technical };
 }
