@@ -60,15 +60,6 @@ export const fetchAdminQuotationById = (token: string, id: string, signal?: Abor
 export const updateAdminQuotationStatus = (token: string, id: string, status: QuoteStatus) =>
   adminCall<AdminQuotationDetail>('PATCH', API_ENDPOINTS.ADMIN.QUOTATION_STATUS(id), token, { status });
 
-export const fetchAdminQuoteBrands = (token: string, signal?: AbortSignal) =>
-  adminCall<{ items?: DeviceBrandDto[]; pagination?: { pages?: number } } | DeviceBrandDto[]>(
-    'GET',
-    `${API_ENDPOINTS.ADMIN.BRANDS}${buildListQueryString({ limit: 100 })}`,
-    token,
-    undefined,
-    signal,
-  ).then((res) => (Array.isArray(res) ? res : res?.items || []));
-
 export async function fetchAllAdminQuoteBrands(token: string, signal?: AbortSignal): Promise<DeviceBrandDto[]> {
   const first = await adminCall<{ items?: DeviceBrandDto[]; pagination?: { pages?: number } } | DeviceBrandDto[]>(
     'GET',
