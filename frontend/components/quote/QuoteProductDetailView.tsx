@@ -13,6 +13,7 @@ import { ErrorView } from '@/components/ui/ErrorView';
 import { ArrowLeftIcon } from '@/components/ui/Icons';
 import { MobileActionBar } from '@/components/ui/MobileActionBar';
 import { SkeletonPanel } from '@/components/ui/SkeletonPanel';
+import { QuoteProductCctvLinks } from './QuoteProductCctvLinks';
 import { QuoteProductGallery } from './QuoteProductGallery';
 import { QuoteProductRelationsSection, partitionQuoteRecommendations } from './QuoteProductRelationsSection';
 
@@ -137,10 +138,9 @@ export function QuoteProductDetailView({ slug, initialData }: { slug: string; in
         </div>
       </div>
 
-      <QuoteProductRelationsSection headingId="quote-recommended-heading" title="Recommended Products" products={recommendedProducts}
-        getBasketQty={getBasketQty} onAddProduct={basket.addProduct} onSetBasketQty={basket.setCatalogueItemQuantity} />
-      <QuoteProductRelationsSection headingId="quote-related-heading" title="Related Products" products={relatedProducts}
-        getBasketQty={getBasketQty} onAddProduct={basket.addProduct} onSetBasketQty={basket.setCatalogueItemQuantity} />
+      <QuoteProductCctvLinks product={product} />
+      <QuoteProductRelationsSection headingId="quote-recommended-heading" title="Recommended Products" products={recommendedProducts} getBasketQty={getBasketQty} onAddProduct={basket.addProduct} onSetBasketQty={basket.setCatalogueItemQuantity} />
+      <QuoteProductRelationsSection headingId="quote-related-heading" title="Related Products" products={relatedProducts} getBasketQty={getBasketQty} onAddProduct={basket.addProduct} onSetBasketQty={basket.setCatalogueItemQuantity} />
       <MobileActionBar ariaLabel="Product quotation actions" hideOnKeyboard={false}>
         {cartQty > 0 ? <QuantityControl compact unit={product.unit} cartQty={cartQty} onDecrease={handleDec} onIncrease={handleInc} /> : <Button type="button" variant="outline" size="sm" onClick={handleInc}>+ Add to Quote Cart</Button>}
         <Button type="button" variant="primary" className="flex-1" onClick={handleRequestQuote}>{cartQty > 0 ? 'View Quote Cart →' : 'Request Quotation'}</Button>
