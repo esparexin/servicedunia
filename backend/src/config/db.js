@@ -109,8 +109,52 @@ const withSession = (query, session) => (session && typeof query?.session === 'f
 const createInSession = async (Model, doc, session) =>
   session ? (await Model.create([doc], { session }))[0] : await Model.create(doc);
 
+function parseDbIdentity(uri, dbName) {
+  const raw = String(uri || '').trim();
+  if (!raw || !/^mongodb(?:\+srv)?:\/\//i.test(raw)) {
+    throw new Error('URI must use a valid mongodb:// or mongodb+srv:// scheme');
+  }
+  const withoutProto = raw.replace(/^mongodb(?:\+srv)?:\/\//i, '');
+  const atIdx = withoutProto.lastIndexOf('@');
+  const hostAndPath = atIdx >= 0 ? withoutProto.slice(atIdx + 1) : withoutProto;
+  const slashIdx = hostAndPath.indexOf('/');
+  const hosts = (slashIdx >= 0 ? hostAndPath.slice(0, slashIdx) : hostAndPath).toLowerCase();
+  const pathDb = slashIdx >= 0 ? hostAndPath.slice(slashIdx + 1).split('?')[0].trim() : '';
+  const resolvedDb = String(dbName || pathDb || 'servicedunia').trim();
+  return { hosts, dbName: resolvedDb };
+}
+
+async function createScopedConnection({ uri, dbName, maxPoolSize = 5 } = {}) {
+  const identity = parseDbIdentity(uri, dbName);
+  const conn = await mongoose
+    .createConnection(String(uri).trim(), {
+      dbName: identity.dbName,
+      maxPoolSize,
+      minPoolSize: 1,
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 45000,
+      ignoreUndefined: true,
+      autoIndex: false,
+    })
+    .asPromise();
+  return { conn, identity };
+}
+
+function bindModelsToConnection(conn, models = []) {
+  const bound = {};
+  for (const Model of models) {
+    const name = Model.modelName;
+    const collection = Model.collection.collectionName;
+    bound[name] = conn.models[name] || conn.model(name, Model.schema, collection);
+  }
+  return bound;
+}
+
 module.exports = {
   getDbConfig,
+  parseDbIdentity,
+  createScopedConnection,
+  bindModelsToConnection,
   connectDB,
   disconnectDB,
   getDbReadiness,

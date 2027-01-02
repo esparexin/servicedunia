@@ -30,7 +30,14 @@ export function QuoteProductGallery({
   const activeImg = images[activeIndex] || images[0] || null;
 
   return (
-    <div data-gesture-ignore="true" className="relative aspect-[4/3] max-h-[320px] w-full overflow-hidden rounded-xl border border-[var(--brand-border)] bg-white sm:max-h-[400px] lg:aspect-[5/4] lg:max-h-[420px]">
+    <div
+      data-gesture-ignore="true"
+      data-gesture-allow-y="true"
+      className={[
+        'relative aspect-[4/3] max-h-[320px] w-full overflow-hidden rounded-xl border',
+        'border-[var(--brand-border)] bg-white sm:max-h-[400px] lg:aspect-[5/4] lg:max-h-[420px]',
+      ].join(' ')}
+    >
       {onBack && (
         <button
           type="button"

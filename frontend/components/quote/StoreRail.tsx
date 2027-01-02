@@ -43,7 +43,7 @@ export function StoreRail({ children, label, full = false }: { children: ReactNo
   }
   return (
     <section aria-label={label} aria-roledescription="carousel" className="relative min-w-0">
-      <div id={id} ref={track} tabIndex={0} data-gesture-ignore="true" aria-label={label} role="group"
+      <div id={id} ref={track} tabIndex={0} data-gesture-ignore="true" data-gesture-allow-y="true" aria-label={label} role="group"
         className={`flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain motion-safe:scroll-smooth
           rounded-xl pb-2 [scrollbar-width:thin] [&>*]:shrink-0 [&>*]:snap-start
           ${full ? '[&>*]:w-full' : '[&>*]:w-[clamp(10rem,45%,14rem)]'}`}>
