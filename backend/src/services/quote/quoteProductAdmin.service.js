@@ -141,7 +141,7 @@ async function createProduct(body, actor) {
     nextStatus: status,
     actor,
   });
-  if (status === CONTENT_STATUS.PUBLISHED) triggerFrontendRevalidation(['/quote']);
+  if (status === CONTENT_STATUS.PUBLISHED) triggerFrontendRevalidation(['/quote', '/sitemap.xml', `/quote/${created.slug}`]);
   return hydrateProductDetail(created.toObject());
 }
 
@@ -219,7 +219,7 @@ async function deleteProduct(id, actor) {
   existing.isDeleted = true;
   existing.deletedAt = new Date();
   await existing.save();
-  if (existing.status === CONTENT_STATUS.PUBLISHED) triggerFrontendRevalidation(['/quote']);
+  if (existing.status === CONTENT_STATUS.PUBLISHED) triggerFrontendRevalidation(['/quote', '/sitemap.xml', `/quote/${existing.slug}`]);
   return quoteDeleteResponseSchema.parse({ id: String(existing._id) });
 }
 

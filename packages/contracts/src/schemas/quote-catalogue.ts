@@ -187,6 +187,7 @@ export const publicQuoteProductSchema = z
         isPrimary: z.boolean(),
       }),
     ),
+    updatedAt: z.string().datetime().optional(),
   })
   .strict();
 

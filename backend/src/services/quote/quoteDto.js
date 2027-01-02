@@ -5,7 +5,7 @@ const {
   publicQuoteProductSchema,
   quoteCategoryResponseSchema,
 } = require('@servicedunia/contracts');
-const { CONTENT_STATUS } = require('../../constants');
+const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES } = require('../../constants');
 const { escapeRegex } = require('../../utils/pagination');
 const { recordPublicationAudit } = require('../publication.service');
 const { triggerFrontendRevalidation } = require('../revalidation.service');
@@ -84,7 +84,8 @@ async function recordQuoteAuditAndRevalidate({ entityType, existing, prevStatus,
     actor,
   });
   if (existing.status === CONTENT_STATUS.PUBLISHED || prevStatus === CONTENT_STATUS.PUBLISHED) {
-    triggerFrontendRevalidation(['/quote']);
+    const slugPath = entityType === PUBLICATION_ENTITY_TYPES.QUOTE_PRODUCT && existing.slug ? [`/quote/${existing.slug}`] : [];
+    triggerFrontendRevalidation(['/quote', '/sitemap.xml', ...slugPath]);
   }
 }
 
@@ -115,22 +116,14 @@ function toPublicQuoteRef(doc) {
 
 function toPublicQuoteProductDto(doc, categoryMap, brandMap) {
   const brand = doc.brandId ? toPublicQuoteRef(brandMap.get(String(doc.brandId))) : null;
-  const categories = (doc.categoryIds || [])
-    .map((id) => categoryMap.get(String(id)))
-    .filter(Boolean)
-    .map(toPublicQuoteRef);
-  const mpn = optStr(doc.mpn);
-  const barcode = optStr(doc.barcode);
-  const gtin = optStr(doc.gtin);
+  const categories = (doc.categoryIds || []).map((id) => categoryMap.get(String(id))).filter(Boolean).map(toPublicQuoteRef);
   return publicQuoteProductSchema.parse({
     id: String(doc._id),
     slug: doc.slug,
     name: doc.name,
     ...(doc.productRole ? { productRole: doc.productRole } : {}),
     model: doc.model ?? null,
-    ...(mpn ? { mpn } : {}),
-    ...(barcode ? { barcode } : {}),
-    ...(gtin ? { gtin } : {}),
+    ...pickDefinedOptional(doc, ['mpn', 'barcode', 'gtin']),
     description: doc.description ?? null,
     unit: doc.unit || 'piece',
     specifications: doc.specifications && typeof doc.specifications === 'object' ? doc.specifications : {},
@@ -142,13 +135,11 @@ function toPublicQuoteProductDto(doc, categoryMap, brandMap) {
       altText: img.altText || '',
       isPrimary: Boolean(img.isPrimary),
     })),
+    ...(doc.updatedAt ? { updatedAt: toIso(doc.updatedAt) } : {}),
   });
 }
 
 function buildAdminProductListRaw(doc) {
-  const mpn = optStr(doc.mpn);
-  const barcode = optStr(doc.barcode);
-  const gtin = optStr(doc.gtin);
   return {
     id: String(doc._id),
     brandId: doc.brandId ? String(doc.brandId) : null,
@@ -157,9 +148,7 @@ function buildAdminProductListRaw(doc) {
     slug: doc.slug,
     ...(doc.productRole ? { productRole: doc.productRole } : {}),
     model: doc.model ?? null,
-    ...(mpn ? { mpn } : {}),
-    ...(barcode ? { barcode } : {}),
-    ...(gtin ? { gtin } : {}),
+    ...pickDefinedOptional(doc, ['mpn', 'barcode', 'gtin']),
     unit: doc.unit || 'piece',
     specReviewRequired: Boolean(doc.specReviewRequired),
     status: doc.status,

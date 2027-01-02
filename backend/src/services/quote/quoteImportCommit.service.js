@@ -14,9 +14,11 @@ const QuoteImportRow = require('../../models/quoteImportRow.model');
 const QuoteProduct = require('../../models/quoteProduct.model');
 const { assertCanTransitionStatus } = require('../publication.guard');
 const { recordPublicationAudit } = require('../publication.service');
+const { triggerFrontendRevalidation } = require('../revalidation.service');
 const { escapeRegex } = require('../../utils/pagination');
 const { stringifyCsv } = require('./quoteCsv.service');
 const { toBatchDto, toRowDto } = require('./quoteImportPreview.service');
+const { pickDefinedOptional } = require('./quoteDto');
 const { assertPublishedImagesCount, validateAndCleanSpecs } = require('./quoteProductAdmin.service');
 
 const createDoc = async (Model, doc, session) =>
@@ -97,11 +99,7 @@ async function applyCreateRow(row, actor, session = null) {
       name: data.name,
       slug: data.slug || quoteSlugify(data.name),
       productRole: data.productRole,
-      ...(data.model ? { model: data.model } : {}),
-      ...(data.mpn ? { mpn: data.mpn } : {}),
-      ...(data.barcode ? { barcode: data.barcode } : {}),
-      ...(data.gtin ? { gtin: data.gtin } : {}),
-      ...(data.description ? { description: data.description } : {}),
+      ...pickDefinedOptional(data, ['model', 'mpn', 'barcode', 'gtin', 'description']),
       specifications: cleanedSpecs,
       status,
       slugLocked: status !== CONTENT_STATUS.DRAFT,
@@ -124,13 +122,14 @@ async function applyCreateRow(row, actor, session = null) {
     actor,
     session,
   });
-  return created._id;
+  return { productId: created._id, revalSlug: status === CONTENT_STATUS.PUBLISHED ? created.slug : null };
 }
 
 async function applyUpdateRow(row, actor, session = null) {
   const data = row.rawData || {};
   const product = await QuoteProduct.findById(row.productId).session(session);
   if (!product) throw new Error('Product missing during commit');
+  const wasPublished = product.status === CONTENT_STATUS.PUBLISHED;
   if (data.status && data.status !== product.status) {
     assertCanTransitionStatus(data.status, actor);
     product.status = data.status;
@@ -163,31 +162,29 @@ async function applyUpdateRow(row, actor, session = null) {
     if (data.sellingPricePaise !== undefined) product.offerPricePaise = data.sellingPricePaise;
   }
   await product.save(session ? { session } : undefined);
-  return product._id;
+  return { productId: product._id, revalSlug: wasPublished || product.status === CONTENT_STATUS.PUBLISHED ? product.slug : null };
 }
 
 async function confirmProductImport(batchId, actor) {
   const batch = await QuoteImportBatch.findById(batchId);
   if (!batch) return null;
   if (batch.status === 'completed') {
-    return quoteImportConfirmResponseSchema.parse({
-      batchId: String(batch._id),
-      appliedRows: batch.appliedRows,
-      skippedRows: batch.invalidRows,
-      status: batch.status,
-    });
+    return quoteImportConfirmResponseSchema.parse({ batchId: String(batch._id), appliedRows: batch.appliedRows, skippedRows: batch.invalidRows, status: batch.status });
   }
   const validRows = await QuoteImportRow.find({ batchId: batch._id, status: 'valid' }).sort({ rowNumber: 1 });
   let appliedRows = 0;
+  const revalSlugs = new Set();
   for (const row of validRows) {
     try {
+      let rowSlug = null;
       await runInTransaction(async (session) => {
-        const productId =
-          batch.mode === 'create_only' ? await applyCreateRow(row, actor, session) : await applyUpdateRow(row, actor, session);
-        row.productId = productId;
+        const res = batch.mode === 'create_only' ? await applyCreateRow(row, actor, session) : await applyUpdateRow(row, actor, session);
+        row.productId = res.productId;
+        rowSlug = res.revalSlug;
         row.status = 'applied';
         await row.save(session ? { session } : undefined);
       });
+      if (rowSlug) revalSlugs.add(rowSlug);
       appliedRows += 1;
     } catch (err) {
       row.status = 'invalid';
@@ -198,6 +195,10 @@ async function confirmProductImport(batchId, actor) {
   batch.status = 'completed';
   batch.appliedRows = appliedRows;
   await batch.save();
+  if (revalSlugs.size > 0) {
+    const slugPaths = Array.from(revalSlugs).slice(0, 50).map((slug) => `/quote/${slug}`);
+    triggerFrontendRevalidation(['/quote', '/sitemap.xml', ...slugPaths]);
+  }
   return quoteImportConfirmResponseSchema.parse({
     batchId: String(batch._id),
     appliedRows,
@@ -235,9 +236,4 @@ async function exportBatchErrorsCsv(batchId) {
   );
 }
 
-module.exports = {
-  confirmProductImport,
-  exportBatchErrorsCsv,
-  getImportBatchDetail,
-  listImportBatches,
-};
+module.exports = { confirmProductImport, exportBatchErrorsCsv, getImportBatchDetail, listImportBatches };

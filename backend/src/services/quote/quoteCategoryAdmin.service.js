@@ -86,7 +86,7 @@ async function createCategory(body, actor) {
     nextStatus: status,
     actor,
   });
-  if (status === CONTENT_STATUS.PUBLISHED) triggerFrontendRevalidation(['/quote']);
+  if (status === CONTENT_STATUS.PUBLISHED) triggerFrontendRevalidation(['/quote', '/sitemap.xml']);
   return toQuoteCategoryDto(created.toObject());
 }
 
@@ -147,6 +147,7 @@ async function deleteCategory(id) {
     throw Object.assign(new Error('Remove or reassign child categories before deleting'), { status: 409 });
   }
   await QuoteCategory.deleteOne({ _id: existing._id });
+  if (existing.status === CONTENT_STATUS.PUBLISHED) triggerFrontendRevalidation(['/quote', '/sitemap.xml']);
   return quoteDeleteResponseSchema.parse({ id: String(existing._id) });
 }
 
