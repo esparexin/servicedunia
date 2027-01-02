@@ -4,14 +4,14 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   CONTENT_STATUS, type AdminQuoteProductDetailResponse, type DeviceBrandDto,
-  type FormTemplateDto, type QuoteCategoryResponse,
+  type FormTemplateDto, type MasterModelDto, type MasterUnitDto, type QuoteCategoryResponse,
 } from '@servicedunia/contracts';
 import {
   buildQuoteProductPayload, createAdminQuoteProduct, fetchAllAdminQuoteBrands, fetchAllAdminQuoteCategories,
   fetchAdminQuoteProductById, fetchAllAdminQuoteProducts, toInitialQuoteProductValues, updateAdminQuoteProduct,
   type QuoteProductEditorValues,
 } from '@/lib/quote-admin-api';
-import { fetchFormTemplates } from '@/lib/quote-master-api';
+import { fetchFormTemplates, fetchMasterModels, fetchMasterUnits } from '@/lib/quote-master-api';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { Button } from '@/components/ui/Button';
@@ -33,6 +33,8 @@ export function AdminQuoteProductEditor({ productId }: { productId?: string }) {
   const [categories, setCategories] = useState<QuoteCategoryResponse[]>([]);
   const [brands, setBrands] = useState<DeviceBrandDto[]>([]);
   const [templates, setTemplates] = useState<FormTemplateDto[]>([]);
+  const [units, setUnits] = useState<MasterUnitDto[]>([]);
+  const [models, setModels] = useState<MasterModelDto[]>([]);
   const [allProducts, setAllProducts] = useState<Array<{ id: string; name: string }>>([]);
   const [loadedKey, setLoadedKey] = useState('');
   const [dirty, setDirty] = useState(false);
@@ -48,14 +50,18 @@ export function AdminQuoteProductEditor({ productId }: { productId?: string }) {
       fetchAllAdminQuoteCategories(token, undefined, c.signal),
       fetchAllAdminQuoteBrands(token, c.signal),
       fetchFormTemplates(token, c.signal),
+      fetchMasterUnits(token, c.signal),
+      fetchMasterModels(token, c.signal),
       fetchAllAdminQuoteProducts(token, undefined, c.signal),
       productId ? fetchAdminQuoteProductById(token, productId, c.signal) : Promise.resolve(null),
     ])
-      .then(([catList, brandList, tplList, prodList, prodDoc]) => {
+      .then(([catList, brandList, tplList, unitList, modelList, prodList, prodDoc]) => {
         if (c.signal.aborted) return;
         setCategories(Array.isArray(catList) ? catList : []);
         setBrands(Array.isArray(brandList) ? brandList : []);
         setTemplates(Array.isArray(tplList) ? tplList : []);
+        setUnits(Array.isArray(unitList) ? unitList : []);
+        setModels(Array.isArray(modelList) ? modelList : []);
         setAllProducts(Array.isArray(prodList) ? prodList.map((p) => ({ id: p.id, name: p.name })) : []);
         setProduct(prodDoc);
         setValues(toInitialQuoteProductValues(prodDoc));
@@ -126,7 +132,7 @@ export function AdminQuoteProductEditor({ productId }: { productId?: string }) {
         />
         <AdminQuoteProductFormBody
           tab={tab} token={token || ''} product={product} values={values}
-          categories={categories} brands={brands} templates={templates} allProducts={allProducts}
+          categories={categories} brands={brands} templates={templates} units={units} models={models} allProducts={allProducts}
           onPatch={(patch) => { setValues((prev) => ({ ...prev, ...patch })); setDirty(true); }}
           onNestedUpdated={setProduct} onError={setError}
         />

@@ -18,6 +18,7 @@ const quoteCategorySchema = new mongoose.Schema(
     parentId: { type: mongoose.Schema.Types.ObjectId, ref: 'QuoteCategory', default: null, index: true },
     description: { type: String, trim: true },
     imageUrl: { type: String, trim: true },
+    imageAlt: { type: String, trim: true },
     displayOrder: { type: Number, default: 0, min: 0, max: 10000 },
     attributes: { type: [categoryAttributeAssignmentSchema], default: [] },
     status: { ...STATUS_FIELD },

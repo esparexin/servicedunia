@@ -6,79 +6,16 @@ const {
   quoteCategoryResponseSchema,
 } = require('@servicedunia/contracts');
 const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES } = require('../../constants');
-const { escapeRegex } = require('../../utils/pagination');
 const { recordPublicationAudit } = require('../publication.service');
 const { triggerFrontendRevalidation } = require('../revalidation.service');
+const {
+  buildQuoteProductSearchOr,
+  optStr,
+  pickDefinedOptional,
+  toIso,
+  unsetNullishFields,
+} = require('./quoteDtoHelpers');
 const quotationDto = require('./quoteQuotationDto');
-
-function optStr(val) {
-  return val === null || val === undefined || val === '' ? undefined : val;
-}
-
-function unsetNullishFields(doc, patch, fields) {
-  for (const field of fields) {
-    if (patch[field] === null || patch[field] === '') {
-      doc.set(field, undefined);
-      delete patch[field];
-    }
-  }
-}
-
-function pickDefinedOptional(source, fields) {
-  const out = {};
-  for (const field of fields) {
-    const val = optStr(source[field]);
-    if (val !== undefined) out[field] = val;
-  }
-  return out;
-}
-
-function mapVariantIdentifiers(v) {
-  const mpn = optStr(v.mpn);
-  const barcode = optStr(v.barcode);
-  const gtin = optStr(v.gtin);
-  return {
-    id: String(v._id),
-    sku: v.sku ?? null,
-    model: v.model ?? null,
-    ...(mpn ? { mpn } : {}),
-    ...(barcode ? { barcode } : {}),
-    ...(gtin ? { gtin } : {}),
-    options: v.options && typeof v.options === 'object' ? v.options : {},
-  };
-}
-
-const buildTextFieldOr = (rx) => [
-  { name: rx },
-  { model: rx },
-  { mpn: rx },
-  { 'variants.model': rx },
-  { 'variants.mpn': rx },
-  { 'variants.sku': rx },
-];
-
-function buildQuoteProductSearchOr(rawQuery, context = {}) {
-  const trimmed = String(rawQuery || '').trim().replace(/\s+/g, ' ');
-  const safe = escapeRegex(trimmed);
-  if (!safe) return null;
-  const clauses = buildTextFieldOr({ $regex: safe, $options: 'i' });
-  const tokens = trimmed.split(' ').filter(Boolean);
-  if (tokens.length > 1 && tokens.length <= 6) {
-    clauses.push({
-      $and: tokens.map((tok) => ({ $or: buildTextFieldOr({ $regex: escapeRegex(tok), $options: 'i' }) })),
-    });
-  }
-  if (Array.isArray(context.brandIds) && context.brandIds.length > 0) {
-    clauses.push({ brandId: { $in: context.brandIds } });
-  }
-  if (Array.isArray(context.categoryIds) && context.categoryIds.length > 0) {
-    clauses.push({ categoryIds: { $in: context.categoryIds } });
-  }
-  for (const specClause of context.specClauses || []) {
-    clauses.push(specClause);
-  }
-  return clauses;
-}
 
 async function recordQuoteAuditAndRevalidate({ entityType, existing, prevStatus, actor }) {
   await recordPublicationAudit({
@@ -96,11 +33,29 @@ async function recordQuoteAuditAndRevalidate({ entityType, existing, prevStatus,
   }
 }
 
-const toIso = (val) => (val ? new Date(val).toISOString() : new Date().toISOString());
+function mapVariantIdentifiers(v) {
+  const mpn = optStr(v.mpn);
+  const barcode = optStr(v.barcode);
+  const gtin = optStr(v.gtin);
+  return {
+    id: String(v._id),
+    sku: v.sku ?? null,
+    model: v.model ?? null,
+    ...(mpn ? { mpn } : {}),
+    ...(barcode ? { barcode } : {}),
+    ...(gtin ? { gtin } : {}),
+    options: v.options && typeof v.options === 'object' ? v.options : {},
+  };
+}
+
+function cleanFeaturesList(raw) {
+  return Array.isArray(raw) ? raw.map((item) => String(item || '').trim()).filter(Boolean) : [];
+}
 
 function toQuoteCategoryDto(doc) {
   const description = optStr(doc.description);
   const imageUrl = optStr(doc.imageUrl);
+  const imageAlt = optStr(doc.imageAlt);
   return quoteCategoryResponseSchema.parse({
     id: String(doc._id),
     name: doc.name,
@@ -108,6 +63,7 @@ function toQuoteCategoryDto(doc) {
     parentId: doc.parentId ? String(doc.parentId) : null,
     ...(description !== undefined ? { description } : {}),
     ...(imageUrl !== undefined ? { imageUrl } : {}),
+    ...(imageAlt !== undefined ? { imageAlt } : {}),
     displayOrder: doc.displayOrder ?? 0,
     status: doc.status,
     ...(typeof doc.productCount === 'number' ? { productCount: doc.productCount } : {}),
@@ -124,6 +80,7 @@ function toPublicQuoteRef(doc) {
 function toPublicQuoteProductDto(doc, categoryMap, brandMap) {
   const brand = doc.brandId ? toPublicQuoteRef(brandMap.get(String(doc.brandId))) : null;
   const categories = (doc.categoryIds || []).map((id) => categoryMap.get(String(id))).filter(Boolean).map(toPublicQuoteRef);
+  const features = cleanFeaturesList(doc.features);
   return publicQuoteProductSchema.parse({
     id: String(doc._id),
     slug: doc.slug,
@@ -132,6 +89,7 @@ function toPublicQuoteProductDto(doc, categoryMap, brandMap) {
     model: doc.model ?? null,
     ...pickDefinedOptional(doc, ['mpn', 'barcode', 'gtin']),
     description: doc.description ?? null,
+    ...(features.length > 0 ? { features } : {}),
     unit: doc.unit || 'piece',
     specifications: doc.specifications && typeof doc.specifications === 'object' ? doc.specifications : {},
     brand,
@@ -187,6 +145,7 @@ function toAdminQuoteProductDetail(doc, categoryMap, brandMap) {
     ...(doc.modelId ? { modelId: String(doc.modelId) } : {}),
     compatibleModelIds: (doc.compatibleModelIds || []).map((id) => String(id)),
     description: doc.description ?? null,
+    ...(cleanFeaturesList(doc.features).length > 0 ? { features: cleanFeaturesList(doc.features) } : {}),
     ...(doc.unitId ? { unitId: String(doc.unitId) } : {}),
     specifications: doc.specifications && typeof doc.specifications === 'object' ? doc.specifications : {},
     brand,

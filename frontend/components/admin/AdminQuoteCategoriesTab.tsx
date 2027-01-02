@@ -1,19 +1,13 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
-import {
-  CONTENT_STATUS,
-  ROLES,
-  quoteSlugify,
-  type ContentStatus,
-  type QuoteCategoryResponse,
-} from '@servicedunia/contracts';
-import { createAdminQuoteCategory, deleteAdminQuoteCategory, updateAdminQuoteCategory, updateAdminQuoteCategoryStatus } from '@/lib/quote-admin-api';
+import { ROLES, type QuoteCategoryResponse } from '@servicedunia/contracts';
+import { useQuoteCategoryManager } from '@/hooks/useQuoteCategoryManager';
 import { Button } from '@/components/ui/Button';
-import { FormInput, FormSelect } from '@/components/ui/FormField';
 import { PlusIcon } from '@/components/ui/Icons';
 import { ConfirmDialog } from '@/components/ui/ModalDialog';
+import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { StateBanner } from '@/components/ui/StateBanner';
+import { AdminQuoteCategoryForm } from './AdminQuoteCategoryForm';
 import { AdminQuoteCategoryRow } from './AdminQuoteCategoryRow';
 
 export function AdminQuoteCategoriesTab({
@@ -28,107 +22,66 @@ export function AdminQuoteCategoriesTab({
   onChanged: () => void;
 }) {
   const isSuper = userRole === ROLES.SUPER_ADMIN;
-  const [name, setName] = useState('');
-  const [parentId, setParentId] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [deleteTarget, setDeleteTarget] = useState<QuoteCategoryResponse | null>(null);
-
-  const handleSaveRename = async (cat: QuoteCategoryResponse, nextName: string): Promise<boolean> => {
-    setBusy(true);
-    setError('');
-    try {
-      await updateAdminQuoteCategory(token, cat.id, { name: nextName });
-      onChanged();
-      return true;
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Unable to rename category.');
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleCreate = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!name.trim()) return;
-    setBusy(true);
-    setError('');
-    try {
-      await createAdminQuoteCategory(token, {
-        name: name.trim(),
-        slug: quoteSlugify(name),
-        parentId: parentId || null,
-        status: CONTENT_STATUS.DRAFT,
-      });
-      setName('');
-      setParentId('');
-      onChanged();
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Unable to create category.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const toggleStatus = async (cat: QuoteCategoryResponse, next: ContentStatus) => {
-    setBusy(true);
-    setError('');
-    try {
-      await updateAdminQuoteCategoryStatus(token, cat.id, next);
-      onChanged();
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Status transition failed.');
-    } finally {
-      setBusy(false);
-    }
-  };
+  const mgr = useQuoteCategoryManager(token, categories, onChanged);
 
   return (
     <div className="space-y-4">
-      {error && <StateBanner tone="error" message={error} onDismiss={() => setError('')} />}
-      <form onSubmit={handleCreate} className="bg-white border border-[var(--brand-border)] rounded-xl p-3.5 grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
-        <FormInput label="New Category Name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. PoE Switches" />
-        <FormSelect label="Parent Category" value={parentId} onChange={(e) => setParentId(e.target.value)}>
-          <option value="">Top-level</option>
-          {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </FormSelect>
-        <Button type="submit" size="sm" variant="accent" icon={<PlusIcon />} loading={busy}>Add Category</Button>
-      </form>
+      {mgr.error && <StateBanner tone="error" message={mgr.error} onDismiss={() => mgr.setError('')} />}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex-1 min-w-[240px]">
+          <SearchFilterBar query={mgr.search} onQueryChange={mgr.setSearch} searchLabel="Filter category tree" placeholder="Search categories or slugs..." />
+        </div>
+        <div className="flex items-center gap-1.5">
+          <Button size="sm" variant="ghost" onClick={mgr.expandAll}>Expand All</Button>
+          <Button size="sm" variant="ghost" onClick={mgr.collapseAll}>Collapse All</Button>
+          <Button size="sm" variant="accent" icon={<PlusIcon />} onClick={() => mgr.openCreate('')}>New Root Category</Button>
+        </div>
+      </div>
 
-      <ul className="divide-y divide-[var(--brand-border)] border border-[var(--brand-border)] rounded-xl bg-white">
-        {categories.map((cat) => (
-          <AdminQuoteCategoryRow
-            key={cat.id}
-            category={cat}
-            isSuper={isSuper}
-            busy={busy}
-            onSaveName={handleSaveRename}
-            onToggleStatus={toggleStatus}
-            onDelete={setDeleteTarget}
-          />
-        ))}
-      </ul>
+      {mgr.formOpen && (
+        <AdminQuoteCategoryForm
+          key={`${mgr.editing?.id || 'new'}-${mgr.parentForCreate}`}
+          token={token}
+          editing={mgr.editing}
+          initialParentId={mgr.parentForCreate}
+          initialAttributeIds={mgr.editAttrIds}
+          categories={categories}
+          attributes={mgr.attributes}
+          busy={mgr.busy}
+          onSave={mgr.handleSave}
+          onCancel={() => { mgr.setFormOpen(false); mgr.setEditing(null); }}
+          onError={mgr.setError}
+        />
+      )}
+
+      {mgr.nodes.length === 0 ? (
+        <StateBanner tone="empty" message="No matching quote categories found." />
+      ) : (
+        <ul className="divide-y divide-[var(--brand-border)] border border-[var(--brand-border)] rounded-xl bg-white">
+          {mgr.nodes.map((node) => (
+            <AdminQuoteCategoryRow
+              key={node.category.id}
+              node={node}
+              expanded={mgr.expandedIds.has(node.category.id)}
+              isSuper={isSuper}
+              busy={mgr.busy}
+              onToggleExpand={() => mgr.toggleExpand(node.category.id)}
+              onAddChild={(pid) => mgr.openCreate(pid)}
+              onEdit={mgr.openEdit}
+              onToggleStatus={mgr.toggleStatus}
+              onDelete={mgr.setDeleteTarget}
+            />
+          ))}
+        </ul>
+      )}
 
       <ConfirmDialog
-        open={Boolean(deleteTarget)}
+        open={Boolean(mgr.deleteTarget)}
         title="Delete Quote Category"
-        message={`Delete category "${deleteTarget?.name || ''}"? Categories in use cannot be deleted.`}
-        loading={busy}
-        onConfirm={async () => {
-          if (!deleteTarget) return;
-          setBusy(true);
-          try {
-            await deleteAdminQuoteCategory(token, deleteTarget.id);
-            setDeleteTarget(null);
-            onChanged();
-          } catch (err: unknown) {
-            setError(err instanceof Error ? err.message : 'Delete failed.');
-          } finally {
-            setBusy(false);
-          }
-        }}
-        onCancel={() => setDeleteTarget(null)}
+        message={`Delete category "${mgr.deleteTarget?.name || ''}"? Categories with products, children, templates, or models cannot be deleted.`}
+        loading={mgr.busy}
+        onConfirm={mgr.confirmDelete}
+        onCancel={() => mgr.setDeleteTarget(null)}
       />
     </div>
   );

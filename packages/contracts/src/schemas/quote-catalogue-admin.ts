@@ -156,6 +156,7 @@ export const adminQuoteProductDetailResponseSchema = adminQuoteProductListItemSc
     modelId: objectIdSchema.nullable().optional(),
     compatibleModelIds: z.array(objectIdSchema).optional(),
     description: z.string().nullable(),
+    features: z.array(z.string()).optional(),
     unitId: objectIdSchema.nullable().optional(),
     specifications: z.record(z.string(), z.unknown()),
     brand: adminBrandRefSchema.nullable(),

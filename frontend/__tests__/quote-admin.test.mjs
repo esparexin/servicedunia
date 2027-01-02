@@ -79,3 +79,33 @@ test('Phase 2 template editor and master options preserve overrides, rules, and 
   assert.ok(masterOpts.includes('parseAttributeOptionsInput') && masterOpts.includes('existingMatch?.value'));
   assert.ok(productsPanel.includes('Review Specs') && productEditor.includes('specReviewRequired'));
 });
+
+test('Phase 3 nested category tree, grouped AdminShell nav, brands page, product metadata, and features are wired', async () => {
+  const shell = readFrontend('components/admin/AdminShell.tsx');
+  for (const route of ['/admin/quote-categories', '/admin/brands']) {
+    assert.ok(shell.includes(route), `AdminShell missing ${route}`);
+    assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, 'app', route.slice(1), 'page.tsx')));
+  }
+  assert.ok(shell.includes('Website Management') && shell.includes('Quote Management'));
+
+  const { buildCategoryTreeNodes, getDescendantIdSet } = await import('../lib/quote-category-tree.ts');
+  const sampleCats = [
+    { id: 'c1', name: 'CCTV & Surveillance', slug: 'cctv', parentId: null, displayOrder: 0, status: 'PUBLISHED', createdAt: '', updatedAt: '' },
+    { id: 'c2', name: 'CCTV Cameras', slug: 'cctv-cameras', parentId: 'c1', displayOrder: 0, status: 'DRAFT', createdAt: '', updatedAt: '' },
+    { id: 'c3', name: 'Solar Cameras', slug: 'solar-cameras', parentId: 'c2', displayOrder: 0, status: 'PUBLISHED', createdAt: '', updatedAt: '' },
+  ];
+  const filtered = buildCategoryTreeNodes(sampleCats, new Set(), 'solar');
+  assert.deepEqual(filtered.map((n) => [n.category.slug, n.depth]), [['cctv', 0], ['cctv-cameras', 1], ['solar-cameras', 2]]);
+  assert.equal(filtered[2].unpublishedParentWarning, true);
+  const blocked = getDescendantIdSet('c1', sampleCats);
+  assert.deepEqual([...blocked].sort(), ['c1', 'c2', 'c3']);
+
+  const productsPanel = readFrontend('components/admin/AdminQuoteProductsPanel.tsx');
+  const productMeta = readFrontend('components/admin/QuoteProductMetadataFields.tsx');
+  const productForm = readFrontend('lib/quote-product-form.ts');
+  const specsSec = readFrontend('components/quote/QuoteProductSpecsSection.tsx');
+  assert.ok(productsPanel.includes('AdminQuoteProductFilters'));
+  assert.ok(productMeta.includes('compatibleModelIds') && productMeta.includes('featuresText'));
+  assert.ok(productForm.includes('modelId:') && productForm.includes('unitId:') && productForm.includes('features,'));
+  assert.ok(specsSec.includes('Key Features'));
+});

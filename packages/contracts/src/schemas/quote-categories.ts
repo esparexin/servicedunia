@@ -26,6 +26,7 @@ export const adminQuoteCategoryCreateSchema = z
     parentId: objectIdSchema.nullable().optional(),
     description: z.string().trim().max(1000).nullable().optional(),
     imageUrl: optionalQuoteCategoryImageUrlSchema,
+    imageAlt: z.string().trim().max(255).nullable().optional(),
     displayOrder: z.number().int().min(0).max(10000).optional(),
     status: QUOTE_CATEGORY_STATUS_ENUM.optional(),
   })
@@ -41,6 +42,7 @@ export const quoteCategoryResponseSchema = z
     parentId: objectIdSchema.nullable(),
     description: z.string().nullable().optional(),
     imageUrl: z.string().nullable().optional(),
+    imageAlt: z.string().nullable().optional(),
     displayOrder: z.number().int().nonnegative().optional(),
     status: QUOTE_CATEGORY_STATUS_ENUM,
     productCount: z.number().int().nonnegative().optional(),

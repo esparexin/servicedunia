@@ -1,0 +1,65 @@
+const { escapeRegex } = require('../../utils/pagination');
+
+function optStr(val) {
+  return val === null || val === undefined || val === '' ? undefined : val;
+}
+
+function unsetNullishFields(doc, patch, fields) {
+  for (const field of fields) {
+    if (patch[field] === null || patch[field] === '') {
+      doc.set(field, undefined);
+      delete patch[field];
+    }
+  }
+}
+
+function pickDefinedOptional(source, fields) {
+  const out = {};
+  for (const field of fields) {
+    const val = optStr(source[field]);
+    if (val !== undefined) out[field] = val;
+  }
+  return out;
+}
+
+const buildTextFieldOr = (rx) => [
+  { name: rx },
+  { model: rx },
+  { mpn: rx },
+  { 'variants.model': rx },
+  { 'variants.mpn': rx },
+  { 'variants.sku': rx },
+];
+
+function buildQuoteProductSearchOr(rawQuery, context = {}) {
+  const trimmed = String(rawQuery || '').trim().replace(/\s+/g, ' ');
+  const safe = escapeRegex(trimmed);
+  if (!safe) return null;
+  const clauses = buildTextFieldOr({ $regex: safe, $options: 'i' });
+  const tokens = trimmed.split(' ').filter(Boolean);
+  if (tokens.length > 1 && tokens.length <= 6) {
+    clauses.push({
+      $and: tokens.map((tok) => ({ $or: buildTextFieldOr({ $regex: escapeRegex(tok), $options: 'i' }) })),
+    });
+  }
+  if (Array.isArray(context.brandIds) && context.brandIds.length > 0) {
+    clauses.push({ brandId: { $in: context.brandIds } });
+  }
+  if (Array.isArray(context.categoryIds) && context.categoryIds.length > 0) {
+    clauses.push({ categoryIds: { $in: context.categoryIds } });
+  }
+  for (const specClause of context.specClauses || []) {
+    clauses.push(specClause);
+  }
+  return clauses;
+}
+
+const toIso = (val) => (val ? new Date(val).toISOString() : new Date().toISOString());
+
+module.exports = {
+  buildQuoteProductSearchOr,
+  optStr,
+  pickDefinedOptional,
+  toIso,
+  unsetNullishFields,
+};

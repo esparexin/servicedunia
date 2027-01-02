@@ -120,7 +120,7 @@ export function QuoteProductDetailView({ slug, initialData }: { slug: string; in
               </div>
             </div>
           )}
-          <QuoteProductSpecsSection rows={specRows} />
+          <QuoteProductSpecsSection rows={specRows} features={product.features} />
           <details className="border-t border-[var(--brand-border)] pt-2.5 text-xs text-[var(--brand-muted)]">
             <summary className="cursor-pointer font-medium text-[var(--brand-text)] select-none">Quotation request only — does not confirm a purchase. <span className="text-[var(--brand-primary)] underline">Details</span></summary>
             <p className="mt-1.5 leading-relaxed">{QUOTE_PRICING_DISCLOSURES.PRIMARY}</p>

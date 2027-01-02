@@ -118,6 +118,7 @@ async function createProduct(body, actor) {
     ...pickDefinedOptional(body, OPTIONAL_PRODUCT_FIELDS),
     categoryIds: body.categoryIds || [],
     compatibleModelIds: body.compatibleModelIds || [],
+    features: Array.isArray(body.features) ? body.features.map((s) => s.trim()).filter(Boolean) : [],
     name: body.name.trim(),
     slug,
     productRole: body.productRole,

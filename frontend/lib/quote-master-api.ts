@@ -94,6 +94,18 @@ export const fetchCategoryAttributes = (token: string, categoryId: string, signa
     signal,
   ).then((d) => d.items);
 
+export const assignCategoryAttributes = (
+  token: string,
+  categoryId: string,
+  attributes: Array<{ attributeId: string; isRequired: boolean; sortOrder: number }>,
+) =>
+  masterCall<{ items: CategoryAttributeDto[] }>(
+    'PUT',
+    API_ENDPOINTS.ADMIN.QUOTE_CATEGORY_ATTRIBUTES(categoryId),
+    token,
+    { attributes },
+  ).then((d) => d.items);
+
 export const fetchFormTemplates = (token: string, signal?: AbortSignal) =>
   masterCall<{ items: FormTemplateDto[]; total: number }>(
     'GET',

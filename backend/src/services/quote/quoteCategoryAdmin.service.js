@@ -1,5 +1,4 @@
 const {
-  filterReachablePublishedCategories,
   quoteCategoryListResponseSchema,
   quoteDeleteResponseSchema,
 } = require('@servicedunia/contracts');
@@ -17,11 +16,29 @@ const {
   syncSlugLockOnStatus,
 } = require('../slug.service');
 const {
+  assertCategorySafeToDelete,
+  assertNoParentCycle,
+  assertNoStrandedPublishedProducts,
+  assertParentAllowsPublication,
+  isQueryable,
+} = require('./quoteCategoryGuards.service');
+const {
   pickDefinedOptional,
   recordQuoteAuditAndRevalidate,
   toQuoteCategoryDto,
   unsetNullishFields,
 } = require('./quoteDto');
+
+async function loadCategoryProductCounts(categoryIds) {
+  if (!categoryIds.length || !isQueryable(QuoteProduct, 'aggregate')) return new Map();
+  const rows = await QuoteProduct.aggregate([
+    { $match: { isDeleted: { $ne: true }, categoryIds: { $in: categoryIds } } },
+    { $unwind: '$categoryIds' },
+    { $match: { categoryIds: { $in: categoryIds } } },
+    { $group: { _id: '$categoryIds', count: { $sum: 1 } } },
+  ]);
+  return new Map(rows.map((r) => [String(r._id), Number(r.count) || 0]));
+}
 
 async function listAdminCategories(query = {}) {
   const filter = {};
@@ -38,46 +55,31 @@ async function listAdminCategories(query = {}) {
     QuoteCategory.find(filter).sort({ displayOrder: 1, name: 1 }).skip(offset).limit(limit).lean(),
     QuoteCategory.countDocuments(filter),
   ]);
+  const counts = await loadCategoryProductCounts(rows.map((r) => r._id));
   return quoteCategoryListResponseSchema.parse({
-    items: rows.map(toQuoteCategoryDto),
+    items: rows.map((r) => toQuoteCategoryDto({ ...r, productCount: counts.get(String(r._id)) ?? 0 })),
     total,
   });
 }
 
-async function assertNoParentCycle(categoryId, nextParentId) {
-  if (!nextParentId) return;
-  if (String(categoryId) === String(nextParentId)) {
-    throw Object.assign(new Error('Category cannot be its own parent'), { status: 400 });
-  }
-  let cursor = String(nextParentId);
-  const visited = new Set([String(categoryId)]);
-  while (cursor) {
-    if (visited.has(cursor)) {
-      throw Object.assign(new Error('Category hierarchy cycle detected'), { status: 400 });
-    }
-    visited.add(cursor);
-    const parent = await QuoteCategory.findById(cursor).select('parentId').lean();
-    cursor = parent?.parentId ? String(parent.parentId) : '';
-  }
-}
-
 async function createCategory(body, actor) {
   const status = resolveCreateStatus(body, actor);
+  await assertParentAllowsPublication(body.parentId, status);
+  if (body.parentId && status !== CONTENT_STATUS.PUBLISHED) {
+    const parent = await QuoteCategory.findById(body.parentId).select('_id').lean();
+    if (!parent) throw Object.assign(new Error('Parent category not found'), { status: 400 });
+  }
   const slug = await resolveSlugForCreate({
     Model: QuoteCategory,
     sourceText: body.name,
     requestedSlug: body.slug,
     fieldName: 'name',
   });
-  if (body.parentId) {
-    const parent = await QuoteCategory.findById(body.parentId).select('_id').lean();
-    if (!parent) throw Object.assign(new Error('Parent category not found'), { status: 400 });
-  }
   const created = await QuoteCategory.create({
     name: body.name.trim(),
     slug,
     parentId: body.parentId ?? null,
-    ...pickDefinedOptional(body, ['description', 'imageUrl']),
+    ...pickDefinedOptional(body, ['description', 'imageUrl', 'imageAlt']),
     displayOrder: body.displayOrder ?? 0,
     status,
     slugLocked: status !== CONTENT_STATUS.DRAFT,
@@ -96,41 +98,6 @@ async function createCategory(body, actor) {
   return toQuoteCategoryDto(created.toObject());
 }
 
-async function assertNoStrandedPublishedProducts(categoryId, nextStatus, nextParentId) {
-  const allCats = await QuoteCategory.find().select('_id parentId status').lean();
-  const prevReachable = new Set(
-    filterReachablePublishedCategories(
-      allCats.filter((c) => c.status === CONTENT_STATUS.PUBLISHED).map((c) => ({ id: String(c._id), parentId: c.parentId ? String(c.parentId) : null })),
-    ).map((c) => c.id),
-  );
-  const nextReachable = new Set(
-    filterReachablePublishedCategories(
-      allCats
-        .map((c) =>
-          String(c._id) === String(categoryId)
-            ? { ...c, status: nextStatus, parentId: nextParentId !== undefined ? nextParentId : c.parentId }
-            : c,
-        )
-        .filter((c) => c.status === CONTENT_STATUS.PUBLISHED)
-        .map((c) => ({ id: String(c._id), parentId: c.parentId ? String(c.parentId) : null })),
-    ).map((c) => c.id),
-  );
-  const lostIds = [...prevReachable].filter((id) => !nextReachable.has(id));
-  if (lostIds.length === 0) return;
-  const affected = await QuoteProduct.find({
-    status: CONTENT_STATUS.PUBLISHED,
-    categoryIds: { $in: lostIds },
-  }).select('name categoryIds').lean();
-  const stranded = affected.filter((p) => !(p.categoryIds || []).some((cid) => nextReachable.has(String(cid))));
-  if (stranded.length > 0) {
-    const sample = stranded.slice(0, 3).map((p) => `"${p.name}"`).join(', ');
-    throw Object.assign(
-      new Error(`Cannot change category status or parent while published product(s) (${sample}) rely on it as their only published category.`),
-      { status: 409 },
-    );
-  }
-}
-
 async function updateCategory(id, body, actor) {
   const existing = await QuoteCategory.findById(id);
   if (!existing) return null;
@@ -140,11 +107,12 @@ async function updateCategory(id, body, actor) {
   const prevImageUrl = existing.imageUrl;
   const nextStatus = body.status ?? existing.status;
   const nextParent = body.parentId !== undefined ? body.parentId : existing.parentId;
+  await assertParentAllowsPublication(nextParent, nextStatus);
   if (prevStatus === CONTENT_STATUS.PUBLISHED && (nextStatus !== CONTENT_STATUS.PUBLISHED || String(nextParent || '') !== String(existing.parentId || ''))) {
     await assertNoStrandedPublishedProducts(id, nextStatus, nextParent);
   }
   const patch = { ...body };
-  unsetNullishFields(existing, patch, ['description', 'imageUrl']);
+  unsetNullishFields(existing, patch, ['description', 'imageUrl', 'imageAlt']);
   await applySlugUpdateToPayload({
     Model: QuoteCategory,
     doc: existing,
@@ -174,6 +142,7 @@ async function updateCategoryStatus(id, status, actor) {
   if (!existing) return null;
   const prevStatus = existing.status;
   if (prevStatus !== nextStatus) {
+    await assertParentAllowsPublication(existing.parentId, nextStatus);
     if (prevStatus === CONTENT_STATUS.PUBLISHED && nextStatus !== CONTENT_STATUS.PUBLISHED) {
       await assertNoStrandedPublishedProducts(id, nextStatus, existing.parentId);
     }
@@ -193,14 +162,7 @@ async function updateCategoryStatus(id, status, actor) {
 async function deleteCategory(id) {
   const existing = await QuoteCategory.findById(id).lean();
   if (!existing) return null;
-  const inUse = await QuoteProduct.exists({ categoryIds: existing._id, isDeleted: { $in: [false, true] } });
-  if (inUse) {
-    throw Object.assign(new Error('Category has assigned products and cannot be deleted'), { status: 409 });
-  }
-  const hasChildren = await QuoteCategory.exists({ parentId: existing._id });
-  if (hasChildren) {
-    throw Object.assign(new Error('Remove or reassign child categories before deleting'), { status: 409 });
-  }
+  await assertCategorySafeToDelete(existing._id);
   await QuoteCategory.deleteOne({ _id: existing._id });
   if (existing.imageUrl) await mediaLifecycle.cleanupStaleGalleryAssets([existing.imageUrl], []);
   if (existing.status === CONTENT_STATUS.PUBLISHED) triggerFrontendRevalidation(['/quote', '/sitemap.xml']);
