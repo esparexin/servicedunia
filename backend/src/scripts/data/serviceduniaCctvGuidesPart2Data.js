@@ -93,7 +93,9 @@ const CCTV_GUIDES_PART2_SEED = [
     relatedServiceSlugs: ['cctv-warranty-support-claim-assistance-macherla', 'cctv-camera-dvr-nvr-repair-macherla'],
     relatedBrandSlugs: ['hikvision', 'cp-plus', 'dahua', 'uniview', 'godrej'],
     excerpt: 'Understand manufacturer hardware warranty vs installation workmanship coverage, surge exclusions, and invoice requirements.',
-    quickAnswer: 'Manufacturer warranty covers eligible factory hardware defects per the brand invoice and policy, while installation workmanship covers cabling, connectors, and mounting terms agreed with the installer; electrical surges, lightning, and water ingress are typically excluded.',
+    quickAnswer:
+      'Manufacturer warranty covers eligible factory hardware defects per the brand invoice and policy, ' +
+      'while installation workmanship covers cabling, connectors, and mounting terms agreed with the installer; electrical surges, lightning, and water ingress are typically excluded.',
     content: [
       '## Manufacturer Warranty vs Installation Warranty',
       '- **Manufacturer Hardware Warranty:** Applies to cameras, DVR/NVR units, surveillance HDDs, and branded switches strictly according to the brand’s official policy, serial number, and purchase invoice.',

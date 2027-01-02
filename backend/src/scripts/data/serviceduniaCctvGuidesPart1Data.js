@@ -50,7 +50,8 @@ const CCTV_GUIDES_PART1_SEED = [
       '| 5MP | ~2560 x 1920 | Tall shelves, entry gates, Analog HD upgrades | Requires 5MP-capable XVR/DVR channel support |',
       '| 8MP (4K) | 3840 x 2160 | Large commercial complexes, wide yards | Needs 4K-capable NVR and higher surveillance HDD capacity |',
       '## Why Lens Size (2.8mm vs 3.6mm vs 6mm) Matters Too',
-      'A **2.8mm** lens gives a wide room view at short range, **3.6mm** balances width and medium-distance clarity, and **6mm+** narrows the field of view to inspect distant gates cleanly. Also confirm your recorder supports the camera resolution on [DVR, NVR & XVR](/quote?category=dvr-nvr-xvr).',
+      'A **2.8mm** lens gives a wide room view at short range, **3.6mm** balances width and medium-distance clarity, ' +
+      'and **6mm+** narrows the field of view to inspect distant gates cleanly. Also confirm your recorder supports the camera resolution on [DVR, NVR & XVR](/quote?category=dvr-nvr-xvr).',
     ].join('\n\n'),
     seoTitle: 'CCTV Resolution Guide: 2MP vs 4MP vs 5MP vs 4K',
     seoDescription: 'Compare 2MP, 4MP, 5MP & 8MP CCTV resolutions, lens focal lengths, and DVR/NVR compatibility before choosing surveillance cameras.',
@@ -79,7 +80,8 @@ const CCTV_GUIDES_PART1_SEED = [
       '| Power Delivery | Separate 12V SMPS | 12V SMPS (+ PoE switch for IP) | Built-in PoE ports or PoE switch |',
       '| Best Upgrade Path | Standard analog replacements | Mix old BNC & new IP cams | High-res scalable IP networks |',
       '## Checking Compatibility Before Buying',
-      'Always verify total channel count, maximum resolution per channel, incoming bandwidth (Mbps) on NVRs, and SATA HDD bays. Browse verified recorders on [DVR, NVR & XVR Smart Quote](/quote?category=dvr-nvr-xvr) or book an [Upgrade Audit](/services/cctv-service/cctv-system-upgrade-camera-expansion-macherla).',
+      'Always verify total channel count, maximum resolution per channel, incoming bandwidth (Mbps) on NVRs, and SATA HDD bays. ' +
+      'Browse verified recorders on [DVR, NVR & XVR Smart Quote](/quote?category=dvr-nvr-xvr) or book an [Upgrade Audit](/services/cctv-service/cctv-system-upgrade-camera-expansion-macherla).',
     ].join('\n\n'),
     seoTitle: 'DVR vs NVR vs XVR Comparison Guide',
     seoDescription: 'Compare DVR, hybrid XVR, and IP NVR CCTV recorders by cabling, camera compatibility, PoE support, and upgrade flexibility.',

@@ -162,40 +162,71 @@ export function evaluateQuoteCctvCompatibility(
 
   if (hasCctvItems && totalRecorderChannels > 0 && effectiveBound > 0) {
     checks.push(remainingChannels !== null && remainingChannels < 0
-      ? { id: 'channel-capacity', level: 'warning', title: 'Camera count exceeds recorder channels', detail: `${effectiveBound} recorder cameras selected against ${totalRecorderChannels} total channels. Select a higher-channel recorder or add another unit.`, suggestedCategorySlug: 'dvr-nvr-xvr' }
+      ? {
+          id: 'channel-capacity', level: 'warning', title: 'Camera count exceeds recorder channels',
+          detail: `${effectiveBound} recorder cameras selected against ${totalRecorderChannels} total channels. Select a higher-channel recorder or add another unit.`,
+          suggestedCategorySlug: 'dvr-nvr-xvr',
+        }
       : { id: 'channel-capacity', level: 'ok', title: 'Recorder channel capacity verified', detail: `${effectiveBound} of ${totalRecorderChannels} recorder channels assigned (${remainingChannels} remaining for future expansion).` });
   }
   if (bncCameras > 0 && nvrOnlyCount > 0 && dvrOnlyCount === 0 && xvrHybridCount === 0) {
-    checks.push({ id: 'tech-bnc-nvr', level: 'warning', title: 'Analog BNC cameras require a DVR or XVR', detail: 'Selected NVR supports IP/network cameras only; switch to a DVR/XVR for BNC cameras or choose IP cameras.', suggestedCategorySlug: 'dvr-nvr-xvr' });
+    checks.push({
+      id: 'tech-bnc-nvr', level: 'warning', title: 'Analog BNC cameras require a DVR or XVR', suggestedCategorySlug: 'dvr-nvr-xvr',
+      detail: 'Selected NVR supports IP/network cameras only; switch to a DVR/XVR for BNC cameras or choose IP cameras.',
+    });
   }
   if (ipCameras > 0 && dvrOnlyCount > 0 && nvrOnlyCount === 0 && xvrHybridCount === 0) {
-    checks.push({ id: 'tech-ip-dvr', level: 'warning', title: 'IP cameras require an NVR or hybrid XVR', detail: 'Standard analog DVR recorders do not accept network IP cameras unless an XVR/NVR with IP channels is selected.', suggestedCategorySlug: 'nvr-recorders' });
+    checks.push({
+      id: 'tech-ip-dvr', level: 'warning', title: 'IP cameras require an NVR or hybrid XVR', suggestedCategorySlug: 'nvr-recorders',
+      detail: 'Standard analog DVR recorders do not accept network IP cameras unless an XVR/NVR with IP channels is selected.',
+    });
   }
   if (minRecorderMaxMp !== null && maxCameraMp !== null && maxCameraMp > minRecorderMaxMp) {
-    checks.push({ id: 'resolution-limit', level: 'warning', title: 'Camera resolution exceeds recorder rating', detail: `Selected ${maxCameraMp}MP camera exceeds the recorder's ${minRecorderMaxMp}MP maximum channel support.`, suggestedCategorySlug: 'dvr-nvr-xvr' });
+    checks.push({
+      id: 'resolution-limit', level: 'warning', title: 'Camera resolution exceeds recorder rating', suggestedCategorySlug: 'dvr-nvr-xvr',
+      detail: `Selected ${maxCameraMp}MP camera exceeds the recorder's ${minRecorderMaxMp}MP maximum channel support.`,
+    });
   }
   if (bncCameras > 0) {
     if (smpsCount === 0) {
-      checks.push({ id: 'smps-required', level: 'info', title: '12V SMPS power supply recommended', detail: `Include a 12V CCTV SMPS rated for ${bncCameras} camera${bncCameras === 1 ? '' : 's'} with ${bncCameras * 2} BNC connectors and ${bncCameras} DC pins.`, suggestedCategorySlug: 'smps-power-supplies' });
+      checks.push({
+        id: 'smps-required', level: 'info', title: '12V SMPS power supply recommended', suggestedCategorySlug: 'smps-power-supplies',
+        detail: `Include a 12V CCTV SMPS rated for ${bncCameras} camera${bncCameras === 1 ? '' : 's'} with ${bncCameras * 2} BNC connectors and ${bncCameras} DC pins.`,
+      });
     } else if (smpsChannels > 0 && smpsChannels < bncCameras) {
-      checks.push({ id: 'smps-capacity', level: 'warning', title: 'SMPS output channels below wired camera count', detail: `Selected SMPS provides ${smpsChannels} output channels for ${bncCameras} wired cameras.`, suggestedCategorySlug: 'smps-power-supplies' });
+      checks.push({
+        id: 'smps-capacity', level: 'warning', title: 'SMPS output channels below wired camera count', suggestedCategorySlug: 'smps-power-supplies',
+        detail: `Selected SMPS provides ${smpsChannels} output channels for ${bncCameras} wired cameras.`,
+      });
     }
     if (bncConnectorCount === 0) {
-      checks.push({ id: 'bnc-cabling', level: 'info', title: 'Coaxial cabling & connectors needed', detail: `Wired analog setup typically requires 3+1 coaxial cable, ${bncCameras * 2} BNC connectors, ${bncCameras} DC pins, and PVC junction boxes.`, suggestedCategorySlug: 'cctv-accessories-power-connectors' });
+      checks.push({
+        id: 'bnc-cabling', level: 'info', title: 'Coaxial cabling & connectors needed', suggestedCategorySlug: 'cctv-accessories-power-connectors',
+        detail: `Wired analog setup typically requires 3+1 coaxial cable, ${bncCameras * 2} BNC connectors, ${bncCameras} DC pins, and PVC junction boxes.`,
+      });
     }
   }
   if (ipCameras > 0) {
     if (totalPoePorts === 0) {
-      checks.push({ id: 'poe-required', level: 'info', title: 'PoE switch or PoE NVR needed for IP cameras', detail: `Ensure at least ${ipCameras} PoE port${ipCameras === 1 ? '' : 's'} with adequate wattage budget, plus Cat6 cable and ${ipCameras * 2} RJ45 connectors.`, suggestedCategorySlug: 'poe-switches' });
+      checks.push({
+        id: 'poe-required', level: 'info', title: 'PoE switch or PoE NVR needed for IP cameras', suggestedCategorySlug: 'poe-switches',
+        detail: `Ensure at least ${ipCameras} PoE port${ipCameras === 1 ? '' : 's'} with adequate wattage budget, plus Cat6 cable and ${ipCameras * 2} RJ45 connectors.`,
+      });
     } else if (totalPoePorts < ipCameras) {
       checks.push({ id: 'poe-capacity', level: 'warning', title: 'PoE ports fewer than IP cameras', detail: `${totalPoePorts} PoE ports available for ${ipCameras} IP cameras; add a PoE switch or injector.`, suggestedCategorySlug: 'poe-switches' });
     }
     if (rj45Count === 0 && cat6Count === 0) {
-      checks.push({ id: 'ip-cabling', level: 'info', title: 'Cat6 cable & RJ45 connectors', detail: `IP installation requires pure-copper Cat6 LAN cable, ${ipCameras * 2} RJ45 connectors, and weather-sealed PVC boxes.`, suggestedCategorySlug: 'cctv-network-cables' });
+      checks.push({
+        id: 'ip-cabling', level: 'info', title: 'Cat6 cable & RJ45 connectors', suggestedCategorySlug: 'cctv-network-cables',
+        detail: `IP installation requires pure-copper Cat6 LAN cable, ${ipCameras * 2} RJ45 connectors, and weather-sealed PVC boxes.`,
+      });
     }
   }
   if (recorderCount > 0 && surveillanceHddCount === 0) {
-    checks.push({ id: 'surveillance-hdd', level: 'info', title: 'Surveillance HDD not yet in quote', detail: `Add a 24x7 surveillance SATA HDD sized for ${totalSataBays > 0 ? `${totalSataBays}-bay ` : ''}recording retention.`, suggestedCategorySlug: 'surveillance-hdd' });
+    checks.push({
+      id: 'surveillance-hdd', level: 'info', title: 'Surveillance HDD not yet in quote', suggestedCategorySlug: 'surveillance-hdd',
+      detail: `Add a 24x7 surveillance SATA HDD sized for ${totalSataBays > 0 ? `${totalSataBays}-bay ` : ''}recording retention.`,
+    });
   }
   if (standaloneWirelessCameras > 0 && microSdCount === 0) {
     checks.push({ id: 'microsd-edge', level: 'info', title: 'microSD storage for Wi-Fi / 4G cameras', detail: 'Include endurance-rated microSD card(s) if local edge recording is required.', suggestedCategorySlug: 'memory-cards' });
