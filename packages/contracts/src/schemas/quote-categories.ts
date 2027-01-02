@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { CONTENT_STATUS } from '../enums.js';
-import { objectIdSchema } from './common.js';
+import { objectIdSchema, seoSchema } from './common.js';
 import { quoteSlugSchema } from './quote-catalogue.js';
 
 const QUOTE_CATEGORY_STATUS_ENUM = z.enum([
@@ -26,6 +26,8 @@ export const adminQuoteCategoryCreateSchema = z
     parentId: objectIdSchema.nullable().optional(),
     description: z.string().trim().max(1000).nullable().optional(),
     imageUrl: optionalQuoteCategoryImageUrlSchema,
+    imageAlt: z.string().trim().max(255).nullable().optional(),
+    seo: seoSchema.optional(),
     displayOrder: z.number().int().min(0).max(10000).optional(),
     status: QUOTE_CATEGORY_STATUS_ENUM.optional(),
   })
@@ -41,6 +43,8 @@ export const quoteCategoryResponseSchema = z
     parentId: objectIdSchema.nullable(),
     description: z.string().nullable().optional(),
     imageUrl: z.string().nullable().optional(),
+    imageAlt: z.string().nullable().optional(),
+    seo: seoSchema.optional(),
     displayOrder: z.number().int().nonnegative().optional(),
     status: QUOTE_CATEGORY_STATUS_ENUM,
     productCount: z.number().int().nonnegative().optional(),
@@ -68,8 +72,17 @@ export const quoteCategoryListResponseSchema = z
   })
   .strict();
 
+export const publicQuoteCategoryDetailSchema = z
+  .object({
+    category: quoteCategoryResponseSchema,
+    ancestors: z.array(quoteCategoryResponseSchema),
+    children: z.array(quoteCategoryResponseSchema),
+  })
+  .strict();
+
 export type AdminQuoteCategoryCreate = z.infer<typeof adminQuoteCategoryCreateSchema>;
 export type AdminQuoteCategoryUpdate = z.infer<typeof adminQuoteCategoryUpdateSchema>;
 export type QuoteCategoryResponse = z.infer<typeof quoteCategoryResponseSchema>;
 export type QuoteCategoryListQuery = z.infer<typeof quoteCategoryListQuerySchema>;
 export type QuoteCategoryListResponse = z.infer<typeof quoteCategoryListResponseSchema>;
+export type PublicQuoteCategoryDetail = z.infer<typeof publicQuoteCategoryDetailSchema>;

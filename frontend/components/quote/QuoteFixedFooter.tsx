@@ -76,7 +76,9 @@ function QuoteFixedFooterNav({
 
 function QuoteFixedFooterSynced({ pathname, totalQuantity, isMounted }: { pathname: string; totalQuantity: number; isMounted: boolean }) {
   const searchParams = useSearchParams();
-  const isListing = pathname === '/quote' && parseQuoteCatalogueRouteState(new URLSearchParams(searchParams.toString())).isListing;
+  const isListing =
+    pathname.startsWith('/quote/category/') ||
+    (pathname === '/quote' && parseQuoteCatalogueRouteState(new URLSearchParams(searchParams.toString())).isListing);
   return <QuoteFixedFooterNav pathname={pathname} isListing={isListing} totalQuantity={totalQuantity} isMounted={isMounted} />;
 }
 

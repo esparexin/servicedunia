@@ -91,6 +91,7 @@ export function QuoteBasketView({ defaultUnlistedOpen = false }: { defaultUnlist
             items={basket.items} totalQuantity={basket.totalQuantity} isMounted={basket.isMounted}
             defaultUnlistedOpen={defaultUnlistedOpen}
             onUpdateQty={basket.updateQuantity} onRemoveItem={basket.removeItem}
+            onAddProduct={basket.addProduct}
             onAddUnlisted={basket.addUnlistedItem} onContinue={() => setStep('submit')}
           />
         )}

@@ -3,6 +3,7 @@ import {
   API_ENDPOINTS,
   parseQuoteCatalogueRouteState,
   type PublicAttributeFacet,
+  type PublicQuoteCategoryDetail,
   type PublicQuoteProductDto,
   type PublicQuoteProductListResponse,
   type PublicQuoteRecommendationItem,
@@ -15,6 +16,7 @@ import {
   QUOTE_CATALOGUE_PAGE_SIZE,
   buildQuoteCatalogueRequestKey,
   buildQuoteQuery,
+  type QuoteCategoryPageData,
   type QuoteProductPageData,
   type QuoteStorefrontInitialData,
 } from './quote-catalogue-state';
@@ -111,4 +113,42 @@ export const getQuoteProductPageData = cache(async (slug: string): Promise<Quote
     recommendations: recsSettled.status === 'fulfilled' ? recsSettled.value || [] : [],
     categoryPeers: peersSettled.status === 'fulfilled' ? peersSettled.value?.items || [] : [],
   };
+});
+
+export const getQuoteCategoryPageData = cache(async (slug: string): Promise<QuoteCategoryPageData> => {
+  try {
+    const detail = await fetchQuoteServerJson<PublicQuoteCategoryDetail | null>(
+      API_ENDPOINTS.PUBLIC.QUOTE_CATEGORY_BY_SLUG(slug),
+      'quote-categories',
+      `quote-category:${slug}`,
+    );
+    if (!detail?.category) {
+      return { category: null, ancestors: [], children: [], products: [], total: 0, missing: true };
+    }
+    const qs = buildQuoteQuery({ categorySlug: slug, sort: 'name_asc', limit: QUOTE_CATALOGUE_PAGE_SIZE, offset: 0 });
+    const prodsRes = await fetchQuoteServerJson<PublicQuoteProductListResponse>(
+      `${API_ENDPOINTS.PUBLIC.QUOTE_PRODUCTS}${qs}`,
+      'quote-products',
+      `quote-category-products:${slug}`,
+    ).catch(() => ({ items: [] as PublicQuoteProductDto[], total: 0 }));
+
+    return {
+      category: detail.category,
+      ancestors: detail.ancestors || [],
+      children: detail.children || [],
+      products: prodsRes.items || [],
+      total: prodsRes.total ?? 0,
+      missing: false,
+    };
+  } catch (err: unknown) {
+    return {
+      category: null,
+      ancestors: [],
+      children: [],
+      products: [],
+      total: 0,
+      missing: isNotFoundError(err),
+      error: isNotFoundError(err) ? null : 'Unable to load category catalogue.',
+    };
+  }
 });

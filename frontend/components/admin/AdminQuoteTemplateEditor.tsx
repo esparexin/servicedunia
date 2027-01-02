@@ -1,10 +1,15 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { quoteSlugify, type MasterAttributeDto, type QuoteCategoryResponse } from '@servicedunia/contracts';
+import { quoteSlugify, type MasterAttributeDto, type MasterUnitDto, type QuoteCategoryResponse } from '@servicedunia/contracts';
 import { fetchAllAdminQuoteCategories } from '@/lib/quote-admin-api';
-import { fetchFormTemplateById, fetchMasterAttributes, updateFormTemplate } from '@/lib/quote-master-api';
+import { fetchTemplateEditorContext, updateFormTemplate } from '@/lib/quote-master-api';
+import {
+  buildTemplateFieldsPayload,
+  mapTemplateFieldsToDrafts,
+} from '@/lib/quote-master-options';
+import { useAbortableLoad } from '@/hooks/useAbortableLoad';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { Button } from '@/components/ui/Button';
@@ -28,6 +33,7 @@ export function AdminQuoteTemplateEditor({ templateId }: { templateId: string })
   const [fields, setFields] = useState<TemplateFieldDraft[]>([]);
   const [categories, setCategories] = useState<QuoteCategoryResponse[]>([]);
   const [attributes, setAttributes] = useState<MasterAttributeDto[]>([]);
+  const [units, setUnits] = useState<MasterUnitDto[]>([]);
   const [addAttrId, setAddAttrId] = useState('');
   const [loadedId, setLoadedId] = useState('');
   const [dirty, setDirty] = useState(false);
@@ -36,28 +42,18 @@ export function AdminQuoteTemplateEditor({ templateId }: { templateId: string })
   const [savedNotice, setSavedNotice] = useState('');
   const { confirmOpen, guardAction, confirmDiscard, cancelDiscard } = useUnsavedChangesGuard(dirty);
 
-  useEffect(() => {
-    if (!token) return;
-    const c = new AbortController();
-    Promise.all([
-      fetchFormTemplateById(token, templateId, c.signal),
-      fetchAllAdminQuoteCategories(token, undefined, c.signal),
-      fetchMasterAttributes(token, c.signal),
-    ])
-      .then(([tpl, catList, attrs]) => {
-        if (c.signal.aborted) return;
-        setName(tpl.name); setSlug(tpl.slug); setDescription(tpl.description || ''); setIsActive(tpl.isActive);
-        setCategoryIds(tpl.assignedCategoryIds || []);
-        setFields(tpl.fields.map((f) => ({
-          attributeId: f.attributeId, section: f.section, isRequired: f.isRequired,
-          isVariantOption: f.isVariantOption, labelOverride: f.labelOverride || '', sortOrder: f.sortOrder,
-        })));
-        setCategories(catList || []); setAttributes(attrs || []);
-        setDirty(false); setError(''); setLoadedId(templateId);
-      })
-      .catch((err: unknown) => { if (!c.signal.aborted) { setError(err instanceof Error ? err.message : 'Unable to load template.'); setLoadedId(templateId); } });
-    return () => c.abort();
-  }, [token, templateId]);
+  useAbortableLoad(
+    token ? `${token}:${templateId}` : '',
+    (signal) => Promise.all([fetchTemplateEditorContext(token!, templateId, signal), fetchAllAdminQuoteCategories(token!, undefined, signal)]),
+    ([[tpl, attrs, unitList], catList]) => {
+      setName(tpl.name); setSlug(tpl.slug); setDescription(tpl.description || ''); setIsActive(tpl.isActive);
+      setCategoryIds(tpl.assignedCategoryIds || []);
+      setFields(mapTemplateFieldsToDrafts(tpl.fields));
+      setCategories(catList || []); setAttributes(attrs || []); setUnits(unitList || []);
+      setDirty(false); setError(''); setLoadedId(templateId);
+    },
+    (err) => { setError(err instanceof Error ? err.message : 'Unable to load template.'); setLoadedId(templateId); },
+  );
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -66,18 +62,11 @@ export function AdminQuoteTemplateEditor({ templateId }: { templateId: string })
     try {
       await updateFormTemplate(token, templateId, {
         name: name.trim(), slug: slug.trim() || quoteSlugify(name), description: description.trim() || null, isActive, categoryIds,
-        fields: fields.map((f, idx) => ({
-          attributeId: f.attributeId, section: f.section, isRequired: f.isRequired,
-          isVariantOption: f.isVariantOption, sortOrder: f.sortOrder ?? idx,
-          labelOverride: f.labelOverride.trim() || null,
-        })),
+        fields: buildTemplateFieldsPayload(fields, attributes),
       });
       setDirty(false); setSavedNotice('Template saved.');
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Unable to save template.');
-    } finally {
-      setBusy(false);
-    }
+    } catch (err: unknown) { setError(err instanceof Error ? err.message : 'Unable to save template.'); }
+    finally { setBusy(false); }
   };
 
   if (loadedId !== templateId) return <SkeletonPanel variant="detail" label="Loading template editor" />;
@@ -126,10 +115,13 @@ export function AdminQuoteTemplateEditor({ templateId }: { templateId: string })
         </section>
 
         <AdminQuoteTemplateFieldsEditor
-          fields={fields} attributes={attributes} addAttrId={addAttrId} onAddAttrIdChange={setAddAttrId}
+          fields={fields} attributes={attributes} units={units} addAttrId={addAttrId} onAddAttrIdChange={setAddAttrId}
           onAddField={() => {
             if (!addAttrId) return;
-            setFields((prev) => [...prev, { attributeId: addAttrId, section: 'essential', isRequired: false, isVariantOption: false, labelOverride: '', sortOrder: prev.length }]);
+            setFields((prev) => [...prev, {
+              attributeId: addAttrId, section: 'essential', isRequired: false, isVariantOption: false, labelOverride: '', sortOrder: prev.length,
+              defaultValueText: '', unitIdOverride: null, optionsOverrideText: '', existingOptionsOverride: null, conditionalRuleOverride: null,
+            }]);
             setAddAttrId(''); setDirty(true);
           }}
           onUpdateField={(idx, patch) => { setFields((prev) => prev.map((f, i) => (i === idx ? { ...f, ...patch } : f))); setDirty(true); }}

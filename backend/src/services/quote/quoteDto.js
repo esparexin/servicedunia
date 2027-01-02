@@ -6,31 +6,44 @@ const {
   quoteCategoryResponseSchema,
 } = require('@servicedunia/contracts');
 const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES } = require('../../constants');
-const { escapeRegex } = require('../../utils/pagination');
 const { recordPublicationAudit } = require('../publication.service');
 const { triggerFrontendRevalidation } = require('../revalidation.service');
+const {
+  buildQuoteProductSearchOr,
+  listPagedNamedQuoteDocs,
+  optStr,
+  pickDefinedOptional,
+  toIso,
+  unsetNullishFields,
+} = require('./quoteDtoHelpers');
 const quotationDto = require('./quoteQuotationDto');
 
-function optStr(val) {
-  return val === null || val === undefined || val === '' ? undefined : val;
-}
-
-function unsetNullishFields(doc, patch, fields) {
-  for (const field of fields) {
-    if (patch[field] === null || patch[field] === '') {
-      doc.set(field, undefined);
-      delete patch[field];
-    }
+async function recordQuoteAuditAndRevalidate({ entityType, existing, prevStatus, actor }) {
+  await recordPublicationAudit({
+    entityType,
+    entityId: existing._id,
+    entitySlug: existing.slug,
+    entityTitle: existing.name,
+    previousStatus: prevStatus,
+    nextStatus: existing.status,
+    actor,
+  });
+  if (existing.status === CONTENT_STATUS.PUBLISHED || prevStatus === CONTENT_STATUS.PUBLISHED) {
+    const slugPath =
+      entityType === PUBLICATION_ENTITY_TYPES.QUOTE_PRODUCT && existing.slug
+        ? [`/quote/${existing.slug}`]
+        : entityType === PUBLICATION_ENTITY_TYPES.QUOTE_CATEGORY && existing.slug
+          ? [`/quote/category/${existing.slug}`]
+          : [];
+    triggerFrontendRevalidation(['/quote', '/sitemap.xml', ...slugPath]);
   }
 }
 
-function pickDefinedOptional(source, fields) {
-  const out = {};
-  for (const field of fields) {
-    const val = optStr(source[field]);
-    if (val !== undefined) out[field] = val;
-  }
-  return out;
+function toCleanSeoDto(seo) {
+  if (!seo || typeof seo !== 'object') return undefined;
+  const out = pickDefinedOptional(seo, ['metaTitle', 'metaDescription', 'canonicalUrl', 'ogTitle', 'ogDescription', 'ogImage']);
+  if (Array.isArray(seo.keywords) && seo.keywords.length > 0) out.keywords = seo.keywords.filter(Boolean);
+  return Object.keys(out).length > 0 ? out : undefined;
 }
 
 function mapVariantIdentifiers(v) {
@@ -48,59 +61,15 @@ function mapVariantIdentifiers(v) {
   };
 }
 
-const buildTextFieldOr = (rx) => [
-  { name: rx },
-  { model: rx },
-  { mpn: rx },
-  { 'variants.model': rx },
-  { 'variants.mpn': rx },
-  { 'variants.sku': rx },
-];
-
-function buildQuoteProductSearchOr(rawQuery, context = {}) {
-  const trimmed = String(rawQuery || '').trim().replace(/\s+/g, ' ');
-  const safe = escapeRegex(trimmed);
-  if (!safe) return null;
-  const clauses = buildTextFieldOr({ $regex: safe, $options: 'i' });
-  const tokens = trimmed.split(' ').filter(Boolean);
-  if (tokens.length > 1 && tokens.length <= 6) {
-    clauses.push({
-      $and: tokens.map((tok) => ({ $or: buildTextFieldOr({ $regex: escapeRegex(tok), $options: 'i' }) })),
-    });
-  }
-  if (Array.isArray(context.brandIds) && context.brandIds.length > 0) {
-    clauses.push({ brandId: { $in: context.brandIds } });
-  }
-  if (Array.isArray(context.categoryIds) && context.categoryIds.length > 0) {
-    clauses.push({ categoryIds: { $in: context.categoryIds } });
-  }
-  for (const specClause of context.specClauses || []) {
-    clauses.push(specClause);
-  }
-  return clauses;
+function cleanFeaturesList(raw) {
+  return Array.isArray(raw) ? raw.map((item) => String(item || '').trim()).filter(Boolean) : [];
 }
-
-async function recordQuoteAuditAndRevalidate({ entityType, existing, prevStatus, actor }) {
-  await recordPublicationAudit({
-    entityType,
-    entityId: existing._id,
-    entitySlug: existing.slug,
-    entityTitle: existing.name,
-    previousStatus: prevStatus,
-    nextStatus: existing.status,
-    actor,
-  });
-  if (existing.status === CONTENT_STATUS.PUBLISHED || prevStatus === CONTENT_STATUS.PUBLISHED) {
-    const slugPath = entityType === PUBLICATION_ENTITY_TYPES.QUOTE_PRODUCT && existing.slug ? [`/quote/${existing.slug}`] : [];
-    triggerFrontendRevalidation(['/quote', '/sitemap.xml', ...slugPath]);
-  }
-}
-
-const toIso = (val) => (val ? new Date(val).toISOString() : new Date().toISOString());
 
 function toQuoteCategoryDto(doc) {
   const description = optStr(doc.description);
   const imageUrl = optStr(doc.imageUrl);
+  const imageAlt = optStr(doc.imageAlt);
+  const seo = toCleanSeoDto(doc.seo);
   return quoteCategoryResponseSchema.parse({
     id: String(doc._id),
     name: doc.name,
@@ -108,6 +77,8 @@ function toQuoteCategoryDto(doc) {
     parentId: doc.parentId ? String(doc.parentId) : null,
     ...(description !== undefined ? { description } : {}),
     ...(imageUrl !== undefined ? { imageUrl } : {}),
+    ...(imageAlt !== undefined ? { imageAlt } : {}),
+    ...(seo !== undefined ? { seo } : {}),
     displayOrder: doc.displayOrder ?? 0,
     status: doc.status,
     ...(typeof doc.productCount === 'number' ? { productCount: doc.productCount } : {}),
@@ -124,6 +95,7 @@ function toPublicQuoteRef(doc) {
 function toPublicQuoteProductDto(doc, categoryMap, brandMap) {
   const brand = doc.brandId ? toPublicQuoteRef(brandMap.get(String(doc.brandId))) : null;
   const categories = (doc.categoryIds || []).map((id) => categoryMap.get(String(id))).filter(Boolean).map(toPublicQuoteRef);
+  const features = cleanFeaturesList(doc.features);
   return publicQuoteProductSchema.parse({
     id: String(doc._id),
     slug: doc.slug,
@@ -132,6 +104,7 @@ function toPublicQuoteProductDto(doc, categoryMap, brandMap) {
     model: doc.model ?? null,
     ...pickDefinedOptional(doc, ['mpn', 'barcode', 'gtin']),
     description: doc.description ?? null,
+    ...(features.length > 0 ? { features } : {}),
     unit: doc.unit || 'piece',
     specifications: doc.specifications && typeof doc.specifications === 'object' ? doc.specifications : {},
     brand,
@@ -187,6 +160,7 @@ function toAdminQuoteProductDetail(doc, categoryMap, brandMap) {
     ...(doc.modelId ? { modelId: String(doc.modelId) } : {}),
     compatibleModelIds: (doc.compatibleModelIds || []).map((id) => String(id)),
     description: doc.description ?? null,
+    ...(cleanFeaturesList(doc.features).length > 0 ? { features: cleanFeaturesList(doc.features) } : {}),
     ...(doc.unitId ? { unitId: String(doc.unitId) } : {}),
     specifications: doc.specifications && typeof doc.specifications === 'object' ? doc.specifications : {},
     brand,
@@ -205,6 +179,7 @@ function toAdminQuoteProductDetail(doc, categoryMap, brandMap) {
       id: String(img._id),
       productId: String(doc._id),
       variantId: img.variantId ? String(img.variantId) : null,
+      ...(img.public_id ? { public_id: img.public_id } : {}),
       url: img.url,
       altText: img.altText || '',
       sortOrder: img.sortOrder ?? 0,
@@ -233,6 +208,7 @@ function toAdminQuoteProductDetail(doc, categoryMap, brandMap) {
 
 module.exports = {
   buildQuoteProductSearchOr,
+  listPagedNamedQuoteDocs,
   optStr,
   pickDefinedOptional,
   recordQuoteAuditAndRevalidate,

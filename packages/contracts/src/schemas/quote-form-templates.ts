@@ -159,6 +159,7 @@ export const productFormQuerySchema = z
   })
   .strict();
 
+export type TemplateFieldInput = z.infer<typeof templateFieldInputSchema>;
 export type TemplateFieldDto = z.infer<typeof templateFieldDtoSchema>;
 export type FormTemplateDto = z.infer<typeof formTemplateDtoSchema>;
 export type ResolvedProductFieldDto = z.infer<typeof resolvedProductFieldDtoSchema>;

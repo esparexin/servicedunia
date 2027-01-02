@@ -104,4 +104,7 @@ test('ImageGallery and ImageLightbox follow single/multi rules, native dialog, a
 
   const managerSrc = fs.readFileSync(path.join(FRONTEND_ROOT, 'components/ui/GalleryManagerField.tsx'), 'utf-8');
   assert.ok(managerSrc.includes('AbortController') && managerSrc.includes('adminCleanupMedia'));
+
+  const quoteFormSrc = fs.readFileSync(path.join(FRONTEND_ROOT, 'lib/quote-product-form.ts'), 'utf-8');
+  assert.ok(quoteFormSrc.includes('public_id: img.public_id') && quoteFormSrc.includes('public_id: g.public_id.trim()'));
 });

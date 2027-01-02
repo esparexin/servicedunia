@@ -13,6 +13,7 @@ const QuoteImportBatch = require('../../models/quoteImportBatch.model');
 const QuoteImportRow = require('../../models/quoteImportRow.model');
 const QuoteProduct = require('../../models/quoteProduct.model');
 const { assertCanTransitionStatus } = require('../publication.guard');
+const mediaLifecycle = require('../mediaLifecycle.service');
 const { recordPublicationAudit } = require('../publication.service');
 const { triggerFrontendRevalidation } = require('../revalidation.service');
 const { escapeRegex } = require('../../utils/pagination');
@@ -191,6 +192,7 @@ async function confirmProductImport(batchId, actor) {
         await row.save(session ? { session } : undefined);
       });
       if (rowSlug) revalSlugs.add(rowSlug);
+      if (row.rawData?.imageUrls?.length) await mediaLifecycle.markMediaSaved(row.rawData.imageUrls);
       appliedRows += 1;
     } catch (err) {
       row.status = 'invalid';

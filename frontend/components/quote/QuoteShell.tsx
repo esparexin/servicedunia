@@ -11,7 +11,8 @@ import { QuoteHeader } from './QuoteHeader';
 export function QuoteShell({ settings, children }: { settings: SiteSettings; children: ReactNode }) {
   const pathname = usePathname() || '/quote';
   const isSearchPage = pathname.startsWith('/quote/search');
-  const showFixedFooter = pathname === '/quote' || pathname === '/quote/history';
+  const showFixedFooter =
+    pathname === '/quote' || pathname.startsWith('/quote/category/') || pathname === '/quote/history';
   const { totalQuantity, isMounted } = useQuoteBasket();
   const mobileBottomPad = showFixedFooter
     ? 'pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))]'

@@ -15,6 +15,7 @@ const QuoteMasterUnit = require('../../models/quoteMasterUnit.model');
 const QuoteProduct = require('../../models/quoteProduct.model');
 const { triggerFrontendRevalidation } = require('../revalidation.service');
 const { toFormTemplateDto, toMasterAttributeDto } = require('./quoteMasterDto');
+const { flagProductsRequiringSpecReview } = require('./quoteSpecReview.service');
 
 async function loadAttributeMap() {
   const rows = await QuoteMasterAttribute.find().lean();
@@ -73,6 +74,11 @@ async function updateTemplate(id, body) {
     ).lean();
   });
   if (!updated) return null;
+  await flagProductsRequiringSpecReview({
+    categoryIds: updated.assignedCategoryIds || [],
+    templateId: updated._id,
+    resolveFormFn: resolveProductForm,
+  });
   triggerFrontendRevalidation(['/quote']);
   const attrMap = await loadAttributeMap();
   return toFormTemplateDto(updated, attrMap);
@@ -105,6 +111,11 @@ async function assignTemplateCategories(id, categoryIds) {
     return found;
   });
   if (!template) return null;
+  await flagProductsRequiringSpecReview({
+    categoryIds: template.assignedCategoryIds || [],
+    templateId: template._id,
+    resolveFormFn: resolveProductForm,
+  });
   triggerFrontendRevalidation(['/quote']);
   const attrMap = await loadAttributeMap();
   return toFormTemplateDto(template.toObject(), attrMap);

@@ -53,6 +53,7 @@ export const MEDIA_TARGETS = {
   ABOUT: 'about',
   BLOGS: 'blogs',
   LOCATIONS: 'locations',
+  QUOTE_CATEGORIES: 'quote-categories',
   QUOTE_PRODUCTS: 'quote-products',
 } as const;
 

@@ -1,9 +1,7 @@
 const {
   QUOTE_PRODUCT_IMAGE_LIMITS,
   adminQuoteProductListResponseSchema,
-  cleanSpecificationsForSave,
   quoteDeleteResponseSchema,
-  validateSpecificationsAgainstFields,
 } = require('@servicedunia/contracts');
 const { CONTENT_STATUS, PUBLICATION_ENTITY_TYPES } = require('../../constants');
 const DeviceBrand = require('../../models/deviceBrand.model');
@@ -24,17 +22,29 @@ const {
   unsetNullishFields,
 } = require('./quoteDto');
 const { resolveProductForm } = require('./quoteFormTemplates.service');
+const { resolveSpecsForProductUpdate } = require('./quoteSpecReview.service');
+
+const OPTIONAL_PRODUCT_FIELDS = [
+  'brandId',
+  'templateId',
+  'modelId',
+  'unitId',
+  'model',
+  'mpn',
+  'barcode',
+  'gtin',
+  'description',
+];
 
 async function validateAndCleanSpecs(categoryIds, templateId, specs, status) {
-  const { fields } = await resolveProductForm({
-    categoryIds: (categoryIds || []).map((id) => String(id)),
-    templateId: templateId ? String(templateId) : null,
+  const { cleaned } = await resolveSpecsForProductUpdate({
+    resolveFormFn: resolveProductForm,
+    categoryIds,
+    templateId,
+    specifications: specs,
+    nextStatus: status,
+    enforceRequired: true,
   });
-  const cleaned = cleanSpecificationsForSave(specs || {}, fields);
-  const specErr = validateSpecificationsAgainstFields(fields, cleaned, {
-    enforceRequired: status === CONTENT_STATUS.PUBLISHED,
-  });
-  if (specErr) throw Object.assign(new Error(specErr), { status: 400 });
   return cleaned;
 }
 
@@ -105,19 +115,10 @@ async function createProduct(body, actor) {
   });
   const cleanedSpecs = await validateAndCleanSpecs(body.categoryIds, body.templateId, body.specifications, status);
   const created = await QuoteProduct.create({
-    ...pickDefinedOptional(body, [
-      'brandId',
-      'templateId',
-      'modelId',
-      'unitId',
-      'model',
-      'mpn',
-      'barcode',
-      'gtin',
-      'description',
-    ]),
+    ...pickDefinedOptional(body, OPTIONAL_PRODUCT_FIELDS),
     categoryIds: body.categoryIds || [],
     compatibleModelIds: body.compatibleModelIds || [],
+    features: Array.isArray(body.features) ? body.features.map((s) => s.trim()).filter(Boolean) : [],
     name: body.name.trim(),
     slug,
     productRole: body.productRole,
@@ -158,26 +159,24 @@ async function updateProduct(id, body, actor) {
   }
   if (body.brandId !== undefined) await assertValidBrandReference(body.brandId);
   const prevStatus = existing.status;
+  const previousImages = Array.isArray(body.images) ? [...(existing.images || [])] : [];
   const patch = { ...body };
-  unsetNullishFields(existing, patch, [
-    'brandId',
-    'templateId',
-    'modelId',
-    'unitId',
-    'model',
-    'mpn',
-    'barcode',
-    'gtin',
-    'description',
-  ]);
-  if (patch.specifications !== undefined || patch.categoryIds !== undefined || patch.templateId !== undefined || nextStatus === CONTENT_STATUS.PUBLISHED) {
-    patch.specifications = await validateAndCleanSpecs(
-      patch.categoryIds ?? existing.categoryIds,
-      patch.templateId !== undefined ? patch.templateId : existing.templateId,
-      patch.specifications !== undefined ? patch.specifications : existing.specifications,
-      nextStatus,
-    );
-  }
+  unsetNullishFields(existing, patch, OPTIONAL_PRODUCT_FIELDS);
+  const specsOrContextChanged =
+    patch.specifications !== undefined ||
+    patch.categoryIds !== undefined ||
+    patch.templateId !== undefined ||
+    (prevStatus !== CONTENT_STATUS.PUBLISHED && nextStatus === CONTENT_STATUS.PUBLISHED);
+  const resolvedSpecs = await resolveSpecsForProductUpdate({
+    resolveFormFn: resolveProductForm,
+    categoryIds: patch.categoryIds ?? existing.categoryIds,
+    templateId: patch.templateId !== undefined ? patch.templateId : existing.templateId,
+    specifications: patch.specifications !== undefined ? patch.specifications : existing.specifications,
+    nextStatus,
+    enforceRequired: specsOrContextChanged,
+  });
+  patch.specifications = resolvedSpecs.cleaned;
+  if (body.specReviewRequired === undefined) patch.specReviewRequired = resolvedSpecs.specReviewRequired;
   await applySlugUpdateToPayload({
     Model: QuoteProduct,
     doc: existing,
@@ -187,6 +186,8 @@ async function updateProduct(id, body, actor) {
   Object.assign(existing, patch);
   syncSlugLockOnStatus(existing, prevStatus, existing.status);
   await existing.save();
+  if (previousImages.length > 0) await mediaLifecycle.cleanupStaleGalleryAssets(previousImages, existing.images || []);
+  else if (Array.isArray(body.images)) await mediaLifecycle.markMediaSaved(existing.images || []);
   await recordQuoteAuditAndRevalidate({
     entityType: PUBLICATION_ENTITY_TYPES.QUOTE_PRODUCT,
     existing,
@@ -206,6 +207,7 @@ async function updateProductStatus(id, status, actor) {
   const prevStatus = existing.status;
   if (prevStatus !== nextStatus) {
     existing.status = nextStatus;
+    if (nextStatus === CONTENT_STATUS.PUBLISHED) existing.specReviewRequired = false;
     syncSlugLockOnStatus(existing, prevStatus, nextStatus);
     await existing.save();
     await recordQuoteAuditAndRevalidate({

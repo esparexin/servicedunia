@@ -14,7 +14,9 @@ const QuoteMasterUnit = require('../../models/quoteMasterUnit.model');
 const QuoteProduct = require('../../models/quoteProduct.model');
 const { triggerFrontendRevalidation } = require('../revalidation.service');
 const { pickDefinedOptional, unsetNullishFields } = require('./quoteDto');
+const { resolveProductForm } = require('./quoteFormTemplates.service');
 const { toMasterAttributeDto, toMasterModelDto, toMasterUnitDto } = require('./quoteMasterDto');
+const { flagProductsByAttributeChange, flagProductsRequiringSpecReview } = require('./quoteSpecReview.service');
 
 async function listUnits() {
   const rows = await QuoteMasterUnit.find().sort({ name: 1 }).lean();
@@ -124,6 +126,7 @@ async function updateAttribute(id, body) {
   unsetNullishFields(existing, patch, ATTR_OPTIONAL_FIELDS);
   Object.assign(existing, patch);
   await existing.save();
+  await flagProductsByAttributeChange(existing._id, resolveProductForm);
   triggerFrontendRevalidation(['/quote']);
   return toMasterAttributeDto(existing.toObject());
 }
@@ -169,6 +172,7 @@ async function assignCategoryAttributes(categoryId, items) {
     { new: true, runValidators: true },
   );
   if (!category) return null;
+  await flagProductsRequiringSpecReview({ categoryIds: [categoryId], resolveFormFn: resolveProductForm });
   triggerFrontendRevalidation(['/quote']);
   return listCategoryAttributes(categoryId);
 }

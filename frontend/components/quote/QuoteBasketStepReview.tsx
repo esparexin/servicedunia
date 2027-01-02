@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import type { PublicQuoteProductDto } from '@servicedunia/contracts';
 import type { QuoteBasketItem } from '@/hooks/useQuoteBasket';
 import { Button } from '@/components/ui/Button';
 import { MobileActionBar } from '@/components/ui/MobileActionBar';
@@ -17,6 +18,7 @@ interface QuoteBasketStepReviewProps {
   defaultUnlistedOpen?: boolean;
   onUpdateQty: (id: string, qty: number) => void;
   onRemoveItem: (id: string) => void;
+  onAddProduct?: (product: PublicQuoteProductDto, variantId: string | null, qty: number) => void;
   onAddUnlisted: (entry: {
     productName: string;
     variantModel?: string | null;
@@ -30,7 +32,7 @@ interface QuoteBasketStepReviewProps {
 /** Step 1 of Quote Cart: compact item review, optional unlisted request, and Continue / Add More Items actions. */
 export function QuoteBasketStepReview({
   items, totalQuantity, isMounted = true, defaultUnlistedOpen = false,
-  onUpdateQty, onRemoveItem, onAddUnlisted, onContinue,
+  onUpdateQty, onRemoveItem, onAddProduct, onAddUnlisted, onContinue,
 }: QuoteBasketStepReviewProps) {
   return (
     <div className="space-y-3">
@@ -52,7 +54,7 @@ export function QuoteBasketStepReview({
       ) : (
         <>
           <QuoteBasketList items={items} onUpdateQty={onUpdateQty} onRemoveItem={onRemoveItem} />
-          <QuoteCompatibilityNotice items={items} />
+          <QuoteCompatibilityNotice items={items} onAddProduct={onAddProduct} />
         </>
       )}
 

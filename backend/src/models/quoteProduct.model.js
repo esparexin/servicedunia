@@ -71,6 +71,7 @@ const quoteProductSchema = new mongoose.Schema(
     barcode: { type: String, trim: true },
     gtin: { type: String, trim: true },
     description: { type: String, trim: true },
+    features: { type: [String], default: [] },
     unit: { type: String, default: 'piece', trim: true },
     specifications: { type: mongoose.Schema.Types.Mixed, default: {} },
     specReviewRequired: { type: Boolean, default: false },

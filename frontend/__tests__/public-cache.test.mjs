@@ -147,7 +147,8 @@ test('public routes guard notFound() with isNotFoundError and /api/revalidate us
   assert.ok(revalidateRoute.includes('REVALIDATION_SECRET'));
   assert.ok(revalidateRoute.includes('timingSafeEqual'));
   assert.ok(revalidateRoute.includes('invalidatePublicCache'));
-  assert.ok(revalidateRoute.includes('revalidateTag'));
+  assert.ok(revalidateRoute.includes('revalidateTag(tag, { expire: 0 })'));
+  assert.ok(!revalidateRoute.includes("revalidateTag(tag, 'max')"));
   assert.ok(revalidateRoute.includes("revalidatePath('/sitemap.xml')"));
 
   const sitemapSrc = readFrontend('app/sitemap.ts');

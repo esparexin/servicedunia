@@ -58,6 +58,28 @@ test('triggerFrontendRevalidation no-ops safely when unconfigured and posts dedu
     assert.equal(captured.url, 'http://localhost:3000/api/revalidate');
     assert.equal(captured.init.headers['x-revalidate-secret'], 'test-secret-123');
     assert.deepEqual(JSON.parse(captured.init.body), { paths: ['/services', '/blog'] });
+
+    // Failed revalidation (5xx or network error) must remain non-blocking and observable
+    const origWarn = console.warn;
+    const warnings = [];
+    console.warn = (...args) => warnings.push(args.join(' '));
+    try {
+      triggerFrontendRevalidation(['/quote'], {
+        force: true,
+        fetcher: async () => new Response('fail', { status: 503 }),
+      });
+      triggerFrontendRevalidation(['/quote'], {
+        force: true,
+        fetcher: async () => {
+          throw new Error('ECONNREFUSED');
+        },
+      });
+      await new Promise((r) => setTimeout(r, 15));
+      assert.ok(warnings.some((w) => w.includes('HTTP 503')));
+      assert.ok(warnings.some((w) => w.includes('ECONNREFUSED')));
+    } finally {
+      console.warn = origWarn;
+    }
   } finally {
     process.env.REVALIDATION_SECRET = prevSecret;
     process.env.FRONTEND_REVALIDATE_URL = prevUrl;

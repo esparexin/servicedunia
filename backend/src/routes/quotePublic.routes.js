@@ -8,6 +8,7 @@ const {
 } = require('@servicedunia/contracts');
 const router = express.Router();
 const ctrl = require('../controllers/quotePublic.controller');
+const rulesCtrl = require('../controllers/quoteCompatibilityRules.controller');
 const { approvalLimiter } = require('../config/security');
 const {
   enforceGuestCsrf,
@@ -20,8 +21,10 @@ router.get('/products', validate(publicQuoteProductQuerySchema, 'query'), ctrl.l
 router.get('/products/:slug', ctrl.getProductBySlug);
 router.get('/products/:productIdOrSlug/recommendations', ctrl.listRecommendations);
 router.get('/categories', ctrl.listCategories);
+router.get('/categories/:slug', ctrl.getCategoryBySlug);
 router.get('/brands', ctrl.listBrands);
 router.get('/facets', validate(publicFacetQuerySchema, 'query'), ctrl.getFacets);
+router.get('/rules', rulesCtrl.listPublicRules);
 
 router.post(
   '/enquiries',

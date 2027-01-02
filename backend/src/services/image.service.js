@@ -15,6 +15,7 @@ const TARGET_FOLDERS = {
   [MEDIA_TARGETS.ABOUT]: 'servicedunia/about',
   [MEDIA_TARGETS.BLOGS]: 'servicedunia/blogs',
   [MEDIA_TARGETS.LOCATIONS]: 'servicedunia/locations',
+  [MEDIA_TARGETS.QUOTE_CATEGORIES]: 'servicedunia/quote-categories',
   [MEDIA_TARGETS.QUOTE_PRODUCTS]: 'servicedunia/quote-products',
 };
 
